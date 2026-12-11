@@ -558,6 +558,7 @@ public final class GuiShots {
                 if (byHand != null) {
                     byHand.effect().run(new com.mechanical.magic.Spell.Cast((net.minecraft.server.level.ServerLevel) p.level(), p, p.getMainHandItem(), byHand, 1.5F, 0));
                 } else if (!channel) p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
+                if (!channel) p.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true); // the cast's swing, as a real click makes it
             }, channel ? (Runnable) () -> mc.options.keyUse.setDown(true) : null});
             late.add(new Object[] {62, null, (Runnable) () -> {
                 mc.options.keyUse.setDown(false);

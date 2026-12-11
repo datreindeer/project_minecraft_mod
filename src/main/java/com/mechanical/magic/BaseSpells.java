@@ -455,6 +455,11 @@ public final class BaseSpells {
                     level.removeBlock(pos, false);
                     level.levelEvent(null, 1009, pos, 0); // the hiss and smoke of a fire put out
                 }
+        if (c.caster().isOnFire() && c.tick() % PULSE == 0) { // the stream splashes back over its caster too
+            c.caster().clearFire();
+            level.sendParticles(ParticleTypes.CLOUD, c.caster().getX(), c.caster().getY() + 1, c.caster().getZ(), 6, 0.3, 0.5, 0.3, 0.02);
+            level.playSound(null, c.caster().blockPosition(), net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6F, 1.4F);
+        }
         LivingEntity target = Spells.struck(hit);
         if (target == null) return false;
         Vec3 look = c.caster().getViewVector(1);

@@ -177,7 +177,7 @@ public final class SkillHooks {
             var outer = Butchery.yieldFor(victim.getType()).outer();
             if (!outer.isEmpty() && SkillPerks.HUNT_SPOILS.roll(p)) SkillPerks.give(p, new ItemStack(outer.getFirst().item().get()));
         }
-        if (victim instanceof Enemy) Skills.addXp(p, Skill.MONSTER_HUNTING, (int) Math.round(killXp(victim) * (1 + SkillPerks.MONSTER_XP.value(p))));
+        if (victim instanceof Enemy && !com.mechanical.magic.Spells.isSpell(event.getSource())) Skills.addXp(p, Skill.MONSTER_HUNTING, (int) Math.round(killXp(victim) * (1 + SkillPerks.MONSTER_XP.value(p))));
         if (isMelee(event.getSource())) SkillPerks.armCombo(p);
         if (isBowShot(event.getSource())) Skills.addXp(p, Skill.ARCHERY, killXp(victim));
         if (isMelee(event.getSource())) Skills.addXp(p, Skill.MELEE, killXp(victim));

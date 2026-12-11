@@ -116,13 +116,20 @@ public final class SpellVisuals {
     static Vec3 head(Minecraft mc, Player p) {
         float yaw = p.getViewYRot(1) * Mth.DEG_TO_RAD;
         Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
+        boolean raised = p.isUsingItem(); // channelling: the arm is up and the staff points where they look (HoldPoses.poseCast)
         if (firstPerson(mc, p)) {
             Vec3 look = p.getViewVector(1);
             Vec3 up = right.cross(look).normalize();
-            return p.getEyePosition(1).add(look.scale(1.0)).add(right.scale(0.72)).add(up.scale(0.1));
+            return raised ? p.getEyePosition(1).add(look.scale(1.0)).add(right.scale(0.22)).add(up.scale(-0.05))
+                    : p.getEyePosition(1).add(look.scale(1.0)).add(right.scale(0.72)).add(up.scale(0.1));
         }
         float body = p.yBodyRot * Mth.DEG_TO_RAD;
         Vec3 side = new Vec3(-Mth.cos(body), 0, -Mth.sin(body)), ahead = new Vec3(-Mth.sin(body), 0, Mth.cos(body));
+        if (raised) {
+            float a = HoldPoses.castArm(p.getXRot() * Mth.DEG_TO_RAD), lean = a + 0.314F; // the hand 0.68 out along the arm, the head 1.0 along the staff
+            double f = 0.68 * -Mth.sin(a) + 1.0 * Mth.sin(lean), u = 0.68 * -Mth.cos(a) + 1.0 * Mth.cos(lean);
+            return p.position().add(side.scale(0.32)).add(ahead.scale(f)).add(0, (p.isCrouching() ? 1.2 : 1.4) + u, 0);
+        }
         return p.position().add(side.scale(0.38)).add(ahead.scale(0.28)).add(0, 1.9, 0);
     }
 
@@ -133,6 +140,40 @@ public final class SpellVisuals {
     /** Particles within a few blocks of the eye would swell to fill a first-person view: shrink them there. */
     private static float near(boolean fp, double fromTip) {
         return fp ? (float) Math.clamp(fromTip / 3.0, 0.3, 1.0) : 1;
+    }
+
+
+    /**
+     * The body of a solid beam: a bright core, a wider sheath and a soft halo, a glow every 0.09 blocks so no gaps show, the
+     * sheath and halo swelling and ebbing in a shimmer that runs down the beam. {@code path} gives the point {@code d} blocks
+     * along it. Sizes are particle sizes (1 = a mote).
+     */
+    private static void shaft(ClientLevel level, java.util.function.DoubleFunction<Vec3> path, double length, boolean fp, float time,
+            int core, int mid, int halo, float coreSize, float midSize, float haloSize) {
+        int i = 0;
+        for (double d = 0.09; d <= length; d += 0.09, i++) {
+            Vec3 at = path.apply(d);
+            float n = near(fp, d);
+            float shimmer = 1 + 0.16F * Mth.sin((float) d * 3.3F - time * 0.9F) + 0.08F * Mth.sin((float) d * 8.1F + time * 1.7F);
+            add(level, SpellParticles.glow(core, coreSize * n), at);
+            if (i % 2 == 0) add(level, SpellParticles.glow(mid, midSize * shimmer * n), at);
+            if (i % 3 == 0) add(level, SpellParticles.glow(halo, haloSize * shimmer * n), at);
+        }
+    }
+
+    /** Where a beam strikes: a pulsing bloom and a ring of motes turning round it, foam of light thrown back and out. */
+    private static void flare(ClientLevel level, RandomSource r, Vec3 end, Vec3 dir, float time, int core, int mid, float scale) {
+        float pulse = 1 + 0.2F * Mth.sin(time * 1.1F);
+        add(level, SpellParticles.glow(mid, 5.5F * scale * pulse), end);
+        add(level, SpellParticles.glow(core, 3.0F * scale * pulse), end);
+        Vec3[] f = frame(dir);
+        for (int k = 0; k < 6; k++) {
+            double a = time * 0.3 + k * Math.PI / 3;
+            add(level, SpellParticles.glow(k % 2 == 0 ? core : mid, 1.3F * scale), end.add(f[0].scale(Math.cos(a) * 0.3 * scale)).add(f[1].scale(Math.sin(a) * 0.3 * scale)));
+        }
+        for (int i = 0; i < 3; i++)
+            level.addParticle(SpellParticles.glow(i == 0 ? core : mid, (1.4F + r.nextFloat()) * scale), end.x, end.y, end.z, -dir.x * 0.06 + jitter(r, 0.07),
+                    0.03 + r.nextDouble() * 0.05, -dir.z * 0.06 + jitter(r, 0.07));
     }
 
     /** Arcane Beam: a white-violet core, a violet sheath, two indigo strands winding round it, a bloom at both ends. */
@@ -148,25 +189,23 @@ public final class SpellVisuals {
         side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
         Vec3 up = side.cross(dir);
         float time = level.getGameTime() + r.nextFloat();
-        int steps = (int) (length / 0.16);
+        Vec3 start = tip;
+        shaft(level, d -> start.add(dir.scale(d)), length, fp, time, ARCANE_CORE, ARCANE, ARCANE_DEEP, 1.9F, 3.6F, 5.0F);
+        int steps = (int) (length / 0.12);
         for (int i = 1; i <= steps; i++) {
-            double d = i * 0.16;
+            double d = i * 0.12;
             Vec3 at = tip.add(dir.scale(d));
             float n = near(fp, d);
-            add(level, SpellParticles.glow(ARCANE_CORE, 1.3F * n), at);
-            if (i % 2 == 0) add(level, SpellParticles.glow(ARCANE, 2.6F * n), at);
             double turn = time * 0.7 - d * 2.4;
             for (int strand = 0; strand < 2; strand++) {
-                if ((i + strand) % 2 != 0) continue;
                 double a = turn + strand * Math.PI;
-                add(level, SpellParticles.glow(ARCANE_DEEP, 1.1F * n), at.add(side.scale(Math.cos(a) * 0.13 * n)).add(up.scale(Math.sin(a) * 0.13 * n)));
+                add(level, SpellParticles.glow(strand == 0 ? ARCANE_CORE : ARCANE_DEEP, 1.0F * n), at.add(side.scale(Math.cos(a) * 0.2 * n)).add(up.scale(Math.sin(a) * 0.2 * n)));
             }
         }
         float bloom = fp ? 0.3F : 1;
         add(level, SpellParticles.glow(ARCANE, (4 + Mth.sin(time * 0.8F)) * bloom), tip);
         add(level, SpellParticles.glow(ARCANE_CORE, 2.2F * bloom), tip);
-        add(level, SpellParticles.glow(ARCANE, 4.5F), end);
-        add(level, SpellParticles.glow(ARCANE_CORE, 2.5F), end);
+        flare(level, r, end, dir, time, ARCANE_CORE, ARCANE, 1);
         for (int i = 0; i < 2; i++)
             level.addParticle(SpellParticles.spark(i == 0 ? ARCANE_CORE : ARCANE), end.x, end.y, end.z, jitter(r, 0.12) - dir.x * 0.05,
                     jitter(r, 0.12) + 0.03, jitter(r, 0.12) - dir.z * 0.05);
@@ -195,18 +234,18 @@ public final class SpellVisuals {
         Vec3 up = side.cross(dir);
         float time = level.getGameTime() + r.nextFloat();
         double sag = 0.35 * Math.min(1, length / JET_RANGE);
-        int steps = (int) (length / 0.12);
+        java.util.function.DoubleFunction<Vec3> arc = d -> {
+            double t = d / length;
+            return tip.lerp(end, t).add(0, -sag * 4 * t * (1 - t), 0);
+        };
+        shaft(level, arc, length, fp, time, WATER_CORE, WATER, WATER_DEEP, 1.7F, 3.4F, 4.6F);
+        int steps = (int) (length / 0.1);
         for (int i = 1; i <= steps; i++) {
-            double t = (double) i / steps, d = t * length;
-            double swell = 0.6 + 0.4 * t; // the stream spreads as it goes
-            Vec3 at = tip.lerp(end, t).add(0, -sag * 4 * t * (1 - t), 0);
+            double d = i * 0.1, swell = 0.6 + 0.4 * d / length; // the stream spreads as it goes
+            Vec3 at = arc.apply(d);
             float n = near(fp, d);
-            add(level, SpellParticles.glow(WATER_CORE, 1.0F * n), at);
-            if (i % 2 == 0) add(level, SpellParticles.glow(WATER, 2.2F * (float) swell * n), at);
-            if (i % 3 == 0) { // eddies rolling down the stream
-                double a = d * 3.1 - time * 1.3;
-                add(level, SpellParticles.glow(WATER_DEEP, 1.4F * n), at.add(side.scale(Math.cos(a) * 0.1 * swell * n)).add(up.scale(Math.sin(a) * 0.1 * swell * n)));
-            }
+            double a = d * 3.1 - time * 1.3; // eddies rolling down the stream
+            add(level, SpellParticles.glow(WATER_DEEP, 1.1F * n), at.add(side.scale(Math.cos(a) * 0.15 * swell * n)).add(up.scale(Math.sin(a) * 0.15 * swell * n)));
             if (!fp && r.nextInt(30) == 0) level.addParticle(ParticleTypes.FALLING_WATER, at.x + jitter(r, 0.08), at.y - 0.05, at.z + jitter(r, 0.08), 0, 0, 0);
         }
         // the spray where it lands: foam thrown back and out, splashes and drops
@@ -219,7 +258,7 @@ public final class SpellVisuals {
         float bloom = fp ? 0.3F : 1;
         add(level, SpellParticles.glow(WATER, 2.6F * bloom), tip);
         add(level, SpellParticles.glow(WATER_CORE, 1.3F * bloom), tip);
-        add(level, SpellParticles.glow(WATER, 3.2F), end);
+        flare(level, r, end, dir, time, WATER_CORE, WATER, 0.9F);
     }
 
     /**
@@ -236,17 +275,12 @@ public final class SpellVisuals {
         side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
         Vec3 up = side.cross(dir);
         float time = level.getGameTime() + r.nextFloat();
-        int steps = (int) (length / 0.15);
-        for (int i = 1; i <= steps; i++) {
-            double d = i * 0.15;
-            Vec3 at = tip.add(dir.scale(d));
-            float n = near(fp, d);
-            add(level, SpellParticles.glow(LIGHT_CORE, 1.4F * n), at);
-            if (i % 2 == 0) add(level, SpellParticles.glow(LIGHT, 2.9F * n), at);
-            if (i % 4 == 0) add(level, SpellParticles.glow(LIGHT_DEEP, 3.6F * n), at);
-            if (!fp && r.nextInt(14) == 0)
-                level.addParticle(SpellParticles.spark(LIGHT_CORE), at.x + jitter(r, 0.15), at.y + jitter(r, 0.15), at.z + jitter(r, 0.15), 0, 0.015, 0);
-        }
+        shaft(level, d -> tip.add(dir.scale(d)), length, fp, time, LIGHT_CORE, LIGHT, LIGHT_DEEP, 2.1F, 4.0F, 5.2F);
+        if (!fp)
+            for (int i = 0; i < length / 1.2; i++) {
+                Vec3 at = tip.add(dir.scale(r.nextDouble() * length));
+                level.addParticle(SpellParticles.spark(LIGHT_CORE), at.x + jitter(r, 0.2), at.y + jitter(r, 0.2), at.z + jitter(r, 0.2), 0, 0.015, 0);
+            }
         // rings of light running from the staff to the target
         for (double d = (time * 0.35) % 1.2; d < length; d += 1.2) {
             Vec3 c = tip.add(dir.scale(d));
@@ -259,8 +293,7 @@ public final class SpellVisuals {
         float bloom = fp ? 0.3F : 1;
         add(level, SpellParticles.glow(LIGHT, (4 + Mth.sin(time * 0.5F) * 0.6F) * bloom), tip);
         add(level, SpellParticles.glow(LIGHT_CORE, 2.4F * bloom), tip);
-        add(level, SpellParticles.glow(LIGHT, 5), end);
-        add(level, SpellParticles.glow(LIGHT_CORE, 2.8F), end);
+        flare(level, r, end, dir, time, LIGHT_CORE, LIGHT, 1.2F);
         for (int i = 0; i < 2; i++)
             level.addParticle(SpellParticles.spark(i == 0 ? LIGHT_CORE : LIGHT), end.x, end.y, end.z, jitter(r, 0.1) - dir.x * 0.04, 0.04, jitter(r, 0.1) - dir.z * 0.04);
     }
@@ -289,16 +322,16 @@ public final class SpellVisuals {
         Vec3 side = f[0], up = f[1];
         float time = level.getGameTime() + r.nextFloat();
         double glitchAt = r.nextInt(3) == 0 ? r.nextDouble() * length : -9, glitch = jitter(r, 0.16); // a stretch jumps aside this tick
+        double gAt = glitchAt, gOff = glitch;
+        java.util.function.DoubleFunction<Vec3> wave = d -> {
+            double shake = Math.sin(d * 5.3 - time * 1.9) * Math.sin(d * 1.3 + time * 0.7) * 0.07;
+            if (Math.abs(d - gAt) < 0.6) shake += gOff;
+            return tip.add(dir.scale(d)).add(side.scale(shake)).add(up.scale(Math.cos(d * 4.1 + time * 1.3) * 0.035));
+        };
+        shaft(level, wave, length, fp, time, RIFT_CORE, RIFT, RIFT_DARK, 1.4F, 3.0F, 5.2F);
         int steps = (int) (length / 0.14);
         for (int i = 1; i <= steps; i++) {
-            double d = i * 0.14;
-            double shake = Math.sin(d * 5.3 - time * 1.9) * Math.sin(d * 1.3 + time * 0.7) * 0.07;
-            if (Math.abs(d - glitchAt) < 0.6) shake += glitch;
-            Vec3 at = tip.add(dir.scale(d)).add(side.scale(shake)).add(up.scale(Math.cos(d * 4.1 + time * 1.3) * 0.035));
-            float n = near(fp, d);
-            add(level, SpellParticles.glow(RIFT_DARK, 3.0F * n), at);
-            if (i % 2 == 0) add(level, SpellParticles.glow(RIFT, 1.7F * n), at);
-            add(level, SpellParticles.glow(RIFT_CORE, 0.7F * n), at);
+            Vec3 at = wave.apply(i * 0.14);
             if (!fp && r.nextInt(16) == 0) // a flake of unmade stuff crumbling off
                 level.addParticle(SpellParticles.shard(RIFT_DARK, 0.5F), at.x + jitter(r, 0.1), at.y, at.z + jitter(r, 0.1), jitter(r, 0.02), -0.02, jitter(r, 0.02));
         }
@@ -352,15 +385,10 @@ public final class SpellVisuals {
         Vec3 side = f[0], up = f[1];
         float time = level.getGameTime() + r.nextFloat();
         float light = 0.75F + 0.25F * moonLight(level, p.blockPosition());
+        shaft(level, d -> tip.add(dir.scale(d)), length, fp, time, MOON_CORE, MOON, MOON_DEEP, 1.6F * light, 3.2F * light, 5.0F);
         int steps = (int) (length / 0.15);
         for (int i = 1; i <= steps; i++) {
-            double d = i * 0.15;
-            Vec3 at = tip.add(dir.scale(d));
-            float n = near(fp, d);
-            float swell = 0.85F + 0.3F * (float) Math.max(0, Math.sin(d * 0.9 - time * 0.25));
-            add(level, SpellParticles.glow(MOON_CORE, 0.9F * n * light), at);
-            if (i % 2 == 0) add(level, SpellParticles.glow(MOON, 2.0F * swell * n * light), at);
-            if (i % 5 == 0) add(level, SpellParticles.glow(MOON_DEEP, 3.4F * n), at);
+            Vec3 at = tip.add(dir.scale(i * 0.15));
             if (!fp && r.nextInt(12) == 0) // moondust sifting down
                 level.addParticle(SpellParticles.glow(r.nextBoolean() ? MOON_CORE : MOON, 0.8F), at.x + jitter(r, 0.12), at.y + jitter(r, 0.12),
                         at.z + jitter(r, 0.12), jitter(r, 0.004), -0.012, jitter(r, 0.004));
@@ -369,8 +397,7 @@ public final class SpellVisuals {
             double a = time * 0.12 + k * Math.PI / 3;
             add(level, SpellParticles.glow(k % 2 == 0 ? MOON_CORE : MOON, 0.9F), end.add(side.scale(Math.cos(a) * 0.32)).add(up.scale(Math.sin(a) * 0.32)));
         }
-        add(level, SpellParticles.glow(MOON, 4.2F * light), end);
-        add(level, SpellParticles.glow(MOON_CORE, 2.2F), end);
+        flare(level, r, end, dir, time, MOON_CORE, MOON, light);
         if (r.nextInt(3) == 0) level.addParticle(SpellParticles.spark(MOON_CORE), end.x, end.y, end.z, jitter(r, 0.06), 0.02, jitter(r, 0.06));
         float bloom = fp ? 0.3F : 1;
         add(level, SpellParticles.glow(MOON_DEEP, 4.4F * bloom), tip);
@@ -389,10 +416,10 @@ public final class SpellVisuals {
         float glow = dawnGlow(level);
         Vec3 base = p.position();
         if (!fp) {
-            for (int strand = 0; strand < 6; strand++)
-                for (int m = 0; m < 6; m++) {
-                    double u = (time * 0.022 + m / 6.0 + strand * 0.083) % 1.0;
-                    double a = strand * Math.PI / 3 + u * 3.2 + time * 0.04, rad = 1.05 - 0.4 * u;
+            for (int strand = 0; strand < 8; strand++)
+                for (int m = 0; m < 9; m++) {
+                    double u = (time * 0.022 + m / 9.0 + strand * 0.06) % 1.0;
+                    double a = strand * Math.PI / 4 + u * 3.2 + time * 0.04, rad = 1.05 - 0.4 * u;
                     Vec3 at = base.add(Math.cos(a) * rad, u * 2.9, Math.sin(a) * rad);
                     int colour = u < 0.3 ? DAWN_ROSE : u < 0.7 ? DAWN : DAWN_CORE;
                     add(level, SpellParticles.glow(colour, (float) (1.5 - 0.6 * u) * glow), at);
@@ -401,15 +428,24 @@ public final class SpellVisuals {
                 add(level, SpellParticles.glow(h < 2.8 ? DAWN : DAWN_CORE, (float) (2.6 - (h - 2.1) * 0.9) * glow), base.add(0, h, 0));
         }
         // the ring on the ground: the reach of the light
-        for (int k = 0; k < 48; k++) {
-            if ((k + (int) (time * 0.5)) % 3 == 0) continue; // a turning dash
-            double a = k * Math.PI * 2 / 48;
+        for (int k = 0; k < 80; k++) {
+            if ((k + (int) (time * 0.5)) % 6 == 0) continue; // a turning dash
+            double a = k * Math.PI * 2 / 80;
             double x = base.x + Math.cos(a) * DAWN_RADIUS, z = base.z + Math.sin(a) * DAWN_RADIUS;
             int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
             double y = Math.clamp(ground, base.y - 2, base.y + 2) + 0.12;
-            add(level, SpellParticles.glow(k % 4 == 0 ? DAWN_CORE : k % 2 == 0 ? DAWN : DAWN_ROSE, 1.3F * glow), new Vec3(x, y, z));
+            add(level, SpellParticles.glow(k % 4 == 0 ? DAWN_CORE : k % 2 == 0 ? DAWN : DAWN_ROSE, 1.5F * glow), new Vec3(x, y, z));
         }
-        for (int i = 0; i < 2; i++) {
+        for (int k = 0; k < 6; k++) { // a soft pool of light inside the ring
+            double a = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * DAWN_RADIUS;
+            add(level, SpellParticles.glow(DAWN, 2.4F * glow), new Vec3(base.x + Math.cos(a) * d, base.y + 0.1, base.z + Math.sin(a) * d));
+        }
+        for (int i = 0; i < 4; i++) { // motes rising out of the whole circle
+            double a = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * DAWN_RADIUS;
+            level.addParticle(SpellParticles.glow(r.nextBoolean() ? DAWN_CORE : DAWN_ROSE, 0.9F + r.nextFloat() * 0.6F), base.x + Math.cos(a) * d, base.y + 0.15,
+                    base.z + Math.sin(a) * d, jitter(r, 0.004), 0.035 + r.nextDouble() * 0.03, jitter(r, 0.004));
+        }
+        for (int i = 0; i < 4; i++) {
             double a = r.nextDouble() * Math.PI * 2, d = 0.8 + r.nextDouble() * (DAWN_RADIUS - 0.8);
             level.addParticle(SpellParticles.spark(r.nextBoolean() ? DAWN_CORE : DAWN), base.x + Math.cos(a) * d, base.y + 0.2, base.z + Math.sin(a) * d, 0, 0.05, 0);
         }
@@ -434,7 +470,7 @@ public final class SpellVisuals {
         Vec3 side = f[0], up = f[1];
         Vec3 start = tip.add(dir.scale(fp ? 0.5 : 0.15));
         double speed = reach * (1 - 0.86) * 1.05; // a glow's drift slows by 0.86 a tick: this carries it about the reach
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 18; i++) {
             Vec3 v = dir.add(side.scale(jitter(r, 0.22))).add(up.scale(jitter(r, 0.22))).normalize().scale(speed * (0.85 + r.nextDouble() * 0.3));
             int pick = r.nextInt(10);
             int colour = pick < 3 ? EMBER_CORE : pick < 8 ? EMBER : EMBER_DEEP;
@@ -450,8 +486,10 @@ public final class SpellVisuals {
         if (r.nextInt(2) == 0) level.addParticle(ParticleTypes.SMOKE, far.x + jitter(r, 0.3), far.y + jitter(r, 0.2), far.z + jitter(r, 0.3),
                 dir.x * 0.04, 0.04, dir.z * 0.04);
         if (r.nextInt(6) == 0) level.addParticle(ParticleTypes.LAVA, end.x, end.y, end.z, 0, 0, 0);
-        if (Spells.ray(p, EMBER_RANGE).getType() != HitResult.Type.MISS)
+        if (Spells.ray(p, EMBER_RANGE).getType() != HitResult.Type.MISS) {
+            flare(level, r, end, dir, level.getGameTime() + r.nextFloat(), EMBER_CORE, EMBER, 0.8F);
             level.addParticle(SpellParticles.spark(EMBER_CORE), end.x, end.y, end.z, jitter(r, 0.12) - dir.x * 0.05, 0.05, jitter(r, 0.12) - dir.z * 0.05);
+        }
         for (int i = 0; i < 3; i++) { // underwater it does not go out: it boils
             Vec3 at = tip.add(dir.scale(r.nextDouble() * reach)).add(side.scale(jitter(r, 0.3))).add(up.scale(jitter(r, 0.3)));
             if (level.getFluidState(BlockPos.containing(at)).is(net.minecraft.tags.FluidTags.WATER))
@@ -482,14 +520,15 @@ public final class SpellVisuals {
         Vec3 side = dir.cross(new Vec3(0, 1, 0));
         side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
         Vec3 up = side.cross(dir);
-        int steps = (int) (length / 0.14);
+        int steps = (int) (length / 0.08);
         for (int i = 0; i <= steps; i++) {
             double t = (double) i / steps;
             Vec3 at = cord(from, tip, side, up, length, t, time);
             float n = near(fp, (1 - t) * length);
-            add(level, SpellParticles.glow(DEATH_DARK, 2.4F * n), at);
-            if (i % 2 == 0) add(level, SpellParticles.glow(DEATH, 1.4F * n), at);
-            if (i % 3 == 0) add(level, SpellParticles.glow(DEATH_CORE, 0.9F * n), at);
+            float shimmer = 1 + 0.15F * Mth.sin((float) (t * length * 3.3) - time * 0.9F);
+            add(level, SpellParticles.glow(DEATH_CORE, 1.1F * n), at);
+            add(level, SpellParticles.glow(DEATH, 2.0F * shimmer * n), at);
+            if (i % 2 == 0) add(level, SpellParticles.glow(DEATH_DARK, 3.4F * shimmer * n), at);
         }
         // beads of life crawling to the caster
         for (int k = 0; k < 4; k++) {

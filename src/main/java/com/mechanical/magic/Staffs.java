@@ -103,6 +103,13 @@ public final class Staffs {
         // a held staff adds its Max Mana and Regen to the wielder's pool (the orb follows)
         Mana.MAX_SOURCES.add(p -> { StaffStats.Stats s = StaffStats.held(p); return s == null ? 0 : s.maxMana(); });
         Mana.REGEN_SOURCES.add(p -> { StaffStats.Stats s = StaffStats.held(p); return s == null ? 0 : s.regen(); });
+        // a Moonstone staff regenerates twice as fast at night
+        Mana.REGEN_SOURCES.add(p -> {
+            ItemStack staff = StaffStats.heldStaff(p);
+            if (staff == null || !"moonstone".equals(StaffStats.gemName(staff.get(STAFF_PARTS.get()).gem())) || BaseSpells.moonLight(p.level(), p.blockPosition()) == BaseSpells.MOON_DAY) return 0; // day: no bonus
+            StaffStats.Stats s = StaffStats.held(p);
+            return s == null ? 0 : s.regen();
+        });
     }
 
     /** The Novice Staff Maker's Bench: the Mold Bench's facing and outline, the staff menu. */

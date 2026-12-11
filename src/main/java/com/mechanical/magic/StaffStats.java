@@ -172,7 +172,7 @@ public final class StaffStats {
         gem("emerald", 3, NATURE, WATER, Lean.REGEN);
         gem("ruby", 4, FIRE, BLOOD, Lean.POWER);
         gem("diamond", 4, LIGHT, LIGHTNING, Lean.POWER);
-        gem("moonstone", 4, ICE, ARCANE, Lean.REGEN); // shortcut: the plan's double regen at night needs the level, left to the mana system
+        gem("moonstone", 4, ICE, ARCANE, Lean.REGEN); // its double regen at night: Staffs.init
 
         magic("bleedstone", RIFT, BLOOD);
         magic("duskglass", SHADOW, RIFT);
@@ -215,7 +215,7 @@ public final class StaffStats {
         return out == null || out == net.minecraft.world.item.Items.AIR ? null : out;
     }
 
-    private static @Nullable String gemName(Item item) {
+    static @Nullable String gemName(Item item) {
         Identifier id = BuiltInRegistries.ITEM.getKey(item);
         if (id.getNamespace().equals("minecraft")) return VANILLA_GEMS.get(id.getPath());
         if (!id.getNamespace().equals(Mechanical.MODID)) return null;

@@ -41,7 +41,7 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class FirstPersonHolds {
-    public enum Fp { STAFF, BASKET, LANTERN, BUCKET, CARRY, HEAVY, UNDER, SHOULDER, SPEAR_LOW, PADDLE, PAN, FIRE_DRILL, BROOM, FLAIL, PAINT, CHISEL, FLUTE, STRIKE }
+    public enum Fp { STAFF, CAST, BASKET, LANTERN, BUCKET, CARRY, HEAVY, UNDER, SHOULDER, SPEAR_LOW, PADDLE, PAN, FIRE_DRILL, BROOM, FLAIL, PAINT, CHISEL, FLUTE, STRIKE }
 
     /** bronze_tongs' first-person display (vanilla handheld's; ItemTransform mirrors the left hand's back to these angles) and its jaws (sprite px, y up). */
     private static final float[] TONGS_ROT = {0.0F, -90.0F, 25.0F}, TONGS_AT = {1.13F, 3.2F, 1.13F}, JAWS = {12.8F, 13.8F, 8.0F};
@@ -85,16 +85,24 @@ public final class FirstPersonHolds {
     }
 
     static boolean transform(Fp fp, PoseStack ps, Player player, HumanoidArm arm, ItemStack stack, float pt, float equip, float swing) {
-        if (fp != Fp.PAN && player.isUsingItem() && player.getUsedItemHand().asArm(player.getMainArm()) == arm) return false; // drinking from the jug...
+        if (fp != Fp.PAN && fp != Fp.CAST && player.isUsingItem() && player.getUsedItemHand().asArm(player.getMainArm()) == arm) return false; // drinking from the jug...
         int s = side(arm);
         float phase = player.walkAnimation.position(pt) * 0.6662F, speed = Math.min(1.0F, player.walkAnimation.speed(pt));
         float age = player.tickCount + pt, step = Mth.abs(Mth.sin(phase)) * speed;
         switch (fp) {
-            case STAFF -> { // carried forward lifted, planted, the tip swinging with the steps
-                if (swing > 0.0F) return false;
+            case STAFF, CAST -> { // carried forward lifted, planted, the tip swinging with the steps
+                if (fp == Fp.STAFF && swing > 0.0F) return false;
                 itemPos(ps, s, equip);
                 ps.translate(0.0F, 0.07F * Math.max(0.0F, Mth.sin(phase)) * speed + 0.006F * Mth.sin(age * 0.08F), -0.07F * Mth.cos(phase) * speed);
                 ps.rotateDegrees(Axis.XP, -7.0F * Mth.cos(phase) * speed);
+                if (fp == Fp.CAST) { // a magic staff: brought up in front and pointed ahead while channelling, thrust out by a cast
+                    boolean channel = player.isUsingItem() && player.getUsedItemHand().asArm(player.getMainArm()) == arm;
+                    float thrust = swing > 0.0F ? Mth.sin(Mth.PI * swing) : 0.0F;
+                    float k = Math.max(channel ? Math.min(1.0F, (player.getTicksUsingItem() + pt) / 3.0F) : 0.0F, Math.min(1.0F, 1.7F * thrust));
+                    ps.translate(s * -0.3F * k, 0.14F * k, -0.1F * k - 0.18F * thrust);
+                    ps.rotateDegrees(Axis.XP, -52.0F * k);
+                    ps.rotateDegrees(Axis.ZP, s * 6.0F * k);
+                }
             }
             case BUCKET -> { // hanging low, swinging from the handle with the steps; full: lower, less and later
                 boolean full = HoldPoses.full(stack);

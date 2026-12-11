@@ -312,7 +312,7 @@ public final class Spells {
         return Math.max(1, Math.round(victim.getMaxHealth() / 2 * (victim.getType().builtInRegistryHolder().is(MAGICAL_CREATURES) ? 2 : 1)));
     }
 
-    // Monster Hunting pays for the same kill as it does for arrows; SkillHooks.isMelee leaves spells out so Melee does not
+    // a spell kill pays MAGIC only: SkillHooks leaves spells out of Monster Hunting and Melee
     @SubscribeEvent
     static void onDeath(LivingDeathEvent event) {
         if (isSpell(event.getSource()) && event.getSource().getEntity() instanceof ServerPlayer p && !(event.getEntity() instanceof Player))

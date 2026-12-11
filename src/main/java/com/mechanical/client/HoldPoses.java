@@ -77,6 +77,8 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class HoldPoses {
     public static final EnumProxy<HumanoidModel.ArmPose> STAFF_POSE = pose(false, false, HoldPoses::poseStaff);
+    /** A magic staff: carried like {@link #STAFF_POSE}, raised and pointed ahead while channelling, thrust forward and back by a cast's swing. */
+    public static final EnumProxy<HumanoidModel.ArmPose> CAST_POSE = pose(false, false, HoldPoses::poseCast);
     public static final EnumProxy<HumanoidModel.ArmPose> BASKET_POSE = pose(false, false, HoldPoses::poseBasket);
     public static final EnumProxy<HumanoidModel.ArmPose> LANTERN_POSE = pose(false, false, HoldPoses::poseLantern);
     public static final EnumProxy<HumanoidModel.ArmPose> TONGS_POSE = pose(false, false, HoldPoses::poseTongs);
@@ -162,7 +164,8 @@ public final class HoldPoses {
      */
     private static @Nullable Held extensionsFor(Item item) {
         if (item == Mechanical.WALKING_STAFF.get() || item == Mechanical.ELDERS_STAFF.get() || item == com.mechanical.people.OakFolk.VERDANT_STAFF.get() || item instanceof com.mechanical.rift.RiftItems.Staff
-                || item instanceof com.mechanical.magic.Staffs.StaffItem) return extensions(STAFF_POSE, Fp.STAFF);
+                ) return extensions(STAFF_POSE, Fp.STAFF);
+        if (item instanceof com.mechanical.magic.Staffs.StaffItem) return extensions(CAST_POSE, Fp.CAST);
         if (item == Mechanical.BARK_BASKET.get()) return extensions(BASKET_POSE, Fp.BASKET);
         if (item == com.mechanical.people.WardensLantern.LIT.get() || item == com.mechanical.people.WardensLantern.SNUFFED.get())
             return extensions(LANTERN_POSE, Fp.LANTERN);
@@ -195,7 +198,7 @@ public final class HoldPoses {
 
     private static boolean strokes(HumanoidModel.ArmPose pose) {
         return pose == FIRE_DRILL_POSE.getValue() || pose == STRIKE_POSE.getValue() || pose == BROOM_POSE.getValue() || pose == FLAIL_POSE.getValue()
-                || pose == PAINT_POSE.getValue() || pose == CHISEL_POSE.getValue() || pose == FLUTE_POSE.getValue();
+                || pose == CAST_POSE.getValue() || pose == PAINT_POSE.getValue() || pose == CHISEL_POSE.getValue() || pose == FLUTE_POSE.getValue();
     }
 
     @SubscribeEvent
@@ -405,6 +408,33 @@ public final class HoldPoses {
         // forward: lifted, tip off the ground; back: the arm drops as far as the swing raised the tip (it is 20 px down, 5 ahead
         // of the shoulder), so the tip stays planted while the body walks past it (at most 1.5 px, or the shoulder gapes)
         part.y += sin > 0.0F ? -1.5F * sin * speed : Math.min(1.5F, 20.0F * (1.0F - Mth.cos(swing)) - 5.0F * Mth.sin(swing));
+    }
+
+    /**
+     * Casting: the staff arm comes up and points the staff where the caster looks, trembling a little while a channel is held;
+     * a cast's swing lifts it and thrusts it forward, then lets it come back. Between spells it is the plain staff carry.
+     */
+    static void poseCast(HumanoidModel<?> model, HumanoidRenderState state, HumanoidArm arm) {
+        float p = stroke(state);
+        boolean channel = state.isUsingItem;
+        if (!channel && p < 0.0F) {
+            poseStaff(model, state, arm);
+            return;
+        }
+        poseStaff(model, state, arm);
+        ModelPart part = arm(model, arm);
+        float k = channel ? Math.min(1.0F, state.ticksUsingItem / 3.0F) : Math.min(1.0F, 1.7F * Mth.sin(Mth.PI * p));
+        float aim = castArm(state.xRot * Mth.DEG_TO_RAD) + (channel ? 0.025F * Mth.sin(state.ageInTicks * 1.3F) : -0.3F * Mth.sin(Mth.PI * p));
+        part.xRot = Mth.lerp(k, part.xRot, aim);
+        part.yRot = Mth.lerp(k, part.yRot, side(arm) * -0.08F);
+    }
+
+    /**
+     * The casting arm's raise (model xRot) for a look {@code pitch} (radians, down positive): the staff stays upright-ish in
+     * front, its head leaning back a little (the staff lies along the arm, head toward the shoulder, so it cannot point ahead).
+     */
+    public static float castArm(float pitch) {
+        return -0.65F + 0.4F * pitch;
     }
 
     /** The basket in the crook of the arm (bark_basket.json's display): arm a little forward and out round it, swaying with the steps, breathing when still. */

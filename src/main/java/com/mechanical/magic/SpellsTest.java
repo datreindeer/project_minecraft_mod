@@ -206,6 +206,7 @@ public final class SpellsTest {
         int zombieXp = Math.round(zombie.getMaxHealth() / 2); // Undead traits change a zombie's max health
         h.assertTrue(!zombie.isAlive() && magicXp(p) - xp == zombieXp, "a zombie killed by a spell gives max health / 2 = " + zombieXp + ": " + (magicXp(p) - xp));
         h.assertTrue(Skills.xp(p, Skill.MELEE) == 0, "a spell kill is no melee kill");
+        h.assertTrue(Skills.xp(p, Skill.MONSTER_HUNTING) == 0, "nor a Monster Hunting kill");
         Mob enderman = EntityTypes.ENDERMAN.create(level, EntitySpawnReason.COMMAND);
         enderman.snapTo(there.x, there.y, there.z, 0, 0);
         enderman.setNoAi(true);
@@ -233,6 +234,11 @@ public final class SpellsTest {
                 "the caster is healed by half the damage: took " + taken + ", health " + p.getHealth());
         Spells.stop(p, 0);
         victim.discard();
+
+        // the Water Jet puts out its burning caster too
+        p.igniteForSeconds(5);
+        BaseSpells.WATER_JET.effect().run(new Spell.Cast(level, p, p.getMainHandItem(), BaseSpells.WATER_JET, 1, BaseSpells.PULSE));
+        h.assertTrue(!p.isOnFire(), "the jet douses its caster");
 
         castSpells(h, p, there);
     }
