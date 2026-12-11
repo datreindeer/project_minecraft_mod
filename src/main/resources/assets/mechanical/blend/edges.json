@@ -6,7 +6,7 @@
    "keys": [
     "minecraft:block/grass_block_top"
    ],
-   "strength": 241,
+   "strength": 243,
    "groups": 3,
    "style": "noise",
    "sheet": "mechanical:block/blend/minecraft_grass_block_top",
@@ -23,7 +23,7 @@
    "keys": [
     "minecraft:block/moss_block"
    ],
-   "strength": 239,
+   "strength": 241,
    "groups": 3,
    "style": "noise",
    "sheet": "mechanical:block/blend/minecraft_moss_block",
@@ -40,7 +40,7 @@
    "keys": [
     "minecraft:block/snow"
    ],
-   "strength": 238,
+   "strength": 240,
    "groups": 1,
    "style": "noise",
    "sheet": "mechanical:block/blend/minecraft_snow",
@@ -57,7 +57,7 @@
    "keys": [
     "mechanical:block/packed_snow"
    ],
-   "strength": 237,
+   "strength": 239,
    "groups": 1,
    "style": "noise",
    "sheet": "mechanical:block/blend/mechanical_packed_snow",
@@ -74,7 +74,7 @@
    "keys": [
     "minecraft:block/mycelium_top"
    ],
-   "strength": 236,
+   "strength": 238,
    "groups": 1,
    "style": "noise",
    "sheet": "mechanical:block/blend/minecraft_mycelium_top",
@@ -91,7 +91,7 @@
    "keys": [
     "minecraft:block/podzol_top"
    ],
-   "strength": 235,
+   "strength": 237,
    "groups": 1,
    "style": "noise",
    "sheet": "mechanical:block/blend/minecraft_podzol_top",
@@ -108,7 +108,7 @@
    "keys": [
     "minecraft:block/sand"
    ],
-   "strength": 234,
+   "strength": 236,
    "groups": 1,
    "style": "noise",
    "sheet": "mechanical:block/blend/minecraft_sand",
@@ -125,7 +125,7 @@
    "keys": [
     "mechanical:block/packed_sand"
    ],
-   "strength": 233,
+   "strength": 235,
    "groups": 1,
    "style": "noise",
    "sheet": "mechanical:block/blend/mechanical_packed_sand",
@@ -142,7 +142,7 @@
    "keys": [
     "minecraft:block/red_sand"
    ],
-   "strength": 232,
+   "strength": 234,
    "groups": 1,
    "style": "noise",
    "sheet": "mechanical:block/blend/minecraft_red_sand",
@@ -159,7 +159,7 @@
    "keys": [
     "mechanical:block/packed_red_sand"
    ],
-   "strength": 231,
+   "strength": 233,
    "groups": 1,
    "style": "noise",
    "sheet": "mechanical:block/blend/mechanical_packed_red_sand",
@@ -176,7 +176,7 @@
    "keys": [
     "minecraft:block/mossy_stone_bricks"
    ],
-   "strength": 230,
+   "strength": 232,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/minecraft_mossy_stone_bricks",
@@ -193,7 +193,7 @@
    "keys": [
     "mechanical:block/mossy_limestone_bricks"
    ],
-   "strength": 229,
+   "strength": 231,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_limestone_bricks",
@@ -210,7 +210,7 @@
    "keys": [
     "mechanical:block/mossy_slate_bricks"
    ],
-   "strength": 228,
+   "strength": 230,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_slate_bricks",
@@ -227,7 +227,7 @@
    "keys": [
     "mechanical:block/mossy_deep_rock_bricks"
    ],
-   "strength": 227,
+   "strength": 229,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_deep_rock_bricks",
@@ -244,7 +244,7 @@
    "keys": [
     "mechanical:block/mossy_gneiss_bricks"
    ],
-   "strength": 226,
+   "strength": 228,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_gneiss_bricks",
@@ -261,7 +261,7 @@
    "keys": [
     "mechanical:block/mossy_soapstone_bricks"
    ],
-   "strength": 225,
+   "strength": 227,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_soapstone_bricks",
@@ -278,7 +278,7 @@
    "keys": [
     "mechanical:block/mossy_shale_bricks"
    ],
-   "strength": 224,
+   "strength": 226,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_shale_bricks",
@@ -295,7 +295,7 @@
    "keys": [
     "mechanical:block/mossy_conglomerate_bricks"
    ],
-   "strength": 223,
+   "strength": 225,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_conglomerate_bricks",
@@ -312,7 +312,7 @@
    "keys": [
     "mechanical:block/mossy_dolomite_bricks"
    ],
-   "strength": 222,
+   "strength": 224,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_dolomite_bricks",
@@ -329,7 +329,7 @@
    "keys": [
     "mechanical:block/mossy_marble_bricks"
    ],
-   "strength": 221,
+   "strength": 223,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_marble_bricks",
@@ -346,7 +346,7 @@
    "keys": [
     "mechanical:block/mossy_quartzite_bricks"
    ],
-   "strength": 220,
+   "strength": 222,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_quartzite_bricks",
@@ -363,7 +363,7 @@
    "keys": [
     "mechanical:block/mossy_red_porphyry_bricks"
    ],
-   "strength": 219,
+   "strength": 221,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_red_porphyry_bricks",
@@ -380,7 +380,7 @@
    "keys": [
     "mechanical:block/mossy_green_porphyry_bricks"
    ],
-   "strength": 218,
+   "strength": 220,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_green_porphyry_bricks",
@@ -397,7 +397,7 @@
    "keys": [
     "mechanical:block/mossy_rapakivi_granite_bricks"
    ],
-   "strength": 217,
+   "strength": 219,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_rapakivi_granite_bricks",
@@ -414,7 +414,7 @@
    "keys": [
     "mechanical:block/mossy_pumice_bricks"
    ],
-   "strength": 216,
+   "strength": 218,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_pumice_bricks",
@@ -431,7 +431,7 @@
    "keys": [
     "mechanical:block/mossy_serpentine_bricks"
    ],
-   "strength": 215,
+   "strength": 217,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_serpentine_bricks",
@@ -448,7 +448,7 @@
    "keys": [
     "mechanical:block/mossy_jasper_bricks"
    ],
-   "strength": 214,
+   "strength": 216,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_jasper_bricks",
@@ -465,7 +465,7 @@
    "keys": [
     "mechanical:block/mossy_alabaster_bricks"
    ],
-   "strength": 213,
+   "strength": 215,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_alabaster_bricks",
@@ -482,7 +482,7 @@
    "keys": [
     "mechanical:block/mossy_alum_shale_bricks"
    ],
-   "strength": 212,
+   "strength": 214,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_mossy_alum_shale_bricks",
@@ -499,7 +499,7 @@
    "keys": [
     "minecraft:block/stone_bricks"
    ],
-   "strength": 211,
+   "strength": 213,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/minecraft_stone_bricks",
@@ -516,7 +516,7 @@
    "keys": [
     "minecraft:block/deepslate_bricks"
    ],
-   "strength": 210,
+   "strength": 212,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/minecraft_deepslate_bricks",
@@ -533,7 +533,7 @@
    "keys": [
     "minecraft:block/tuff_bricks"
    ],
-   "strength": 209,
+   "strength": 211,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/minecraft_tuff_bricks",
@@ -550,7 +550,7 @@
    "keys": [
     "minecraft:block/mud_bricks"
    ],
-   "strength": 208,
+   "strength": 210,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/minecraft_mud_bricks",
@@ -567,10 +567,27 @@
    "keys": [
     "minecraft:block/bricks"
    ],
-   "strength": 207,
+   "strength": 209,
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/minecraft_bricks",
+   "cols": 12,
+   "rows": 1,
+   "k": 1,
+   "m": 3,
+   "corners": false,
+   "select": "parity",
+   "join": false
+  },
+  {
+   "block": "mechanical:carved_dolomite_bricks",
+   "keys": [
+    "mechanical:block/dolomite_bricks"
+   ],
+   "strength": 207,
+   "groups": 2,
+   "style": "brick",
+   "sheet": "mechanical:block/blend/mechanical_dolomite_bricks",
    "cols": 12,
    "rows": 1,
    "k": 1,
@@ -690,23 +707,6 @@
    "groups": 2,
    "style": "brick",
    "sheet": "mechanical:block/blend/mechanical_conglomerate_bricks",
-   "cols": 12,
-   "rows": 1,
-   "k": 1,
-   "m": 3,
-   "corners": false,
-   "select": "parity",
-   "join": false
-  },
-  {
-   "block": "mechanical:dolomite_bricks",
-   "keys": [
-    "mechanical:block/dolomite_bricks"
-   ],
-   "strength": 199,
-   "groups": 2,
-   "style": "brick",
-   "sheet": "mechanical:block/blend/mechanical_dolomite_bricks",
    "cols": 12,
    "rows": 1,
    "k": 1,

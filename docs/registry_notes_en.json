@@ -11636,5 +11636,65 @@
   "scroll_of_superior_experience": {
     "text": "Scroll of Superior Experience: like the [[scroll_of_experience]] but with a gold ribbon, a purple seal and gold rods, and **15 points** (15 levels). No source yet; creative tab and /give.",
     "category": "tools"
+  },
+  "half_cut_stone": {
+    "text": "A Dolomite block with wedge holes, half cut and left in the wall of The Quarry in The Warded Wood."
+  },
+  "rusted_quarry_tools": {
+    "text": "Rusted wedges, sledge and bar by the half-cut blocks of The Quarry. Decoration."
+  },
+  "broken_windlass": {
+    "text": "The windlass by The Quarry's crane mast, broken. Decoration."
+  },
+  "rotted_bed_frame": {
+    "text": "A rotted bed frame in the Wardens' Barracks, whole or broken through. Decoration."
+  },
+  "wardens_weapon_rack": {
+    "text": "The wardens' weapon rack in the Barracks and the Lodge, with or without a broken spear. Decoration."
+  },
+  "broken_map_table": {
+    "text": "The map table in the Ward-Keeper's Lodge: right-click for a copy of the whole ring of The Old Ward (**The Wall Whole**)."
+  },
+  "ward_keepers_map": {
+    "text": "The map from the [[broken_map_table]]: The Old Ward's wall as the wardens drew it, locked."
+  },
+  "wardens_cairn": {
+    "text": "A grave cairn in the Wardens' Graveyard. Whoever breaks it is taken by the Ward's Curse; it drops nothing."
+  },
+  "rusted_warden_helm": {
+    "text": "As a block: the helm on a warden's cairn (break it: Ward's Curse). As an item: an Old Ward insignia from ruin chests (15 %); give it to Eldrin or Aldric for a story and 150 Defense XP."
+  },
+  "headless_statue": {
+    "text": "A headless statue at a Pilgrim Shrine by the old roads. Decoration."
+  },
+  "statue_head": {
+    "text": "The statue's head, fallen at a Pilgrim Shrine. Decoration."
+  },
+  "offering_bowl": {
+    "text": "The offering bowl at a Pilgrim Shrine: put in a coin (**A Coin for the Road**); now and then someone answers (a whisper, warmth, a gift)."
+  },
+  "old_milestone": {
+    "text": "The milestone at a Sunken Waystation; right-click reads it (**Forty Leagues**)."
+  },
+  "old_manger": {
+    "text": "An old manger in a Sunken Waystation's stable. Decoration."
+  },
+  "weathered_letter": {
+    "text": "One of twelve letters in the old tongue (1–12), from Ashford Chests in every ruin (70 %), never the same one twice. Runes until Eldrin translates: once all twelve are **found** he reads them (**What the Watch Saw**, a [[scroll_of_experience]])."
+  },
+  "old_ward_insignia": {
+    "text": "A warden's badge from ruin chests (15 %); give it to Eldrin or Aldric for a story and 150 Defense XP."
+  },
+  "ward_shield_fragment": {
+    "text": "A piece of a warden's shield from ruin chests (15 %); give it to Eldrin or Aldric for a story and 150 Defense XP."
+  },
+  "carved_stone_bricks": {
+    "text": "A carved stone in The Old Ward's wall; right-click shows one of 16 lines."
+  },
+  "carved_dolomite_bricks": {
+    "text": "Carved dolomite in Highwatch's inner wall; right-click shows one of 16 lines."
+  },
+  "entity:echo": {
+    "text": "Echo of the Watch: at dusk a pale warden walks his round by The Old Ward or Highwatch, then fades. Harmless (**Echo of the Watch**)."
   }
 }

@@ -1,5 +1,5 @@
 {
-  "parent": "mechanical:stone_age/light_at_the_start",
+  "parent": "mechanical:stone_age/highwatch",
   "criteria": {
     "done": {
       "trigger": "minecraft:impossible"

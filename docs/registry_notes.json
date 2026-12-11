@@ -11630,5 +11630,65 @@
   "scroll_of_superior_experience": {
     "text": "Scroll of Superior Experience: som [[scroll_of_experience]] men med guldband, lila sigill och guldstavar, och **15 poäng** (15 nivåer). Ingen källa än; creative-fliken och /give.",
     "category": "tools"
+  },
+  "half_cut_stone": {
+    "text": "Dolomitblock med kilhål, halvhugget och lämnat i stenbrottets vägg (The Quarry i The Warded Wood)."
+  },
+  "rusted_quarry_tools": {
+    "text": "Rostiga kilar, slägga och spett vid stenbrottets halvhuggna block. Dekor."
+  },
+  "broken_windlass": {
+    "text": "Vinschen vid stenbrottets kranmast, trasig. Dekor."
+  },
+  "rotted_bed_frame": {
+    "text": "Murken sängram i Wardens' Barracks, hel eller genombruten. Dekor."
+  },
+  "wardens_weapon_rack": {
+    "text": "Vakternas vapenställ i Barracks och Lodge, med eller utan ett avbrutet spjut. Dekor."
+  },
+  "broken_map_table": {
+    "text": "Kartbordet i Ward-Keeper's Lodge: högerklicka för en kopia av hela The Old Wards ring (**The Wall Whole**)."
+  },
+  "ward_keepers_map": {
+    "text": "Kartan från [[broken_map_table]]: The Old Wards mur ritad av vakterna, låst."
+  },
+  "wardens_cairn": {
+    "text": "Gravröse i Wardens' Graveyard. Den som bryter det tas av Ward's Curse; ger inget."
+  },
+  "rusted_warden_helm": {
+    "text": "Som block: hjälmen på ett vaktröse (bryts den: Ward's Curse). Som item: en Old Ward-insignie ur ruinkistor (15 %); ge den till Eldrin eller Aldric för en historia och 150 Defense-XP."
+  },
+  "headless_statue": {
+    "text": "Huvudlös staty vid en Pilgrim Shrine längs de gamla vägarna. Dekor."
+  },
+  "statue_head": {
+    "text": "Statyns huvud, nedfallet vid en Pilgrim Shrine. Dekor."
+  },
+  "offering_bowl": {
+    "text": "Offerskålen vid en Pilgrim Shrine: lägg i ett mynt (**A Coin for the Road**); ibland svarar någon (en viskning, värme, en gåva)."
+  },
+  "old_milestone": {
+    "text": "Milstenen vid en Sunken Waystation; högerklick läser den (**Forty Leagues**)."
+  },
+  "old_manger": {
+    "text": "Gammal krubba i en Sunken Waystations stall. Dekor."
+  },
+  "weathered_letter": {
+    "text": "Ett av tolv brev på det gamla språket (1–12), ur Ashford Chests i alla ruiner (70 %), aldrig samma två gånger. Runor tills Eldrin har översatt: har man **hittat** alla tolv läser han dem (**What the Watch Saw**, en [[scroll_of_experience]])."
+  },
+  "old_ward_insignia": {
+    "text": "Vaktmärke ur ruinkistor (15 %); ge till Eldrin eller Aldric för en historia och 150 Defense-XP."
+  },
+  "ward_shield_fragment": {
+    "text": "Bit av en vaktsköld ur ruinkistor (15 %); ge till Eldrin eller Aldric för en historia och 150 Defense-XP."
+  },
+  "carved_stone_bricks": {
+    "text": "Inristad sten i The Old Wards mur; högerklick visar en av 16 rader."
+  },
+  "carved_dolomite_bricks": {
+    "text": "Inristad dolomit i Highwatchs innervägg; högerklick visar en av 16 rader."
+  },
+  "entity:echo": {
+    "text": "Echo of the Watch: i skymningen går en blek vakt sin runda vid The Old Ward eller Highwatch och bleknar bort. Ofarlig (**Echo of the Watch**)."
   }
 }

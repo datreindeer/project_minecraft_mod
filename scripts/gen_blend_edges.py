@@ -140,7 +140,8 @@ def table():
     # masonry: mossy over clean, bricks interlock over rough stone and tiles, cracked last
     for b in ["mossy_stone_bricks"] + mossy:
         add(b, S, "brick")
-    for b in ["stone_bricks", "deepslate_bricks", "tuff_bricks", "mud_bricks", "bricks"] + bricks:
+    for b in ["stone_bricks", "deepslate_bricks", "tuff_bricks", "mud_bricks", "bricks", "mechanical:carved_stone_bricks",
+              "mechanical:carved_dolomite_bricks"] + bricks:  # the carved ones sit in walls of their plain kind (WardMemories)
         add(b, S, "brick")
     for b in ["deepslate_tiles"] + tiles:
         add(b, S, "brick")

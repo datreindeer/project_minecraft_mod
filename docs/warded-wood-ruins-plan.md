@@ -214,7 +214,7 @@ Ashford), med egen SavedData. Träden på platsen fälls hela, marken jämnas oc
 - **Kommandon:** `/structure wardens_barracks|ward_keepers_lodge|wardens_graveyard [x z]` (där man står, fronten mot
   spawn), `/structure ward_ruins` (seedens alla platser, äldre världar) och `/structure ward_ruins list`.
 - **Advancements** (Stone Age): Cold Hearths, The Keeper's Seat, The Wall Whole, Where the Wardens Lie, Let the Dead Lie.
-- Kistorna drar ur `chests/ashford` tills vidare; Weathered Letters (§5) läggs i Barracks och Lodge i fas 5.
+- Kistorna drar ur `chests/ashford` plus Weathered Letters och insignier (§5, v0.425.0).
 - Inte gjort: småstigar till ruinerna och kartikoner.
 
 ## 5. Minnen och Eldrins översättning
@@ -249,8 +249,8 @@ Ashford), med egen SavedData. Träden på platsen fälls hela, marken jämnas oc
 `scripts/gen_ward_memories.py`, i kedjan efter gen_scrolls). **Weathered Letter** är ett item med komponenten
 `mechanical:ward_letter` (1–12). Varje spelare har en bitmask över breven den har fått (`ward_letters`, följer med vid död), så
 samma brev kommer aldrig två gånger och efter alla tolv kommer inga fler. Högerklick öppnar brevet i bokskärmen; före
-översättningen visas samma text med förtrollningsbordets runor (fonten `minecraft:alt`). Har spelaren alla tolv olika brev på sig
-när hen pratar med Eldrin (efter hans berättelse) läser han dem: en sammanfattning, flaggan `ward_letters_read` (alla ens brev blir
+översättningen visas samma text med förtrollningsbordets runor (fonten `minecraft:alt`). Har spelaren hittat alla tolv brev (sedan v0.425.0 räknas
+hittade, inte burna) när hen pratar med Eldrin (efter hans berättelse) läser han dem: en sammanfattning, flaggan `ward_letters_read` (alla ens brev blir
 läsbara), **What the Watch Saw** och en Scroll of Experience, bara en gång. Med färre brev säger han att han vill ha alla tolv.
 **Old Ward Insignia**, **Ward Shield Fragment** och **Rusted Warden's Helm** lämnas till Eldrin eller Aldric (håll den i handen och
 prata): en tas, en kort historia per sak och person, 150 Defense-XP. **Carved Stone Bricks** sitter glest i The Old Wards mur
@@ -264,6 +264,22 @@ Watch Saw**. Gametester: `ward_letters`, `ward_translate`, `ward_carving`, `ward
 Ruiner som använder `AshfordChest` får det redan; byt bara loot-tabell med `AshfordChest.Entity#setLoot(...)` efter att kistan
 satts ut. Med bara Ashford (70 % per kista) och Highwatch räcker breven oftast inte till tolv: Barracks, Lodge och Quarry behöver
 kopplas in.
+
+**Ihopslaget (v0.425.0, branch `feat/ward-ruins-all`: ruins-a, -b, -c, memories och echoes):**
+- Kistorna i Barracks, Lodge, Sunken Waystation, stenbrottets bod och Hollow Steadings är alla Ashford Chests, så breven och
+  insignierna rullas redan där (`AshfordChest.Entity#contents` → `WardMemories.stock`); platshållarna "fas 5" är borta.
+- Eldrin läser breven efter vad spelaren har **hittat** (`ward_letters`), inte vad hen bär: alla tolv hittade räcker, även om
+  några har tappats. Ett tappat brev kommer fortfarande aldrig igen, men behövs inte heller. Testet `ward_translate` visar det.
+- Ruinplanerarna känner varandra i fast ordning: markplatserna (`WardLandRuins`) först, sedan Wardens' sites (`WardRuins`),
+  sist vägkanten (`WardRoadside`). En senare plats håller sig minst båda radierna + 60 block från en tidigare
+  (`WardLandRuins.KEEP`, `footprints`). Gametest `ward_sites_apart`: inga två platser av någon sort närmare än radierna + 40 på
+  seed 12345, 777 och -4242.
+- Advancements i Stone Age hänger nu på Highwatch: Highwatch → Cold Hearths → The Keeper's Seat → The Wall Whole; Highwatch →
+  Where the Wardens Lie → Let the Dead Lie; Highwatch → Where the Ward Was Cut → The Last Watch; Highwatch → A Coin for the
+  Road → Forty Leagues; Ashes of Ashford → Hollow Steading.
+- Klientkörning (seed 12345, `highwatchshots.flag` rad 4 `ruins`: en bild per sort, kameran letar fri sikt mellan
+  träden): alla sorter står där de ska. Efteråt: Hollow Steadings åker jämnas ut (en block bred fåra eller grop fylls med
+  jord innan grödorna sätts).
 
 ## 6. Scrolls of Experience
 

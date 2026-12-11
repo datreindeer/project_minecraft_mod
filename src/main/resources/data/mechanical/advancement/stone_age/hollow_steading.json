@@ -1,5 +1,5 @@
 {
-  "parent": "mechanical:stone_age/light_at_the_start",
+  "parent": "mechanical:stone_age/ashes_of_ashford",
   "criteria": {
     "done": {
       "trigger": "minecraft:impossible"

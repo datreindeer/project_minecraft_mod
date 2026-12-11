@@ -2246,6 +2246,15 @@
     "mechanical:yew_trapdoor",
     "mechanical:yew_wood",
     "mechanical:carved_stone_bricks",
-    "mechanical:carved_dolomite_bricks"
+    "mechanical:carved_dolomite_bricks",
+    "mechanical:broken_map_table",
+    "mechanical:broken_windlass",
+    "mechanical:half_cut_stone",
+    "mechanical:headless_statue",
+    "mechanical:old_manger",
+    "mechanical:old_milestone",
+    "mechanical:rotted_bed_frame",
+    "mechanical:wardens_cairn",
+    "mechanical:wardens_weapon_rack"
   ]
 }

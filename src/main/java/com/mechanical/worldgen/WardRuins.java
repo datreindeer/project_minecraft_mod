@@ -308,15 +308,23 @@ public final class WardRuins {
         return PLANS.computeIfAbsent(seed, k -> {
             if (PLANS.size() > 8) PLANS.clear();
             List<Site> out = new ArrayList<>();
-            barracks(net, line, an, seed, out);
-            lodges(net, line, an, seed, out);
-            graveyard(net, line, an, seed, out);
+            List<int[]> land = WardLandRuins.footprints(net); // planned first (WardLandRuins.KEEP)
+            barracks(net, line, an, seed, land, out);
+            lodges(net, line, an, seed, land, out);
+            graveyard(net, line, an, seed, land, out);
             return List.copyOf(out);
         });
     }
 
+    /** The land sites and these, as {x, z, reach}, for the roadside planner after this one. */
+    static List<int[]> footprints(RoadNetwork net) {
+        List<int[]> f = new ArrayList<>(WardLandRuins.footprints(net));
+        for (Site s : plan(net)) f.add(new int[] {s.x, s.z, s.kind.r});
+        return f;
+    }
+
     /** One near every few watch towers (2-4): 30-44 blocks in from the tower's foot, a little to either side. */
-    private static void barracks(RoadNetwork net, WardLine line, WardAnchors.Anchors an, long seed, List<Site> out) {
+    private static void barracks(RoadNetwork net, WardLine line, WardAnchors.Anchors an, long seed, List<int[]> land, List<Site> out) {
         double[] towers = line.towers();
         int want = Math.clamp(Math.round(towers.length / 7.0), 2, 4);
         Integer[] order = new Integer[towers.length];
@@ -332,7 +340,7 @@ public final class WardRuins {
                 double in = BARRACKS_IN + (h >>> 11) % BARRACKS_SPREAD, side = (int) ((h >>> 24) % 25) - 12;
                 int x = (int) Math.round(p[0] + ix * in - iz * side), z = (int) Math.round(p[1] + iz * in + ix * side);
                 if (out.stream().anyMatch(s -> s.kind == Kind.BARRACKS && Math.hypot(s.x - x, s.z - z) < BARRACKS_APART)) break;
-                if (!fits(net, line, an, x, z, Kind.BARRACKS.r, out)) continue;
+                if (!fits(net, line, an, x, z, Kind.BARRACKS.r, out, land)) continue;
                 out.add(new Site(Kind.BARRACKS, x, z, facing(x, z, an.spawn().getX(), an.spawn().getZ()), h));
                 found++;
                 break;
@@ -341,7 +349,7 @@ public final class WardRuins {
     }
 
     /** One lodge, two on a long ring, about halfway between the middle and the wall, the second across from the first. */
-    private static void lodges(RoadNetwork net, WardLine line, WardAnchors.Anchors an, long seed, List<Site> out) {
+    private static void lodges(RoadNetwork net, WardLine line, WardAnchors.Anchors an, long seed, List<int[]> land, List<Site> out) {
         int want = line.length() > 7000 ? 2 : 1;
         long h = Trails.mix(seed ^ 0x10D6EL);
         double a0 = (h >>> 11) % 3600 / 3600.0 * 2 * Math.PI;
@@ -353,7 +361,7 @@ public final class WardRuins {
                 for (double f : new double[] {0.55, 0.45, 0.65, 0.72}) {
                     int x = (int) Math.round(c * wall * f), z = (int) Math.round(s * wall * f);
                     if (out.stream().anyMatch(o -> o.kind == Kind.LODGE && Math.hypot(o.x - x, o.z - z) < LODGE_APART)) continue;
-                    if (!fits(net, line, an, x, z, Kind.LODGE.r, out)) continue;
+                    if (!fits(net, line, an, x, z, Kind.LODGE.r, out, land)) continue;
                     out.add(new Site(Kind.LODGE, x, z, facing(x, z, an.spawn().getX(), an.spawn().getZ()), Trails.mix(h + n * 31L + k)));
                     break search;
                 }
@@ -361,7 +369,7 @@ public final class WardRuins {
     }
 
     /** One graveyard, by Ashford's broken wall or in the wood round Highwatch (the seed picks; the other if the first has no room). */
-    private static void graveyard(RoadNetwork net, WardLine line, WardAnchors.Anchors an, long seed, List<Site> out) {
+    private static void graveyard(RoadNetwork net, WardLine line, WardAnchors.Anchors an, long seed, List<int[]> land, List<Site> out) {
         long h = Trails.mix(seed ^ 0x6EA7E0L);
         List<BlockPos> by = new ArrayList<>();
         if (an.ashford() != null) by.add(an.ashford());
@@ -374,7 +382,7 @@ public final class WardRuins {
                 for (int k = 0; k < 24; k++) {
                     double ang = a0 + k * Math.PI / 12;
                     int x = a.getX() + (int) Math.round(Math.cos(ang) * d), z = a.getZ() + (int) Math.round(Math.sin(ang) * d);
-                    if (!fits(net, line, an, x, z, Kind.GRAVEYARD.r, out)) continue;
+                    if (!fits(net, line, an, x, z, Kind.GRAVEYARD.r, out, land)) continue;
                     out.add(new Site(Kind.GRAVEYARD, x, z, facing(x, z, a.getX(), a.getZ()), Trails.mix(h + k + d)));
                     return;
                 }
@@ -390,13 +398,14 @@ public final class WardRuins {
      * Room for a ruin of reach r at x,z: inside the wall (off its verge), clear of the named places, the other ruins and
      * every connected structure (Tribe Villages and such), on dry ground even within 3, and no road within its reach.
      */
-    static boolean fits(RoadNetwork net, WardLine line, WardAnchors.Anchors an, int x, int z, int r, List<Site> taken) {
+    static boolean fits(RoadNetwork net, WardLine line, WardAnchors.Anchors an, int x, int z, int r, List<Site> taken, List<int[]> land) {
         if (line.distance(x, z) > -(r + 12)) return false;
         if (Math.hypot(x - an.spawn().getX(), z - an.spawn().getZ()) < OFF_SPAWN + r) return false;
         if (an.eldrin() != null && Math.hypot(x - an.eldrin().getX(), z - an.eldrin().getZ()) < OFF_ELDRIN + r) return false;
         if (an.lindholt() != null && Math.hypot(x - an.lindholt().getX(), z - an.lindholt().getZ()) < OFF_LINDHOLT + r) return false;
         if (an.ashford() != null && Math.hypot(x - an.ashford().getX(), z - an.ashford().getZ()) < OFF_ASHFORD + r) return false;
         for (Site s : taken) if (Math.hypot(x - s.x, z - s.z) < s.kind.r + r + 40) return false;
+        if (!WardLandRuins.apart(land, x, z, r)) return false;
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
         for (int u = -r; u <= r; u += 5)
             for (int v = -r; v <= r; v += 5) {

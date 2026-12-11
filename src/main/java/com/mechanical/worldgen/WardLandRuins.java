@@ -96,6 +96,27 @@ public final class WardLandRuins {
 
     private static final Map<Long, List<Site>> PLANS = new ConcurrentHashMap<>();
 
+    /**
+     * The three ruin planners run in a fixed order, each clear of the ones before by this much past both reaches: these land
+     * sites first, then the Wardens' sites (WardRuins), then the roadside ones (WardRoadside). All from the seed alone.
+     */
+    static final int KEEP = 60;
+
+    /** These sites as {x, z, reach}, for the planners after this one. */
+    static List<int[]> footprints(RoadNetwork net) {
+        return plan(net).stream().map(s -> new int[] {s.x, s.z, switch (s.kind) {
+            case QUARRY -> QUARRY_R;
+            case BEACON -> BEACON_R;
+            case STEADING -> STEADING_R;
+        }}).toList();
+    }
+
+    /** Whether a site of reach r at x,z keeps {@link #KEEP} past the reach of every earlier planner's footprint. */
+    static boolean apart(List<int[]> before, int x, int z, int r) {
+        for (int[] f : before) if (Math.hypot(f[0] - x, f[1] - z) < f[2] + r + KEEP) return false;
+        return true;
+    }
+
     /** Every land site of the seed's world (empty without a wall): one quarry, 4-6 beacons, a few steadings. */
     static List<Site> plan(RoadNetwork net) {
         long seed = net.world.state().getLevelSeed();

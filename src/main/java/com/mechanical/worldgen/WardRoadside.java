@@ -218,6 +218,7 @@ public final class WardRoadside {
         if (inner == null) return List.of();
         long seed = net.world.state().getLevelSeed();
         List<Site> out = new ArrayList<>();
+        List<int[]> before = WardRuins.footprints(net); // the land and Wardens' sites are planned first (WardLandRuins.KEEP)
         int n = 0;
         for (RoadNetwork.Road r : inner.roads()) {
             n++;
@@ -232,7 +233,7 @@ public final class WardRoadside {
                 for (int k = 0; k < 10; k++) { // from the chosen spot outward, either way, until one fits
                     int j = mid + (k % 2 == 0 ? 1 : -1) * (k + 1) / 2 * 23;
                     if (j < 0 || j >= in.size()) continue;
-                    Site s = site(net, line, inner, r, in.get(j), Kind.WAYSTATION, Trails.mix(rs + k), out);
+                    Site s = site(net, line, inner, r, in.get(j), Kind.WAYSTATION, Trails.mix(rs + k), out, before);
                     if (s != null) {
                         out.add(s);
                         break;
@@ -245,7 +246,7 @@ public final class WardRoadside {
                 for (int k = 0; k < 5; k++) {
                     int jj = j + k * 17;
                     if (jj >= in.size()) break;
-                    Site s = site(net, line, inner, r, in.get(jj), Kind.SHRINE, Trails.mix(ss + k), out);
+                    Site s = site(net, line, inner, r, in.get(jj), Kind.SHRINE, Trails.mix(ss + k), out, before);
                     if (s != null) {
                         out.add(s);
                         break;
@@ -259,7 +260,7 @@ public final class WardRoadside {
 
     /** A site beside road r at sample i, on the side the seed picks (else the other), or null where it does not fit. */
     private static Site site(RoadNetwork net, WardLine line, RoadNetwork.Inner inner, RoadNetwork.Road r, int i, Kind kind, long s,
-            List<Site> taken) {
+            List<Site> taken, List<int[]> before) {
         if (i < 6 || i > r.size() - 7) return null;
         for (int k = Math.max(0, i - 14); k <= Math.min(r.size() - 1, i + 14); k++) if (r.onBridge()[k]) return null;
         double tx = r.x()[i + 6] - r.x()[i - 6], tz = r.z()[i + 6] - r.z()[i - 6], l = Math.hypot(tx, tz);
@@ -271,7 +272,7 @@ public final class WardRoadside {
         for (int side : new int[] {first, -first}) {
             double nx = -tz / l * side, nz = tx / l * side;
             int x = (int) Math.floor(r.x()[i] + nx * off), z = (int) Math.floor(r.z()[i] + nz * off);
-            if (!fits(net, line, inner, x, z, radius, taken)) continue;
+            if (!fits(net, line, inner, x, z, radius, taken, before)) continue;
             Direction facing = Direction.getApproximateNearest(-nx, 0, -nz);
             int path = (int) Math.round(off - (kind == Kind.SHRINE ? 4 : 5) - Trails.halfWidth(r, i)); // from the front to the road's edge
             return new Site(kind, x, z, facing, Math.max(2, path), s);
@@ -279,12 +280,14 @@ public final class WardRoadside {
         return null;
     }
 
-    private static boolean fits(RoadNetwork net, WardLine line, RoadNetwork.Inner inner, int x, int z, int radius, List<Site> taken) {
+    private static boolean fits(RoadNetwork net, WardLine line, RoadNetwork.Inner inner, int x, int z, int radius, List<Site> taken,
+            List<int[]> before) {
         if (line.distance(x, z) > -WALL_KEEP) return no("wall");
         var an = inner.anchors();
         if (near(an.spawn(), x, z, 110) || near(an.eldrin(), x, z, 70) || near(an.lindholt(), x, z, 100)
                 || near(an.ashford(), x, z, AshfordTown.R + 60)) return no("anchor");
         for (Site t : taken) if (Math.hypot(t.x() - x, t.z() - z) < APART) return no("apart");
+        if (!WardLandRuins.apart(before, x, z, radius)) return no("ruin");
         // tribe camps, Ancient Oaks, towns and other structures the roads know of
         for (boolean towns : new boolean[] {false, true})
             for (RoadNetwork.Place p : net.places(x - 120, z - 120, x + 120, z + 120, towns))

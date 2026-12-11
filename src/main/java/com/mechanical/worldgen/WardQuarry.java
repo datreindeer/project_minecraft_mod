@@ -411,7 +411,7 @@ final class WardQuarry {
         for (int y = 1; y <= 3; y++) m.set(pt.above(y), Blocks.STRIPPED_SPRUCE_LOG);
         BlockPos in = m.top(col(su, sv).getX(), col(su, sv).getZ()).above();
         if (m.open(in)) m.set(in, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
-        // phase 5: a Weathered Letter will be added to this chest's loot (chests/ashford, or a quarry table of its own)
+        // an Ashford Chest: its first look per player rolls chests/ashford plus a Weathered Letter / insignia (WardMemories.stock)
         BlockPos ch = m.top(col(su - 1, sv - 1).getX(), col(su - 1, sv - 1).getZ()).above();
         m.set(ch, Ashford.ASHFORD_CHEST.get().defaultBlockState().setValue(AshfordChest.FACING, rt));
         BlockPos tl = m.top(col(su + 1, sv).getX(), col(su + 1, sv).getZ()).above();

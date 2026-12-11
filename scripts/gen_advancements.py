@@ -2228,38 +2228,39 @@ TABS["stone_age"][1].extend([
     ("ashes_of_ashford", "highwatch", "charred_beam", T, "Ashes of Ashford",
      "Find Ashford, the burnt town of The Warded Wood, and walk in through the gap in its broken wall", by_code()),
     # the Wardens' sites (worldgen/WardRuins.java, docs/warded-wood-ruins-plan.md §4)
-    ("cold_hearths", "light_at_the_start", "rotted_bed_frame", T, "Cold Hearths",
+    ("cold_hearths", "highwatch", "rotted_bed_frame", T, "Cold Hearths",
      "Find the Wardens' Barracks, the fallen guard huts a little inside the towers of The Old Ward, their hearths gone to ash", by_code()),
-    ("the_keepers_seat", "light_at_the_start", "broken_map_table", T, "The Keeper's Seat",
+    ("the_keepers_seat", "cold_hearths", "broken_map_table", T, "The Keeper's Seat",
      "Find the Ward-Keeper's Lodge, where the wardens of the wall had their seat", by_code()),
     ("the_wall_whole", "the_keepers_seat", "minecraft:filled_map", G, "The Wall Whole",
      "Copy the whole ring of The Old Ward from the broken map table in the Ward-Keeper's Lodge", by_code()),
-    ("where_the_wardens_lie", "light_at_the_start", "rusted_warden_helm", T, "Where the Wardens Lie",
+    ("where_the_wardens_lie", "highwatch", "rusted_warden_helm", T, "Where the Wardens Lie",
      "Find the Wardens' Graveyard, rows of cairns with rusted helms near Ashford or Highwatch", by_code()),
     ("let_the_dead_lie", "where_the_wardens_lie", "wardens_cairn", C, "Let the Dead Lie",
      "Dig into a warden's cairn, and be taken by the Ward's Curse for it", by_code()),
     ("before_the_fall", "ashes_of_ashford", "weathered_letter", T, "Before the Fall",
      "Find a Weathered Letter in an old chest of the Warded Wood. It is written in the old tongue", has("weathered_letter")),
     ("what_the_watch_saw", "before_the_fall", "scroll_of_experience", G, "What the Watch Saw",
-     "Find all twelve Weathered Letters and bring them to Eldrin. He reads them to you", by_code()),
+     "Find all twelve Weathered Letters, then talk to Eldrin. He reads them to you", by_code()),
     ("aldric_saga", "lindholt", "minecraft:soul_lantern", G, "The Whole Saga",
      "Hear Old Aldric of Lindholt tell the whole saga of The Old Ward, chapter by chapter, to the curse at its end", by_code()),
 ])
 # the lesser ruins' land sites (worldgen/WardLandRuins.java: The Quarry, Beacon Hills, Hollow Steadings)
 TABS["stone_age"][1].extend([
-    ("where_the_ward_was_cut", "light_at_the_start", "half_cut_stone", T, "Where the Ward Was Cut",
+    ("where_the_ward_was_cut", "highwatch", "half_cut_stone", T, "Where the Ward Was Cut",
      "Find The Quarry of The Warded Wood, the pit the stone of Highwatch and the wall towers was cut from", by_code()),
-    ("hollow_steading", "light_at_the_start", "minecraft:mossy_cobblestone_wall", T, "Hollow Steading",
+    ("hollow_steading", "ashes_of_ashford", "minecraft:mossy_cobblestone_wall", T, "Hollow Steading",
      "Find an old farmstead of The Warded Wood: a footing, a field gone wild inside its tumbled wall, and the fruit tree they planted", by_code()),
-    ("the_last_watch", "light_at_the_start", "beacon_basket", G, "The Last Watch",
+    ("the_last_watch", "where_the_ward_was_cut", "beacon_basket", G, "The Last Watch",
      "Stand by every cold signal fire on the Beacon Hills of The Warded Wood, the hills Highwatch once passed its warnings out to the wall by",
      AllOf({f"beacon_{i}": {"trigger": "minecraft:impossible"} for i in range(6)})),
+])
 # the roadside ruins of The Warded Wood (worldgen/WardRoadside.java, docs/warded-wood-ruins-plan.md §4)
 TABS["stone_age"][1].extend([
-    ("a_coin_for_the_road", "light_at_the_start", "offering_bowl", T, "A Coin for the Road",
+    ("a_coin_for_the_road", "highwatch", "offering_bowl", T, "A Coin for the Road",
      "Leave a coin in the offering bowl of a Pilgrim Shrine beside the old roads of The Warded Wood. Now and then someone answers",
      by_code()),
-    ("forty_leagues", "light_at_the_start", "old_milestone", T, "Forty Leagues",
+    ("forty_leagues", "a_coin_for_the_road", "old_milestone", T, "Forty Leagues",
      "Read the old milestone of a Sunken Waystation by the roads of The Warded Wood", by_code()),
 ])
 # usable furniture (scripts/gen_usable_furniture.py): stools, sleeping benches and cots, storage pieces, telescope, Eldrin's journal

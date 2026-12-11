@@ -43,6 +43,7 @@ public final class WardRuinsTest {
         TEST_FUNCTIONS.register("ward_keepers_lodge", () -> h -> built(h, WardRuins.Kind.LODGE, 41300));
         TEST_FUNCTIONS.register("wardens_graveyard", () -> h -> built(h, WardRuins.Kind.GRAVEYARD, 41600));
         TEST_FUNCTIONS.register("ward_ruins_plan", () -> WardRuinsTest::plan);
+        TEST_FUNCTIONS.register("ward_sites_apart", () -> WardRuinsTest::apart);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -52,7 +53,7 @@ public final class WardRuinsTest {
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
         var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "ward_ruins"), new TestEnvironmentDefinition.AllOf(List.of()));
-        for (String id : List.of("ward_barracks", "ward_keepers_lodge", "wardens_graveyard", "ward_ruins_plan")) {
+        for (String id : List.of("ward_barracks", "ward_keepers_lodge", "wardens_graveyard", "ward_ruins_plan", "ward_sites_apart")) {
             ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, id));
             event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, 2400, true)));
         }
@@ -161,6 +162,26 @@ public final class WardRuinsTest {
         for (byte c : map.colors) if (c == ink) inked++;
         h.assertTrue(inked > 150, "the keepers' map shows the wall: " + inked + " pixels of ink");
         h.assertTrue(map.locked, "the map is locked: it never redraws over the keepers' ink");
+        h.succeed();
+    }
+
+    /** The three planners (land, Wardens', roadside) never put two sites of any kind within both reaches + 40. */
+    private static void apart(GameTestHelper h) {
+        for (long seed : new long[] {12345L, 777L, -4242L}) {
+            RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), seed);
+            List<int[]> all = new java.util.ArrayList<>(WardRuins.footprints(net));
+            for (WardRoadside.Site s : WardRoadside.sites(net))
+                all.add(new int[] {s.x(), s.z(), s.kind() == WardRoadside.Kind.SHRINE ? WardRoadside.SHRINE_R : WardRoadside.WAYSTATION_R});
+            Mechanical.LOGGER.info("ward_sites_apart (seed {}): {} sites", seed, all.size());
+            h.assertTrue(all.size() >= 8, "seed " + seed + " has its ruins: " + all.size());
+            for (int i = 0; i < all.size(); i++)
+                for (int j = i + 1; j < all.size(); j++) {
+                    int[] a = all.get(i), b = all.get(j);
+                    double d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+                    h.assertTrue(d >= a[2] + b[2] + 40, "seed " + seed + ": sites at " + a[0] + "," + a[1] + " and " + b[0] + "," + b[1]
+                            + " only " + Math.round(d) + " apart");
+                }
+        }
         h.succeed();
     }
 

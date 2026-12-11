@@ -124,27 +124,18 @@ public final class WardMemories {
         return stack;
     }
 
-    /** The different letters the player carries, as a mask like {@link #FOUND}. */
-    static int carried(Player player) {
-        int mask = 0;
-        for (ItemStack s : player.getInventory()) {
-            Integer n = s.get(LETTER.get());
-            if (n != null) mask |= 1 << n - 1;
-        }
-        return mask;
-    }
-
     // ---- Eldrin and Aldric
 
     /**
-     * What Eldrin says about the player's memories, or null for his usual talk: an insignia in hand is taken and told of; carrying
-     * letters before the translation, he comments on how many there are, and with all twelve translates them (once).
+     * What Eldrin says about the player's memories, or null for his usual talk: an insignia in hand is taken and told of; before the
+     * translation he comments on how many letters the player has found ({@link #FOUND}, carried or not: a lost letter still
+     * counts), and with all twelve found translates them (once).
      */
     static Component eldrin(ServerPlayer player) {
         Component insignia = handIn(player, "eldrin");
         if (insignia != null) return insignia;
         if (player.getData(TRANSLATED)) return null;
-        int count = Integer.bitCount(carried(player));
+        int count = Integer.bitCount(player.getData(FOUND));
         if (count == 0) return null;
         if (count < LETTERS) return Component.translatable("talk.mechanical.eldrin.letters.some", count);
         translate(player);

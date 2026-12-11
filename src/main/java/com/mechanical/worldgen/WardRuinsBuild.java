@@ -363,7 +363,7 @@ public final class WardRuinsBuild {
             }
         }
 
-        /** A personal Ashford Chest facing {@code face}. Phase 5 (docs/warded-wood-ruins-plan.md §5): Weathered Letters go in these (barracks, lodge). */
+        /** A personal Ashford Chest facing {@code face}. Its first look per player also rolls a Weathered Letter / insignia (AshfordChest.Entity#contents, WardMemories.stock). */
         void chest(int u, int v, Direction face) {
             set(u, 0, v, Ashford.ASHFORD_CHEST.get().defaultBlockState().setValue(AshfordChest.FACING, face));
             take(u, v);

@@ -211,7 +211,7 @@ public final class SpawnMonument {
             com.mechanical.LoadStatus.set("ashford");
             AshfordTown.Built ash = AshfordTown.establish(level, net);
             Mechanical.LOGGER.info("Ashford built at {}", ash == null ? "none (no site)" : ash.centre());
-            com.mechanical.LoadStatus.set("ward_ruins");
+            com.mechanical.LoadStatus.set("ward_land_ruins");
             WardLandRuins.establish(level, net);
             com.mechanical.LoadStatus.clear();
             return;

@@ -355,7 +355,7 @@ final class RoadsideRuins {
             }
             set(xy(-5, -2, floor), Blocks.SPRUCE_SLAB.defaultBlockState());
             set(xy(-3, -5, floor), Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
-            // phase 5 (docs/warded-wood-ruins-plan.md §5): Weathered Letters will join the chest's loot here
+            // an Ashford Chest: its first look per player rolls chests/ashford plus a Weathered Letter / insignia (WardMemories.stock)
             set(xy(-6, -5, floor), Ashford.ASHFORD_CHEST.get().defaultBlockState().setValue(AshfordChest.FACING, f));
             BlockPos shrub = xy(-3, -2, floor);
             set(shrub, Blocks.BIRCH_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));

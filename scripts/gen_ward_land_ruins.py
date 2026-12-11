@@ -221,7 +221,7 @@ def main():
         "block.mechanical.half_cut_stone": "Half-Cut Stone",
         "block.mechanical.rusted_quarry_tools": "Rusted Quarry Tools",
         "block.mechanical.broken_windlass": "Broken Windlass",
-        "gui.mechanical.loading.ward_ruins": "Letting the beacons of the Ward go cold",
+        "gui.mechanical.loading.ward_land_ruins": "Letting the beacons of the Ward go cold",
     })
     lang_path.write_text(json.dumps(lang, indent=2, ensure_ascii=True) + "\n", encoding="utf-8", newline="\n")
 

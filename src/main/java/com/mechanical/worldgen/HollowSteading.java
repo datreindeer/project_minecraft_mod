@@ -80,6 +80,18 @@ final class HollowSteading {
         var r = m.r;
         // the crop of each strip (strips four wide along the field), gone wild
         String[] kinds = {"barley", "oats", "einkorn", "emmer"};
+        // the old tilled ground lies even: a one-wide groove or pit (higher on both sides) is filled with earth first
+        for (int u = FU0 + 1; u < FU1; u++)
+            for (int v = -FV + 1; v < FV; v++) {
+                BlockPos g = ground(u, v);
+                if (m.wet(g.below()) || !m.get(g.below()).is(BlockTags.DIRT)) continue;
+                int y = g.getY();
+                boolean alongU = ground(u - 1, v).getY() > y && ground(u + 1, v).getY() > y;
+                boolean alongV = ground(u, v - 1).getY() > y && ground(u, v + 1).getY() > y;
+                if (!alongU && !alongV) continue;
+                m.set(g.below(), Blocks.DIRT);
+                m.set(g, Blocks.GRASS_BLOCK);
+            }
         for (int u = FU0; u <= FU1; u++)
             for (int v = -FV; v <= FV; v++) {
                 boolean edge = u == FU0 || u == FU1 || Math.abs(v) == FV;
@@ -208,7 +220,7 @@ final class HollowSteading {
         BlockPos q = ground(HU1 - 1, HV1 - 1);
         if (m.open(q) && m.sturdy(q.below()))
             m.set(q, Blocks.MOSSY_STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, rt).setValue(StairBlock.HALF, Half.TOP)); // the quern's stone on its side
-        // phase 5: a Weathered Letter will be added to this chest's loot (chests/ashford, or a steading table of its own)
+        // an Ashford Chest: its first look per player rolls chests/ashford plus a Weathered Letter / insignia (WardMemories.stock)
         BlockPos ch = ground(HU0 + 1, chimV == HV0 ? HV1 - 1 : HV0 + 1);
         m.set(ch, Ashford.ASHFORD_CHEST.get().defaultBlockState().setValue(AshfordChest.FACING, f));
         BlockPos t = ground(HU0 + 3, 0).below();

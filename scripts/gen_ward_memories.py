@@ -238,8 +238,8 @@ CARVINGS = [
 
 TALK = {
     "talk.mechanical.eldrin.letters.some":
-        "Letters in the old tongue. %s of them, by the look of it. I would rather not read them in pieces: a letter half understood is "
-        "worse than none. They are numbered, twelve in all. Bring me every one and I will read them to you.",
+        "Letters in the old tongue. %s of them found, you say. I would rather not read them in pieces: a letter half understood is "
+        "worse than none. They are numbered, twelve in all. Find every one and I will read them to you.",
     "talk.mechanical.eldrin.letters.translate.0":
         "Twelve. You found all twelve. Sit, then, and let an old man read. The old tongue is slow going, but I have had the practice.",
     "talk.mechanical.eldrin.letters.translate.1":

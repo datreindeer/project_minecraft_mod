@@ -41,7 +41,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * ward_letters: a player is never given the same letter twice, all twelve then nothing; chests roll them per player.
- * ward_translate: Eldrin translates only all twelve, once, with one scroll. ward_carving: a carved stone shows a line.
+ * ward_translate: Eldrin translates only once all twelve are found (carried or not), once, with one scroll. ward_carving: a carved stone shows a line.
  * ward_insignia: each insignia handed in is taken and gives its XP once.
  */
 @EventBusSubscriber(modid = MODID)
@@ -111,10 +111,15 @@ public final class WardMemoriesTest {
         ServerLevel level = h.getLevel();
         ServerPlayer p = fresh(level, "translate-a");
         h.assertTrue(WardMemories.eldrin(p) == null, "no letters: his usual talk");
-        for (int n = 1; n <= 5; n++) p.getInventory().add(WardMemories.letter(n));
-        h.assertTrue(WardMemories.eldrin(p) != null && !p.getData(WardMemories.TRANSLATED), "five letters: a word, no translation");
-        for (int n = 5; n <= WardMemories.LETTERS; n++) p.getInventory().add(WardMemories.letter(n)); // 5 twice: still twelve different
-        h.assertTrue(WardMemories.eldrin(p) != null && p.getData(WardMemories.TRANSLATED), "all twelve: translated");
+        for (int n = 1; n <= WardMemories.LETTERS; n++) p.getInventory().add(WardMemories.letter(n));
+        h.assertTrue(WardMemories.eldrin(p) == null, "twelve letters carried but none found: his usual talk");
+        p.getInventory().clearContent();
+        for (int n = 0; n < 5; n++) WardMemories.letter(p, p.getRandom());
+        h.assertTrue(WardMemories.eldrin(p) != null && !p.getData(WardMemories.TRANSLATED), "five found: a word, no translation");
+        p.getInventory().clearContent(); // the letters lost: found still counts
+        while (!WardMemories.letter(p, p.getRandom()).isEmpty()) {}
+        p.getInventory().clearContent();
+        h.assertTrue(WardMemories.eldrin(p) != null && p.getData(WardMemories.TRANSLATED), "all twelve found, none carried: translated");
         h.assertTrue(p.getInventory().countItem(ExperienceScrolls.SCROLL.get()) == 1, "one Scroll of Experience");
         h.assertTrue(WardMemories.eldrin(p) == null && !WardMemories.translate(p), "only once");
         h.assertTrue(p.getInventory().countItem(ExperienceScrolls.SCROLL.get()) == 1, "still one scroll");

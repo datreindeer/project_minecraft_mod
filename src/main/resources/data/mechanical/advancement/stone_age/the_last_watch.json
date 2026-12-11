@@ -1,5 +1,5 @@
 {
-  "parent": "mechanical:stone_age/light_at_the_start",
+  "parent": "mechanical:stone_age/where_the_ward_was_cut",
   "criteria": {
     "beacon_0": {
       "trigger": "minecraft:impossible"
