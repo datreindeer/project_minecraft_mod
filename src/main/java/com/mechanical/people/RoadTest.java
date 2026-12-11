@@ -42,14 +42,17 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * takes silver first and changes a Gold Coin;</li>
  * <li>road_crew: with two builders, one clears ahead (grass, flowers, a loose stone, a tree felled and hewn up) and the
  * other lays only cleared cells;</li>
- * <li>road_window: the force-loaded chunks follow a builder who moves far off, and the old ones are let go.</li>
+ * <li>road_window: the force-loaded chunks follow a builder who moves far off, and the old ones are let go;</li>
+ * <li>road_village_gate: a Tribe Village's gate post (logs on a log foundation, its banner on top, wild leaves touching it,
+ * the ground beside it dug 3 lower as a road left it) and the palisade posts by it are no tree to any remover: felling,
+ * woodcutters, road crews, tribe roads laid through it, worldgen roads (Trails.fellTree).</li>
  * </ul>
  */
 @EventBusSubscriber(modid = MODID)
 public final class RoadTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] NAMES = {"road_route", "road_steps", "road_builders", "road_price", "road_window", "road_trade", "road_flat", "road_crew"};
-    private static final int[] TICKS = {20, 20, 600, 20, 40, 20, 20, 4000};
+    private static final String[] NAMES = {"road_route", "road_steps", "road_builders", "road_price", "road_window", "road_trade", "road_flat", "road_crew", "road_village_gate"};
+    private static final int[] TICKS = {20, 20, 600, 20, 40, 20, 20, 4000, 20};
 
     static {
         TEST_FUNCTIONS.register("road_route", () -> RoadTest::route);
@@ -60,6 +63,7 @@ public final class RoadTest {
         TEST_FUNCTIONS.register("road_trade", () -> RoadTest::trade);
         TEST_FUNCTIONS.register("road_flat", () -> RoadTest::flat);
         TEST_FUNCTIONS.register("road_crew", () -> RoadTest::crew);
+        TEST_FUNCTIONS.register("road_village_gate", () -> RoadTest::villageGate);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -302,6 +306,48 @@ public final class RoadTest {
         builder.discard();
         data.remove(level, r);
         h.assertTrue(!RoadBuilding.WINDOW.forceChunk(level, r.end, there.x(), there.z(), false, false), "removing the road lets go of its chunks");
+        h.succeed();
+    }
+
+    /** A Tribe Village's gate post and palisade (TribeVillageStructure.Layout.palisade) with every remover of trees and road obstacles run on it. */
+    private static void villageGate(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        for (int x = 0; x <= 16; x++)
+            for (int z = 0; z <= 16; z++) {
+                h.setBlock(new BlockPos(x, 0, z), Blocks.DIRT.defaultBlockState());
+                for (int y = 1; y <= 2; y++) h.setBlock(new BlockPos(x, y, z), (z >= 4 && z <= 7 ? Blocks.AIR : Blocks.DIRT).defaultBlockState());
+                h.setBlock(new BlockPos(x, 3, z), (z >= 4 && z <= 7 ? Blocks.AIR : Blocks.GRASS_BLOCK).defaultBlockState());
+                if (z >= 4 && z <= 7) h.setBlock(new BlockPos(x, 0, z), Blocks.DIRT_PATH.defaultBlockState()); // the road's trench, 3 under the floor
+            }
+        BlockState log = Blocks.OAK_LOG.defaultBlockState();
+        for (int y = 3; y <= 9; y++) h.setBlock(new BlockPos(8, y, 8), log); // the gate post: foundation at floor - 1, six up
+        h.setBlock(new BlockPos(8, 10, 8), Blocks.BANNER.pick(net.minecraft.world.item.DyeColor.WHITE).defaultBlockState());
+        for (int z = 9; z <= 12; z++) { // palisade posts on the foundation ring, a stake on each
+            for (int y = 3; y <= 6; y++) h.setBlock(new BlockPos(8, y, z), log);
+            h.setBlock(new BlockPos(8, 7, z), People.SHARPENED_OAK_LOG.get().defaultBlockState());
+        }
+        for (BlockPos p : List.of(new BlockPos(7, 9, 8), new BlockPos(9, 9, 8), new BlockPos(8, 9, 7), new BlockPos(7, 10, 8))) // a leftover crown's leaves
+            h.setBlock(p, Blocks.OAK_LEAVES.defaultBlockState());
+        BlockPos foot = h.absolutePos(new BlockPos(8, 3, 8)), post = h.absolutePos(new BlockPos(8, 3, 10));
+        List<String> took = new java.util.ArrayList<>();
+        for (int y = 3; y <= 9; y++) if (com.mechanical.TreeFelling.find(level, h.absolutePos(new BlockPos(8, y, 8))) != null) took.add("TreeFelling.find at y " + y);
+        if (com.mechanical.TreeFelling.find(level, post) != null) took.add("TreeFelling.find on a palisade post");
+        if (ChopWoodGoal.naturalTrunk(level, foot)) took.add("ChopWoodGoal.naturalTrunk (so Settlements.obstacle, RoadClearGoal.pick)");
+        if (ChopWoodGoal.naturalTrunk(level, post)) took.add("ChopWoodGoal.naturalTrunk on a palisade post");
+        if (RoadBuilding.treeOf(level, foot) != null) took.add("RoadBuilding.treeOf");
+        // a trade road through the gap beside the post, its 3-wide brush over the post's column
+        List<BlockPos> cells = new java.util.ArrayList<>();
+        for (int x = 2; x <= 14; x++) cells.add(h.absolutePos(new BlockPos(x, 0, 7)));
+        RoadBuilding.Road r = road(h, cells, RoadBuilding.TRADE);
+        for (int i = 0; i < r.cells.size(); i++) RoadBuilding.buildCell(level, r, i);
+        if (!level.getBlockState(foot.above(3)).is(Blocks.OAK_LOG)) took.add("RoadBuilding.buildCell");
+        // a worldgen road's bed or lane reaching the post (Trails.clear, clearOver, lane all fell through fellTree)
+        if (level.getBlockState(foot).is(Blocks.OAK_LOG)) com.mechanical.worldgen.Trails.fellTree(level, foot);
+        if (!level.getBlockState(foot).is(Blocks.OAK_LOG)) took.add("Trails.fellTree");
+        if (level.getBlockState(post).is(Blocks.OAK_LOG)) com.mechanical.worldgen.Trails.fellTree(level, post);
+        if (!level.getBlockState(post).is(Blocks.OAK_LOG)) took.add("Trails.fellTree on a palisade post");
+        h.assertTrue(took.isEmpty(), "the gate was taken for a tree by " + took);
+        for (int y = 3; y <= 9; y++) h.assertBlockPresent(Blocks.OAK_LOG, new BlockPos(8, y, 8));
         h.succeed();
     }
 

@@ -57,7 +57,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * a retaining edge of natural stone, the sides sloped back to the land. It is trodden earth in the ground's own colours;
  * only a main road turns to sparse cobbles near a town or a bridge.
  */
-final class Trails extends StoneAgeFeature {
+public final class Trails extends StoneAgeFeature {
     static final MapCodec<Trails> CODEC = MapCodec.unit(Trails::new);
     static final TagKey<Structure> CONNECTED = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(Mechanical.MODID, "trail_connected"));
     static final int CAIRN_EVERY = 96;
@@ -642,7 +642,8 @@ final class Trails extends StoneAgeFeature {
      * road. Where that cannot be done (no trunk found, a house's timber, a giant, a tree reaching past the chunks this step
      * may write) only the block itself goes, a trunk with what stands on it.
      */
-    static void fellTree(WorldGenLevel level, BlockPos at) {
+    public static void fellTree(WorldGenLevel level, BlockPos at) {
+        if (level.getBlockState(at).is(BlockTags.LOGS) && com.mechanical.TreeFelling.inBuild(level, at)) return; // a palisade's or gate's post: built, it stays
         // a leaf that also hangs from a neighbour stays when its nearest tree goes: then that one goes too
         for (int i = 0; i < 4 && tree(level.getBlockState(at)); i++) fellOne(level, at);
         if (tree(level.getBlockState(at))) set(level, at, AIR);
@@ -651,6 +652,7 @@ final class Trails extends StoneAgeFeature {
     private static void fellOne(WorldGenLevel level, BlockPos at) {
         BlockState s = level.getBlockState(at);
         BlockPos root = s.is(BlockTags.LOGS) ? at : ownLog(level, at);
+        if (root != null && com.mechanical.TreeFelling.inBuild(level, root)) root = null; // a leaf on built timber goes alone
         Set<BlockPos> logs = root == null ? null : trunk(level, root);
         if (logs == null) {
             if (s.is(BlockTags.LOGS)) fell(level, at);

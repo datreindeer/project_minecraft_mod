@@ -306,8 +306,19 @@ public final class TreeFelling {
 
     private static final TagKey<Block> BUILD_BLOCKS = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Mechanical.MODID, "beside_a_build"));
 
+    /**
+     * Is the log at {@code pos} in an upright column of logs that touches a build (a banner on a gate post, a stake on a
+     * palisade post, a house's wall)? Such timber is never felled as a tree, also where no natural tree is looked for.
+     */
+    public static boolean inBuild(net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        BlockPos p = pos;
+        for (int i = 0; i < 64 && level.getBlockState(p.below()).is(BlockTags.LOGS); i++) p = p.below();
+        for (int i = 0; i < 64 && level.getBlockState(p).is(BlockTags.LOGS); i++, p = p.above()) if (againstBuild(level, p)) return true;
+        return false;
+    }
+
     /** Does a block that only somebody building would have put there touch {@code pos}? */
-    private static boolean againstBuild(Level level, BlockPos pos) {
+    private static boolean againstBuild(net.minecraft.world.level.BlockGetter level, BlockPos pos) {
         for (Direction d : Direction.values()) {
             BlockState state = level.getBlockState(pos.relative(d));
             if (state.isAir() || state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) continue;

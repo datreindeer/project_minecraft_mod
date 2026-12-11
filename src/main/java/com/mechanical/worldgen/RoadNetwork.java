@@ -307,10 +307,13 @@ final class RoadNetwork {
                 if (first instanceof MedievalTownStructure.Piece town) return Optional.of(town(id, town.townSeed(), town.size(), town.gate(), town.style()));
                 if (first instanceof TribeVillageStructure.Piece village) { // a palisade: meet the village path at the gate
                     BlockPos gate = village.trailEnd(0), c = village.centre();
-                    return Optional.of(camp(id, name, c, gate, TribeVillageStructure.WALL_R));
+                    // at the village's floor: beard_box levels its ground (out past the gate), the land's own height lies under it or over it
+                    return Optional.of(camp(id, name, c, gate, TribeVillageStructure.WALL_R, c.getY()));
                 }
-                if (first instanceof AncientOakStructure.Piece oak) // round the trunk to the hollow's opening
-                    return Optional.of(camp(id, name, oak.foot(), oak.trailEnd(0), AncientOakStructure.TRUNK_R));
+                if (first instanceof AncientOakStructure.Piece oak) { // round the trunk to the hollow's opening
+                    BlockPos end = oak.trailEnd(0);
+                    return Optional.of(camp(id, name, oak.foot(), end, AncientOakStructure.TRUNK_R, walk(end.getX(), end.getZ())));
+                }
                 return Optional.of(site(id, name, start));
             }
             options.remove(pick);
@@ -344,10 +347,10 @@ final class RoadNetwork {
         return new Place(id, name, Kind.SITE, cx, cz, ports, b, 0, null);
     }
 
-    private Place camp(long id, String name, BlockPos centre, BlockPos gate, int radius) {
+    private Place camp(long id, String name, BlockPos centre, BlockPos gate, int radius, int y) {
         double dx = gate.getX() - centre.getX(), dz = gate.getZ() - centre.getZ(), l = Math.max(1, Math.hypot(dx, dz));
         // in to the camp's edge (a Tribe Village's gate, where its own path to the fire begins; the oak's trunk)
-        Port port = new Port(gate.getX(), gate.getZ(), (int) Math.round(dx / l), (int) Math.round(dz / l), walk(gate.getX(), gate.getZ()),
+        Port port = new Port(gate.getX(), gate.getZ(), (int) Math.round(dx / l), (int) Math.round(dz / l), y,
                 centre.getX() + (int) Math.round(dx / l * (radius + 1)), centre.getZ() + (int) Math.round(dz / l * (radius + 1)));
         return new Place(id, name, Kind.CAMP, centre.getX(), centre.getZ(), List.of(port), null, radius, null);
     }

@@ -236,6 +236,7 @@ public final class TribeVillageStructure extends Structure {
                 BoundingBox box, ChunkPos chunkPos, BlockPos referencePos) {
             Layout layout = new Layout(seed, centre, climate, com.mechanical.WorldAge.STONE); // generated in the Stone Age, rebuilt later (AgeRebuild)
             prepareGround(level, box);
+            clearCrowns(level, box, layout);
             for (Map.Entry<BlockPos, BlockState> e : layout.blocks.entrySet()) {
                 if (box.isInside(e.getKey())) level.setBlock(e.getKey(), e.getValue(), Block.UPDATE_CLIENTS);
             }
@@ -249,6 +250,30 @@ public final class TribeVillageStructure extends Structure {
             for (BlockPos p : layout.storage) if (box.isInside(p)) RandomizableContainer.setBlockEntityLootTable(level, random, p, loot);
             if (box.isInside(centre)) layout.spawnPeople(level, random);
         }
+
+        /**
+         * A tree standing in a neighbouring chunk may have grown its crown into a slice of the village drawn before it (chunks
+         * generate in any order): when that chunk's slice clears the trunk the crown would float. So each slice also clears
+         * the trees and plants above the floor up to {@link #REACH} past its chunk, in the clearing, never the village's own blocks.
+         */
+        private void clearCrowns(WorldGenLevel level, BoundingBox box, Layout layout) {
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            int y0 = centre.getY();
+            for (int x = box.minX() - REACH; x <= box.maxX() + REACH; x++) {
+                for (int z = box.minZ() - REACH; z <= box.maxZ() + REACH; z++) {
+                    int dx = x - centre.getX(), dz = z - centre.getZ();
+                    if (dx * dx + dz * dz > CLEAR_R * CLEAR_R + CLEAR_R || x >= box.minX() && x <= box.maxX() && z >= box.minZ() && z <= box.maxZ()) continue;
+                    for (int y = y0; y <= y0 + 32; y++) {
+                        BlockState s = level.getBlockState(p.set(x, y, z));
+                        if ((s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.is(BlockTags.REPLACEABLE_BY_TREES)) && !layout.blocks.containsKey(p))
+                            level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+        }
+
+        /** How far past its chunk a slice clears leftover crowns: within the 3x3 chunks a structure step may write. */
+        static final int REACH = 8;
 
         /** Inside the clearing: everything above the floor goes (trees, boulders, plants), dips are filled, the top is soil. */
         private void prepareGround(WorldGenLevel level, BoundingBox box) {

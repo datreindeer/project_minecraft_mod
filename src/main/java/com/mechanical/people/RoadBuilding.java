@@ -669,6 +669,11 @@ public final class RoadBuilding extends SavedData {
             else if (!plant(s)) break;
             top = top.below();
         }
+        // never dug under a Tribe Village's floor (its gate, its own path): the road meets it at its level or stops
+        if (y < top.getY()) {
+            var village = com.mechanical.worldgen.TribeVillageStructure.villageAt(level, at);
+            if (village != null && y < village.centre().getY() - 1) return;
+        }
         boolean localWet = level.getFluidState(top).is(FluidTags.WATER);
         if (wear == 2 && (top.getY() != y || localWet || !natural(level.getBlockState(top)))) return;
         boolean upgrade = r.kind == TRADE;

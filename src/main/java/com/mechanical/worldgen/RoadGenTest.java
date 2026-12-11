@@ -34,7 +34,37 @@ public final class RoadGenTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
     private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of("road_planner_ground", RoadGenTest::planner, "road_profile_grade",
             RoadGenTest::profileGrade, "road_network_seed", RoadGenTest::network, "road_bed_obstacles", RoadGenTest::bedObstacles,
-            "road_lanes_into", RoadGenTest::lanesInto);
+            "road_lanes_into", RoadGenTest::lanesInto, "tribe_village_crowns", RoadGenTest::villageCrowns);
+
+    /**
+     * A Tribe Village slice clears a tree crown (and its loose trunk top) hanging in from beside its chunk, within
+     * Piece.REACH of it, so no crown is left floating when the trunk's own chunk is cleared; past the reach it is left.
+     */
+    private static void villageCrowns(GameTestHelper h) {
+        var level = h.getLevel();
+        for (int x = 0; x <= 16; x++)
+            for (int z = 0; z <= 16; z++) h.setBlock(new net.minecraft.core.BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+        var centre = h.absolutePos(new net.minecraft.core.BlockPos(-10, 1, 8)); // the village lies mostly west of the area; only a small slice is drawn
+        long seed = 12345;
+        var plan = TribeVillageStructure.plan(seed, centre, com.mechanical.people.ClimateZone.TEMPERATE);
+        List<net.minecraft.core.BlockPos> crown = new ArrayList<>();
+        for (int x = 6; x <= 10; x++)
+            for (int z = 6; z <= 10; z++)
+                for (int y = 6; y <= 7; y++) crown.add(new net.minecraft.core.BlockPos(x, y, z));
+        for (var p : crown) h.setBlock(p, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState());
+        h.setBlock(new net.minecraft.core.BlockPos(8, 5, 8), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState()); // its trunk's top, cut off below
+        var far = new net.minecraft.core.BlockPos(14, 6, 8);
+        h.setBlock(far, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState());
+        var piece = new TribeVillageStructure.Piece(seed, centre, com.mechanical.people.ClimateZone.TEMPERATE);
+        BoundingBox box = BoundingBox.fromCorners(h.absolutePos(new net.minecraft.core.BlockPos(0, 1, 6)), h.absolutePos(new net.minecraft.core.BlockPos(3, 25, 9)));
+        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), box,
+                net.minecraft.world.level.ChunkPos.containing(box.getCenter()), centre);
+        crown.add(new net.minecraft.core.BlockPos(8, 5, 8));
+        for (var p : crown)
+            if (!plan.containsKey(h.absolutePos(p))) h.assertTrue(level.getBlockState(h.absolutePos(p)).isAir(), "the crown still hangs at " + p + ": " + level.getBlockState(h.absolutePos(p)));
+        h.assertTrue(level.getBlockState(h.absolutePos(far)).is(net.minecraft.world.level.block.Blocks.OAK_LEAVES), "a leaf past the reach was taken too");
+        h.succeed();
+    }
 
     static {
         TESTS.forEach((name, test) -> TEST_FUNCTIONS.register(name, () -> test));
