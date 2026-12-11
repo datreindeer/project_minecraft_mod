@@ -118,7 +118,7 @@ public final class Landmarks extends SavedData {
     }
 
     /**
-     * The moonwood trees standing in a chunk, by their foot: a moonwood log on dirt with four more logs stacked on it (roots and
+     * The moonwood trees standing in a chunk, by their foot: a moonwood log on solid ground (any block but air or its own log) with four more logs stacked on it (roots and
      * the thickened foot stand on wood, a log a player set down has no such bole). Only
      * sections whose palette holds a moonwood log are walked.
      */
@@ -133,7 +133,8 @@ public final class Landmarks extends SavedData {
             for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
                 if (!section.getBlockState(x, y, z).is(log)) continue;
                 BlockPos at = chunk.getPos().getBlockAt(x, y0 + y, z);
-                if (!chunk.getBlockState(at.below()).is(net.minecraft.tags.BlockTags.DIRT)) continue;
+                var below = chunk.getBlockState(at.below());
+                if (below.isAir() || below.is(log)) continue;
                 int up = 1;
                 while (up < 5 && chunk.getBlockState(at.above(up)).is(log)) up++;
                 if (up == 5) feet.add(at);

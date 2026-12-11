@@ -1,3 +1,4 @@
+Moonwoods grow in every biome on any firm ground now (sand, stone, snow), not only where a sapling would take; never on ice
 Wild Moonwoods no longer grow inside The Old Ward (a sapling you plant there still does)
 Moonwoods show on the maps: each tree you have come across gets a violet glade and its own icon on the web map (and an icon on the in-game map), old worlds included once their chunks load again; a felled one drops off
 Highwatch and Ashford sit better in the land: no more bare dirt banks or pits round the tower, Ashford's square and its wall gaps (the ground slopes and grasses over instead), steps down from Highwatch's arch to the road, and no stone hanging over the chapel front or charred scrap on the well
