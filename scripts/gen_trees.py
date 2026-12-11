@@ -212,8 +212,13 @@ TREE_PLACEMENTS = {
     "bitter_orange_gorge": ("bitter_orange", rarity(6), ["mechanical:marble_gorge"]),
     "bitter_orange_savanna": ("bitter_orange", rarity(24), ["minecraft:savanna", "minecraft:savanna_plateau"], [NEAR_WATER]),
 }
-# moonwood: one tree in thousands of chunks, anywhere in the overworld that a sapling would take
-TREE_PLACEMENTS["moonwood_wild"] = ("moonwood", rarity(2500), "#minecraft:is_overworld")
+# moonwood: one tree in thousands of chunks, in every overworld biome, on any firm ground (sand, stone, snow, not only grass);
+# never on ice, and never inside The Old Ward (TreeShapes.MoonwoodTrunkPlacer)
+FIRM_GROUND = {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+    {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"},
+    {"type": "minecraft:not", "predicate": {"type": "minecraft:matching_block_tag", "offset": [0, -1, 0], "tag": "minecraft:ice"}}]}}
+TREE_PLACEMENTS["moonwood_wild"] = ("moonwood", rarity(2500), "#minecraft:is_overworld", [FIRM_GROUND])
+ANY_GROUND = {"moonwood_wild"}  # no sapling check: FIRM_GROUND instead
 # the orchard: scattered single trees like the other fruit trees; the warm ones in the gorge and by savanna water
 GORGE = ["mechanical:marble_gorge"]
 TREE_PLACEMENTS.update({
@@ -246,7 +251,7 @@ for name, (x, freq, biomes, *extra) in TREE_PLACEMENTS.items():
     extra = extra[0] if extra else []
     w(D / f"mechanical/worldgen/placed_feature/{name}.json", {"feature": f"mechanical:{x}", "placement": [
         freq, {"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
-        {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES"}, {"type": "minecraft:biome"}, *extra, survives(x)]})
+        {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING_NO_LEAVES"}, {"type": "minecraft:biome"}, *extra, *([] if name in ANY_GROUND else [survives(x)])]})
     w(D / f"mechanical/neoforge/biome_modifier/add_{name}.json", {"type": "neoforge:add_features", "biomes": biomes,
         "features": f"mechanical:{name}", "step": "vegetal_decoration"})
 

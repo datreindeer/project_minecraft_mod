@@ -238,6 +238,22 @@ public final class DashboardTest {
         long n = list.asList().stream().map(e -> e.getAsJsonObject()).filter(m -> m.get("x").getAsInt() == 12345678
                 && m.get("z").getAsInt() == 8 && m.get("kind").getAsString().equals("waystone")).count();
         check(h, n == 1, "a landmark added twice is in the map once, not " + n);
+        moonwood(h);
+    }
+
+    /** A moonwood bole of five logs on dirt is found by its foot; a stack of four is not (a player's logs, not a tree). */
+    private static void moonwood(GameTestHelper h) {
+        var log = com.mechanical.Trees.WOODS.get("moonwood").log().get().defaultBlockState();
+        BlockPos foot = new BlockPos(3, 2, 3), short_ = new BlockPos(8, 2, 3);
+        h.setBlock(foot.below(), net.minecraft.world.level.block.Blocks.DIRT);
+        h.setBlock(short_.below(), net.minecraft.world.level.block.Blocks.DIRT);
+        for (int y = 0; y < 5; y++) h.setBlock(foot.above(y), log);
+        for (int y = 0; y < 4; y++) h.setBlock(short_.above(y), log);
+        BlockPos at = h.absolutePos(foot), not = h.absolutePos(short_);
+        var feet = new java.util.ArrayList<BlockPos>();
+        for (var c : new java.util.HashSet<>(List.of(h.getLevel().getChunkAt(at), h.getLevel().getChunkAt(not)))) feet.addAll(Landmarks.moonwoods(c).feet());
+        check(h, feet.contains(at), "the moonwood foot is found");
+        check(h, !feet.contains(not), "a four-log stack is no moonwood");
     }
 
     private static int shade(MapTiles.Tint tint, GameTestHelper h, BlockPos pos, MapColor.Brightness b) {
