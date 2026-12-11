@@ -3943,7 +3943,7 @@ M (går att binda om under Controls) öppnar en helskärmskarta på pergament; M
 ### Atlas Charm (v0.319.0, fas 4 av docs/wizard-quest-plan.md)
 
 - **Atlas Charm** (EPIC): en kompassros av mässing på en guldögla, med blå emalj, röd nordspets och ett svagt blått sken. Bärs i **Charm**-platsen. Går inte att tillverka: belöningen för trollkarlarnas fjärde uppdrag (lämna in en Runed Core, se fas 5 nedan). Trollkarlar köper den för 3 Gold Coin.
-- **Utforskar dubbelt så långt:** kartan och minikartan fylls i inom 12 chunks från dig i stället för 6. Det är allt den gör för nu; minikartan har alla från början (v0.427.x, tidigare låste charmen upp den).
+- **Utforskar dubbelt så långt:** kartan och minikartan fylls i inom 12 chunks från dig i stället för 6. Det är allt den gör för nu; minikartan har alla från början (v0.428.0, tidigare låste charmen upp den).
 - Advancement (fliken Folklore, efter **Heart of Runes**): **The Whole Map in Your Pocket** (bär Atlas Charm i Charm-platsen).
 
 ## The Rift: blocken (v0.273.0, fas 3 av TODO #19)
