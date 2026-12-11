@@ -332,7 +332,7 @@ public final class Highwatch {
         entrance(level, r, plan, entrance);
         floor(level, r, plan, stair);
         stairs(level, r, plan);
-        niches(level, r, plan, stair, entrance);
+        memories(level, r, plan, stair, niches(level, r, plan, stair, entrance));
         crown(level, r, plan);
         // the crown beside the top tread kept bare, so the view out over the breach is open
         int[] top = treads(plan).get(treads(plan).size() - 1);
@@ -813,7 +813,7 @@ public final class Highwatch {
     }
 
     /** Four orbs in niches; joist holes and corbels where the two floors were, a rotten beam end or two still in. */
-    private static void niches(ServerLevel level, RandomSource r, Plan p, Set<Long> stair, Direction out) {
+    private static List<Double> niches(ServerLevel level, RandomSource r, Plan p, Set<Long> stair, Direction out) {
         List<Double> orbs = new ArrayList<>();
         for (double off : new double[] {50, 130, 230, 310}) {
             double yaw = p.gate + off;
@@ -852,6 +852,31 @@ public final class Highwatch {
                 } else if (r.nextInt(2) == 0) {
                     set(level, in.below(), stair(r, toWall, Half.TOP)); // a corbel under where the beam lay
                 }
+            }
+        }
+        return orbs;
+    }
+
+    /**
+     * The watch's memories (docs/warded-wood-ruins-plan.md §5): a personal chest low in the wall, clear of the orbs, the stair and
+     * the arch, and up to four carved stones at eye height round the ring.
+     */
+    private static void memories(ServerLevel level, RandomSource r, Plan p, Set<Long> stair, List<Double> orbs) {
+        boolean chest = false;
+        int carved = 0;
+        for (double yaw = p.gate + 30 + r.nextInt(15); yaw < p.gate + 330 && carved < 4; yaw += 17) {
+            boolean nearOrb = false;
+            for (double o : orbs) nearOrb |= gap(o, yaw) < 12;
+            int[] c = innerCell(p, yaw);
+            if (nearOrb || c == null || blockedByStair(p, stair, yaw)) continue;
+            BlockPos q = new BlockPos(p.x + c[0], p.paving + 1, p.z + c[1]);
+            if (!chest) {
+                set(level, q, Ashford.ASHFORD_CHEST.get().defaultBlockState().setValue(AshfordChest.FACING, nearest(-c[0], -c[1])));
+                if (level.getBlockEntity(q) instanceof AshfordChest.Entity e) e.setLoot(AshfordChest.HIGHWATCH_LOOT);
+                chest = true;
+            } else if (r.nextInt(3) > 0) {
+                set(level, q.above(), com.mechanical.people.WardMemories.CARVED_DOLOMITE_BRICKS.get().defaultBlockState());
+                carved++;
             }
         }
     }

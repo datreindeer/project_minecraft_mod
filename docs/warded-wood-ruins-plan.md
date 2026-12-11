@@ -162,6 +162,26 @@ Glest, ungefär 1 ruin per 150–250 block innanför muren. Ingen ruin hamnar p�
 - **Advancements:** en egen rad i Stone Age-fliken. Till exempel "Highwatch" (gå in i tornet), "Ashes of Ashford" (hitta
   staden), "Before the Fall" (första brevet), "The Last Watch" (alla Beacon Hills) och "What the Watch Saw" (översättningen).
 
+**Byggt (v0.423.0, branch `feat/ward-memories`, utom Echoes):** `people/WardMemories` (konst och text i
+`scripts/gen_ward_memories.py`, i kedjan efter gen_scrolls). **Weathered Letter** är ett item med komponenten
+`mechanical:ward_letter` (1–12). Varje spelare har en bitmask över breven den har fått (`ward_letters`, följer med vid död), så
+samma brev kommer aldrig två gånger och efter alla tolv kommer inga fler. Högerklick öppnar brevet i bokskärmen; före
+översättningen visas samma text med förtrollningsbordets runor (fonten `minecraft:alt`). Har spelaren alla tolv olika brev på sig
+när hen pratar med Eldrin (efter hans berättelse) läser han dem: en sammanfattning, flaggan `ward_letters_read` (alla ens brev blir
+läsbara), **What the Watch Saw** och en Scroll of Experience, bara en gång. Med färre brev säger han att han vill ha alla tolv.
+**Old Ward Insignia**, **Ward Shield Fragment** och **Rusted Warden's Helm** lämnas till Eldrin eller Aldric (håll den i handen och
+prata): en tas, en kort historia per sak och person, 150 Defense-XP. **Carved Stone Bricks** sitter glest i The Old Wards mur
+(ögonhöjd, ungefär var 200:e murkolumn) och **Carved Dolomite Bricks** (upp till fyra) i Highwatchs innervägg; högerklick visar en
+av 16 rader i action bar. Highwatch har nu en personlig kista (Ashford Chest med egen loot, `chests/highwatch`) lågt i väggen.
+Advancements i Stone Age: **Highwatch** (stå inne i tornet) → Ashes of Ashford → **Before the Fall** (första brevet) → **What the
+Watch Saw**. Gametester: `ward_letters`, `ward_translate`, `ward_carving`, `ward_insignia`.
+
+**Kroken för fler kistor (fas 4-ruinerna):** en rad där den personliga kistans innehåll rullas första gången för en spelare:
+`WardMemories.stock(player, container, WardMemories.LETTER_CHANCE, WardMemories.INSIGNIA_CHANCE)` (egna chanser går också).
+Ruiner som använder `AshfordChest` får det redan; byt bara loot-tabell med `AshfordChest.Entity#setLoot(...)` efter att kistan
+satts ut. Med bara Ashford (70 % per kista) och Highwatch räcker breven oftast inte till tolv: Barracks, Lodge och Quarry behöver
+kopplas in.
+
 ## 6. Scrolls of Experience
 
 | Item | Nivåer |
@@ -180,7 +200,8 @@ Glest, ungefär 1 ruin per 150–250 block innanför muren. Ingen ruin hamnar p�
 - **Byggt (v0.418.0):** de tre scrollarna (`people/ExperienceScrolls`, texturer i `scripts/gen_scrolls.py`) och skärmen
   `client/people/ExperienceScrollScreen`. Poängsidan delas nu med SpawnIntro via `client/people/SkillPointsScreen` (samma
   utseende för första ankomsten). Escape stänger och behåller scrollen; Confirm stänger och servern öppnar igen om svaret nekas.
-  Gametest `experience_scroll`. Alla tre finns i creative-fliken och via /give; Eldrins belöning kopplas in i fas 5.
+  Gametest `experience_scroll`. Alla tre finns i creative-fliken och via /give; Eldrins belöning för breven (§5) ger en Scroll of
+  Experience sedan v0.423.0.
 
 ## Faser
 

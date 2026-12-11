@@ -45,6 +45,11 @@ public final class Aldric {
     static void init() {} // registers HEARD in time
 
     static void talk(ServerPlayer sp, LindholtFolk aldric) {
+        Component insignia = WardMemories.handIn(sp, "aldric"); // an Old Ward Insignia in hand: its story before the saga
+        if (insignia != null) {
+            TribeDialog.open(sp, aldric, insignia, 0);
+            return;
+        }
         int told = sp.getData(HEARD);
         if (told >= CHAPTERS.size()) {
             TribeDialog.open(sp, aldric, Component.translatable("talk.mechanical.aldric.again." + aldric.getRandom().nextInt(3)), 0);

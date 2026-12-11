@@ -897,6 +897,8 @@
     "mechanical:sooty_stone",
     "mechanical:sooty_stone_slab",
     "mechanical:sooty_stone_stairs",
-    "mechanical:mossy_sooty_stone"
+    "mechanical:mossy_sooty_stone",
+    "mechanical:carved_stone_bricks",
+    "mechanical:carved_dolomite_bricks"
   ]
 }

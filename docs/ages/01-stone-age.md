@@ -4382,3 +4382,22 @@ nedbrunna till grunden. Ungefär en tredjedel har en **Ashford Chest**. Advancem
 |---|---|---|
 | **Charred Post** | Tunn förkolnad stolpe (som ett staket), i korsvirket och brunnsvinden | Yxa, blocket självt |
 | **Charred Stairs** | Trappa av Charred Planks, kapellets bänkar | Yxa, blocket självt |
+
+## Minnen från Warded Wood (v0.423.0, docs/warded-wood-ruins-plan.md §5)
+
+Brev, insignier och ristningar från tiden innan muren föll. Java: `people/WardMemories.java`, data och texturer:
+`scripts/gen_ward_memories.py`.
+
+| Sak | Vad | Var / hur |
+|---|---|---|
+| **Weathered Letter** (1–12) | Brev på det gamla språket; högerklick läser (runor tills Eldrin har översatt) | Ashford Chest (70 %) och Highwatchs kista; aldrig samma brev två gånger per spelare |
+| **Old Ward Insignia** | Vaktmärke | Samma kistor (15 %); ge till Eldrin eller Aldric: historia + 150 Defense-XP |
+| **Ward Shield Fragment** | Bit av en lindsköld | Som ovan |
+| **Rusted Warden's Helm** | Rostig hjälm | Som ovan |
+| **Carved Stone Bricks** | Murens sten med en ristning; högerklick visar raden | Glest i The Old Ward, ögonhöjd; hacka, blocket självt |
+| **Carved Dolomite Bricks** | Som ovan, Highwatchs sten | Highwatchs innervägg |
+
+- **Översättning:** alla tolv olika brev i inventoryt, prata med Eldrin: han läser dem, breven blir läsbara på engelska och man
+  får **What the Watch Saw** och en **Scroll of Experience** (en gång).
+- **Advancements:** Highwatch (stå i tornet) → Ashes of Ashford → Before the Fall (första brevet) → What the Watch Saw.
+- Highwatch har en personlig kista (Ashford Chest, loot `chests/highwatch`: fiber, flinta, pinnar, ljus, träkol).

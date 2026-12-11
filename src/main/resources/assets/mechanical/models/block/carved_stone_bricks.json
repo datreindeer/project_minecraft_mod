@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "minecraft:block/stone_bricks",
+    "side": "mechanical:block/carved_stone_bricks"
+  }
+}

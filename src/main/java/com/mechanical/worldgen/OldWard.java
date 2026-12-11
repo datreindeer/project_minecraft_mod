@@ -313,7 +313,9 @@ public final class OldWard extends StoneAgeFeature {
             for (int y = g - 2; y < g + Math.max(h, 0); y++) {
                 BlockPos p = new BlockPos(x, y, z);
                 if (y >= g && !free(level.getBlockState(p))) continue; // a trunk: the wall goes round it
-                set(level, p, stone(x, y, z, g, 0));
+                // now and then a name or a mark scratched at eye height (WardMemories: right-click reads it)
+                boolean carved = y == g + 1 && h >= 3 && (hash >>> 20) % 200 == 0;
+                set(level, p, carved ? com.mechanical.people.WardMemories.CARVED_STONE_BRICKS.get().defaultBlockState() : stone(x, y, z, g, 0));
             }
             if (h == 0) return;
             BlockPos top = new BlockPos(x, g + h, z);
@@ -715,7 +717,7 @@ public final class OldWard extends StoneAgeFeature {
 
     /** The wall's stones (for the tower test and rubble checks). */
     static boolean isWall(BlockState s) {
-        return s.is(Blocks.STONE_BRICKS) || s.is(Blocks.MOSSY_STONE_BRICKS) || s.is(Blocks.CRACKED_STONE_BRICKS) || s.is(Blocks.COBBLESTONE)
+        return s.is(Blocks.STONE_BRICKS) || s.is(com.mechanical.people.WardMemories.CARVED_STONE_BRICKS.get()) || s.is(Blocks.MOSSY_STONE_BRICKS) || s.is(Blocks.CRACKED_STONE_BRICKS) || s.is(Blocks.COBBLESTONE)
                 || s.is(Blocks.MOSSY_COBBLESTONE);
     }
 
