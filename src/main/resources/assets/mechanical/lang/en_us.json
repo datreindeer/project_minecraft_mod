@@ -9599,5 +9599,8 @@
   "gui.mechanical.experience_scroll.confirm": "Confirm",
   "gui.mechanical.experience_scroll.reset": "Reset",
   "gui.mechanical.experience_scroll.ready": "All points given",
-  "gui.mechanical.experience_scroll.spend": "Give all the points"
+  "gui.mechanical.experience_scroll.spend": "Give all the points",
+  "entity.mechanical.echo": "Echo of the Watch",
+  "advancements.mechanical.stone_age.echo_of_the_watch.title": "Echo of the Watch",
+  "advancements.mechanical.stone_age.echo_of_the_watch.description": "At dusk, by The Old Ward or Highwatch, see a pale warden on his round before he fades"
 }

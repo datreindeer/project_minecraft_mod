@@ -159,6 +159,15 @@ Glest, ungefär 1 ruin per 150–250 block innanför muren. Ingen ruin hamnar p�
   text.
 - **Echoes:** i skymningen syns ibland en blek vakt som går sin runda på muren eller i Highwatch. Den försvinner när man
   kommer nära och gör ingen skada (`entity-style`, `folklore-plan`).
+  **Byggt (v0.423.0):** `folklore/Echo` (entity `mechanical:echo`, "Echo of the Watch"): en genomskinlig blåvit vakt med
+  nässkyddshjälm, ringbrynja, vapenrock med Wardens tecken, en mantel som tunnas ut och slits sönder till dimma, ett spjut
+  och ben som bleknar bort ovanför marken. Ögon, händer, spjutspets, hjälmkam och kanter lyser. Kommer bara i skymningen
+  (dygnstid 12000–13300), med 1 på 20 var femte sekund per spelare, inom 64 block från Highwatch (går runt tornet, 11,5 från
+  mitten) eller inom 48 block från murens linje (går 36 block fram och tillbaka på murkrönet). Han dyker upp 20–44 block bort
+  och bara en per område (96 block). Han bleknar och försvinner när någon kommer inom 12 block, tittar på honom i 2,5 s eller
+  slår honom, och när skymningen är slut. Inga drops, ingen skada, sparas aldrig. Den som får honom att blekna får
+  advancement **Echo of the Watch** (Stone Age, under The Watch That Failed). Modell och skinn: `scripts/gen_echo.py`
+  (`client/folklore/EchoGeometry`, `EchoClient`). Gametests `echo_spawn_rules`, `echo_fade`, `echo_ghost`.
 - **Advancements:** en egen rad i Stone Age-fliken. Till exempel "Highwatch" (gå in i tornet), "Ashes of Ashford" (hitta
   staden), "Before the Fall" (första brevet), "The Last Watch" (alla Beacon Hills) och "What the Watch Saw" (översättningen).
 
