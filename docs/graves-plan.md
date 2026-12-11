@@ -2,6 +2,9 @@
 
 Beställt av användaren 2026-12-11. Det markerade *(förval)* är Claudes val där inget sades.
 
+**Status:** byggt v0.431.0 (`graves/Graves`, `graves/Gravestone`, `client/GhostClient`, `scripts/gen_graves.py`, test `GraveTest`).
+Spökformen hålls i minnet (som Downed): loggar man ut slutar den, graven står kvar.
+
 ## Användarens krav
 - När man dör hamnar allt man bar i en **gravsten** där man dog.
 - Efter respawn är man i **spökform**: en spökmodell på spelaren, svävar lätt, ingen fallskada. Spökformen försvinner om

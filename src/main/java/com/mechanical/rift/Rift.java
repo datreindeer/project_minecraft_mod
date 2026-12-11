@@ -72,7 +72,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 public final class Rift {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(Mechanical.MODID, "rift"));
     /** The dimension the rules are about: {@link #LEVEL}, but for the game test, whose server has no datapack dimensions. */
-    static ResourceKey<Level> dimension = LEVEL;
+    public static ResourceKey<Level> dimension = LEVEL;
     public static final int SPACING = 4096, PER_ROW = 64;
     /** How far under the Ichor's surface before the island takes you back. */
     public static final double DEPTH = 3;
@@ -324,7 +324,7 @@ public final class Rift {
 
     // ------------------------------------------------------------------ nothing changes in here
 
-    private static boolean inRift(Object level) {
+    public static boolean inRift(Object level) {
         return level instanceof Level l && l.dimension() == dimension;
     }
 

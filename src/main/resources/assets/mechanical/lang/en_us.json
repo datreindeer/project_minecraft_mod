@@ -9797,5 +9797,14 @@
   "tooltip.mechanical.staff_part.arcane_only": "Castle Arcane Staff Bench only",
   "tooltip.mechanical.staff_part.dust": "Staff dust: %s all staff stats",
   "message.mechanical.ward_curse.woke_out": "The souls of The Old Ward drove you back. None pass the clearing without a warden's light.",
-  "talk.mechanical.watcher.lantern_not_yet": "A warden's lamp... It will not wake for you yet. That light knows a life lived long, and we feel %1$s of it in you; it asks for %2$s. Grow in your crafts, and come back."
+  "talk.mechanical.watcher.lantern_not_yet": "A warden's lamp... It will not wake for you yet. That light knows a life lived long, and we feel %1$s of it in you; it asks for %2$s. Grow in your crafts, and come back.",
+  "block.mechanical.gravestone": "Gravestone",
+  "message.mechanical.grave.buried": "Everything you carried lies in your Gravestone at %s %s %s. As a ghost, follow the lights to it.",
+  "message.mechanical.grave.not_yours": "This is the grave of %s. What lies in it is not yours.",
+  "message.mechanical.grave.nameless": "An old grave. Whoever lies here is long forgotten.",
+  "message.mechanical.grave.claimed": "You take back what was yours",
+  "message.mechanical.downed.ghost": "You wake as a ghost: creatures don't see you, and lights lead you to your grave until you are hurt or touch something",
+  "message.mechanical.downed.ghost_end": "You are flesh again",
+  "advancements.mechanical.stone_age.back_for_what_was_mine.title": "Back for What Was Mine",
+  "advancements.mechanical.stone_age.back_for_what_was_mine.description": "Die and wake as a ghost, follow the lights to your Gravestone and right-click it to take back everything you carried"
 }

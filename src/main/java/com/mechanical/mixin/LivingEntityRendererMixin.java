@@ -3,7 +3,9 @@ package com.mechanical.mixin;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.mechanical.client.CarcassRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -18,7 +20,8 @@ import net.minecraft.util.ARGB;
 
 /**
  * Skinned carcasses render with the flesh version of the animal's texture (textures/entity/skinned/...), aged ones with the
- * dried version (textures/entity/skinned_aged/...) or, lacking one, a dull brown tint.
+ * dried version (textures/entity/skinned_aged/...) or, lacking one, a dull brown tint. A player in ghost form has no body
+ * of his own drawn: client.GhostClient's layer draws the ghost instead.
  */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin {
@@ -37,5 +40,11 @@ public abstract class LivingEntityRendererMixin {
         if (!(state instanceof LivingEntityRenderState living) || !CarcassRenderer.isAged(living) && !CarcassRenderer.isTurning(living)) return tint;
         Identifier texture = ((LivingEntityRenderer) (Object) this).getTextureLocation(living);
         return ARGB.multiply(tint, CarcassRenderer.carcassTint(living, texture));
+    }
+
+    @Inject(method = "getRenderType", at = @At("HEAD"), cancellable = true)
+    private void mechanical$ghostBody(LivingEntityRenderState state, boolean bodyVisible, boolean forceTransparent, boolean glowing,
+            CallbackInfoReturnable<RenderType> cir) {
+        if (com.mechanical.client.GhostClient.isGhost(state)) cir.setReturnValue(null);
     }
 }

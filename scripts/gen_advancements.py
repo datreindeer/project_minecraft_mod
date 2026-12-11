@@ -1690,6 +1690,9 @@ TABS["stone_age"][1].extend([
      "A tribe mate is down: sneak and hold right-click on them, carry them to a safe place and hold R to bring them back", by_code()),
     ("second_chance", "grow_tribe", "minecraft:totem_of_undying", T, "Second Chance",
      "Go down and be brought back by a tribe mate, with two hearts and everything you carried", by_code()),
+    # graves and ghost form (graves/Graves.java)
+    ("back_for_what_was_mine", "root", "gravestone", T, "Back for What Was Mine",
+     "Die and wake as a ghost, follow the lights to your Gravestone and right-click it to take back everything you carried", by_code()),
 ])
 TABS["bronze_age"][1].extend([
     ("flax", "root", "flax_seeds", T, "Flax",

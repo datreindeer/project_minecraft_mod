@@ -87,6 +87,8 @@ public final class DownedClient {
         event.register(Downed.Sync.TYPE, (s, ctx) -> {
             if (s.kind() == Downed.NONE) Downed.CLIENT.remove(s.entity());
             else Downed.CLIENT.put(s.entity(), new int[] {s.kind(), s.ticks(), s.helper()});
+            if (s.ghost()) Downed.CLIENT_GHOSTS.add(s.entity());
+            else Downed.CLIENT_GHOSTS.remove(s.entity());
         });
     }
 
@@ -98,6 +100,7 @@ public final class DownedClient {
     @SubscribeEvent
     static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         Downed.CLIENT.clear();
+        Downed.CLIENT_GHOSTS.clear();
         FORCED.clear();
         waking = false;
     }
@@ -250,6 +253,7 @@ public final class DownedClient {
             model.leftArm.yRot = 0.25F;
             model.rightArm.zRot = model.leftArm.zRot = 0;
         }
+        GhostClient.pose(model, state);
     }
 
     // ---------------------------------------------------------------- the screen

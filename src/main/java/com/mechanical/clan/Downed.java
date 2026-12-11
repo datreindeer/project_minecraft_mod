@@ -66,6 +66,10 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * <p>After every respawn (and a revive) you wake: lying down for {@link #WAKE_TICKS}, eyes opening, then you stand up
  * (client.DownedClient: third person, eyelids). Woken in a bed you lie in it; woken anywhere else (world spawn) you are a
  * spirit for {@link #SPIRIT_TICKS} or until you hit or use something: no mob targets you.
+ * <p>A death that left a Gravestone (graves.Graves) makes you a <b>ghost</b> (a spirit in {@link #GHOSTS}) whether you wake
+ * in a bed or not: no time limit while you have a grave, but a hurt, a hit, a touched block or creature or claiming the
+ * grave ends it. A ghost hovers (a hidden Slow Falling, refreshed by Graves.ghostTick), takes no fall damage, sees a trail
+ * of lights to the grave, and looks like a ghost to everyone (client.GhostClient, the {@link Sync#ghost} flag).
  * <p>State is kept per server run (not saved); leaving while downed is dying. Lang: scripts/gen_clans.py.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
@@ -125,6 +129,10 @@ public final class Downed {
     static final Map<UUID, Integer> HOLDING = new HashMap<>();
     static final Map<UUID, Long> LAST_HURT = new HashMap<>(), SPIRIT = new HashMap<>();
     static final Map<UUID, Wake> WAKES = new HashMap<>();
+    /** Spirits that are ghosts: their death left a grave. shortcut: kept in memory like the rest, lost on logout or restart (the grave itself stays). */
+    public static final java.util.Set<UUID> GHOSTS = new java.util.HashSet<>();
+    /** Client side: entity ids of players in ghost form. Filled by client.DownedClient. */
+    public static final java.util.Set<Integer> CLIENT_GHOSTS = new java.util.HashSet<>();
     /** Mock players a game test counts as online (they aren't in the player list). */
     static final List<ServerPlayer> TEST_ONLINE = new java.util.ArrayList<>();
     /** Set while this code takes a downed player off his carrier (other dismounts are refused). */
@@ -138,6 +146,11 @@ public final class Downed {
         if (!p.level().isClientSide()) return DOWNED.containsKey(p.getUUID()) ? DOWN : WAKES.containsKey(p.getUUID()) ? WAKING : NONE;
         int[] s = CLIENT.get(p.getId());
         return s == null ? NONE : s[0];
+    }
+
+    /** In ghost form (both sides). */
+    public static boolean isGhost(Player p) {
+        return p.level().isClientSide() ? CLIENT_GHOSTS.contains(p.getId()) : GHOSTS.contains(p.getUUID());
     }
 
     public static boolean isDowned(Player p) {
@@ -210,6 +223,7 @@ public final class Downed {
         // a real death: given up, bled out, finished off, or nobody to help
         DOWNED.remove(sp.getUUID());
         SPIRIT.remove(sp.getUUID());
+        GHOSTS.remove(sp.getUUID());
         release(sp);
     }
 
@@ -290,7 +304,15 @@ public final class Downed {
 
     @SubscribeEvent
     static void onDamaged(LivingDamageEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer sp) hurt(sp);
+        if (!(event.getEntity() instanceof ServerPlayer sp)) return;
+        hurt(sp);
+        if (GHOSTS.contains(sp.getUUID())) endSpirit(sp); // any hurt ends the ghost form
+    }
+
+    /** A ghost hovers down: no fall damage. */
+    @SubscribeEvent
+    static void onFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp && GHOSTS.contains(sp.getUUID())) event.setCanceled(true);
     }
 
     /** Server: a hit stops a help, and makes the place unsafe for a while. */
@@ -403,7 +425,9 @@ public final class Downed {
             if (at.dimension() == sp.level().dimension() && at.pos().closerToCenterThan(sp.position(), 3)
                     && sp.level().getBlockState(at.pos()).getBlock() instanceof net.minecraft.world.level.block.AbstractBedBlock) bed = at.pos();
         }
-        startWake(sp, bed, bed == null);
+        boolean ghost = com.mechanical.graves.Graves.FRESH.remove(sp.getUUID());
+        if (ghost) GHOSTS.add(sp.getUUID());
+        startWake(sp, bed, bed == null || ghost);
     }
 
     /** Lies down to wake up: in the bed at {@code bed}, or where he is; {@code spirit}: a spirit until it wears off. */
@@ -411,7 +435,7 @@ public final class Downed {
         Vec3 standAt = sp.position();
         if (bed != null) sp.teleportTo(bed.getX() + 0.5, bed.getY() + 0.6875, bed.getZ() + 0.5);
         WAKES.put(sp.getUUID(), new Wake(WAKE_TICKS, bed != null ? standAt : null));
-        if (spirit) SPIRIT.put(sp.getUUID(), sp.level().getGameTime() + SPIRIT_TICKS);
+        if (spirit) SPIRIT.put(sp.getUUID(), GHOSTS.contains(sp.getUUID()) ? Long.MAX_VALUE : sp.level().getGameTime() + SPIRIT_TICKS);
         lock(sp, true);
         sync(sp);
     }
@@ -421,11 +445,18 @@ public final class Downed {
         lock(sp, false);
         if (w.standAt != null) sp.teleportTo(w.standAt.x, w.standAt.y, w.standAt.z);
         sync(sp);
-        if (SPIRIT.containsKey(sp.getUUID())) sp.sendOverlayMessage(Component.translatable("message.mechanical.downed.spirit"));
+        if (SPIRIT.containsKey(sp.getUUID()))
+            sp.sendOverlayMessage(Component.translatable(GHOSTS.contains(sp.getUUID()) ? "message.mechanical.downed.ghost" : "message.mechanical.downed.spirit"));
     }
 
-    static void endSpirit(ServerPlayer sp) {
-        if (SPIRIT.remove(sp.getUUID()) != null) sp.sendOverlayMessage(Component.translatable("message.mechanical.downed.spirit_end"));
+    public static void endSpirit(ServerPlayer sp) {
+        boolean ghost = GHOSTS.remove(sp.getUUID());
+        if (ghost) {
+            com.mechanical.graves.Graves.unhover(sp);
+            sync(sp);
+        }
+        if (SPIRIT.remove(sp.getUUID()) != null)
+            sp.sendOverlayMessage(Component.translatable(ghost ? "message.mechanical.downed.ghost_end" : "message.mechanical.downed.spirit_end"));
     }
 
     // ---------------------------------------------------------------- ticking
@@ -435,7 +466,7 @@ public final class Downed {
         if (event.getEntity() instanceof ServerPlayer sp) tick(sp);
     }
 
-    static void tick(ServerPlayer sp) {
+    public static void tick(ServerPlayer sp) {
         UUID id = sp.getUUID();
         long now = sp.level().getGameTime();
         Down d = DOWNED.get(id);
@@ -464,6 +495,7 @@ public final class Downed {
             if (now >= spirit) endSpirit(sp);
             else if (now % 10 == 0) untarget(sp);
         }
+        if (GHOSTS.contains(id)) com.mechanical.graves.Graves.ghostTick(sp, now);
     }
 
     private static void tickCarry(ServerPlayer carrier, ServerPlayer carried) {
@@ -562,6 +594,7 @@ public final class Downed {
         if (DOWNED.containsKey(sp.getUUID())) finish(sp, null); // leaving while down is dying
         else release(sp);
         SPIRIT.remove(sp.getUUID());
+        GHOSTS.remove(sp.getUUID());
         LAST_HURT.remove(sp.getUUID());
     }
 
@@ -572,7 +605,7 @@ public final class Downed {
 
     @SubscribeEvent
     static void onStartTracking(PlayerEvent.StartTracking event) {
-        if (event.getTarget() instanceof ServerPlayer t && event.getEntity() instanceof ServerPlayer watcher && kind(t) != NONE)
+        if (event.getTarget() instanceof ServerPlayer t && event.getEntity() instanceof ServerPlayer watcher && (kind(t) != NONE || GHOSTS.contains(t.getUUID())))
             PacketDistributor.sendToPlayer(watcher, state(t));
     }
 
@@ -583,17 +616,18 @@ public final class Downed {
         HOLDING.clear();
         LAST_HURT.clear();
         SPIRIT.clear();
+        GHOSTS.clear();
         WAKES.clear();
     }
 
     // ---------------------------------------------------------------- network
 
-    /** Server -> client: a player's state (kind, ticks, the entity id of whoever is helping him up or -1). */
-    public record Sync(int entity, int kind, int ticks, int helper) implements CustomPacketPayload {
+    /** Server -> client: a player's state (kind, ticks, the entity id of whoever is helping him up or -1, in ghost form). */
+    public record Sync(int entity, int kind, int ticks, int helper, boolean ghost) implements CustomPacketPayload {
         public static final Type<Sync> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "downed_sync"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Sync> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Sync::entity, ByteBufCodecs.VAR_INT, Sync::kind, ByteBufCodecs.VAR_INT, Sync::ticks,
-                ByteBufCodecs.VAR_INT, Sync::helper, Sync::new);
+                ByteBufCodecs.VAR_INT, Sync::helper, ByteBufCodecs.BOOL, Sync::ghost, Sync::new);
 
         @Override
         public Type<Sync> type() {
@@ -618,10 +652,11 @@ public final class Downed {
             int helper = -1;
             for (var e : HELPING.entrySet())
                 if (e.getValue().target == p && p.level().getServer().getPlayerList().getPlayer(e.getKey()) instanceof ServerPlayer h) helper = h.getId();
-            return new Sync(p.getId(), DOWN, d.ticks, helper);
+            return new Sync(p.getId(), DOWN, d.ticks, helper, false);
         }
         Wake w = WAKES.get(p.getUUID());
-        return w != null ? new Sync(p.getId(), WAKING, w.left, -1) : new Sync(p.getId(), NONE, 0, -1);
+        boolean ghost = GHOSTS.contains(p.getUUID());
+        return w != null ? new Sync(p.getId(), WAKING, w.left, -1, ghost) : new Sync(p.getId(), NONE, 0, -1, ghost);
     }
 
     static void sync(ServerPlayer p) {

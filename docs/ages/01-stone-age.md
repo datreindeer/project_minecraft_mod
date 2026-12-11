@@ -528,9 +528,29 @@ till sig större räder.
   16 block, och bäraren har inte tagit skada på 10 s). Den nedslagna vaknar med **2 hjärtan** och behåller allt.
 - **Att vakna:** efter varje respawn ligger du kvar en stund i tredjeperson medan ögonen öppnas i blinkningar, reser dig
   och får förstaperson och styrning igen (4 s). Vaknar du utan säng (world spawn) är du en **ande** i 2 minuter eller tills
-  du slår eller rör något: inga mobs ser dig. Vaknar du i en säng ligger du i den, utan andlig form.
+  du slår eller rör något: inga mobs ser dig. Vaknar du i en säng ligger du i den, utan andlig form (utom efter en död som
+  lämnade en grav: då är du alltid ett spöke, se nedan).
 - Tangenten R heter "Give Up / Revive (downed)" i Controls. Ligger du nedslagen och loggar ut dör du.
 - **Advancements:** Not Today (återuppliva en stammedlem), Second Chance (bli återupplivad).
+
+### Gravsten och spökform (`graves/Graves`, v0.431.0)
+- **Gravestone:** när man dör (inte i creative, inte med keepInventory, inte i Riften, som har sin Rift Grave) hamnar
+  **allt** som skulle ha tappats i en Gravestone: inventory, rustning, utrustningsplatserna (Warden's Lantern stannar som
+  förut i Charm-platsen), spelarens lilla skräp-loot och den XP vanilla skulle släppa. Inget ligger kvar på marken. Den
+  står där man dog; i vätska, i void eller där den inte får plats står den på närmaste fria plats på fast mark inom 8
+  block, annars överst i kolumnen på en egen Cobblestone. Chatten säger var.
+- Graven är en gammal huggen sten med ett nött ringkors och runrader, mossa och lav, och framför den en låg jordhög med
+  gräs, två fältstenar och en grästuva. **Kan inte brytas**, tål explosioner, går inte att skjuta med kolv, och withers,
+  draken och worldgen lämnar den i fred. Försvinner den ändå (creative, kommandon) faller innehållet ut.
+- **Hämta:** bara ägaren kan högerklicka graven. Rustning och utrustning går till sina platser om de är tomma, resten till
+  inventoryt, det som inte får plats släpps vid graven; XP:n kommer tillbaka och stenen försvinner. Andra får ett kort
+  meddelande. Advancement: **Back for What Was Mine** (stone_age-fliken).
+- **Spökform:** efter varje död som lämnade en grav vaknar man som **spöke** (även i sängen). Som anden: mobs ser en inte.
+  Ingen tidsgräns så länge man har en grav, men den slutar om man skadas, slår, rör ett block eller en varelse, eller
+  hämtar graven. Spöket svävar (dold Slow Falling) och tar ingen fallskada. Alla ser en genomskinlig blåvit gestalt med
+  huva, lysande ögon och händer, ben som tunnas ut i dimma och ljusflagor som faller av den; inga rustningar eller items
+  syns. Spöket ser själv ljusprickar längs marken mot sin **senaste grav i samma dimension** (upp till 32 block fram,
+  vid graven en ljuspelare). Spökformen sparas inte: loggar man ut är man inget spöke längre, men graven står kvar.
 
 ### Mold Bench
 Recept: `[Flint][Clay][Flint]` / `[Planks][Planks][Planks]` (Clay = lerblocket av 4 Clay Balls). Låses upp när man bär
