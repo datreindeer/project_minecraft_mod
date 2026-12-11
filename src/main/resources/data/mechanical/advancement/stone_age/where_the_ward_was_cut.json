@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:stone_age/light_at_the_start",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:half_cut_stone"
+    },
+    "title": {
+      "translate": "advancements.mechanical.stone_age.where_the_ward_was_cut.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.stone_age.where_the_ward_was_cut.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

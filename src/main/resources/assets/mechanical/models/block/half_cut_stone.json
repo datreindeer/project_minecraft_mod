@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mechanical:block/half_cut_stone_top",
+    "side": "mechanical:block/half_cut_stone_side",
+    "bottom": "mechanical:block/half_cut_stone_bottom"
+  }
+}

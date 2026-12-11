@@ -9599,5 +9599,21 @@
   "gui.mechanical.experience_scroll.confirm": "Confirm",
   "gui.mechanical.experience_scroll.reset": "Reset",
   "gui.mechanical.experience_scroll.ready": "All points given",
-  "gui.mechanical.experience_scroll.spend": "Give all the points"
+  "gui.mechanical.experience_scroll.spend": "Give all the points",
+  "block.mechanical.half_cut_stone": "Half-Cut Stone",
+  "block.mechanical.rusted_quarry_tools": "Rusted Quarry Tools",
+  "block.mechanical.broken_windlass": "Broken Windlass",
+  "gui.mechanical.loading.ward_ruins": "Letting the beacons of the Ward go cold",
+  "advancements.mechanical.stone_age.where_the_ward_was_cut.title": "Where the Ward Was Cut",
+  "advancements.mechanical.stone_age.where_the_ward_was_cut.description": "Find The Quarry of The Warded Wood, the pit the stone of Highwatch and the wall towers was cut from",
+  "advancements.mechanical.stone_age.hollow_steading.title": "Hollow Steading",
+  "advancements.mechanical.stone_age.hollow_steading.description": "Find an old farmstead of The Warded Wood: a footing, a field gone wild inside its tumbled wall, and the fruit tree they planted",
+  "advancements.mechanical.stone_age.the_last_watch.title": "The Last Watch",
+  "advancements.mechanical.stone_age.the_last_watch.description": "Stand by every cold signal fire on the Beacon Hills of The Warded Wood, the hills Highwatch once passed its warnings out to the wall by",
+  "quests.mechanical.criterion.beacon_0": "Stand by the first cold signal fire",
+  "quests.mechanical.criterion.beacon_1": "Stand by the second cold signal fire",
+  "quests.mechanical.criterion.beacon_2": "Stand by the third cold signal fire",
+  "quests.mechanical.criterion.beacon_3": "Stand by the fourth cold signal fire",
+  "quests.mechanical.criterion.beacon_4": "Stand by the fifth cold signal fire (if the Ward has one)",
+  "quests.mechanical.criterion.beacon_5": "Stand by the sixth cold signal fire (if the Ward has one)"
 }

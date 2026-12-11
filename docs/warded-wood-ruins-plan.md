@@ -143,6 +143,32 @@ Glest, ungefär 1 ruin per 150–250 block innanför muren. Ingen ruin hamnar p�
 - **Wardens' Graveyard:** rader av stenrösen med rostiga hjälmar, vid Highwatch eller Ashford. Den som gräver i dem får
   Ward's Curse.
 
+**Byggt, markplatserna (v0.423.0, branch `feat/ward-ruins-c`, nya världar):** `WardLandRuins` väljer platserna enbart från
+seeden (bruset, murlinjen, `WardAnchors`, vägnätet och strukturerna) och `SpawnMonument.onStarted` bygger dem efter Ashford.
+Alla ligger minst 60 block innanför muren plus sin radie (aldrig i Wardens' Clearing), minst 110 från Highwatch och
+borta från Eldrin, Lindholt, Ashford, Tribe Villages och andra platser, inga vägar eller stigar över dem, och minst 160
+block mellan två platser (320 mellan två gårdar). Seed 12345: stenbrottet vid 1120,-514, fem Beacon Hills och sex gårdar.
+- **The Quarry** (`WardQuarry`, 1 per värld): på hög, fast mark halvvägs ut mot muren, rampen ut mot lägre mark. En rundad
+  grop 29 × 21 med två avsatser ner till en botten 8 under kanten; alla väggar bearbetad Dolomite (råhuggen, slätkilad,
+  Half-Cut Stone med kilhål), torvkant överst. Regnvatten på lera i djupänden, grus och flisor, fyrkantiga block som ligger
+  redo (ett kluvet), halvhuggna block kvar i bakväggen med rostiga verktyg framför, en kranmast på stenfot med en stump av
+  bommen och avbruten kedja över gropen, resten av bommen nedfallen på första avsatsen och vinschen vid masten. Huggarnas
+  bod (stenfot, en hörnstolpe, en Ashford Chest), en igenvuxen gråstenshög, björkar på avsatserna, mossa, ormbunkar, vines.
+- **Beacon Hills** (`BeaconHill`, 4–6): en per sektor runt Highwatch, på den högsta kullen (höjd plus hur mycket den reser
+  sig över omgivningen) 30–80 % av vägen ut till muren, klättrad till toppen; den som syns från Highwatchs krön (marken, inte
+  träden) väljs om sektorn har en. Kalhuggen kulle, rund Dolomite-platå med sliten kant, sotad pelarstump, aska och
+  förkolnad ved, Broken Beacon Basket nedfallen åt seedens håll med galler och kedja, ringmuren mest utrasad i rader av sten.
+  Advancement **The Last Watch** (kriterier beacon_0–5, de som världen saknar ges med det första).
+- **Hollow Steading** (`HollowSteading`, 3–6 efter skogens storlek): på plan torr mark. Husgrund 6 × 10 i fältsten (0–3
+  skift), skorstensstump med härd och aska, ruttna bjälkar, en kvarnsten, en björk genom golvet och en Ashford Chest. Åkern
+  18 × 19 inom en låg, delvis rasad stenmur med grindstenar: vilda sädesslag i gamla remsor, vilda ärter, vissna strån,
+  vallmo och blåklint, björkar som kryper in vid murarna. Ett förvildat fruktträd (apel, päron, plommon eller vildapel) med
+  björnbärssnår och ett ruttet staket.
+- Nya block: Half-Cut Stone, Rusted Quarry Tools, Broken Windlass (`scripts/gen_ward_land_ruins.py`). Advancements **Where
+  the Ward Was Cut** och **Hollow Steading**. `/structure quarry|beacon_hills|hollow_steading` bygger där seeden lägger dem,
+  med `x z` en på given plats. Kistorna är Ashford Chests (Ashfords loot); breven (fas 5) läggs in där det står i koden.
+  Inga småstigar dit än. Gametester `ward_land_plan`, `ward_land_quarry`, `ward_land_beacon`, `ward_land_steading`.
+
 ## 5. Minnen och Eldrins översättning
 
 - **Weathered Letters:** läsbara brev skrivna på det gamla språket. Man ser bara obegripliga runor tills Eldrin har
