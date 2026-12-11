@@ -8619,7 +8619,7 @@
     "category": "tools"
   },
   "atlas_charm": {
-    "text": "Atlas Charm: a brass compass rose on a gold loop, worn in the **Charm slot**. While worn a **minimap** shows top right (the same map as M: explored land, fog, marks and you with the arrow where you look, north up), and the map is explored **12 chunks** round you instead of 6. Not craftable: the reward of the Wizard Order's fourth task (hand in a [[runed_core]]). Wizards buy it for 3 Gold Coins.",
+    "text": "Atlas Charm: a brass compass rose on a gold loop, worn in the **Charm slot**. While worn the map and minimap are explored **12 chunks** round you instead of 6 (everyone has the minimap from the start). Not craftable: the reward of the Wizard Order's fourth task (hand in a [[runed_core]]). Wizards buy it for 3 Gold Coins.",
     "category": "tools"
   },
   "bone_charm": {

@@ -41,11 +41,10 @@ public final class MagicGoods {
     /** A Runed Shard bound with both dusts (crafting table): the Order's fourth task, and later magic. */
     public static final DeferredItem<Item> RUNED_CORE = ITEMS.registerSimpleItem("runed_core", p -> p.rarity(Rarity.RARE));
 
-    /** Worn in the Charm slot: a minimap (client.map.Minimap) and twice the map's exploring reach (map.ExploredMap). The Order's fourth reward. */
+    /** Worn in the Charm slot: twice the map's exploring reach (map.ExploredMap); the minimap is everyone's. The Order's fourth reward. */
     public static final DeferredItem<Item> ATLAS_CHARM = ITEMS.registerItem("atlas_charm", p -> new Item(p) {
         @Override
         public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-            builder.accept(Component.translatable("tooltip.mechanical.atlas_charm.minimap").withStyle(ChatFormatting.GRAY));
             builder.accept(Component.translatable("tooltip.mechanical.atlas_charm.reach").withStyle(ChatFormatting.GRAY));
         }
     }, p -> p.stacksTo(1).rarity(Rarity.EPIC));

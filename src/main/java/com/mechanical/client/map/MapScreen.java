@@ -37,7 +37,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * mates on it, and over the land what the dashboard map shows of what you have explored: tribe lands, villages, fires, Ancient
  * Oaks and waystones ({@link MapMarks}), with a legend that jumps to them and a readout of what the cursor is on. Drag to pan, scroll to zoom towards the cursor, Space or the button to follow yourself again. While open
  * it asks the server for the regions in view every second (sooner when new ones come into view); the server decides
- * what may be seen ({@link MapNetwork}). The pictures are dropped when the screen closes. The Atlas Charm's minimap
+ * what may be seen ({@link MapNetwork}). The pictures are dropped when the screen closes. The minimap
  * ({@link Minimap}) is one of these never opened: a small box at a fixed zoom, drawn by {@link #extractMini}.
  */
 public final class MapScreen extends Screen {

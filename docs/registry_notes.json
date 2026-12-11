@@ -8619,7 +8619,7 @@
     "category": "tools"
   },
   "atlas_charm": {
-    "text": "Atlas Charm: en kompassros av mässing på en guldögla, bärs i **Charm-platsen**. Med den på visas en **minikarta** uppe till höger (samma karta som M: utforskad mark, fog, markeringar och du själv med pilen dit du tittar, norr uppåt), och kartan utforskas **12 chunks** runt dig i stället för 6. Går inte att tillverka: belöning för trollkarlarnas fjärde uppdrag (lämna en [[runed_core]]). Trollkarlar köper den för 3 Gold Coin.",
+    "text": "Atlas Charm: en kompassros av mässing på en guldögla, bärs i **Charm-platsen**. Med den på utforskas kartan och minikartan **12 chunks** runt dig i stället för 6 (minikartan har alla från början). Går inte att tillverka: belöning för trollkarlarnas fjärde uppdrag (lämna en [[runed_core]]). Trollkarlar köper den för 3 Gold Coin.",
     "category": "tools"
   },
   "bone_charm": {

@@ -10,7 +10,7 @@ capital's guild hall when the capital is built. Emberheart, Dawnstone and Nightg
 ## Decisions (user)
 - Wizards sell **only runes** (drop Arcane Dust, Starfall Shard, gems from `WizardGoods.SELL`); turn-in goods must be obtainable in the world.
 - Runes have no use yet, so quest rewards must be something real.
-- **Amulet of Atlas becomes a Charm** (charm slot), name contains "Atlas" (e.g. **Atlas Charm**). Effect: minimap top-right + world map (M) explores/shows a wider radius around the player.
+- **Amulet of Atlas becomes a Charm** (charm slot), name contains "Atlas" (e.g. **Atlas Charm**). Effect: world map (M) and minimap explore/show a wider radius around the player (the minimap itself is everyone's from the start since v0.427.x; the charm no longer unlocks it).
 - Atlas Charm = reward of **step 4**.
 - **Step 5** = the Town Wizard sends you to the **Wizard Guild in the capital** (capital not built yet: placeholder, stored in memory/plan only).
 
