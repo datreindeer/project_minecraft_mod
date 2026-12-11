@@ -611,7 +611,7 @@ nu: Nova och Zone. Self, Aura, Charge, Summon och Trap väntar.
 | Blood (ny) | Blood Rite: offrar HP, ger skada runt dig | Nova | Blood |
 | Mind (ny) | Mind Snare: förvirrar mål i en yta | Zone | Mind |
 
-De sju high-end-elementen (Rift, Soul, Celestial, Moon, Dawn, Ember och Mind) får runor senare. De ristas bara på Castle
+De sex high-end-elementen (Rift, Soul, Celestial, Moon, Dawn och Ember) får runor senare. De ristas bara på Castle
 Arcane-bänken. Wizards säljer de första fyra runorna. Nya runor droppas av mobs i sina element och kan köpas av Wizards
 för mer. Alla runor får Rarity (silverram från Rare).
 
@@ -621,3 +621,11 @@ för mer. Alla runor får Rarity (silverram från Rare).
 - **4b:** special-spell-systemet: shift+klick, ammunition, Rune Thrift, element-match, Nova- och Zone-typerna, fyra befintliga runor.
 - **4c:** de åtta nya runorna med spells, texturer, ljud (ElevenLabs), advancements.
 - **4d:** MAGIC-perks, gem-bench-runslot, tooltip, registry/progression, en testkörning och bilder.
+
+### Bekräftat 2026-12-11 (svar på sista frågorna)
+
+- De åtta nya runorna har special spells som i tabellen.
+- En runa per staff. Runed Core (Arcane, MAGIC 75) ger en andra runa, och man växlar mellan dem med scroll eller en tangent.
+- Mind är en vanlig runa nu (Mind Snare). Mind-staffs kräver fortfarande Eyestone.
+- Rune Pouch: läder + string + 1 Arcane Dust.
+- Inga öppna frågor. Planen är klar och inget är påbörjat.
