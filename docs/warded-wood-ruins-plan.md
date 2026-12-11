@@ -143,6 +143,36 @@ Glest, ungefär 1 ruin per 150–250 block innanför muren. Ingen ruin hamnar p�
 - **Wardens' Graveyard:** rader av stenrösen med rostiga hjälmar, vid Highwatch eller Ashford. Den som gräver i dem får
   Ward's Curse.
 
+**Byggt: Wardens' Barracks, Ward-Keeper's Lodge och Wardens' Graveyard (v0.423.0, branch `feat/ward-ruins-a`).**
+`worldgen/WardRuins.java` (block, plats ur seeden, kommandon, advancements, kartan) och `WardRuinsBuild.java` (byggena),
+data och texturer i `scripts/gen_ward_ruins.py`. Platserna räknas enbart ur seeden (`WardRuins.plan`): innanför muren
+(minst sin räckvidd + 12 in), minst 100 + räckvidd från Highwatch, 60 från Eldrin, 90 från Lindholt, Ashfords stadsmur +
+14, fritt från andra strukturer (Tribe Villages m.m.), på torr mark som är jämn inom 3 och utan väg inom räckvidden
+(`Trails.cover`, 3 blocks marginal). Byggs en gång när en ny värld har startat (efter Highwatch, Eldrin, Lindholt och
+Ashford), med egen SavedData. Träden på platsen fälls hela, marken jämnas och mjukas ut mot omgivningen utan bankar.
+- **Wardens' Barracks** (2–4 per värld, var 7:e torn ungefär, minst 450 block isär): 30–44 block in från ett tornfäste.
+  En lång vaktstuga av fältsten (hörnkedjor av huggen sten) med en långvägg som fallit ut i en rad på marken, britsar av
+  Rotted Bed Frame längs väggen, Wardens' Weapon Rack vid dörren med den sista rostiga spjutspetsen (högerklick tar den,
+  en gång), en Broken Spear bredvid, en eldstad full av aska under skorstensstumpen (sot uppför bakstycket), en nedfallen
+  takbjälke och en Ashford Chest; en liten stuga bredvid rasad till grunden med en björk i, och en trasig gårdsmur.
+- **Ward-Keeper's Lodge** (1, 2 på en lång ring, minst 600 isär, ungefär halvvägs mellan mitten och muren): en taklös hall
+  av huggen sten med hög gavel, rundbåge och fönsterglugg (en axel rasad), strävpelarstumpar, takstolpar nere i stumpar,
+  två takbjälkar på stengolvet med gräs i fogarna, eldstad i västväggen, ett podium med väktarens stol och **Broken Map
+  Table**, ett rasat trapptorn vid ena hörnet (högt mot hallen, toppen utkastad i en tunga sten) och väktarens kammare med
+  brits, tomt vapenställ, lykta och en Ashford Chest. Kartbordet ger en låst karta "The Old Ward, as the Keepers Drew It"
+  med hela ringen ritad (torn, portar, vägarna innanför, Highwatch, Ashford, Lindholt, Eldrin), en karta per värld, en
+  kopia per spelare som inte redan bär den.
+- **Wardens' Graveyard** (1, vid Ashford eller Highwatch, seeden väljer): en låg kallmur med grindstolpar och nedfallen
+  överliggare, tre rader med 6 rösen (Warden's Cairn, ett högt huvudröse och ett lågt fotröse) med Rusted Warden's Helm,
+  vissa nedfallna, vissa borta, ibland en gravsten, kaptenens långa röse vid stigens slut, en gammal ek. Den som bryter
+  ett röse eller en hjälm i survival tas av Ward's Curse (`WardCurse.curse`: samma mörker och uppvaknande vid närmaste
+  port, även med lykta). Röset och hjälmen ger inget.
+- **Kommandon:** `/structure wardens_barracks|ward_keepers_lodge|wardens_graveyard [x z]` (där man står, fronten mot
+  spawn), `/structure ward_ruins` (seedens alla platser, äldre världar) och `/structure ward_ruins list`.
+- **Advancements** (Stone Age): Cold Hearths, The Keeper's Seat, The Wall Whole, Where the Wardens Lie, Let the Dead Lie.
+- Kistorna drar ur `chests/ashford` tills vidare; Weathered Letters (§5) läggs i Barracks och Lodge i fas 5.
+- Inte gjort: småstigar till ruinerna och kartikoner.
+
 ## 5. Minnen och Eldrins översättning
 
 - **Weathered Letters:** läsbara brev skrivna på det gamla språket. Man ser bara obegripliga runor tills Eldrin har

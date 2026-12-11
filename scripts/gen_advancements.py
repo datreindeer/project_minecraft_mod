@@ -2222,6 +2222,17 @@ TABS["stone_age"][1].extend([
      "Find Lindholt, the old village of hunters and gatherers under the lindens of The Warded Wood", by_code()),
     ("ashes_of_ashford", "light_at_the_start", "charred_beam", T, "Ashes of Ashford",
      "Find Ashford, the burnt town of The Warded Wood, and walk in through the gap in its broken wall", by_code()),
+    # the Wardens' sites (worldgen/WardRuins.java, docs/warded-wood-ruins-plan.md §4)
+    ("cold_hearths", "light_at_the_start", "rotted_bed_frame", T, "Cold Hearths",
+     "Find the Wardens' Barracks, the fallen guard huts a little inside the towers of The Old Ward, their hearths gone to ash", by_code()),
+    ("the_keepers_seat", "light_at_the_start", "broken_map_table", T, "The Keeper's Seat",
+     "Find the Ward-Keeper's Lodge, where the wardens of the wall had their seat", by_code()),
+    ("the_wall_whole", "the_keepers_seat", "minecraft:filled_map", G, "The Wall Whole",
+     "Copy the whole ring of The Old Ward from the broken map table in the Ward-Keeper's Lodge", by_code()),
+    ("where_the_wardens_lie", "light_at_the_start", "rusted_warden_helm", T, "Where the Wardens Lie",
+     "Find the Wardens' Graveyard, rows of cairns with rusted helms near Ashford or Highwatch", by_code()),
+    ("let_the_dead_lie", "where_the_wardens_lie", "wardens_cairn", C, "Let the Dead Lie",
+     "Dig into a warden's cairn, and be taken by the Ward's Curse for it", by_code()),
     ("aldric_saga", "lindholt", "minecraft:soul_lantern", G, "The Whole Saga",
      "Hear Old Aldric of Lindholt tell the whole saga of The Old Ward, chapter by chapter, to the curse at its end", by_code()),
 ])

@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:stone_age/the_keepers_seat",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "advancements.mechanical.stone_age.the_wall_whole.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.stone_age.the_wall_whole.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

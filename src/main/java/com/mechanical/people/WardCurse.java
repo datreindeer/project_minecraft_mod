@@ -67,6 +67,8 @@ public final class WardCurse {
     static final class State {
         float sent = -1;
         int inDark, taking = -1;
+        /** Taken by the dead of the watch ({@link #curse}): a lit lantern does not stop it. */
+        boolean forced;
     }
 
     private static final Map<UUID, State> STATES = new HashMap<>();
@@ -115,6 +117,7 @@ public final class WardCurse {
         boolean exempt = ward == null || player.isCreative() || player.isSpectator() || !player.isAlive();
         if (exempt) {
             s.taking = -1;
+            s.forced = false;
             s.inDark = 0;
             send(player, s, 0, NONE);
             return;
@@ -122,7 +125,7 @@ public final class WardCurse {
         double d = ward.distance(player.getX(), player.getZ());
         float dark = 0;
         if (WardensLantern.carriesLight(player)) {
-            s.taking = -1;
+            if (!s.forced) s.taking = -1;
             if (d > -6 && d < MARGIN + DEPTH * 2 && player.tickCount % 5 == 0) shy(player);
             if (d > MARGIN + DEPTH) FirePit.award(player, "main_quest/beyond_the_ward");
         } else dark = darkness(d);
@@ -133,6 +136,7 @@ public final class WardCurse {
             }
             take(player, ward);
             s.taking = -1;
+            s.forced = false;
             s.inDark = 0;
             send(player, s, 0, WOKE);
             return;
@@ -145,6 +149,20 @@ public final class WardCurse {
             return;
         }
         send(player, s, dark, NONE);
+    }
+
+    /**
+     * The curse laid on a grave robber (worldgen.WardRuins: a warden's cairn dug into): the souls take the player now,
+     * wherever they stand and lantern or not, with the same fade and waking at the nearest gate. Not creative or spectators,
+     * nor in a world without a wall.
+     */
+    public static void curse(ServerPlayer player) {
+        if (player.isCreative() || player.isSpectator() || ward(player.level()) == null) return;
+        State s = STATES.computeIfAbsent(player.getUUID(), k -> new State());
+        if (s.taking >= 0) return;
+        s.taking = 0;
+        s.forced = true;
+        send(player, s, 1, TAKING);
     }
 
     /** Whether the curse is taking this player right now (the screen going black). */

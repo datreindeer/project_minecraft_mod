@@ -4382,3 +4382,22 @@ nedbrunna till grunden. Ungefär en tredjedel har en **Ashford Chest**. Advancem
 |---|---|---|
 | **Charred Post** | Tunn förkolnad stolpe (som ett staket), i korsvirket och brunnsvinden | Yxa, blocket självt |
 | **Charred Stairs** | Trappa av Charred Planks, kapellets bänkar | Yxa, blocket självt |
+
+## The Wardens' sites: Barracks, Ward-Keeper's Lodge, Graveyard (v0.423.0, docs/warded-wood-ruins-plan.md §4)
+
+Ruiner efter murens väktare, innanför The Old Ward, byggda när en ny värld startar: 2–4 **Wardens' Barracks** nära murens
+torn, 1–2 **Ward-Keeper's Lodge** och en **Wardens' Graveyard** vid Ashford eller Highwatch. Kistorna är personliga
+Ashford Chests (`chests/ashford`). `/structure wardens_barracks|ward_keepers_lodge|wardens_graveyard [x z]` och
+`/structure ward_ruins [list]` (op). Data och texturer: `scripts/gen_ward_ruins.py`, Java: `worldgen/WardRuins.java`,
+`WardRuinsBuild.java`.
+
+| Block | Vad | Bryts med / ger |
+|---|---|---|
+| **Rotted Bed Frame** | Ena änden av en murken brits (huvud- eller fotände) | Yxa, blocket självt |
+| **Wardens' Weapon Rack** | Spjutställ; ett har kvar en rostig spjutspets: högerklick ger en Broken Spearhead (en gång) | Yxa, blocket självt |
+| **Broken Map Table** | Väktarnas kartbord: högerklick ger en låst karta med hela muren ("The Old Ward, as the Keepers Drew It") | Yxa, blocket självt |
+| **Warden's Cairn** | Gravröse av fältsten (högt eller lågt) | Hacka, ger inget; Ward's Curse tar den som bryter det |
+| **Rusted Warden's Helm** | Rostig hjälm på röset | Ger inget; Ward's Curse som röset |
+
+Inget av blocken kan tillverkas. Advancements (Stone Age): Cold Hearths, The Keeper's Seat, The Wall Whole, Where the
+Wardens Lie, Let the Dead Lie.
