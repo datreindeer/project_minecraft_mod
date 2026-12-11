@@ -161,7 +161,8 @@ public final class HoldPoses {
      * {@link FirstPersonHolds}; null: vanilla's - the tongs' grip is drawn there by item), or null for vanilla's.
      */
     private static @Nullable Held extensionsFor(Item item) {
-        if (item == Mechanical.WALKING_STAFF.get() || item == Mechanical.ELDERS_STAFF.get() || item == com.mechanical.people.OakFolk.VERDANT_STAFF.get() || item instanceof com.mechanical.rift.RiftItems.Staff) return extensions(STAFF_POSE, Fp.STAFF);
+        if (item == Mechanical.WALKING_STAFF.get() || item == Mechanical.ELDERS_STAFF.get() || item == com.mechanical.people.OakFolk.VERDANT_STAFF.get() || item instanceof com.mechanical.rift.RiftItems.Staff
+                || item instanceof com.mechanical.magic.Staffs.StaffItem) return extensions(STAFF_POSE, Fp.STAFF);
         if (item == Mechanical.BARK_BASKET.get()) return extensions(BASKET_POSE, Fp.BASKET);
         if (item == com.mechanical.people.WardensLantern.LIT.get() || item == com.mechanical.people.WardensLantern.SNUFFED.get())
             return extensions(LANTERN_POSE, Fp.LANTERN);

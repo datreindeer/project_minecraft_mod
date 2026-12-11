@@ -59,10 +59,23 @@ public final class StaffStats {
     public record Stats(double power, double maxMana, double regen, double cooldown, int durability, Map<Element, Double> affinities,
             Map<Element, Integer> locked, int flawlessNeeds) {}
 
-    /** The staff's element: its gem's primary one (its base spell will follow it). */
+    /** The staff's element: its gem's primary one, a magic gem's or Wizard stone's own (its base spell will follow it). */
     public static Element element(Parts parts) {
         Gem g = gem(parts.gem());
-        return g == null ? ARCANE : g.element();
+        Element magic = magicGem(parts.gem());
+        return g != null ? g.element() : magic != null ? magic : ARCANE;
+    }
+
+    /**
+     * The key of a staff stone's look (scripts/gen_staff_look.py draws one per key): the gem's table name, "flawless_" before
+     * it for a flawless one, a Flawless Opal with its drawn second element after it, a magic gem's or Wizard stone's id path;
+     * "none" for anything else.
+     */
+    public static String stoneKey(Item gem, int seed) {
+        String name = gemName(gem);
+        if (name == null) return magicGem(gem) != null ? BuiltInRegistries.ITEM.getKey(gem).getPath() : "none";
+        if (!flawless(gem)) return name;
+        return "flawless_" + name + ("opal".equals(name) ? "_" + second(gem, seed).key() : "");
     }
 
     public static final String NOVICE_BENCH = "novice", ARCANE_BENCH = "arcane";

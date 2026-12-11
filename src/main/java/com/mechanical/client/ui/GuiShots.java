@@ -269,9 +269,117 @@ public final class GuiShots {
 
     }
 
+    private static Item modItem(String name) {
+        return BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mechanical.MODID, name));
+    }
+
+    /** A staff of these woods, gem (a mod id path or a vanilla item), dust ("superior" or not) and bench. */
+    private static ItemStack staff(String log1, String log2, Object gem, boolean superior, boolean arcane, int seed) {
+        Item g = gem instanceof Item i ? i : modItem((String) gem);
+        return com.mechanical.magic.Staffs.make(new com.mechanical.magic.StaffStats.Parts(Mechanical.ROUGH_LOGS.get(log1).get(),
+                Mechanical.ROUGH_LOGS.get(log2).get(), g, superior ? com.mechanical.people.MagicGoods.SUPERIOR_ARCANE_DUST.get()
+                : com.mechanical.people.MagicGoods.ARCANE_DUST.get(), arcane ? "arcane" : "novice", 20, seed));
+    }
+
+    /** Hides the GUI and sets the camera for a world shot (null: leave it). */
+    private static void view(boolean hide, net.minecraft.client.@org.jspecify.annotations.Nullable CameraType camera) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.gui.hud.isHidden() != hide) mc.gui.hud.toggle();
+        if (camera != null) mc.options.setCameraType(camera);
+    }
+
+    /** The dynamic staff (gen_staff_look.py): a grid of icons, held in first and third person, the Novice bench and its screen. */
+    private static void staffShots() {
+        Minecraft mc = Minecraft.getInstance();
+        ItemStack[] staffs = {staff("oak", "oak", "agate", false, false, 0), staff("moonwood", "moonwood", "flawless_ruby", true, true, 0),
+                staff("moonwood", "oak", "sapphire", false, false, 0), staff("yew", "yew", "grave_onyx", true, true, 0),
+                staff("birch", "spruce", Items.AMETHYST_SHARD, false, false, 0), staff("cherry", "cherry", "flawless_rose_quartz", false, false, 0),
+                staff("dark_oak", "pale_oak", "smoky_quartz", false, false, 0), staff("willow", "alder", "aquamarine", false, false, 0),
+                staff("acacia", "date_palm", "topaz", false, false, 0), staff("pine", "spruce", "moonstone", false, false, 0),
+                staff("jungle", "mangrove", Items.EMERALD, false, false, 0), staff("ash", "aspen", "turquoise", false, false, 0),
+                staff("rowan", "olive", "flawless_diamond", true, false, 0), staff("hazel", "hazel", "flawless_opal", false, false, 10),
+                staff("pomegranate", "walnut", "bloodstone", false, false, 0), staff("moonwood", "moonwood", "starfall_shard", true, true, 0),
+                staff("linden", "beech", "nightglass", false, true, 0), staff("chestnut", "pear", "emberheart", true, true, 0),
+                staff("plum", "quince", "dawnstone", false, true, 0), staff("olive", "olive", "eyestone", false, true, 0),
+                staff("dark_oak", "dark_oak", "bleedstone", true, true, 0), staff("poplar", "birch", "flawless_garnet", false, false, 0),
+                staff("walnut", "walnut", "jasper", false, false, 0), staff("almond", "lemon", "clear_quartz", false, false, 0),
+                staff("medlar", "mulberry", "fluorite", false, false, 0), staff("sweet_cherry", "peach", "flawless_citrine", false, false, 0),
+                staff("apricot", "bird_cherry", "celestine", false, false, 0)};
+        inWorld("staff_icons", p -> {
+            // away from the world spawn monument and its spirit
+            int ground = p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, 60, 60);
+            stand = new Vec3(60.5, ground, 60.5);
+            spot = BlockPos.containing(60.5, ground, 62.5);
+            reset(p);
+            p.getInventory().clearContent();
+            for (int i = 0; i < staffs.length; i++) p.getInventory().setItem(9 + i, staffs[i].copy());
+        }, () -> {
+            mc.getWindow().setWindowed(1920, 1080);
+            mc.options.guiScale().set(5);
+            mc.resizeGui();
+            view(false, net.minecraft.client.CameraType.FIRST_PERSON);
+            show(new InventoryScreen(mc.player));
+        }, () -> {
+            if (!(mc.gui.screen() instanceof InventoryScreen s)) return null;
+            return new int[] {s.getLeftPos() + 44, s.getTopPos() + 92}; // hover the second staff (Moonwood, flawless ruby)
+        });
+        // first person: three staffs; third person: front and from behind
+        int[][] held = {{1}, {0}, {3}};
+        for (int i = 0; i < held.length; i++) {
+            ItemStack s = staffs[held[i][0]];
+            inWorld("staff_fp_" + (i + 1), p -> {
+                reset(p);
+                p.getInventory().clearContent();
+                p.setItemInHand(InteractionHand.MAIN_HAND, s.copy());
+                p.teleportTo(p.level(), stand.x, stand.y, stand.z, java.util.Set.of(), 0, 10, true);
+            }, () -> {
+                mc.options.guiScale().set(3);
+                mc.resizeGui();
+                view(false, net.minecraft.client.CameraType.FIRST_PERSON); // a hidden HUD hides the hand too
+            }, null);
+        }
+        for (String cam : List.of("front", "back", "side")) {
+            inWorld("staff_tp_" + cam, p -> {
+                reset(p);
+                p.getInventory().clearContent();
+                p.setItemInHand(InteractionHand.MAIN_HAND, staffs[2].copy());
+                p.teleportTo(p.level(), stand.x, stand.y, stand.z, java.util.Set.of(), cam.equals("side") ? -60 : 0, 5, true);
+            }, () -> view(true, cam.equals("front") || cam.equals("side") ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT
+                    : net.minecraft.client.CameraType.THIRD_PERSON_BACK), null);
+        }
+        // the Novice Staff Maker's Bench at spot (2 south of the stand), from the worker's side, a corner and behind
+        double[][] eyes = {{0.5, 1.5, 0.6, 0, 21}, {-1.0, 1.6, 1.0, -45, 22}, {2.0, 1.5, 4.2, 139, 18}, {0.5, 1.3, 1.4, 0, 26}}; // eye x, height, z, yaw, pitch
+        for (int i = 0; i < eyes.length; i++) {
+            double[] e = eyes[i];
+            inWorld("staff_bench_" + (i + 1), p -> {
+                reset(p);
+                p.getInventory().clearContent();
+                p.setGameMode(GameType.SPECTATOR);
+                ServerLevel level = p.level();
+                level.setBlock(spot, com.mechanical.magic.Staffs.NOVICE_STAFF_BENCH.get().defaultBlockState(), 3);
+                p.teleportTo(level, spot.getX() + e[0], stand.y + e[1] - 1.62, spot.getZ() - 2 + e[2], java.util.Set.of(), (float) e[3], (float) e[4], true);
+            }, () -> view(true, net.minecraft.client.CameraType.FIRST_PERSON), null);
+        }
+        inWorld("staff_bench_gui", p -> {
+            reset(p);
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.SURVIVAL);
+            open(p, com.mechanical.magic.Staffs.NOVICE_STAFF_BENCH.get());
+            ItemStack[] fill = {new ItemStack(modItem("flawless_sapphire")), new ItemStack(com.mechanical.people.MagicGoods.SUPERIOR_ARCANE_DUST.get()),
+                    new ItemStack(Mechanical.ROUGH_LOGS.get("moonwood").get()), new ItemStack(Mechanical.ROUGH_LOGS.get("yew").get())};
+            for (int i = 0; i < fill.length; i++) p.containerMenu.getSlot(i).set(fill[i]);
+            p.containerMenu.broadcastChanges();
+        }, () -> {
+            mc.options.guiScale().set(4);
+            mc.resizeGui();
+            view(false, net.minecraft.client.CameraType.FIRST_PERSON);
+        }, null);
+    }
+
     /** The shots in the world: built once it is there (item stacks need a loaded world). */
     private static void worldShots() {
         Minecraft mc = Minecraft.getInstance();
+        staffShots();
         // the mana orb right of the hotbar (client.ManaOrb): waking (mid-pulse), then full, half with a staff (the number), empty
         inWorld("hud_mana_wake", p -> {
             reset(p);

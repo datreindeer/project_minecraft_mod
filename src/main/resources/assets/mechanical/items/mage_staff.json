@@ -11,14 +11,2638 @@
           "on_shelf"
         ],
         "model": {
-          "type": "minecraft:model",
-          "model": "mechanical:item/walking_staff"
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:select",
+              "property": "mechanical:staff_part",
+              "part": "log1",
+              "cases": [
+                {
+                  "when": "oak",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_oak"
+                  }
+                },
+                {
+                  "when": "spruce",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_spruce"
+                  }
+                },
+                {
+                  "when": "birch",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_birch"
+                  }
+                },
+                {
+                  "when": "jungle",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_jungle"
+                  }
+                },
+                {
+                  "when": "acacia",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_acacia"
+                  }
+                },
+                {
+                  "when": "dark_oak",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_dark_oak"
+                  }
+                },
+                {
+                  "when": "mangrove",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_mangrove"
+                  }
+                },
+                {
+                  "when": "cherry",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_cherry"
+                  }
+                },
+                {
+                  "when": "pale_oak",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_pale_oak"
+                  }
+                },
+                {
+                  "when": "poplar",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_poplar"
+                  }
+                },
+                {
+                  "when": "aspen",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_aspen"
+                  }
+                },
+                {
+                  "when": "alder",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_alder"
+                  }
+                },
+                {
+                  "when": "beech",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_beech"
+                  }
+                },
+                {
+                  "when": "linden",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_linden"
+                  }
+                },
+                {
+                  "when": "willow",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_willow"
+                  }
+                },
+                {
+                  "when": "ash",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_ash"
+                  }
+                },
+                {
+                  "when": "hazel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_hazel"
+                  }
+                },
+                {
+                  "when": "pine",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_pine"
+                  }
+                },
+                {
+                  "when": "yew",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_yew"
+                  }
+                },
+                {
+                  "when": "rowan",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_rowan"
+                  }
+                },
+                {
+                  "when": "bird_cherry",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_bird_cherry"
+                  }
+                },
+                {
+                  "when": "wild_apple",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_wild_apple"
+                  }
+                },
+                {
+                  "when": "plum",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_plum"
+                  }
+                },
+                {
+                  "when": "olive",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_olive"
+                  }
+                },
+                {
+                  "when": "date_palm",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_date_palm"
+                  }
+                },
+                {
+                  "when": "bitter_orange",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_bitter_orange"
+                  }
+                },
+                {
+                  "when": "pear",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_pear"
+                  }
+                },
+                {
+                  "when": "sweet_cherry",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_sweet_cherry"
+                  }
+                },
+                {
+                  "when": "lemon",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_lemon"
+                  }
+                },
+                {
+                  "when": "clementine",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_clementine"
+                  }
+                },
+                {
+                  "when": "walnut",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_walnut"
+                  }
+                },
+                {
+                  "when": "chestnut",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_chestnut"
+                  }
+                },
+                {
+                  "when": "quince",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_quince"
+                  }
+                },
+                {
+                  "when": "mulberry",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_mulberry"
+                  }
+                },
+                {
+                  "when": "medlar",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_medlar"
+                  }
+                },
+                {
+                  "when": "peach",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_peach"
+                  }
+                },
+                {
+                  "when": "apricot",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_apricot"
+                  }
+                },
+                {
+                  "when": "almond",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_almond"
+                  }
+                },
+                {
+                  "when": "pomegranate",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_pomegranate"
+                  }
+                },
+                {
+                  "when": "moonwood",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_moonwood"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/icon/lower_oak"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "mechanical:staff_part",
+              "part": "log2",
+              "cases": [
+                {
+                  "when": "oak",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_oak"
+                  }
+                },
+                {
+                  "when": "spruce",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_spruce"
+                  }
+                },
+                {
+                  "when": "birch",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_birch"
+                  }
+                },
+                {
+                  "when": "jungle",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_jungle"
+                  }
+                },
+                {
+                  "when": "acacia",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_acacia"
+                  }
+                },
+                {
+                  "when": "dark_oak",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_dark_oak"
+                  }
+                },
+                {
+                  "when": "mangrove",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_mangrove"
+                  }
+                },
+                {
+                  "when": "cherry",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_cherry"
+                  }
+                },
+                {
+                  "when": "pale_oak",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_pale_oak"
+                  }
+                },
+                {
+                  "when": "poplar",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_poplar"
+                  }
+                },
+                {
+                  "when": "aspen",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_aspen"
+                  }
+                },
+                {
+                  "when": "alder",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_alder"
+                  }
+                },
+                {
+                  "when": "beech",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_beech"
+                  }
+                },
+                {
+                  "when": "linden",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_linden"
+                  }
+                },
+                {
+                  "when": "willow",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_willow"
+                  }
+                },
+                {
+                  "when": "ash",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_ash"
+                  }
+                },
+                {
+                  "when": "hazel",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_hazel"
+                  }
+                },
+                {
+                  "when": "pine",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_pine"
+                  }
+                },
+                {
+                  "when": "yew",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_yew"
+                  }
+                },
+                {
+                  "when": "rowan",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_rowan"
+                  }
+                },
+                {
+                  "when": "bird_cherry",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_bird_cherry"
+                  }
+                },
+                {
+                  "when": "wild_apple",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_wild_apple"
+                  }
+                },
+                {
+                  "when": "plum",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_plum"
+                  }
+                },
+                {
+                  "when": "olive",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_olive"
+                  }
+                },
+                {
+                  "when": "date_palm",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_date_palm"
+                  }
+                },
+                {
+                  "when": "bitter_orange",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_bitter_orange"
+                  }
+                },
+                {
+                  "when": "pear",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_pear"
+                  }
+                },
+                {
+                  "when": "sweet_cherry",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_sweet_cherry"
+                  }
+                },
+                {
+                  "when": "lemon",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_lemon"
+                  }
+                },
+                {
+                  "when": "clementine",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_clementine"
+                  }
+                },
+                {
+                  "when": "walnut",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_walnut"
+                  }
+                },
+                {
+                  "when": "chestnut",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_chestnut"
+                  }
+                },
+                {
+                  "when": "quince",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_quince"
+                  }
+                },
+                {
+                  "when": "mulberry",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_mulberry"
+                  }
+                },
+                {
+                  "when": "medlar",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_medlar"
+                  }
+                },
+                {
+                  "when": "peach",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_peach"
+                  }
+                },
+                {
+                  "when": "apricot",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_apricot"
+                  }
+                },
+                {
+                  "when": "almond",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_almond"
+                  }
+                },
+                {
+                  "when": "pomegranate",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_pomegranate"
+                  }
+                },
+                {
+                  "when": "moonwood",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_moonwood"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/icon/upper_oak"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "mechanical:staff_part",
+              "part": "bench",
+              "cases": [
+                {
+                  "when": "novice",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/bench_novice"
+                  }
+                },
+                {
+                  "when": "arcane",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/bench_arcane"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/icon/bench_novice"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "mechanical:staff_part",
+              "part": "element",
+              "cases": [
+                {
+                  "when": "fire",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_fire"
+                  }
+                },
+                {
+                  "when": "water",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_water"
+                  }
+                },
+                {
+                  "when": "ice",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_ice"
+                  }
+                },
+                {
+                  "when": "earth",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_earth"
+                  }
+                },
+                {
+                  "when": "wind",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_wind"
+                  }
+                },
+                {
+                  "when": "lightning",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_lightning"
+                  }
+                },
+                {
+                  "when": "nature",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_nature"
+                  }
+                },
+                {
+                  "when": "light",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_light"
+                  }
+                },
+                {
+                  "when": "shadow",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_shadow"
+                  }
+                },
+                {
+                  "when": "death",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_death"
+                  }
+                },
+                {
+                  "when": "blood",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_blood"
+                  }
+                },
+                {
+                  "when": "arcane",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_arcane"
+                  }
+                },
+                {
+                  "when": "rift",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_rift"
+                  }
+                },
+                {
+                  "when": "soul",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_soul"
+                  }
+                },
+                {
+                  "when": "mind",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_mind"
+                  }
+                },
+                {
+                  "when": "celestial",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_celestial"
+                  }
+                },
+                {
+                  "when": "moon",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_moon"
+                  }
+                },
+                {
+                  "when": "dawn",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_dawn"
+                  }
+                },
+                {
+                  "when": "ember",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/head_ember"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/icon/head_arcane"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "mechanical:staff_part",
+              "part": "gem",
+              "cases": [
+                {
+                  "when": "garnet",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_garnet"
+                  }
+                },
+                {
+                  "when": "flawless_garnet",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_garnet"
+                  }
+                },
+                {
+                  "when": "carnelian",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_carnelian"
+                  }
+                },
+                {
+                  "when": "flawless_carnelian",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_carnelian"
+                  }
+                },
+                {
+                  "when": "agate",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_agate"
+                  }
+                },
+                {
+                  "when": "flawless_agate",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_agate"
+                  }
+                },
+                {
+                  "when": "jasper",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_jasper"
+                  }
+                },
+                {
+                  "when": "flawless_jasper",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_jasper"
+                  }
+                },
+                {
+                  "when": "amber",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_amber"
+                  }
+                },
+                {
+                  "when": "flawless_amber",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_amber"
+                  }
+                },
+                {
+                  "when": "chalcedony",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_chalcedony"
+                  }
+                },
+                {
+                  "when": "flawless_chalcedony",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_chalcedony"
+                  }
+                },
+                {
+                  "when": "clear_quartz",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_clear_quartz"
+                  }
+                },
+                {
+                  "when": "flawless_clear_quartz",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_clear_quartz"
+                  }
+                },
+                {
+                  "when": "topaz",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_topaz"
+                  }
+                },
+                {
+                  "when": "flawless_topaz",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_topaz"
+                  }
+                },
+                {
+                  "when": "jade",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_jade"
+                  }
+                },
+                {
+                  "when": "flawless_jade",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_jade"
+                  }
+                },
+                {
+                  "when": "opal",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_opal"
+                  }
+                },
+                {
+                  "when": "flawless_opal_fire",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_opal_fire"
+                  }
+                },
+                {
+                  "when": "flawless_opal_water",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_opal_water"
+                  }
+                },
+                {
+                  "when": "flawless_opal_ice",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_opal_ice"
+                  }
+                },
+                {
+                  "when": "flawless_opal_earth",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_opal_earth"
+                  }
+                },
+                {
+                  "when": "flawless_opal_wind",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_opal_wind"
+                  }
+                },
+                {
+                  "when": "flawless_opal_lightning",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_opal_lightning"
+                  }
+                },
+                {
+                  "when": "flawless_opal_nature",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_opal_nature"
+                  }
+                },
+                {
+                  "when": "flawless_opal_light",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_opal_light"
+                  }
+                },
+                {
+                  "when": "flawless_opal_shadow",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_opal_shadow"
+                  }
+                },
+                {
+                  "when": "flawless_opal_death",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_opal_death"
+                  }
+                },
+                {
+                  "when": "flawless_opal_blood",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_opal_blood"
+                  }
+                },
+                {
+                  "when": "turquoise",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_turquoise"
+                  }
+                },
+                {
+                  "when": "flawless_turquoise",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_turquoise"
+                  }
+                },
+                {
+                  "when": "rose_quartz",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_rose_quartz"
+                  }
+                },
+                {
+                  "when": "flawless_rose_quartz",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_rose_quartz"
+                  }
+                },
+                {
+                  "when": "citrine",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_citrine"
+                  }
+                },
+                {
+                  "when": "flawless_citrine",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_citrine"
+                  }
+                },
+                {
+                  "when": "smoky_quartz",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_smoky_quartz"
+                  }
+                },
+                {
+                  "when": "flawless_smoky_quartz",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_smoky_quartz"
+                  }
+                },
+                {
+                  "when": "aquamarine",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_aquamarine"
+                  }
+                },
+                {
+                  "when": "flawless_aquamarine",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_aquamarine"
+                  }
+                },
+                {
+                  "when": "celestine",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_celestine"
+                  }
+                },
+                {
+                  "when": "flawless_celestine",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_celestine"
+                  }
+                },
+                {
+                  "when": "amethyst",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_amethyst"
+                  }
+                },
+                {
+                  "when": "flawless_amethyst",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_amethyst"
+                  }
+                },
+                {
+                  "when": "sapphire",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_sapphire"
+                  }
+                },
+                {
+                  "when": "flawless_sapphire",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_sapphire"
+                  }
+                },
+                {
+                  "when": "peridot",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_peridot"
+                  }
+                },
+                {
+                  "when": "flawless_peridot",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_peridot"
+                  }
+                },
+                {
+                  "when": "fluorite",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_fluorite"
+                  }
+                },
+                {
+                  "when": "flawless_fluorite",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_fluorite"
+                  }
+                },
+                {
+                  "when": "tourmaline",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_tourmaline"
+                  }
+                },
+                {
+                  "when": "flawless_tourmaline",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_tourmaline"
+                  }
+                },
+                {
+                  "when": "bloodstone",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_bloodstone"
+                  }
+                },
+                {
+                  "when": "flawless_bloodstone",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_bloodstone"
+                  }
+                },
+                {
+                  "when": "emerald",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_emerald"
+                  }
+                },
+                {
+                  "when": "flawless_emerald",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_emerald"
+                  }
+                },
+                {
+                  "when": "ruby",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_ruby"
+                  }
+                },
+                {
+                  "when": "flawless_ruby",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_ruby"
+                  }
+                },
+                {
+                  "when": "diamond",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_diamond"
+                  }
+                },
+                {
+                  "when": "flawless_diamond",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_diamond"
+                  }
+                },
+                {
+                  "when": "moonstone",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_moonstone"
+                  }
+                },
+                {
+                  "when": "flawless_moonstone",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_moonstone"
+                  }
+                },
+                {
+                  "when": "bleedstone",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_bleedstone"
+                  }
+                },
+                {
+                  "when": "flawless_bleedstone",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_bleedstone"
+                  }
+                },
+                {
+                  "when": "duskglass",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_duskglass"
+                  }
+                },
+                {
+                  "when": "flawless_duskglass",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_duskglass"
+                  }
+                },
+                {
+                  "when": "grave_onyx",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_grave_onyx"
+                  }
+                },
+                {
+                  "when": "flawless_grave_onyx",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_grave_onyx"
+                  }
+                },
+                {
+                  "when": "eyestone",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_eyestone"
+                  }
+                },
+                {
+                  "when": "flawless_eyestone",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_flawless_eyestone"
+                  }
+                },
+                {
+                  "when": "seers_eye",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_seers_eye"
+                  }
+                },
+                {
+                  "when": "emberheart",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_emberheart"
+                  }
+                },
+                {
+                  "when": "dawnstone",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_dawnstone"
+                  }
+                },
+                {
+                  "when": "nightglass",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_nightglass"
+                  }
+                },
+                {
+                  "when": "starfall_shard",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_starfall_shard"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/icon/stone_clear_quartz"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "mechanical:staff_part",
+              "part": "dust",
+              "cases": [
+                {
+                  "when": "arcane_dust",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/dust_arcane_dust"
+                  }
+                },
+                {
+                  "when": "superior_arcane_dust",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/dust_superior_arcane_dust"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:empty"
+              }
+            }
+          ]
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "mechanical:item/walking_staff_in_hand"
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:select",
+          "property": "mechanical:staff_part",
+          "part": "log1",
+          "cases": [
+            {
+              "when": "oak",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_oak"
+              }
+            },
+            {
+              "when": "spruce",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_spruce"
+              }
+            },
+            {
+              "when": "birch",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_birch"
+              }
+            },
+            {
+              "when": "jungle",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_jungle"
+              }
+            },
+            {
+              "when": "acacia",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_acacia"
+              }
+            },
+            {
+              "when": "dark_oak",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_dark_oak"
+              }
+            },
+            {
+              "when": "mangrove",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_mangrove"
+              }
+            },
+            {
+              "when": "cherry",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_cherry"
+              }
+            },
+            {
+              "when": "pale_oak",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_pale_oak"
+              }
+            },
+            {
+              "when": "poplar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_poplar"
+              }
+            },
+            {
+              "when": "aspen",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_aspen"
+              }
+            },
+            {
+              "when": "alder",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_alder"
+              }
+            },
+            {
+              "when": "beech",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_beech"
+              }
+            },
+            {
+              "when": "linden",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_linden"
+              }
+            },
+            {
+              "when": "willow",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_willow"
+              }
+            },
+            {
+              "when": "ash",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_ash"
+              }
+            },
+            {
+              "when": "hazel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_hazel"
+              }
+            },
+            {
+              "when": "pine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_pine"
+              }
+            },
+            {
+              "when": "yew",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_yew"
+              }
+            },
+            {
+              "when": "rowan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_rowan"
+              }
+            },
+            {
+              "when": "bird_cherry",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_bird_cherry"
+              }
+            },
+            {
+              "when": "wild_apple",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_wild_apple"
+              }
+            },
+            {
+              "when": "plum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_plum"
+              }
+            },
+            {
+              "when": "olive",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_olive"
+              }
+            },
+            {
+              "when": "date_palm",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_date_palm"
+              }
+            },
+            {
+              "when": "bitter_orange",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_bitter_orange"
+              }
+            },
+            {
+              "when": "pear",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_pear"
+              }
+            },
+            {
+              "when": "sweet_cherry",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_sweet_cherry"
+              }
+            },
+            {
+              "when": "lemon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_lemon"
+              }
+            },
+            {
+              "when": "clementine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_clementine"
+              }
+            },
+            {
+              "when": "walnut",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_walnut"
+              }
+            },
+            {
+              "when": "chestnut",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_chestnut"
+              }
+            },
+            {
+              "when": "quince",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_quince"
+              }
+            },
+            {
+              "when": "mulberry",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_mulberry"
+              }
+            },
+            {
+              "when": "medlar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_medlar"
+              }
+            },
+            {
+              "when": "peach",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_peach"
+              }
+            },
+            {
+              "when": "apricot",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_apricot"
+              }
+            },
+            {
+              "when": "almond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_almond"
+              }
+            },
+            {
+              "when": "pomegranate",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_pomegranate"
+              }
+            },
+            {
+              "when": "moonwood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_moonwood"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "mechanical:item/staff/held/lower_oak"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "mechanical:staff_part",
+          "part": "log2",
+          "cases": [
+            {
+              "when": "oak",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_oak"
+              }
+            },
+            {
+              "when": "spruce",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_spruce"
+              }
+            },
+            {
+              "when": "birch",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_birch"
+              }
+            },
+            {
+              "when": "jungle",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_jungle"
+              }
+            },
+            {
+              "when": "acacia",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_acacia"
+              }
+            },
+            {
+              "when": "dark_oak",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_dark_oak"
+              }
+            },
+            {
+              "when": "mangrove",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_mangrove"
+              }
+            },
+            {
+              "when": "cherry",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_cherry"
+              }
+            },
+            {
+              "when": "pale_oak",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_pale_oak"
+              }
+            },
+            {
+              "when": "poplar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_poplar"
+              }
+            },
+            {
+              "when": "aspen",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_aspen"
+              }
+            },
+            {
+              "when": "alder",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_alder"
+              }
+            },
+            {
+              "when": "beech",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_beech"
+              }
+            },
+            {
+              "when": "linden",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_linden"
+              }
+            },
+            {
+              "when": "willow",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_willow"
+              }
+            },
+            {
+              "when": "ash",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_ash"
+              }
+            },
+            {
+              "when": "hazel",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_hazel"
+              }
+            },
+            {
+              "when": "pine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_pine"
+              }
+            },
+            {
+              "when": "yew",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_yew"
+              }
+            },
+            {
+              "when": "rowan",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_rowan"
+              }
+            },
+            {
+              "when": "bird_cherry",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_bird_cherry"
+              }
+            },
+            {
+              "when": "wild_apple",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_wild_apple"
+              }
+            },
+            {
+              "when": "plum",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_plum"
+              }
+            },
+            {
+              "when": "olive",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_olive"
+              }
+            },
+            {
+              "when": "date_palm",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_date_palm"
+              }
+            },
+            {
+              "when": "bitter_orange",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_bitter_orange"
+              }
+            },
+            {
+              "when": "pear",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_pear"
+              }
+            },
+            {
+              "when": "sweet_cherry",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_sweet_cherry"
+              }
+            },
+            {
+              "when": "lemon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_lemon"
+              }
+            },
+            {
+              "when": "clementine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_clementine"
+              }
+            },
+            {
+              "when": "walnut",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_walnut"
+              }
+            },
+            {
+              "when": "chestnut",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_chestnut"
+              }
+            },
+            {
+              "when": "quince",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_quince"
+              }
+            },
+            {
+              "when": "mulberry",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_mulberry"
+              }
+            },
+            {
+              "when": "medlar",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_medlar"
+              }
+            },
+            {
+              "when": "peach",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_peach"
+              }
+            },
+            {
+              "when": "apricot",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_apricot"
+              }
+            },
+            {
+              "when": "almond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_almond"
+              }
+            },
+            {
+              "when": "pomegranate",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_pomegranate"
+              }
+            },
+            {
+              "when": "moonwood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_moonwood"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "mechanical:item/staff/held/upper_oak"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "mechanical:staff_part",
+          "part": "bench",
+          "cases": [
+            {
+              "when": "novice",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/bench_novice"
+              }
+            },
+            {
+              "when": "arcane",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/bench_arcane"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "mechanical:item/staff/held/bench_novice"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "mechanical:staff_part",
+          "part": "element",
+          "cases": [
+            {
+              "when": "fire",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_fire"
+              }
+            },
+            {
+              "when": "water",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_water"
+              }
+            },
+            {
+              "when": "ice",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_ice"
+              }
+            },
+            {
+              "when": "earth",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_earth"
+              }
+            },
+            {
+              "when": "wind",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_wind"
+              }
+            },
+            {
+              "when": "lightning",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_lightning"
+              }
+            },
+            {
+              "when": "nature",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_nature"
+              }
+            },
+            {
+              "when": "light",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_light"
+              }
+            },
+            {
+              "when": "shadow",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_shadow"
+              }
+            },
+            {
+              "when": "death",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_death"
+              }
+            },
+            {
+              "when": "blood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_blood"
+              }
+            },
+            {
+              "when": "arcane",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_arcane"
+              }
+            },
+            {
+              "when": "rift",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_rift"
+              }
+            },
+            {
+              "when": "soul",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_soul"
+              }
+            },
+            {
+              "when": "mind",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_mind"
+              }
+            },
+            {
+              "when": "celestial",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_celestial"
+              }
+            },
+            {
+              "when": "moon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_moon"
+              }
+            },
+            {
+              "when": "dawn",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_dawn"
+              }
+            },
+            {
+              "when": "ember",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/head_ember"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "mechanical:item/staff/held/head_arcane"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "mechanical:staff_part",
+          "part": "gem",
+          "cases": [
+            {
+              "when": "garnet",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_garnet"
+              }
+            },
+            {
+              "when": "flawless_garnet",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_garnet"
+              }
+            },
+            {
+              "when": "carnelian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_carnelian"
+              }
+            },
+            {
+              "when": "flawless_carnelian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_carnelian"
+              }
+            },
+            {
+              "when": "agate",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_agate"
+              }
+            },
+            {
+              "when": "flawless_agate",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_agate"
+              }
+            },
+            {
+              "when": "jasper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_jasper"
+              }
+            },
+            {
+              "when": "flawless_jasper",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_jasper"
+              }
+            },
+            {
+              "when": "amber",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_amber"
+              }
+            },
+            {
+              "when": "flawless_amber",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_amber"
+              }
+            },
+            {
+              "when": "chalcedony",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_chalcedony"
+              }
+            },
+            {
+              "when": "flawless_chalcedony",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_chalcedony"
+              }
+            },
+            {
+              "when": "clear_quartz",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_clear_quartz"
+              }
+            },
+            {
+              "when": "flawless_clear_quartz",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_clear_quartz"
+              }
+            },
+            {
+              "when": "topaz",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_topaz"
+              }
+            },
+            {
+              "when": "flawless_topaz",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_topaz"
+              }
+            },
+            {
+              "when": "jade",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_jade"
+              }
+            },
+            {
+              "when": "flawless_jade",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_jade"
+              }
+            },
+            {
+              "when": "opal",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_opal"
+              }
+            },
+            {
+              "when": "flawless_opal_fire",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_opal_fire"
+              }
+            },
+            {
+              "when": "flawless_opal_water",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_opal_water"
+              }
+            },
+            {
+              "when": "flawless_opal_ice",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_opal_ice"
+              }
+            },
+            {
+              "when": "flawless_opal_earth",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_opal_earth"
+              }
+            },
+            {
+              "when": "flawless_opal_wind",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_opal_wind"
+              }
+            },
+            {
+              "when": "flawless_opal_lightning",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_opal_lightning"
+              }
+            },
+            {
+              "when": "flawless_opal_nature",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_opal_nature"
+              }
+            },
+            {
+              "when": "flawless_opal_light",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_opal_light"
+              }
+            },
+            {
+              "when": "flawless_opal_shadow",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_opal_shadow"
+              }
+            },
+            {
+              "when": "flawless_opal_death",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_opal_death"
+              }
+            },
+            {
+              "when": "flawless_opal_blood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_opal_blood"
+              }
+            },
+            {
+              "when": "turquoise",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_turquoise"
+              }
+            },
+            {
+              "when": "flawless_turquoise",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_turquoise"
+              }
+            },
+            {
+              "when": "rose_quartz",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_rose_quartz"
+              }
+            },
+            {
+              "when": "flawless_rose_quartz",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_rose_quartz"
+              }
+            },
+            {
+              "when": "citrine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_citrine"
+              }
+            },
+            {
+              "when": "flawless_citrine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_citrine"
+              }
+            },
+            {
+              "when": "smoky_quartz",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_smoky_quartz"
+              }
+            },
+            {
+              "when": "flawless_smoky_quartz",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_smoky_quartz"
+              }
+            },
+            {
+              "when": "aquamarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_aquamarine"
+              }
+            },
+            {
+              "when": "flawless_aquamarine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_aquamarine"
+              }
+            },
+            {
+              "when": "celestine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_celestine"
+              }
+            },
+            {
+              "when": "flawless_celestine",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_celestine"
+              }
+            },
+            {
+              "when": "amethyst",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_amethyst"
+              }
+            },
+            {
+              "when": "flawless_amethyst",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_amethyst"
+              }
+            },
+            {
+              "when": "sapphire",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_sapphire"
+              }
+            },
+            {
+              "when": "flawless_sapphire",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_sapphire"
+              }
+            },
+            {
+              "when": "peridot",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_peridot"
+              }
+            },
+            {
+              "when": "flawless_peridot",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_peridot"
+              }
+            },
+            {
+              "when": "fluorite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_fluorite"
+              }
+            },
+            {
+              "when": "flawless_fluorite",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_fluorite"
+              }
+            },
+            {
+              "when": "tourmaline",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_tourmaline"
+              }
+            },
+            {
+              "when": "flawless_tourmaline",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_tourmaline"
+              }
+            },
+            {
+              "when": "bloodstone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_bloodstone"
+              }
+            },
+            {
+              "when": "flawless_bloodstone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_bloodstone"
+              }
+            },
+            {
+              "when": "emerald",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_emerald"
+              }
+            },
+            {
+              "when": "flawless_emerald",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_emerald"
+              }
+            },
+            {
+              "when": "ruby",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_ruby"
+              }
+            },
+            {
+              "when": "flawless_ruby",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_ruby"
+              }
+            },
+            {
+              "when": "diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_diamond"
+              }
+            },
+            {
+              "when": "flawless_diamond",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_diamond"
+              }
+            },
+            {
+              "when": "moonstone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_moonstone"
+              }
+            },
+            {
+              "when": "flawless_moonstone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_moonstone"
+              }
+            },
+            {
+              "when": "bleedstone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_bleedstone"
+              }
+            },
+            {
+              "when": "flawless_bleedstone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_bleedstone"
+              }
+            },
+            {
+              "when": "duskglass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_duskglass"
+              }
+            },
+            {
+              "when": "flawless_duskglass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_duskglass"
+              }
+            },
+            {
+              "when": "grave_onyx",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_grave_onyx"
+              }
+            },
+            {
+              "when": "flawless_grave_onyx",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_grave_onyx"
+              }
+            },
+            {
+              "when": "eyestone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_eyestone"
+              }
+            },
+            {
+              "when": "flawless_eyestone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_flawless_eyestone"
+              }
+            },
+            {
+              "when": "seers_eye",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_seers_eye"
+              }
+            },
+            {
+              "when": "emberheart",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_emberheart"
+              }
+            },
+            {
+              "when": "dawnstone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_dawnstone"
+              }
+            },
+            {
+              "when": "nightglass",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_nightglass"
+              }
+            },
+            {
+              "when": "starfall_shard",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_starfall_shard"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "mechanical:item/staff/held/stone_clear_quartz"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "mechanical:staff_part",
+          "part": "dust",
+          "cases": [
+            {
+              "when": "arcane_dust",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/dust_arcane_dust"
+              }
+            },
+            {
+              "when": "superior_arcane_dust",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/dust_superior_arcane_dust"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:empty"
+          }
+        }
+      ]
     }
   }
 }

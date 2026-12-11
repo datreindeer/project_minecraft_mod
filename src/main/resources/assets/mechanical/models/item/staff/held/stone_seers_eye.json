@@ -1,0 +1,78 @@
+{
+  "parent": "mechanical:item/staff/held/base",
+  "textures": {
+    "stone": "mechanical:item/staff/stone_seers_eye",
+    "particle": "mechanical:item/staff/stone_seers_eye"
+  },
+  "elements": [
+    {
+      "from": [
+        6.3,
+        25.3,
+        6.3
+      ],
+      "to": [
+        9.7,
+        28.7,
+        9.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            3,
+            13,
+            7
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            9,
+            3,
+            13,
+            7
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            9,
+            3,
+            13,
+            7
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            9,
+            3,
+            13,
+            7
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            9,
+            3,
+            13,
+            7
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            9,
+            3,
+            13,
+            7
+          ],
+          "texture": "#stone"
+        }
+      },
+      "light_emission": 3
+    }
+  ]
+}

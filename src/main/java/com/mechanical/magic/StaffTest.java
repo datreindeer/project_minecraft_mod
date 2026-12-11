@@ -60,7 +60,46 @@ public final class StaffTest {
         h.assertTrue(Math.abs(got - want) < 1e-6, what + ": want " + want + ", got " + got);
     }
 
+    /** Every part a staff can be made of maps to a layer that scripts/gen_staff_look.py drew, flat and held, and the item definition selects it. */
+    private static void looks(GameTestHelper h) {
+        String definition;
+        try (var in = StaffTest.class.getResourceAsStream("/assets/mechanical/items/mage_staff.json")) {
+            definition = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            throw new IllegalStateException("no items/mage_staff.json", e);
+        }
+        List<String> layers = new ArrayList<>();
+        Item oak = Mechanical.ROUGH_LOGS.get("oak").get(), ruby = item("ruby"), dust = MagicGoods.ARCANE_DUST.get();
+        for (String wood : Mechanical.WOODS) {
+            Item log = Mechanical.ROUGH_LOGS.get(wood).get();
+            StaffStats.Parts p = new StaffStats.Parts(log, log, ruby, dust, StaffStats.NOVICE_BENCH, 0, 0);
+            layers.add("lower_" + Staffs.look(p, "log1"));
+            layers.add("upper_" + Staffs.look(p, "log2"));
+        }
+        for (Element e : Element.values()) layers.add("head_" + e.key());
+        for (Item gem : BuiltInRegistries.ITEM) {
+            if (StaffStats.gem(gem) == null && StaffStats.magicGem(gem) == null) continue;
+            for (int seed = 0; seed < 11; seed++) {
+                StaffStats.Parts p = new StaffStats.Parts(oak, oak, gem, dust, StaffStats.NOVICE_BENCH, 0, seed);
+                layers.add("stone_" + Staffs.look(p, "gem"));
+                layers.add("head_" + Staffs.look(p, "element"));
+            }
+        }
+        for (Item d : List.of(MagicGoods.ARCANE_DUST.get(), MagicGoods.SUPERIOR_ARCANE_DUST.get()))
+            layers.add("dust_" + Staffs.look(new StaffStats.Parts(oak, oak, ruby, d, StaffStats.NOVICE_BENCH, 0, 0), "dust"));
+        for (String bench : List.of(StaffStats.NOVICE_BENCH, StaffStats.ARCANE_BENCH)) layers.add("bench_" + bench);
+        h.assertTrue(layers.contains("stone_flawless_opal_blood") && layers.contains("stone_grave_onyx") && layers.contains("stone_diamond"),
+                "opal seconds, magic gems and vanilla gems are looked at");
+        for (String layer : layers) {
+            for (String kind : List.of("icon", "held"))
+                h.assertTrue(StaffTest.class.getResource("/assets/mechanical/models/item/staff/" + kind + "/" + layer + ".json") != null,
+                        "a " + kind + " model for " + layer);
+            h.assertTrue(definition.contains("\"mechanical:item/staff/held/" + layer + "\""), "the item definition selects " + layer);
+        }
+    }
+
     private static void staffs(GameTestHelper h) {
+        looks(h);
         h.assertTrue(StaffStats.everyWood(), "every one of the 40 woods has a row");
         Item moon = Mechanical.ROUGH_LOGS.get("moonwood").get(), oak = Mechanical.ROUGH_LOGS.get("oak").get();
         Item ruby = item("ruby"), flawlessRuby = item("flawless_ruby"), superior = MagicGoods.SUPERIOR_ARCANE_DUST.get();

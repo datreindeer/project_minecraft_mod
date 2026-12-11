@@ -6,10 +6,10 @@
   in its crescent, a parchment with the staff's sketch, a carving knife, shavings and a leather tool roll. Every small thing is a
   patch of the parts sheet block/novice_staff_bench_parts. Blockstate, item, loot, axe tag. The screen is drawn in code
   (client/StaffBenchScreen).
-- the Staff (mage_staff) item definition: the Walking Staff's models until phase 2 draws the dynamic staff.
+- the Staff (mage_staff) looks: gen_staff_look.py.
 - recipes: the bench (2 Bronze Plates, a Bronze Tool Rod, 4 Planks, Arcane Dust, Cut Clear Quartz) and mechanical:staff_repair
 - lang: bench, staff, elements, tooltip and screen lines, the castle benches' refusals
-Generator order: after gen_gembench.py, before gen_block_items.py and gen_advancements.py. Run: python scripts/gen_staff_bench.py"""
+Generator order: after gen_gembench.py, then gen_staff_look.py, before gen_block_items.py and gen_advancements.py. Run: python scripts/gen_staff_bench.py"""
 import json
 from pathlib import Path
 
@@ -143,9 +143,13 @@ top = el([0, 9, 1], [16, 11, 15], {"up": ("#planks", [0, 1, 16, 15]), "down": ("
          "north": ("#planks", [0, 5, 16, 7]), "south": ("#planks", [0, 5, 16, 7]),
          "east": ("#planks", [1, 9, 15, 11]), "west": ("#planks", [1, 9, 15, 11])})
 apron = el([1.5, 7, 1.5], [14.5, 9, 2], {"north": ("#parts", [0, 0, 16, 3]), "down": ("#parts", [0, 2, 16, 3])}, light=4)
-brackets = [p([x, 8, 0.6], [x + 1.5, 11.2, 1.1], BRONZE_MID) for x in (0, 14.5)]  # bronze corner brackets round the front edge
-brackets += [p([x, 10.6, 0.6], [x + 1.5, 11.2, 2.8], BRONZE) for x in (0, 14.5)]
-brackets += [p([x, 8, 0.6], [x + 0.5, 11.2, 2.8], BRONZE_DARK) for x in (-0.4, 16)]
+# bronze corner brackets round the front edge; one-pixel patches (the bronze rows carry rivet glints that striped them)
+B_LIT, B_MID, B_DARK = [1, 3, 2, 4], [1, 4, 2, 5], [1, 5, 2, 6]
+brackets = [p([x, 8, 0.6], [x + 1.5, 11.2, 1.1], B_MID) for x in (0, 14.5)]
+brackets += [p([x, 10.6, 0.6], [x + 1.5, 11.2, 2.8], B_LIT) for x in (0, 14.5)]
+brackets += [p([x, 8, 0.6], [x + 0.5, 11.2, 2.8], B_DARK) for x in (-0.4, 16)]
+for b in brackets[:2]:  # a rivet on each front plate
+    b["faces"]["north"]["uv"] = [2, 4, 3, 5]
 vise = [p([11, 11, 3], [15, 12, 7], BRONZE_DARK), p([11.5, 12, 4], [12.5, 14.2, 6], BRONZE), p([13.5, 12, 4], [14.5, 14.2, 6], BRONZE),
         p([12.75, 12.75, 1], [13.25, 13.25, 4], STEEL), p([11.5, 12.6, 0.5], [14.5, 13.1, 1], STEEL)]
 blank = [p([2.5, 12.6, 4.6], [15.6, 13.4, 5.4], BLANK),
@@ -178,10 +182,7 @@ w(D / "mechanical/recipe/novice_staff_bench.json", {"type": "minecraft:crafting_
     "result": {"id": M + "novice_staff_bench"}})
 w(D / "mechanical/recipe/staff_repair.json", {"type": M + "staff_repair"})
 
-# the Staff: the Walking Staff's look until phase 2 (the dynamic staff)
-w(A / "items/mage_staff.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [
-    {"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": M + "item/walking_staff"}}],
-    "fallback": {"type": "minecraft:model", "model": M + "item/walking_staff_in_hand"}}})
+# the Staff's item definition, models and textures: gen_staff_look.py (run after this)
 
 ELEMENTS = ["Fire", "Water", "Ice", "Earth", "Wind", "Lightning", "Nature", "Light", "Shadow", "Death", "Blood", "Arcane",
             "Rift", "Soul", "Mind", "Celestial", "Moon", "Dawn", "Ember"]

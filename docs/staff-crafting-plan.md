@@ -172,6 +172,15 @@ Staffens sprite byggs av lager, på samma sätt som tool_parts och ArrowParts:
    om staffen hålls.
 
 Moonwood får en egen ljus, blåvit skafttextur. Den ska inte bara vara en färgad generisk stav (se quality-bar).
+**Byggt (fas 2, `scripts/gen_staff_look.py`):** item-definitionen väljer lager med item-model-propertyn
+`mechanical:staff_part` (`client/StaffLook`, nycklar från `Staffs.look`): nedre/övre skaft per träslag (barkens färger ur
+loggtexturen; i handen en stång med själva loggtexturen, Moonwood en egen blåvit textur som glöder svagt), en
+huvudfattning per element (19 st; i handen samma pixelrutnät byggt av kuber), en sten per gem (egen slipning och palett;
+flawless klarare, med glitter och en kant i det andra elementets färg, Flawless Opal en per möjligt andra element;
+magiska gems och Wizard-stenar finns redan), dust-glimt (violett / gyllene, självlysande i handen) och en ferrule i brons
+(Novice) eller silver (Arcane). Kvar: dust som `DynamicLights`-ljuskälla. Gametest `staffs` kollar att varje träslag, gem
+och element har en modell.
+
 Komponenten heter `staff_parts` (log1, log2, gem, dust, bench). Stats räknas från den och sparas aldrig som siffror,
 så att tabellerna ovan kan balanseras om senare.
 
@@ -419,7 +428,7 @@ Durability-faktorn följer samma mönster (Novice 0.65–0.85, Arcane 0.9–1.1)
 
 1. **Bänkar och data:** Novice Staff Maker's Bench (block, recept, menu, skärm), `staff_parts`-komponenten, stats-tabeller,
    tooltip, reparation med dust och medlemskrav på alla funktionella Castle Arcane-block. Gametest för uträkningen.
-2. **Dynamisk textur:** lagermodell, Moonwood-skaft, element-huvuden och flawless-glitter. Screenshot.
+2. **Dynamisk textur:** lagermodell, Moonwood-skaft, element-huvuden och flawless-glitter. Screenshot. *(Byggd.)*
 3. **Magisystem (egen plan):** manabar, regen, några grundspells per element och durability per cast.
 4. **Runor:** inristning (Novice och Arcane), de fyra special spells, rune-ammunition och Rune Pouch.
 5. **Gem-bänkar:** Novice Gem Cutter's Bench, Castle Arcane Gem Bench (flawless-chans, magic chisel, element-laddning).

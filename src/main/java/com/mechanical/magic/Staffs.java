@@ -160,6 +160,22 @@ public final class Staffs {
         return out.toString();
     }
 
+    /**
+     * One part's look, the value of the item model property mechanical:staff_part (client/StaffLook; the models it picks:
+     * scripts/gen_staff_look.py): log1, log2 (a wood), element, gem (StaffStats.stoneKey), dust (its id path), bench.
+     */
+    public static String look(StaffStats.Parts parts, String part) {
+        return switch (part) {
+            case "log1" -> parts.log1() instanceof RoughLogItem r ? r.wood() : "none";
+            case "log2" -> parts.log2() instanceof RoughLogItem r ? r.wood() : "none";
+            case "element" -> StaffStats.element(parts).key();
+            case "gem" -> StaffStats.stoneKey(parts.gem(), parts.seed());
+            case "dust" -> BuiltInRegistries.ITEM.getKey(parts.dust()).getPath();
+            case "bench" -> parts.bench();
+            default -> "none";
+        };
+    }
+
     /** The staff's lines for a wielder of this MAGIC level: stats, the elements that count, those that don't yet in grey, the parts. */
     public static List<Component> lines(ItemStack staff, int wielderLevel) {
         StaffStats.Parts parts = staff.get(STAFF_PARTS.get());

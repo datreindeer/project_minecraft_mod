@@ -35,12 +35,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /**
- * The staff maker's bench: gem and dust pockets over two log pockets, joined in a Y, the arrow and the staff. Below, a box with the
+ * The staff maker's bench: gem and dust pockets over two log pockets, joined in a Y, the arrow and the staff. Beside, a box with the
  * staff drawn large and its stats for you (your MAGIC level counted, what you can't use yet in grey), as Tool Station's stats box.
  * Slot positions are StaffBenchMenu's.
  */
 public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
-    private static final int W = 240, H = INVENTORY_Y + 82, BOX_X = 7, BOX_Y = 102, BOX_W = W - 14, BOX_H = 124, PIC = 52, COL = PIC + 16;
+    private static final int W = 362, H = INVENTORY_Y + 82, BOX_X = 144, BOX_Y = 26, BOX_W = W - BOX_X - 7, BOX_H = 126, PIC = 52, COL = PIC + 16;
     private static final int GHOST = (0xA8 << 24) | (SLOT_FILL & 0xFFFFFF);
     private static final String[] POCKETS = {"gem", "dust", "log", "log"};
 
