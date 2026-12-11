@@ -369,6 +369,9 @@ public final class TreeShapes {
         @Override
         public List<FoliagePlacer.FoliageAttachment> placeTrunk(WorldGenLevel level, BiConsumer<BlockPos, BlockState> trunkSetter, RandomSource random,
                                                                 int treeHeight, BlockPos origin, TreeFeature tree) {
+            // never a wild one inside The Old Ward (a sapling planted there still grows: that is a ServerLevel, not worldgen)
+            if (level instanceof net.minecraft.server.level.WorldGenRegion && com.mechanical.worldgen.WardLine.mayBeInside(level, origin.getX(), origin.getZ()))
+                return List.of();
             placeBelowTrunkBlock(level, trunkSetter, random, origin.below(), tree);
             List<FoliagePlacer.FoliageAttachment> crowns = new ArrayList<>();
             // the flared foot: roots out along the ground (grain along the root), thickening on the lowest logs
