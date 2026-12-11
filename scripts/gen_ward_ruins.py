@@ -260,11 +260,11 @@ def models():
     model("wardens_cairn", STONES, cairn(False))
     model("wardens_cairn_tilted", STONES, cairn(True))
     facing_state("wardens_cairn", {"tilt": ("_tilted", "")})
-    model("rusted_warden_helm", {"particle": M + "block/beacon_basket", "rust": M + "block/beacon_basket"}, helm(False))
-    model("rusted_warden_helm_tilted", {"particle": M + "block/beacon_basket", "rust": M + "block/beacon_basket"}, helm(True))
-    facing_state("rusted_warden_helm", {"tilt": ("_tilted", "")})
+    model("graveyard_helm", {"particle": M + "block/beacon_basket", "rust": M + "block/beacon_basket"}, helm(False))
+    model("graveyard_helm_tilted", {"particle": M + "block/beacon_basket", "rust": M + "block/beacon_basket"}, helm(True))
+    facing_state("graveyard_helm", {"tilt": ("_tilted", "")})
     for name, m in (("rotted_bed_frame", "rotted_bed_frame_head"), ("wardens_weapon_rack", None), ("broken_map_table", None),
-                    ("wardens_cairn", None), ("rusted_warden_helm", None)):
+                    ("wardens_cairn", None), ("graveyard_helm", None)):
         w(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": M + "block/" + (m or name)}})
 
 
@@ -289,7 +289,7 @@ LANG = {
     "block.mechanical.wardens_weapon_rack": "Wardens' Weapon Rack",
     "block.mechanical.broken_map_table": "Broken Map Table",
     "block.mechanical.wardens_cairn": "Warden's Cairn",
-    "block.mechanical.rusted_warden_helm": "Rusted Warden's Helm",
+    "block.mechanical.graveyard_helm": "Rusted Helm on a Cairn",
     "item.mechanical.ward_keepers_map": "The Old Ward, as the Keepers Drew It",
     "message.mechanical.map_table.copied": "The map on the table is too far gone to lift, but you copy the wall's line onto a fresh sheet",
     "message.mechanical.map_table.have": "You already carry the keepers' map of the wall",
@@ -307,7 +307,7 @@ def main():
         drop_self(n)
     # the cairn and the helm are grave goods: they drop nothing (WardRuins.GraveBlock lays the Ward's Curse on the digger)
     tag("minecraft/tags/block/mineable/axe.json", *(M + n for n in ("rotted_bed_frame", "wardens_weapon_rack", "broken_map_table")))
-    tag("minecraft/tags/block/mineable/pickaxe.json", M + "wardens_cairn", M + "rusted_warden_helm")
+    tag("minecraft/tags/block/mineable/pickaxe.json", M + "wardens_cairn", M + "graveyard_helm")
     p = A / "lang/en_us.json"
     d = json.loads(p.read_text(encoding="utf-8"))
     d.update(LANG)

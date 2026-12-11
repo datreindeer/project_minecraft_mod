@@ -2234,7 +2234,7 @@ TABS["stone_age"][1].extend([
      "Find the Ward-Keeper's Lodge, where the wardens of the wall had their seat", by_code()),
     ("the_wall_whole", "the_keepers_seat", "minecraft:filled_map", G, "The Wall Whole",
      "Copy the whole ring of The Old Ward from the broken map table in the Ward-Keeper's Lodge", by_code()),
-    ("where_the_wardens_lie", "highwatch", "rusted_warden_helm", T, "Where the Wardens Lie",
+    ("where_the_wardens_lie", "highwatch", "graveyard_helm", T, "Where the Wardens Lie",
      "Find the Wardens' Graveyard, rows of cairns with rusted helms near Ashford or Highwatch", by_code()),
     ("let_the_dead_lie", "where_the_wardens_lie", "wardens_cairn", C, "Let the Dead Lie",
      "Dig into a warden's cairn, and be taken by the Ward's Curse for it", by_code()),

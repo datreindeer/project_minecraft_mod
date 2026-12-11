@@ -44,6 +44,7 @@ public final class WardRuinsTest {
         TEST_FUNCTIONS.register("wardens_graveyard", () -> h -> built(h, WardRuins.Kind.GRAVEYARD, 41600));
         TEST_FUNCTIONS.register("ward_ruins_plan", () -> WardRuinsTest::plan);
         TEST_FUNCTIONS.register("ward_sites_apart", () -> WardRuinsTest::apart);
+        TEST_FUNCTIONS.register("ward_graveyard_slope", () -> WardRuinsTest::graveyardSlope);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -53,7 +54,7 @@ public final class WardRuinsTest {
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
         var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "ward_ruins"), new TestEnvironmentDefinition.AllOf(List.of()));
-        for (String id : List.of("ward_barracks", "ward_keepers_lodge", "wardens_graveyard", "ward_ruins_plan", "ward_sites_apart")) {
+        for (String id : List.of("ward_barracks", "ward_keepers_lodge", "wardens_graveyard", "ward_ruins_plan", "ward_sites_apart", "ward_graveyard_slope")) {
             ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, id));
             event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, 2400, true)));
         }
@@ -110,6 +111,54 @@ public final class WardRuinsTest {
         Mechanical.LOGGER.info("{}: {} bare dirt faces, {} pits", kind.id, bare[0], bare[1]);
         h.assertTrue(bare[0] <= 12, kind.id + ": no bare dirt banks round it: " + bare[0]);
         h.succeed();
+    }
+
+    /**
+     * The graveyard levelled on a slope (1 in 2 one way, 1 in 10 the other): its floor is eased back into the land with no
+     * bare dirt bank at the rim of its margin and no pit, the margin's steps eased with Grass Stairs and Slabs.
+     */
+    private static void graveyardSlope(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        int x = 41900, z = 41000, r = WardRuins.Kind.GRAVEYARD.r + 12;
+        int y0 = slope(level, x, z, r + 12, 0.5, 0.1);
+        WardRuinsBuild.Built b = WardRuinsBuild.build(level, new WardRuins.Site(WardRuins.Kind.GRAVEYARD, x, z, Direction.NORTH, 12345L));
+        int[] bare = AshfordTest.bareEarth(level, x - r, z - r, x + r, z + r);
+        int eased = 0;
+        for (BlockPos p : BlockPos.betweenClosed(x - r, y0 - 14, z - r, x + r, y0 + 14, z + r))
+            if (level.getBlockState(p).is(com.mechanical.EarthBlocks.GRASS_STAIRS.get()) || level.getBlockState(p).is(com.mechanical.EarthBlocks.GRASS_SLAB.get())) eased++;
+        Mechanical.LOGGER.info("ward_graveyard_slope at {}: {} bare dirt faces, {} pits, {} grass stairs and slabs", b.centre(), bare[0], bare[1], eased);
+        StringBuilder at = new StringBuilder();
+        for (int dx = -r; dx <= r && bare[0] > 0; dx++)
+            for (int dz = -r; dz <= r; dz++) {
+                int y = Waystones.ground(level, x + dx, z + dz).getY();
+                for (int yy = y - 6; yy < y; yy++)
+                    if (level.getBlockState(new BlockPos(x + dx, yy, z + dz)).is(net.minecraft.world.level.block.Blocks.DIRT))
+                        for (Direction dn : Direction.Plane.HORIZONTAL)
+                            if (level.getBlockState(new BlockPos(x + dx, yy, z + dz).relative(dn)).isAir()) at.append(' ').append(dx).append(',').append(yy - y0).append(',').append(dz).append(dn.getName().charAt(0));
+            }
+        h.assertTrue(bare[0] == 0, "bare dirt faces round the graveyard on a slope: " + bare[0] + " at" + at);
+        h.assertTrue(bare[1] == 0, "pits round the graveyard on a slope: " + bare[1]);
+        h.assertTrue(eased > 10, "the margin's steps eased: " + eased);
+        h.succeed();
+    }
+
+    /**
+     * A smooth ramp of grass over three of dirt over stone within r of x, z, rising {@code rx} a block east and {@code rz}
+     * south, open sky over it; returns its height at x, z (the first free block).
+     */
+    static int slope(ServerLevel level, int x, int z, int r, double rx, double rz) {
+        WardLandRuins.load(level, x, z, r);
+        int y0 = 100; // over any test world's own ground (the game test world is flat)
+        for (int dx = -r; dx <= r; dx++)
+            for (int dz = -r; dz <= r; dz++) {
+                int top = y0 - 1 + (int) Math.floor(dx * rx + dz * rz);
+                for (int y = y0 - 40; y <= y0 + 60; y++) {
+                    var s = y > top ? net.minecraft.world.level.block.Blocks.AIR : y == top ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK
+                            : y >= top - 3 ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.STONE;
+                    level.setBlock(new BlockPos(x + dx, y, z + dz), s.defaultBlockState(), 2 | 16);
+                }
+            }
+        return y0;
     }
 
     /** Nothing under it and nothing beside it to lean on. */

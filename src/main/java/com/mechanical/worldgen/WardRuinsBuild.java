@@ -50,6 +50,7 @@ public final class WardRuinsBuild {
             case GRAVEYARD -> d.graveyard();
         }
         d.settle();
+        d.easeMargin();
         return new Built(d.origin, d.chests);
     }
 
@@ -109,6 +110,8 @@ public final class WardRuinsBuild {
         /** Cells (u, v) with something standing on the floor, which plants keep off. */
         final Set<Long> taken = new HashSet<>();
         final int reach;
+        /** The levelled floor u0, v0, u1, v1 and its eased margin (ground), for easeMargin. */
+        int[] pad;
 
         Draw(ServerLevel level, WardRuins.Site site) {
             this.level = level;
@@ -236,8 +239,11 @@ public final class WardRuinsBuild {
         /**
          * The floor at y 0 over u0..u1, v0..v1, and over m blocks round it the land eased back: each ring out may differ
          * from the floor by one more block, cut or filled to grass, so the site sits in the land without banks or steps.
+         * The margin widens (up to 16) until its outer ring meets the land as it is, so no bank is left at its rim on a slope.
          */
         void ground(int u0, int v0, int u1, int v1, int m) {
+            while (m < 16 && !meets(u0, v0, u1, v1, m)) m++;
+            pad = new int[] {u0, v0, u1, v1, m};
             for (int u = u0 - m; u <= u1 + m; u++)
                 for (int v = v0 - m; v <= v1 + m; v++) {
                     int out = Math.max(Math.max(u0 - u, u - u1), Math.max(v0 - v, v - v1));
@@ -254,6 +260,29 @@ public final class WardRuinsBuild {
                     }
                     if (out <= 0) for (int y = 0; y < 12; y++) if (!air(u, y, v)) set(u, y, v, Blocks.AIR);
                 }
+        }
+
+        /** Whether the land on ring m round the floor lies within m of it (the ring is left as it is). */
+        boolean meets(int u0, int v0, int u1, int v1, int m) {
+            for (int u = u0 - m; u <= u1 + m; u++)
+                for (int v = v0 - m; v <= v1 + m; v++)
+                    if ((u == u0 - m || u == u1 + m || v == v0 - m || v == v1 + m) && Math.abs(ground(u, v)) > m) return false;
+            return true;
+        }
+
+        /** The eased margin's one-block steps get Grass Stairs and Slabs (Highwatch.easeSteps), once all is built. */
+        void easeMargin() {
+            if (pad == null) return;
+            int u0 = pad[0], v0 = pad[1], u1 = pad[2], v1 = pad[3], m = pad[4];
+            BlockPos a = at(u0 - m, 0, v0 - m), b = at(u1 + m, 0, v1 + m);
+            Highwatch.easeSteps(level, Math.min(a.getX(), b.getX()), Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), Math.max(a.getZ(), b.getZ()),
+                    (x, z) -> {
+                        // back into the drawing's u, v (at() turns and mirrors about the origin)
+                        BlockPos l = new BlockPos(x - origin.getX(), 0, z - origin.getZ()).rotate(turn.getRotated(turn).getRotated(turn));
+                        int u = flip ? -l.getX() : l.getX(), v = l.getZ();
+                        int out = Math.max(Math.max(u0 - u, u - u1), Math.max(v0 - v, v - v1));
+                        return out <= 0 || taken(u, v);
+                    });
         }
 
         // ---------------------------------------------------------------- walls

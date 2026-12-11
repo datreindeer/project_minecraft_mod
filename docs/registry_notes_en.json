@@ -11661,8 +11661,11 @@
   "wardens_cairn": {
     "text": "A grave cairn in the Wardens' Graveyard. Whoever breaks it is taken by the Ward's Curse; it drops nothing."
   },
+  "graveyard_helm": {
+    "text": "The rusted helm on a warden's cairn in the Wardens' Graveyard. Whoever breaks it is taken by the Ward's Curse; it drops nothing."
+  },
   "rusted_warden_helm": {
-    "text": "As a block: the helm on a warden's cairn (break it: Ward's Curse). As an item: an Old Ward insignia from ruin chests (15 %); give it to Eldrin or Aldric for a story and 150 Defense XP."
+    "text": "An Old Ward insignia from ruin chests (15 %); give it to Eldrin or Aldric for a story and 150 Defense XP. The helm on the graves is its own block, graveyard_helm."
   },
   "headless_statue": {
     "text": "A headless statue at a Pilgrim Shrine by the old roads. Decoration."

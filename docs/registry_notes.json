@@ -11655,8 +11655,11 @@
   "wardens_cairn": {
     "text": "Gravröse i Wardens' Graveyard. Den som bryter det tas av Ward's Curse; ger inget."
   },
+  "graveyard_helm": {
+    "text": "Den rostiga hjälmen på ett vaktröse i Wardens' Graveyard. Den som bryter den tas av Ward's Curse; ger inget."
+  },
   "rusted_warden_helm": {
-    "text": "Som block: hjälmen på ett vaktröse (bryts den: Ward's Curse). Som item: en Old Ward-insignie ur ruinkistor (15 %); ge den till Eldrin eller Aldric för en historia och 150 Defense-XP."
+    "text": "En Old Ward-insignie ur ruinkistor (15 %); ge den till Eldrin eller Aldric för en historia och 150 Defense-XP. Hjälmen på gravrösena är ett eget block, graveyard_helm."
   },
   "headless_statue": {
     "text": "Huvudlös staty vid en Pilgrim Shrine längs de gamla vägarna. Dekor."

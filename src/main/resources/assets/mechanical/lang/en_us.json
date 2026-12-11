@@ -9621,7 +9621,7 @@
   "block.mechanical.wardens_weapon_rack": "Wardens' Weapon Rack",
   "block.mechanical.broken_map_table": "Broken Map Table",
   "block.mechanical.wardens_cairn": "Warden's Cairn",
-  "block.mechanical.rusted_warden_helm": "Rusted Warden's Helm",
+  "block.mechanical.graveyard_helm": "Rusted Helm on a Cairn",
   "item.mechanical.ward_keepers_map": "The Old Ward, as the Keepers Drew It",
   "message.mechanical.map_table.copied": "The map on the table is too far gone to lift, but you copy the wall's line onto a fresh sheet",
   "message.mechanical.map_table.have": "You already carry the keepers' map of the wall",

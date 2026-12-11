@@ -507,19 +507,30 @@ public final class Highwatch {
                     }
                 }
         // the cut's one-block steps eased with Grass Stairs (one higher neighbour) or a Grass Slab (more)
-        for (int dx = -reach; dx <= reach; dx++)
-            for (int dz = -reach; dz <= reach; dz++) {
-                double d = Math.hypot(dx, dz);
-                if (d < PLINTH + 1.5 || !glade(p, f, dx, dz, d) || p.corridor(dx, dz)) continue;
-                BlockPos up = Waystones.ground(level, p.x + dx, p.z + dz);
+        easeSteps(level, p.x - reach, p.z - reach, p.x + reach, p.z + reach, (x, z) -> {
+            int dx = x - p.x, dz = z - p.z;
+            double d = Math.hypot(dx, dz);
+            return d < PLINTH + 1.5 || !glade(p, f, dx, dz, d) || p.corridor(dx, dz);
+        });
+    }
+
+    /**
+     * Eases the one-block steps of the open grass in x0..x1, z0..z1 (columns {@code skip} refuses are left): Grass Stairs
+     * up toward a single higher neighbour, a Grass Slab where more are higher. Shared by Highwatch and the Wardens' ruins.
+     */
+    static void easeSteps(net.minecraft.world.level.WorldGenLevel level, int x0, int z0, int x1, int z1, java.util.function.BiPredicate<Integer, Integer> skip) {
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++) {
+                if (skip.test(x, z)) continue;
+                BlockPos up = Waystones.ground(level, x, z);
                 if (!level.getBlockState(up.below()).is(Blocks.GRASS_BLOCK) || !level.getBlockState(up).canBeReplaced() || !level.getFluidState(up).isEmpty()) continue;
                 List<Direction> higher = new ArrayList<>();
                 for (Direction dn : Direction.Plane.HORIZONTAL)
                     if (Waystones.ground(level, up.getX() + dn.getStepX(), up.getZ() + dn.getStepZ()).getY() == up.getY() + 1) higher.add(dn);
                 if (higher.isEmpty()) continue;
-                set(level, up, higher.size() == 1
+                level.setBlock(up, higher.size() == 1
                         ? EarthBlocks.GRASS_STAIRS.get().defaultBlockState().setValue(StairBlock.FACING, higher.getFirst()).setValue(StairBlock.HALF, Half.BOTTOM)
-                        : EarthBlocks.GRASS_SLAB.get().defaultBlockState());
+                        : EarthBlocks.GRASS_SLAB.get().defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
     }
 

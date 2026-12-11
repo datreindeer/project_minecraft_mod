@@ -32,8 +32,10 @@ final class RoadsideRuins {
     /** Builds a site; worldgen skips ground that is not dry and gentle. Returns its middle (at the ground), or null if skipped. */
     static @Nullable BlockPos build(WorldGenLevel level, WardRoadside.Site s, boolean worldgen) {
         BlockPos c = PeopleFeatures.ground(level, s.x(), s.z());
-        int r = s.kind() == WardRoadside.Kind.SHRINE ? 3 : 6;
-        if (worldgen && (!StoneAgeFeature.flat(level, c, r, 2) || !Decor.noStructure(level, c))) return null;
+        // the shrine's whole reach (apse, posts, the flags' front) is checked, not just its middle: a cave mouth a few
+        // blocks in front of one left a pit with bare earth walls between it and the road. A slope up to 1 in 2 is fine.
+        boolean shrine = s.kind() == WardRoadside.Kind.SHRINE;
+        if (worldgen && (!StoneAgeFeature.flat(level, c, 6, shrine ? 3 : 2) || !Decor.noStructure(level, c))) return null;
         RandomSource rand = RandomSource.create(s.seed());
         Builder b = new Builder(level, c, s.facing(), rand);
         b.fell(s.kind() == WardRoadside.Kind.SHRINE ? 7 : 10);
@@ -148,7 +150,7 @@ final class RoadsideRuins {
                     if (!level.getBlockState(g).isAir() || wet(g) || !level.getBlockState(g.above()).isAir()) continue;
                     BlockState top = level.getBlockState(g.below());
                     int n = r.nextInt(100);
-                    if (top.is(BlockTags.DIRT)) {
+                    if (top.is(BlockTags.DIRT) || top.is(Blocks.GRASS_BLOCK)) { // 26.3: minecraft:dirt has no grass
                         BlockState plant = n < 34 ? Blocks.SHORT_GRASS.defaultBlockState() : n < 44 ? Blocks.FERN.defaultBlockState() : n < 47
                                 ? (r.nextBoolean() ? Blocks.POPPY : Blocks.OXEYE_DAISY).defaultBlockState() : null;
                         if (plant != null && plant.canSurvive(level, g)) set(g, plant);

@@ -206,6 +206,10 @@ public final class WardLandRuinsTest {
     private static void steading(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos at = land(level, -46000, 44000, 20);
+        WardLandRuins.load(level, at.getX(), at.getZ(), WardLandRuins.STEADING_R);
+        // two one-wide grooves a block deep across the field (facing north: u runs to -z, v to +x), as the land sometimes has
+        for (int u = 4; u <= 16; u++) groove(level, at.getX() + 3, at.getZ() - u);
+        for (int v = -6; v <= 6; v++) if (v != 3) groove(level, at.getX() + v, at.getZ() - 10);
         WardLandRuins.Built b = HollowSteading.build(level, at.getX(), at.getZ(), Direction.NORTH, 3);
         BlockPos c = new BlockPos(at.getX(), b.centre().getY(), at.getZ());
         int chests = count(level, c, 28, 8, 6, s -> s.is(Ashford.ASHFORD_CHEST.get()));
@@ -219,8 +223,36 @@ public final class WardLandRuinsTest {
         h.assertTrue(grain >= 30, "old crops growing wild in the field: " + grain);
         h.assertTrue(wall >= 40, "the field wall and the house's footing: " + wall);
         h.assertTrue(fruit + fruitLeaves > 0, "a feral fruit tree");
+        // the old tilled ground lies even: no one-wide groove (lower than both neighbours along a line) is left in the field
+        // (two in from its wall, whose stones stand over the ground)
+        int grooves = 0;
+        String where = "";
+        for (int u = HollowSteading.FU0 + 2; u <= HollowSteading.FU1 - 2; u++)
+            for (int v = -HollowSteading.FV + 2; v <= HollowSteading.FV - 2; v++) {
+                int x = at.getX() + v, z = at.getZ() - u, y = soil(level, x, z);
+                if (soil(level, x, z - 1) > y && soil(level, x, z + 1) > y || soil(level, x - 1, z) > y && soil(level, x + 1, z) > y) {
+                    grooves++;
+                    where = u + "," + v;
+                }
+            }
+        h.assertTrue(grooves == 0, "one-wide grooves left in the field: " + grooves + " (e.g. u,v " + where + ")");
         grounded(h, level, b, "the steading");
         h.succeed();
+    }
+
+    /** Lowers the ground at x, z a block: its top block goes, grass on the one under it. */
+    private static void groove(ServerLevel level, int x, int z) {
+        BlockPos g = Waystones.ground(level, x, z);
+        level.setBlock(g, Blocks.AIR.defaultBlockState(), 2);
+        level.setBlock(g.below(), Blocks.AIR.defaultBlockState(), 2);
+        level.setBlock(g.below(2), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+    }
+
+    /** The first block over a full block at x, z (plants, crops and loose stones do not count). */
+    private static int soil(ServerLevel level, int x, int z) {
+        BlockPos p = Waystones.ground(level, x, z);
+        while (!level.getBlockState(p.below()).isCollisionShapeFullBlock(level, p.below()) && p.getY() > level.getMinY() + 1) p = p.below();
+        return p.getY();
     }
 
     private WardLandRuinsTest() {}

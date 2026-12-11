@@ -4402,7 +4402,7 @@ Ashford Chests (`chests/ashford`). `/structure wardens_barracks|ward_keepers_lod
 | **Wardens' Weapon Rack** | Spjutställ; ett har kvar en rostig spjutspets: högerklick ger en Broken Spearhead (en gång) | Yxa, blocket självt |
 | **Broken Map Table** | Väktarnas kartbord: högerklick ger en låst karta med hela muren ("The Old Ward, as the Keepers Drew It") | Yxa, blocket självt |
 | **Warden's Cairn** | Gravröse av fältsten (högt eller lågt) | Hacka, ger inget; Ward's Curse tar den som bryter det |
-| **Rusted Warden's Helm** | Rostig hjälm på röset | Ger inget; Ward's Curse som röset |
+| **Rusted Helm on a Cairn** (`graveyard_helm`) | Rostig hjälm på röset | Ger inget; Ward's Curse som röset |
 
 Inget av blocken kan tillverkas. Advancements (Stone Age): Cold Hearths, The Keeper's Seat, The Wall Whole, Where the
 Wardens Lie, Let the Dead Lie.

@@ -207,7 +207,7 @@ Ashford), med egen SavedData. Träden på platsen fälls hela, marken jämnas oc
   med hela ringen ritad (torn, portar, vägarna innanför, Highwatch, Ashford, Lindholt, Eldrin), en karta per värld, en
   kopia per spelare som inte redan bär den.
 - **Wardens' Graveyard** (1, vid Ashford eller Highwatch, seeden väljer): en låg kallmur med grindstolpar och nedfallen
-  överliggare, tre rader med 6 rösen (Warden's Cairn, ett högt huvudröse och ett lågt fotröse) med Rusted Warden's Helm,
+  överliggare, tre rader med 6 rösen (Warden's Cairn, ett högt huvudröse och ett lågt fotröse) med Rusted Helm on a Cairn (graveyard_helm),
   vissa nedfallna, vissa borta, ibland en gravsten, kaptenens långa röse vid stigens slut, en gammal ek. Den som bryter
   ett röse eller en hjälm i survival tas av Ward's Curse (`WardCurse.curse`: samma mörker och uppvaknande vid närmaste
   port, även med lykta). Röset och hjälmen ger inget.

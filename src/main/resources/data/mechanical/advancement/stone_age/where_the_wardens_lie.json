@@ -12,7 +12,7 @@
   ],
   "display": {
     "icon": {
-      "id": "mechanical:rusted_warden_helm"
+      "id": "mechanical:graveyard_helm"
     },
     "title": {
       "translate": "advancements.mechanical.stone_age.where_the_wardens_lie.title"

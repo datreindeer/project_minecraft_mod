@@ -45,13 +45,14 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @EventBusSubscriber(modid = MODID)
 public final class WardRoadsideTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] TESTS = {"ward_shrine", "ward_waystation", "ward_old_bridge", "ward_roadside_sites"};
+    private static final String[] TESTS = {"ward_shrine", "ward_waystation", "ward_old_bridge", "ward_roadside_sites", "ward_shrine_slope"};
 
     static {
         TEST_FUNCTIONS.register("ward_shrine", () -> WardRoadsideTest::shrine);
         TEST_FUNCTIONS.register("ward_waystation", () -> WardRoadsideTest::waystation);
         TEST_FUNCTIONS.register("ward_old_bridge", () -> WardRoadsideTest::bridge);
         TEST_FUNCTIONS.register("ward_roadside_sites", () -> WardRoadsideTest::sites);
+        TEST_FUNCTIONS.register("ward_shrine_slope", () -> WardRoadsideTest::shrineSlope);
     }
 
     static void init(IEventBus modEventBus) {
@@ -120,6 +121,32 @@ public final class WardRoadsideTest {
         h.assertTrue(level.getBlockState(bowl).getValue(WardRoadside.OfferingBowl.COINS), "it lies in the bowl");
         WardRoadside.offer(level, bowl, level.getBlockState(bowl), player, coins);
         h.assertTrue(coins.getCount() == 1, "the second the same day is not: " + coins.getCount());
+        h.succeed();
+    }
+
+    /**
+     * A shrine on a slope (1 in 2, facing down it) is built in worldgen and leaves no bare dirt face or pit; one with a pit
+     * five deep a few blocks in front of it (where a cave mouth once left bare earth walls by the road) is not built.
+     */
+    private static void shrineSlope(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        int x = 43000, z = 41000;
+        WardRuinsTest.slope(level, x, z, 18, 0.5, 0);
+        BlockPos c = RoadsideRuins.build(level, new WardRoadside.Site(WardRoadside.Kind.SHRINE, x, z, Direction.WEST, 6, 12345L), true);
+        h.assertTrue(c != null, "a shrine is built on a slope of 1 in 2");
+        int[] bare = AshfordTest.bareEarth(level, x - 12, z - 12, x + 12, z + 12);
+        int[] n = scan(h, c, 8, WardRoadside.HEADLESS_STATUE.get());
+        com.mechanical.Mechanical.LOGGER.info("ward_shrine_slope at {}: {} bare dirt faces, {} pits, {} statue", c.toShortString(), bare[0], bare[1], n[0]);
+        h.assertTrue(n[0] == 1, "the statue stands: " + n[0]);
+        h.assertTrue(bare[0] == 0 && bare[1] == 0, "bare dirt faces and pits round the shrine on a slope: " + bare[0] + ", " + bare[1]);
+        // the same with a pit in front of it, toward the road
+        int x2 = x + 60;
+        int y = WardRuinsTest.slope(level, x2, z, 18, 0.5, 0);
+        for (int dx = -9; dx <= -5; dx++)
+            for (int dz = 0; dz <= 3; dz++)
+                for (int k = 0; k <= 5; k++) level.setBlock(Waystones.ground(level, x2 + dx, z + dz).below(), Blocks.AIR.defaultBlockState(), 2 | 16);
+        h.assertTrue(RoadsideRuins.build(level, new WardRoadside.Site(WardRoadside.Kind.SHRINE, x2, z, Direction.WEST, 6, 12345L), true) == null,
+                "no shrine in front of a pit (at " + x2 + "," + y + "," + z + ")");
         h.succeed();
     }
 

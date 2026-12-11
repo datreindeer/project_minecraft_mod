@@ -81,10 +81,11 @@ final class HollowSteading {
         // the crop of each strip (strips four wide along the field), gone wild
         String[] kinds = {"barley", "oats", "einkorn", "emmer"};
         // the old tilled ground lies even: a one-wide groove or pit (higher on both sides) is filled with earth first
+        for (int pass = 0; pass < 2; pass++) // twice: where two grooves cross, the crossing is left a pit by the first
         for (int u = FU0 + 1; u < FU1; u++)
             for (int v = -FV + 1; v < FV; v++) {
                 BlockPos g = ground(u, v);
-                if (m.wet(g.below()) || !m.get(g.below()).is(BlockTags.DIRT)) continue;
+                if (m.wet(g.below()) || !m.get(g.below()).is(BlockTags.DIRT) && !m.get(g.below()).is(Blocks.GRASS_BLOCK)) continue; // 26.3: minecraft:dirt has no grass
                 int y = g.getY();
                 boolean alongU = ground(u - 1, v).getY() > y && ground(u + 1, v).getY() > y;
                 boolean alongV = ground(u, v - 1).getY() > y && ground(u, v + 1).getY() > y;

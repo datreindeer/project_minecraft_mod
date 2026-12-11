@@ -91,7 +91,7 @@ public final class WardRuins {
             p -> new GraveBlock(p, Block.box(0, 0, 0, 16, 16, 16)), p -> p.mapColor(MapColor.STONE).strength(1.5F, 6.0F).sound(SoundType.STONE)
                     .requiresCorrectToolForDrops().noLootTable().noOcclusion());
     /** The rusted kettle helm on a warden's cairn (TILT: tipped over). Grave goods, like the cairn. */
-    public static final DeferredBlock<GraveBlock> HELM = Mechanical.BLOCKS.registerBlock("rusted_warden_helm",
+    public static final DeferredBlock<GraveBlock> HELM = Mechanical.BLOCKS.registerBlock("graveyard_helm",
             p -> new GraveBlock(p, Block.box(2, 0, 2, 14, 8, 14)), p -> p.mapColor(MapColor.TERRACOTTA_BROWN).strength(1.0F, 3.0F)
                     .sound(SoundType.CHAIN).noLootTable().noOcclusion().pushReaction(PushReaction.POPPED));
 
