@@ -442,7 +442,8 @@ public class Mechanical {
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(() -> FLINT_PICKAXE.get().getDefaultInstance())
             .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> {
-                if (!StoneFamilies.isFamilyItem(item.getId())) output.accept(item.get()); // those are in the Building Blocks tab
+                // family items are in the Building Blocks tab; the moonwood sapling is kept registered for old worlds but not handed out
+                if (!StoneFamilies.isFamilyItem(item.getId()) && !item.getId().getPath().equals("moonwood_sapling")) output.accept(item.get());
             }))
             .build());
 
