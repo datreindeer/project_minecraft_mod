@@ -4100,6 +4100,7 @@ Marken i World Spawn-området (3x3 chunkar) är skyddad: inga fientliga mobs (Sp
 ## Arcane Dust från Endermen och Runed Core (v0.317.0, fas 1 av docs/wizard-quest-plan.md)
 
 - **Arcane Dust**: vanliga **Endermen** lämnar den när kroppen styckas (som alla monster blir de en kropp, se Butchery). 75 % chans till 1–2 Arcane Dust per kropp med flintkniv (i snitt cirka 1,1), bättre knivar ger högre chans. Ender Pearl som förut (60 %). Trollkarlarnas första uppdrag vill ha 12.
+- **Arcane Dust ur Moonwood** (v0.423.0): när en Moonwood-stock huggs igenom med yxa (spelare eller NPC-huggare) faller 1 Arcane Dust med 10 % chans per block. Sågning ger ingen.
 - **Superior Arcane Dust** (sällsynt, RARE): ember-orange Arcane Dust. Styckas ur den sällsynta **Ember Enderman** (se fas 3 nedan). Trollkarlar köper 1 för 3 Silver Coin.
 - **Runed Core** (EPIC): en Runed Shard bunden med båda stofttyperna. Görs i vanligt Crafting Table:
 

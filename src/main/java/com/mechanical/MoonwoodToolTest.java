@@ -74,7 +74,19 @@ public final class MoonwoodToolTest {
         h.assertFalse(level.getBlockState(pos).is(log), "an Iron Axe cuts the Moonwood Log");
         h.assertTrue(drops(level, pos) > 0, "an Iron Axe gets moonwood");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+        // hewn through, moonwood now and then gives Arcane Dust (100 tries at 10 %: none is ~1 in 37 000); oak never does
+        h.assertTrue(hewDust(level, pos, "oak") == 0, "hewn oak gives no Arcane Dust");
+        h.assertTrue(hewDust(level, pos, "moonwood") > 0, "hewn moonwood now and then gives Arcane Dust");
         h.succeed();
+    }
+
+    private static int hewDust(ServerLevel level, BlockPos pos, String wood) {
+        AABB box = new AABB(pos).inflate(2);
+        level.getEntitiesOfClass(ItemEntity.class, box).forEach(ItemEntity::discard);
+        for (int i = 0; i < 100; i++) TreeChopping.hewDrops(level, pos, wood, FallenLogBlock.LAST_STAGE, new ItemStack(Items.IRON_AXE), null);
+        return level.getEntitiesOfClass(ItemEntity.class, box).stream()
+                .filter(e -> e.getItem().is(com.mechanical.people.MagicGoods.ARCANE_DUST.get())).mapToInt(e -> e.getItem().getCount()).sum();
     }
 
     private static int drops(ServerLevel level, BlockPos pos) {
