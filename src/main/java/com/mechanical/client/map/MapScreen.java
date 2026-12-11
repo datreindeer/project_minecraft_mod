@@ -838,7 +838,8 @@ public final class MapScreen extends Screen {
                 case TRIBE_VILLAGE -> Component.translatable("gui.mechanical.map.tribe_village");
                 case TRIBE_CAMP -> Component.translatable("gui.mechanical.map.tribe_camp");
                 case VILLAGE -> Component.translatable("gui.mechanical.map.village");
-                case SPAWN -> Component.translatable(hoverLand.id().equals("lindholt") ? "gui.mechanical.map.lindholt" : "gui.mechanical.map.spawn_ground");
+                case SPAWN -> Component.translatable(hoverLand.id().equals("lindholt") ? "gui.mechanical.map.lindholt"
+                        : hoverLand.id().equals("ashford") ? "gui.mechanical.map.ashford" : "gui.mechanical.map.spawn_ground");
             };
         } else what = Component.translatable("gui.mechanical.map.unclaimed");
         int flag = swatch < 0 ? 0 : 9;
