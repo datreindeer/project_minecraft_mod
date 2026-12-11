@@ -67,11 +67,15 @@ public final class WardCurseTest {
                     ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, t)), TestArea.of(env, 40, true)));
     }
 
-    /** A wall along x = the test's x 8 (inside: smaller x), each block counting {@code stretch} blocks; it counts its homes. */
+    /**
+     * A wall along x = the test's x 8 (inside: smaller x), each block counting {@code stretch} blocks, and a clearing
+     * {@link #WIDTH} wide beyond it; it counts its homes, inside and out.
+     */
     static final class TestWard implements WardCurse.Ward {
+        static final double WIDTH = 96;
         final double wallX, stretch;
         final double[] home;
-        int homes;
+        int homes, outs;
 
         TestWard(GameTestHelper h, double stretch) {
             this.wallX = h.absoluteVec(new Vec3(8, 0, 0)).x;
@@ -86,8 +90,14 @@ public final class WardCurseTest {
         }
 
         @Override
-        public double[] home(double x, double z) {
-            homes++;
+        public double width(double x, double z) {
+            return WIDTH;
+        }
+
+        @Override
+        public double[] home(double x, double z, boolean outside) {
+            if (outside) outs++;
+            else homes++;
             return home;
         }
     }
@@ -107,25 +117,35 @@ public final class WardCurseTest {
             for (int z = 0; z <= 16; z++) h.setBlock(x, 0, z, Blocks.STONE);
     }
 
-    /** Ticks the curse n times; true if it took the player home in that time. */
+    /** Ticks the curse n times; true if it took the player home (inside) in that time. */
     private static boolean run(ServerPlayer p, TestWard ward, int n) {
         int before = ward.homes;
         for (int i = 0; i < n; i++) WardCurse.tick(p, ward);
         return ward.homes > before;
     }
 
+    /** Ticks the curse n times; true if it set the player down outside, beyond the clearing, in that time. */
+    private static boolean runOut(ServerPlayer p, TestWard ward, int n) {
+        int before = ward.outs;
+        for (int i = 0; i < n; i++) WardCurse.tick(p, ward);
+        return ward.outs > before;
+    }
+
     private static void curseReturn(GameTestHelper h) {
         floor(h);
-        h.assertTrue(WardCurse.darkness(0) == 0 && WardCurse.darkness(WardCurse.MARGIN) == 0, "no dark on the wall or within its margin");
-        h.assertTrue(Math.abs(WardCurse.darkness(WardCurse.MARGIN + WardCurse.DEPTH / 2) - 0.5F) < 1e-4, "half dark half way");
-        h.assertTrue(WardCurse.darkness(WardCurse.MARGIN + WardCurse.DEPTH) == 1 && WardCurse.darkness(500) == 1, "whole dark at the end and beyond");
+        double w = TestWard.WIDTH, m = WardCurse.MARGIN, dp = WardCurse.DEPTH;
+        h.assertTrue(WardCurse.darkness(0, w) == 0 && WardCurse.darkness(m, w) == 0, "no dark on the wall or within its margin");
+        h.assertTrue(Math.abs(WardCurse.darkness(m + dp / 2, w) - 0.5F) < 1e-4, "half dark half way in from the wall");
+        h.assertTrue(WardCurse.darkness(m + dp, w) == 1 && WardCurse.darkness(w / 2, w) == 1, "whole dark at depth and mid-band");
+        h.assertTrue(Math.abs(WardCurse.darkness(w - m - dp / 2, w) - 0.5F) < 1e-4, "half dark half way in from the outer edge");
+        h.assertTrue(WardCurse.darkness(w - m, w) == 0 && WardCurse.darkness(500, w) == 0, "no dark at the outer wall and beyond the clearing");
         TestWard ward = new TestWard(h, 8);
         // inside, and on the wall: nothing ever happens
         ServerPlayer inside = player(h, 4.5, 8.5);
         h.assertFalse(run(inside, ward, WardCurse.LINGER + WardCurse.FADE + 10), "inside the wall: never taken");
         ServerPlayer onWall = player(h, 9.5, 8.5); // 1.5 * 8 = 12 = the margin
         h.assertFalse(run(onWall, ward, WardCurse.LINGER + WardCurse.FADE + 10), "on the wall's margin: never taken");
-        // deep out (12 * 8 = 96 blocks): taken once the screen has faded, not before
+        // deep in the band from the inside (4.5 * 8 = 36 blocks): taken once the screen has faded, not before
         ServerPlayer out = player(h, 12.5, 8.5);
         h.assertFalse(run(out, ward, WardCurse.FADE - 2), "not before the fade is done");
         h.assertTrue(WardCurse.taking(out), "the dark is taking him");
@@ -137,9 +157,26 @@ public final class WardCurseTest {
         // a little way into the dark (14 blocks past the wall, under the depth): taken only after lingering
         ServerPlayer lingers = player(h, 9.75, 8.5);
         double d = ward.distance(lingers.getX(), lingers.getZ());
-        h.assertTrue(WardCurse.darkness(d) > 0 && WardCurse.darkness(d) < 1, "in the dark but not at its end: " + d);
+        h.assertTrue(WardCurse.darkness(d, w) > 0 && WardCurse.darkness(d, w) < 1, "in the dark but not at its end: " + d);
         h.assertFalse(run(lingers, ward, WardCurse.LINGER - 5), "not taken while it lingers a while");
         h.assertTrue(run(lingers, ward, WardCurse.FADE + 10), "taken after lingering too long");
+        // beyond the clearing (100 blocks): free, never taken
+        ServerPlayer beyond = player(h, 20.5, 8.5);
+        h.assertFalse(run(beyond, ward, WardCurse.LINGER + WardCurse.FADE + 10) || ward.outs > 0, "beyond the clearing: never taken");
+        // into the band from the outside (60 blocks): driven back out, never in
+        ServerPlayer comer = player(h, 15.5, 8.5);
+        int homes = ward.homes;
+        h.assertTrue(runOut(comer, ward, WardCurse.FADE + 10), "from the outside: set down outside");
+        h.assertTrue(ward.homes == homes, "and never inside");
+        // lingering at the outer edge's dark (76 blocks): driven out after a while
+        ServerPlayer edge = player(h, 17.5, 8.5);
+        h.assertFalse(runOut(edge, ward, WardCurse.LINGER - 5), "not while it lingers a while at the outer edge");
+        h.assertTrue(runOut(edge, ward, WardCurse.FADE + 10), "driven out after lingering");
+        // over the band without a light (a pearl, the Nether): taken back to the side they belong to
+        ServerPlayer pearl = player(h, 4.5, 8.5);
+        run(pearl, ward, 1);
+        pearl.setPos(h.absoluteVec(new Vec3(20.5, 1, 8.5)));
+        h.assertTrue(run(pearl, ward, WardCurse.FADE + 10), "inside player beyond the clearing without a light: taken back in");
         // creative: free
         ServerPlayer creative = player(h, 12.5, 8.5);
         creative.setGameMode(GameType.CREATIVE);
@@ -157,6 +194,13 @@ public final class WardCurseTest {
         ServerPlayer held = player(h, 12.5, 8.5);
         held.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(WardensLantern.LIT.get()));
         h.assertFalse(run(held, ward, WardCurse.FADE + 10), "with a lit lantern held: passes");
+        // crossing with a light makes the outside home: beyond the clearing the lantern may come off, and a pearl back in is driven out
+        held.setPos(h.absoluteVec(new Vec3(20.5, 1, 8.5)));
+        run(held, ward, 1);
+        held.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        h.assertFalse(run(held, ward, WardCurse.LINGER + WardCurse.FADE + 10) || ward.outs > 0, "over with a light, then free without it");
+        held.setPos(h.absoluteVec(new Vec3(4.5, 1, 8.5)));
+        h.assertTrue(runOut(held, ward, WardCurse.FADE + 10), "back inside without a light: driven out again");
         ServerPlayer snuffed = player(h, 12.5, 8.5);
         Equipment.of(snuffed).setItem(Accessory.CHARM.ordinal(), new ItemStack(WardensLantern.SNUFFED.get()));
         h.assertFalse(WardensLantern.carriesLight(snuffed), "a snuffed lantern is no light");

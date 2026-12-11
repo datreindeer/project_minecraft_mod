@@ -41,6 +41,13 @@ public final class WardensClearing {
         return MEAN + SWING * along(line, s) + RAGGED * ragged(line.seed, x, z);
     }
 
+    /** The ring's width by x,z (people.WardCurse's band reaches across it). */
+    public static double width(WardLine line, double x, double z) {
+        double[] at = new double[4];
+        line.nearest(x, z, at);
+        return width(line, at[0], x, z);
+    }
+
     /** Smooth periodic noise round the ring, -1..1: a coarse octave (knots every ~220 blocks) and a finer third. */
     static double along(WardLine line, double s) {
         double len = line.length();

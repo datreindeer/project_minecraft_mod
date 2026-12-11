@@ -10,6 +10,7 @@ import com.mechanical.FirePit;
 import com.mechanical.Mechanical;
 import com.mechanical.RigTravel;
 import com.mechanical.worldgen.WardLine;
+import com.mechanical.worldgen.WardensClearing;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.particles.ParticleTypes;
@@ -37,18 +38,20 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
  * The Ward's Curse (docs/wardens-clearing-plan.md §10): the strength that keeps the monsters out of The Warded Wood keeps
- * its people in. A player outside The Old Ward without a lit Warden's Lantern ({@link WardensLantern#carriesLight}) walks
- * into a darkness of souls, thicker the further out ({@link #darkness}); {@link #DEPTH} blocks past the wall's
- * {@link #MARGIN} (or after {@link #LINGER} ticks in it) the screen fades and they wake inside the wall at the nearest
- * gate, facing in. No harm, nothing lost; a ridden horse or boat comes along. By position only, however they got out.
- * Players only, not creative or spectators; worlds without a wall (no {@link WardLine}) have no curse. It never breaks.
+ * its people in, and the people outside out. The dark is a band across The Wardens' Clearing: a player in it without a lit
+ * Warden's Lantern ({@link WardensLantern#carriesLight}) walks into a darkness of souls, thicker the further from either
+ * edge ({@link #darkness}); {@link #DEPTH} blocks past an edge's {@link #MARGIN} (or after {@link #LINGER} ticks in it)
+ * the screen fades and they wake on the side they came from: inside the wall at the nearest gate facing in, or beyond the
+ * clearing facing out. Each player's side changes only by crossing with a light; on the other side without one (a pearl,
+ * the Nether, a teleport) they are taken back. No harm, nothing lost; a ridden horse or boat comes along. Players only,
+ * not creative or spectators; worlds without a wall (no {@link WardLine}) have no curse. It never breaks.
  * The client draws it all from {@link CursePayload} (client/WardCurseClient).
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class WardCurse {
-    /** Outside the wall's line by this much before anything happens: the wall, its rubble, towers and gatehouses are free. */
+    /** The band starts this far out from the wall and ends this far in from the clearing's outer edge: both walls are free. */
     public static final double MARGIN = 12;
-    /** How far past the margin the dark takes you. */
+    /** How far into the band from an edge the dark takes you. */
     public static final double DEPTH = 16;
     /** Standing in the dark this long takes you too. */
     public static final int LINGER = 400;
@@ -56,30 +59,43 @@ public final class WardCurse {
     public static final int FADE = 50;
     public static final byte NONE = 0, TAKING = 1, WOKE = 2;
 
-    /** The wall as the curse sees it: the signed distance (negative inside), and where a taken player wakes {x, z, yaw}. */
+    /**
+     * The wall as the curse sees it: the signed distance (negative inside), the clearing's width there, and where a taken
+     * player wakes {x, z, yaw}, inside or out.
+     */
     public interface Ward {
         double distance(double x, double z);
 
-        double[] home(double x, double z);
+        double width(double x, double z);
+
+        double[] home(double x, double z, boolean outside);
     }
 
-    /** Each player's state (not saved: a log-out mid-take simply starts over). */
+    /** Each player's state, kept over log-outs (a take under way starts over). */
     static final class State {
         float sent = -1;
         int inDark, taking = -1;
         /** Taken by the dead of the watch ({@link #curse}): a lit lantern does not stop it. */
         boolean forced;
+        /** The side the player belongs to, null until first seen by a wall. */
+        @Nullable Boolean outside;
     }
 
+    // shortcut: kept in memory only, so a server restart forgets sides (a Nether trip across then gets through); save it in player data if that matters
     private static final Map<UUID, State> STATES = new HashMap<>();
 
     public static void init() {
         Aldric.CURSE_TOLD.add(WardCurse::toldByAldric);
     }
 
-    /** How dark it is at a signed distance from the wall's line without a light: 0 to the margin, 1 at margin + depth. */
-    public static float darkness(double distance) {
-        return (float) Mth.clamp((distance - MARGIN) / DEPTH, 0, 1);
+    /** How dark it is without a light at a signed distance from the wall where the clearing is {@code width} wide: 0 near either edge, 1 at depth. */
+    public static float darkness(double distance, double width) {
+        return (float) Mth.clamp(Math.min(distance - MARGIN, width - MARGIN - distance) / DEPTH, 0, 1);
+    }
+
+    /** Which side a point is on: past the band's middle is outside. */
+    static boolean outside(double distance, double width) {
+        return distance > width / 2;
     }
 
     /** The world's wall, or null (another dimension, a world without one, the line still being worked out). */
@@ -94,8 +110,13 @@ public final class WardCurse {
             }
 
             @Override
-            public double[] home(double x, double z) {
-                return line.home(level, x, z);
+            public double width(double x, double z) {
+                return WardensClearing.width(line, x, z);
+            }
+
+            @Override
+            public double[] home(double x, double z, boolean outside) {
+                return outside ? line.homeOutside(level, x, z, WardLine.HOME_IN) : line.home(level, x, z);
             }
         };
     }
@@ -108,33 +129,45 @@ public final class WardCurse {
 
     @SubscribeEvent
     static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        STATES.remove(event.getEntity().getUUID());
+        State s = STATES.get(event.getEntity().getUUID());
+        if (s == null) return;
+        s.taking = -1;
+        s.forced = false;
+        s.inDark = 0;
+        s.sent = -1;
     }
 
     /** One tick of the curse for one player against {@code ward} (tests call this with a wall of their own). */
     public static void tick(ServerPlayer player, @Nullable Ward ward) {
         State s = STATES.computeIfAbsent(player.getUUID(), k -> new State());
         boolean exempt = ward == null || player.isCreative() || player.isSpectator() || !player.isAlive();
+        double d = ward == null ? 0 : ward.distance(player.getX(), player.getZ());
+        double w = ward == null || d <= 0 ? 0 : ward.width(player.getX(), player.getZ());
+        boolean out = ward != null && outside(d, w);
         if (exempt) {
+            if (ward != null && player.isAlive()) s.outside = out; // creative crosses freely (the Nether keeps the side)
             s.taking = -1;
             s.forced = false;
             s.inDark = 0;
             send(player, s, 0, NONE);
             return;
         }
-        double d = ward.distance(player.getX(), player.getZ());
         float dark = 0;
         if (WardensLantern.carriesLight(player)) {
             if (!s.forced) s.taking = -1;
-            if (d > -6 && d < MARGIN + DEPTH * 2 && player.tickCount % 5 == 0) shy(player);
-            if (d > MARGIN + DEPTH) FirePit.award(player, "main_quest/beyond_the_ward");
-        } else dark = darkness(d);
+            s.outside = out;
+            if (d > -6 && d < w + 6 && player.tickCount % 5 == 0) shy(player);
+            if (d > w) FirePit.award(player, "main_quest/beyond_the_ward");
+        } else {
+            if (s.outside == null) s.outside = out;
+            dark = s.outside == out ? darkness(d, w) : 1; // on the other side without having crossed with a light: taken back
+        }
         if (s.taking >= 0) {
             if (++s.taking < FADE) {
                 send(player, s, 1, TAKING);
                 return;
             }
-            take(player, ward);
+            take(player, ward, Boolean.TRUE.equals(s.outside));
             s.taking = -1;
             s.forced = false;
             s.inDark = 0;
@@ -171,10 +204,10 @@ public final class WardCurse {
         return s != null && s.taking >= 0;
     }
 
-    /** Sets the player (with a horse or boat they steer) down at the wall's nearest gate, inside, facing in. */
-    static void take(ServerPlayer player, Ward ward) {
+    /** Sets the player (with a horse or boat they steer) down on their side: inside at the nearest gate facing in, or beyond the clearing facing out. */
+    static void take(ServerPlayer player, Ward ward, boolean outside) {
         ServerLevel level = player.level();
-        double[] h = ward.home(player.getX(), player.getZ());
+        double[] h = ward.home(player.getX(), player.getZ(), outside);
         int x = Mth.floor(h[0]), z = Mth.floor(h[1]);
         level.getChunk(x >> 4, z >> 4);
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -188,7 +221,7 @@ public final class WardCurse {
         RigTravel.move(level, Map.of(root, new Vec3(x + 0.5, y, z + 0.5)), (float) h[2]);
         player.resetFallDistance();
         level.playSound(null, x + 0.5, y + 1, z + 0.5, SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD.value(), SoundSource.PLAYERS, 0.8F, 0.7F);
-        player.sendOverlayMessage(Component.translatable("message.mechanical.ward_curse.woke"));
+        player.sendOverlayMessage(Component.translatable(outside ? "message.mechanical.ward_curse.woke_out" : "message.mechanical.ward_curse.woke"));
         FirePit.award(player, "stone_age/the_ward_holds");
     }
 
@@ -222,13 +255,17 @@ public final class WardCurse {
     }
 
     /**
-     * May the player be sent to x,z (a wizard's teleport)? Not past The Old Ward without a lit lantern: the souls would
-     * only drag them straight back.
+     * May the player be sent to x,z (a wizard's teleport)? Not into the clearing's dark nor to the other side without a lit
+     * lantern: the souls would only drag them straight back.
      */
     public static boolean mayGoTo(ServerPlayer player, ServerLevel to, double x, double z) {
         if (player.isCreative() || WardensLantern.carriesLight(player)) return true;
         Ward ward = ward(to);
-        return ward == null || ward.distance(x, z) <= MARGIN;
+        if (ward == null) return true;
+        double d = ward.distance(x, z), w = d <= 0 ? 0 : ward.width(x, z);
+        State s = STATES.get(player.getUUID());
+        boolean side = s != null && s.outside != null ? s.outside : false; // never seen by a wall: they start inside
+        return darkness(d, w) == 0 && outside(d, w) == side;
     }
 
     /** Server -> client: how dark the curse is (0..1) and its phase ({@link #NONE}, {@link #TAKING}, {@link #WOKE}). */

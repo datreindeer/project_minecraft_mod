@@ -167,6 +167,19 @@ samma som Jack of All Trades; en ny spelare har 21). Under det säger hon vänli
 hur långt man kommit ("I feel 34 of that life in you; it asks for 100") och vad som bygger erfarenhet (alla skills räknas).
 Man kan alltså inte rusa ut: man måste ha levt i The Warded Wood en tid. Test: `ward_curse_lantern` (21 och 99 nej, 100 ja).
 
+**Åt båda hållen (beslutat 2026-12-11, ersätter "ju längre ut desto tätare" nedan):** förbannelsen är ett **bälte, Wardens'
+Clearing**, inte allt utanför muren. Innanför muren och utanför ringen är man fri, med eller utan lykta.
+- Mörkret ligger i ringen från 12 block utanför den inre muren till 12 block innanför ringens ytterkant (så att båda murarna och
+  deras torn är fria). Det tätnar inåt från båda kanterna (16 block till helt mörkt); 20 s i mörkret räcker också.
+- Man tas tillbaka till **den sida man kom ifrån**: innanför vid närmaste port, vänd inåt, eller **utanför ringen**, vänd utåt.
+  En spelare utifrån hamnar aldrig innanför (då vore man fast, och monstren kunde gå in).
+- Sidan man är på sparas. Den byts bara genom att gå över med tänd lykta. Kommer man till andra sidan utan lykta (ender
+  pearl, Nether, teleport) tas man tillbaka till sin sida. Wizards teleport nekas om målet ligger på andra sidan eller i ringen.
+- Den som tappar lyktan där ute: **en yttre mur** (fas B) runt ringens ytterkant, rasad som den inre, med torn som har
+  Warden's Coffers (släckta lyktor). **Stone Watchers** (vid waystones) tänder en släckt lykta gratis, med samma nivåkrav 100
+  som Spawn Spirit. En annan spelare får gärna ge en tänd lykta.
+- Fas A: förbannelsen (WardCurse, Ward.width, home utanför, tester). Fas B: yttre muren, coffers, Watchers tänder.
+
 **Lore:** samma kraft som håller monstren ute och dricker ur marken utanför håller också folket inne. Wardens kunde aldrig
 lämna sin post utan sina lyktor. Lindholts folk har försökt gå ut, utan framgång. **Förbannelsen bryts aldrig.**
 

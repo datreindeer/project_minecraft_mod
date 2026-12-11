@@ -196,6 +196,51 @@ public final class WardLine {
         return new double[] {p[0] * (l - HOME_IN) / l, p[1] * (l - HOME_IN) / l, yaw(-p[0] / l, -p[1] / l)};
     }
 
+    /**
+     * Where a player taken from the outside wakes, as {x, z, yaw}: straight out from the nearest gate (with no gate known,
+     * from the nearest point of the wall) until {@code past} blocks beyond The Wardens' Clearing, facing out.
+     */
+    public double[] homeOutside(WorldGenLevel level, double x, double z, double past) {
+        RoadNetwork net = Trails.network(level, level.getLevel().getChunkSource().getGenerator());
+        return homeOutside(net, x, z, false, past);
+    }
+
+    double[] homeOutside(@Nullable RoadNetwork net, double x, double z, boolean wait, double past) {
+        double ox, oz, dx, dz;
+        WardGates.Gate best = null;
+        double bd = Double.MAX_VALUE;
+        if (net != null) for (WardGates.Gate g : gates(net, wait)) {
+            double d = Math.hypot(g.x() - x, g.z() - z);
+            if (d < bd) {
+                bd = d;
+                best = g;
+            }
+        }
+        if (best != null) {
+            int out = inside(best.x() + best.dx() * 8, best.z() + best.dz() * 8) ? -1 : 1;
+            ox = best.x();
+            oz = best.z();
+            dx = best.dx() * out;
+            dz = best.dz() * out;
+        } else {
+            double[] at = new double[4];
+            nearest(x, z, at);
+            double[] p = point(at[0]);
+            double l = Math.hypot(p[0], p[1]);
+            ox = p[0];
+            oz = p[1];
+            dx = p[0] / l;
+            dz = p[1] / l;
+        }
+        for (double k = 16; k < WardensClearing.WIDEST * 3; k += 2) {
+            double hx = ox + dx * k, hz = oz + dz * k;
+            if (WardensClearing.ring(this, hx, hz) > past) return new double[] {hx, hz, yaw(dx, dz)};
+        }
+        // a gate road leaving at a slant that never clears the ring: straight out from 0,0 instead
+        double l = Math.hypot(x, z), r = radiusAt(x, z) + WardensClearing.WIDEST + past + 4;
+        return new double[] {x / l * r, z / l * r, yaw(x / l, z / l)};
+    }
+
     /** Minecraft's yaw for looking along dx, dz. */
     static double yaw(double dx, double dz) {
         return Math.toDegrees(Math.atan2(-dx, dz));

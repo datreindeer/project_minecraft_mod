@@ -688,6 +688,7 @@ KEYS = {
     "message.mechanical.wardens_coffer.empty": "Nothing more for you here. Come back in %s days.",
     "message.mechanical.wardens_coffer.empty_soon": "Nothing more for you here. Come back tomorrow.",
     "message.mechanical.ward_curse.woke": "The souls of The Old Ward dragged you back. None leave without a warden's light.",
+    "message.mechanical.ward_curse.woke_out": "The souls of The Old Ward drove you back. None pass the clearing without a warden's light.",
     "talk.mechanical.spawn_spirit.lantern": "A warden's lamp. I know this light: it burned on the wall when the wall was whole. "
                                             "Hold it close... There. The souls along the Ward will know it now, and let you by.",
     "talk.mechanical.spawn_spirit.lantern_not_yet": "A warden's lamp... It will not wake for you yet. The wardens had lived long in the Wood "

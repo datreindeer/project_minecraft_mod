@@ -9795,5 +9795,6 @@
   "tooltip.mechanical.staff_part.lean.regen": "leans to regen",
   "tooltip.mechanical.staff_part.flawless": "Flawless: x1.5 stats in full from Magic %s",
   "tooltip.mechanical.staff_part.arcane_only": "Castle Arcane Staff Bench only",
-  "tooltip.mechanical.staff_part.dust": "Staff dust: %s all staff stats"
+  "tooltip.mechanical.staff_part.dust": "Staff dust: %s all staff stats",
+  "message.mechanical.ward_curse.woke_out": "The souls of The Old Ward drove you back. None pass the clearing without a warden's light."
 }
