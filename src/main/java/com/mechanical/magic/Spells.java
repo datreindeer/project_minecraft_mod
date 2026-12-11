@@ -86,7 +86,8 @@ public final class Spells {
 
     static {
         for (String name : List.of("fizzle", "fireball.cast", "fireball.impact", "ice_shard.cast", "ice_shard.impact", "arcane_beam.start",
-                "arcane_beam.loop", "life_drain.start", "life_drain.loop"))
+                "arcane_beam.loop", "life_drain.start", "life_drain.loop", "stone_spike.cast", "stone_spike.impact", "gust.cast", "chain_spark.cast",
+                "chain_spark.impact", "thorn_lash.cast", "thorn_lash.impact", "shade_bolt.cast", "shade_bolt.impact"))
             SOUNDS.put(name, SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MODID, "spell." + name)));
         BaseSpells.init();
     }

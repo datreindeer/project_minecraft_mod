@@ -380,6 +380,7 @@ public final class GuiShots {
     }
 
     private static net.minecraft.world.entity.Mob dummy;
+    private static final List<net.minecraft.world.entity.Mob> extras = new ArrayList<>();
     private static net.minecraft.world.entity.decoration.ArmorStand eye;
 
     /**
@@ -389,17 +390,22 @@ public final class GuiShots {
      */
     private static void spellShots() {
         ItemStack fire = staff("moonwood", "moonwood", "flawless_ruby", true, false, 0), ice = staff("pine", "spruce", "moonstone", true, false, 0),
-                arcane = staff("moonwood", "hazel", Items.AMETHYST_SHARD, true, false, 0), death = staff("yew", "yew", "smoky_quartz", true, false, 0);
+                arcane = staff("moonwood", "hazel", Items.AMETHYST_SHARD, true, false, 0), death = staff("yew", "yew", "smoky_quartz", true, false, 0),
+                earth = staff("oak", "oak", "jasper", true, false, 0), wind = staff("aspen", "aspen", "turquoise", true, false, 0),
+                spark = staff("ash", "ash", "topaz", true, false, 0), nature = staff("yew", "oak", "jade", true, false, 0),
+                shade = staff("dark_oak", "dark_oak", Items.AMETHYST_SHARD, true, false, 0); // no gem is Shadow yet: cast below by hand
         // name, staff, camera, cast tick (the picture is at 60; a channel is held from it), target distance
         Object[][] shots = {{"spell_fireball_fp", fire, "fp", 56, 12}, {"spell_fireball_tp", fire, "side", 56, 10}, {"spell_fireball_hit", fire, "side", 53, 7},
                 {"spell_ice_fp", ice, "fp", 57, 14}, {"spell_ice_hit", ice, "fp", 55, 5}, {"spell_beam_fp", arcane, "fp", 35, 7},
-                {"spell_beam_tp", arcane, "side", 35, 7}, {"spell_drain_fp", death, "fp", 35, 6}, {"spell_drain_tp", death, "side", 35, 6}};
+                {"spell_beam_tp", arcane, "side", 35, 7}, {"spell_drain_fp", death, "fp", 35, 6}, {"spell_drain_tp", death, "side", 35, 6},
+                {"spell_spike_tp", earth, "side", 52, 8}, {"spell_gust_tp", wind, "side", 56, 4}, {"spell_chain_tp", spark, "side", 57, 8},
+                {"spell_thorn_tp", nature, "side", 53, 7}, {"spell_shade_tp", shade, "side", 56, 10}, {"spell_shade_hit", shade, "side", 53, 7}};
         Minecraft mc = Minecraft.getInstance();
         for (Object[] shot : shots) {
             String name = (String) shot[0], cam = (String) shot[2];
             ItemStack staff = (ItemStack) shot[1];
             int distance = (int) shot[4];
-            boolean channel = com.mechanical.magic.Spells.base(staff).type() == com.mechanical.magic.Spell.Type.CHANNEL;
+            boolean channel = !name.startsWith("spell_shade") && com.mechanical.magic.Spells.base(staff).type() == com.mechanical.magic.Spell.Type.CHANNEL;
             inWorld(name, p -> {
                 int ground = p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, 60, 60);
                 stand = new Vec3(60.5, ground, 60.5);
@@ -413,6 +419,17 @@ public final class GuiShots {
                 com.mechanical.magic.Mana.set(p, com.mechanical.magic.Mana.max(p));
                 p.teleportTo(p.level(), stand.x, stand.y, stand.z, java.util.Set.of(), 0, cam.equals("fp") ? 3 : 4, true);
                 if (dummy != null) dummy.discard();
+                extras.forEach(net.minecraft.world.entity.Entity::discard);
+                extras.clear();
+                if (name.equals("spell_chain_tp")) // more for the spark to jump to
+                    for (double[] at : new double[][] {{-2.5, 2.5}, {2, 3.5}, {-1, 6}}) {
+                        var more = EntityTypes.VINDICATOR.create(p.level(), EntitySpawnReason.COMMAND);
+                        more.snapTo(stand.x + at[0], stand.y, stand.z + distance + at[1], 180 + (float) at[0] * 20, 0);
+                        more.setNoAi(true);
+                        more.setPersistenceRequired();
+                        p.level().addFreshEntity(more);
+                        extras.add(more);
+                    }
                 dummy = EntityTypes.VINDICATOR.create(p.level(), EntitySpawnReason.COMMAND);
                 dummy.snapTo(stand.x, stand.y, stand.z + distance, 180, 0);
                 dummy.setYHeadRot(180);
@@ -444,7 +461,11 @@ public final class GuiShots {
             List<Object[]> late = new ArrayList<>();
             late.add(new Object[] {shot[3], (Consumer<ServerPlayer>) p -> {
                 if (dummy != null) dummy.setHealth(dummy.getMaxHealth());
-                if (!channel) p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
+                extras.forEach(e -> e.setHealth(e.getMaxHealth()));
+                if (name.startsWith("spell_shade")) {
+                    var spell = com.mechanical.magic.BaseSpells.SHADE_BOLT;
+                    spell.effect().run(new com.mechanical.magic.Spell.Cast((net.minecraft.server.level.ServerLevel) p.level(), p, p.getMainHandItem(), spell, 1.5F, 0));
+                } else if (!channel) p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
             }, channel ? (Runnable) () -> mc.options.keyUse.setDown(true) : null});
             late.add(new Object[] {62, null, (Runnable) () -> {
                 mc.options.keyUse.setDown(false);

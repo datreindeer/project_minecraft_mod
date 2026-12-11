@@ -285,7 +285,7 @@ senare spells.
 | Fire | Fireball (exploderar lite, tänder) | Cast |
 | Water | Water Jet (knuff, släcker) | Channel |
 | Ice | Ice Shard (saktar ned) | Cast |
-| Earth | Stone Spike (upp ur marken framför dig) | Cast |
+| Earth | Stone Spike (upp ur marken under målet) | Cast |
 | Wind | Gust (knuff, fallskydd för dig) | Cast |
 | Lightning | Chain Spark (hoppar till 3 fiender) | Cast |
 | Nature | Thorn Lash (gift) | Cast |
@@ -322,6 +322,23 @@ två sekunders stråle, och en mästare med Moonwood-staff kan hålla en stråle
 - Koden: en ny grundspell läggs till med `Spells.register(new Spell(...))` och en effekt (`Spell.Effect`); projektiler med
   `SpellBolt.KINDS`; channel-utseendet i `client/SpellVisuals`. Ljuden heter `mechanical:spell.<spell>.<cast|impact|start|loop>`
   och pekar på vanilla-ljud i sounds.json tills ElevenLabs-filerna finns.
+
+### Byggt (fas 3, del 2): fem grundspells till
+
+Alla är Cast. Ingen av dem skadar block eller tänder eld, och andra spelare träffas bara där PvP tillåter det.
+
+| Spell | Element | Mana | Cooldown | Grundskada | Övrigt |
+|---|---|---|---|---|---|
+| Stone Spike | Earth | 9 | 28 ticks (1.4 s) | 4.5 | Stenspikar skjuter upp ur marken under det du tittar på (eller marken där du tittar), räckvidd 14 block. Träffar allt inom 1.3 block från punkten och kastar upp det (0.62 uppåt, minus knockback-motstånd). Kräver fast mark högst 6 block under punkten, annars bara ett dammpuff. Spikarna är av markens sten om marken är sten, annars vanlig sten; de står kvar ~1 s och sjunker sedan tillbaka |
+| Gust | Wind | 7 | 30 ticks (1.5 s) | 1.5 | En vindkon framåt, 6 block, cirka 50° åt varje håll. Knuffar bort allt i den hårt (1.1 nära, hälften vid 6 block, minus knockback-motstånd) och ger dig Slow Falling i 2 s (fallet nollställs) |
+| Chain Spark | Lightning | 10 | 32 ticks (1.6 s) | 4 | Träffar det du tittar på inom 16 block och hoppar till upp till 3 till (närmast, högst 6 block per hopp, måste synas). Skadan ×0.7 per hopp (4 → 2.8 → 2 → 1.4). Hoppar inte till dig eller dina tama djur. Ingen riktig blixt, ingen eld |
+| Thorn Lash | Nature | 7 | 20 ticks (1 s) | 3.5 | En törnpiska till det du tittar på inom 10 block, Poison I i 4 s |
+| Shade Bolt | Shadow | 8 | 24 ticks (1.2 s) | 4 | En mörk projektil (fart 1.6 block/tick, rak, 40 ticks), Blindness i 2 s. Ingen gem har Shadow än, så den kan inte kastas med en staff förrän en sådan finns |
+
+- Utseendet: Stone Spike och Thorn Lash, Gust och Chain Spark skickas som `SpellFx` (magic/SpellFx.java) och ritas i
+  `client/SpellVisuals` under några ticks: spikarna är en kolumn av markens egen textur (`client/SpikeChip`) som skjuter
+  upp och sjunker, vinden tre spiraler längs konen, gnistan hackiga bågar som byts varje tick, piskan en vinranka med
+  törnen. Shade Bolt är en `SpellBolt`.
 
 Cooldown-statens källor: lätta och snabba träslag (Aspen, Poplar, Cherry och Ash −5 till −10 %) och gems med Wind eller
 Lightning (Turquoise, Celestine, Topaz och Tourmaline −5 % per tier). Dusten multiplicerar den som alla andra stats.

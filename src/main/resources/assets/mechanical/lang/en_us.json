@@ -9831,5 +9831,19 @@
   "advancements.mechanical.bronze_age.first_spell.title": "First Spell",
   "advancements.mechanical.bronze_age.first_spell.description": "Right-click with a staff to cast its spell: a Fire staff throws a Fireball, an Ice staff an Ice Shard. Each cast costs mana from the orb, and the staff must rest a moment before the next",
   "advancements.mechanical.bronze_age.channeler.title": "Channeler",
-  "advancements.mechanical.bronze_age.channeler.description": "Hold right-click with an Arcane or Death staff for five seconds: an Arcane Beam or a Life Drain flows as long as your mana lasts. A hard blow breaks it"
+  "advancements.mechanical.bronze_age.channeler.description": "Hold right-click with an Arcane or Death staff for five seconds: an Arcane Beam or a Life Drain flows as long as your mana lasts. A hard blow breaks it",
+  "subtitles.mechanical.spell.stone_spike.cast": "Stone Spike called",
+  "subtitles.mechanical.spell.stone_spike.impact": "Stone spikes burst up",
+  "subtitles.mechanical.spell.gust.cast": "Gust blasts",
+  "subtitles.mechanical.spell.chain_spark.cast": "Chain Spark crackles",
+  "subtitles.mechanical.spell.chain_spark.impact": "Spark jumps",
+  "subtitles.mechanical.spell.thorn_lash.cast": "Thorn Lash cracks",
+  "subtitles.mechanical.spell.thorn_lash.impact": "Thorns strike",
+  "subtitles.mechanical.spell.shade_bolt.cast": "Shade Bolt flies",
+  "subtitles.mechanical.spell.shade_bolt.impact": "Shade Bolt bursts",
+  "spell.mechanical.stone_spike": "Stone Spike",
+  "spell.mechanical.gust": "Gust",
+  "spell.mechanical.chain_spark": "Chain Spark",
+  "spell.mechanical.thorn_lash": "Thorn Lash",
+  "spell.mechanical.shade_bolt": "Shade Bolt"
 }

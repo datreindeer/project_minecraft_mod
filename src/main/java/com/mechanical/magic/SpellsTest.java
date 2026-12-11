@@ -41,7 +41,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Spells: a cast costs mana and sets the cooldown (shortened by the staff's Cooldown %), no mana or no spell refuses, a
  * channel drains per tick and stops at 0, the damage formula, XP only on a hit, kill XP (double for magical creatures),
- * durability per cast and per second of channel.
+ * durability per cast and per second of channel. The five casts: Stone Spike tosses up, Gust shoves away, Chain Spark jumps, Thorn Lash poisons, Shade Bolt blinds.
  */
 @EventBusSubscriber(modid = MODID)
 public final class SpellsTest {
@@ -114,7 +114,10 @@ public final class SpellsTest {
 
         // every base spell is where its element points
         h.assertTrue(Spells.base(Element.FIRE) == BaseSpells.FIREBALL && Spells.base(Element.ICE) == BaseSpells.ICE_SHARD
-                && Spells.base(Element.ARCANE) == BaseSpells.ARCANE_BEAM && Spells.base(Element.DEATH) == BaseSpells.LIFE_DRAIN, "base spells by element");
+                && Spells.base(Element.ARCANE) == BaseSpells.ARCANE_BEAM && Spells.base(Element.DEATH) == BaseSpells.LIFE_DRAIN
+                && Spells.base(Element.EARTH) == BaseSpells.STONE_SPIKE && Spells.base(Element.WIND) == BaseSpells.GUST
+                && Spells.base(Element.LIGHTNING) == BaseSpells.CHAIN_SPARK && Spells.base(Element.NATURE) == BaseSpells.THORN_LASH
+                && Spells.base(Element.SHADOW) == BaseSpells.SHADE_BOLT, "base spells by element");
         h.assertTrue(Spells.base(staff("oak", Items.AMETHYST_SHARD)) == BaseSpells.ARCANE_BEAM, "an amethyst staff channels the Arcane Beam");
 
         // a cast: mana, cooldown, a bolt, one durability
@@ -148,12 +151,12 @@ public final class SpellsTest {
         for (int i = 0; i < Spells.FIZZLE_COOLDOWN; i++) p.getCooldowns().tick();
 
         // an element without a spell yet: refused politely, nothing spent
-        ItemStack wind = staff("oak", mod("turquoise"));
-        p.setItemInHand(InteractionHand.MAIN_HAND, wind);
+        ItemStack water = staff("oak", mod("aquamarine"));
+        p.setItemInHand(InteractionHand.MAIN_HAND, water);
         Mana.set(p, Mana.max(p));
         before = Mana.get(p);
-        h.assertTrue(Spells.base(wind) == null && wind.use(level, p, InteractionHand.MAIN_HAND) == InteractionResult.FAIL && Mana.get(p) == before,
-                "a Wind staff has no spell yet");
+        h.assertTrue(Spells.base(water) == null && water.use(level, p, InteractionHand.MAIN_HAND) == InteractionResult.FAIL && Mana.get(p) == before,
+                "a Water staff has no spell yet");
 
         // a channel drains mana / 20 a tick, hits nothing (no XP), a durability a second, and stops when the mana is gone
         ItemStack beam = staff("oak", Items.AMETHYST_SHARD);
@@ -218,5 +221,75 @@ public final class SpellsTest {
                 "the caster is healed by half the damage: took " + taken + ", health " + p.getHealth());
         Spells.stop(p, 0);
         victim.discard();
+
+        castSpells(h, p, there);
+    }
+
+    private static Mob zombie(GameTestHelper h, Vec3 at) {
+        Mob z = EntityTypes.ZOMBIE.create(h.getLevel(), EntitySpawnReason.COMMAND);
+        z.snapTo(at.x, at.y, at.z, 180, 0);
+        z.setNoAi(true);
+        h.getLevel().addFreshEntity(z);
+        return z;
+    }
+
+    /** Casts {@code staff} as a player would, with full mana and no cooldown left from the last one. */
+    private static void cast(GameTestHelper h, ServerPlayer p, ItemStack staff, String what) {
+        p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(staff));
+        p.setItemInHand(InteractionHand.MAIN_HAND, staff);
+        Mana.set(p, Mana.max(p));
+        h.assertTrue(staff.use(h.getLevel(), p, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS, what + " casts");
+    }
+
+    /** The five newer casts: Stone Spike, Gust, Chain Spark, Thorn Lash, Shade Bolt. */
+    private static void castSpells(GameTestHelper h, ServerPlayer p, Vec3 there) {
+        var level = h.getLevel();
+        for (int dx = -1; dx <= 4; dx++) // rock to rise from under the zombies
+            for (int dz = -3; dz <= 1; dz++) h.setBlock(new net.minecraft.core.BlockPos(8 + dx, 0, 9 + dz), net.minecraft.world.level.block.Blocks.STONE);
+        // Stone Spike: hurts the zombie it rises under and tosses it up
+        Mob z = zombie(h, there);
+        cast(h, p, staff("oak", mod("agate")), "the stone spike");
+        h.assertTrue(z.getHealth() < z.getMaxHealth(), "the stone spike hurts: " + z.getHealth());
+        h.assertTrue(z.getDeltaMovement().y > 0.4, "the stone spike tosses it up: " + z.getDeltaMovement());
+        z.discard();
+
+        // Gust: shoves a zombie 3 blocks ahead away (south), a little damage, slow fall for the caster
+        z = zombie(h, h.absoluteVec(new Vec3(8.5, 1, 7.5)));
+        cast(h, p, staff("oak", mod("turquoise")), "the gust");
+        h.assertTrue(z.getDeltaMovement().z > 0.5, "the gust pushes the zombie away: " + z.getDeltaMovement());
+        h.assertTrue(z.getHealth() < z.getMaxHealth() && z.getMaxHealth() - z.getHealth() < 4, "the gust hurts a little: " + z.getHealth());
+        h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "the caster drifts down slowly");
+        z.discard();
+
+        // Chain Spark: the zombie in sight, then a second one 3 blocks beside it, for less
+        Mob first = zombie(h, there), second = zombie(h, there.add(3, 0, 0));
+        cast(h, p, staff("oak", mod("topaz")), "the chain spark");
+        float a = first.getMaxHealth() - first.getHealth(), b = second.getMaxHealth() - second.getHealth();
+        h.assertTrue(a > 0 && b > 0, "the spark jumps to the second zombie: " + a + ", " + b);
+        h.assertTrue(b < a && b > a * 0.5, "each jump does less (x" + BaseSpells.CHAIN_FALLOFF + " before armour): " + a + " then " + b);
+        first.discard();
+        second.discard();
+
+        // Thorn Lash: damage and Poison (on a vindicator: undead shrug Poison off)
+        z = EntityTypes.VINDICATOR.create(level, EntitySpawnReason.COMMAND);
+        z.snapTo(there.x, there.y, there.z, 180, 0);
+        z.setNoAi(true);
+        level.addFreshEntity(z);
+        cast(h, p, staff("oak", mod("amber")), "the thorn lash");
+        h.assertTrue(z.getHealth() < z.getMaxHealth() && z.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "the lash hurts and poisons");
+        z.discard();
+
+        // Shade Bolt (no gem is Shadow yet): a bolt flies, and where it lands it hurts and blinds
+        z = zombie(h, there);
+        ItemStack any = staff("dark_oak", Items.AMETHYST_SHARD);
+        StaffStats.Stats stats = StaffStats.of(any.get(Staffs.STAFF_PARTS.get()), 1);
+        int bolts = level.getEntitiesOfClass(SpellBolt.class, p.getBoundingBox().inflate(4)).size();
+        BaseSpells.SHADE_BOLT.effect().run(new Spell.Cast(level, p, any, BaseSpells.SHADE_BOLT, Spells.multiplier(stats, Element.SHADOW), 0));
+        List<SpellBolt> shade = level.getEntitiesOfClass(SpellBolt.class, p.getBoundingBox().inflate(4), bolt -> "shade_bolt".equals(bolt.kindId()));
+        h.assertTrue(shade.size() == 1 && level.getEntitiesOfClass(SpellBolt.class, p.getBoundingBox().inflate(4)).size() == bolts + 1, "a shade bolt flies");
+        SpellBolt.KINDS.get("shade_bolt").impact().land(shade.getFirst(), level, z, z.getBoundingBox().getCenter());
+        h.assertTrue(z.getHealth() < z.getMaxHealth() && z.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS), "the shade bolt hurts and blinds");
+        shade.getFirst().discard();
+        z.discard();
     }
 }

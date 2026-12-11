@@ -1995,7 +1995,7 @@ Plan: `docs/staff-crafting-plan.md`. Spells: se avsnittet **Spells** nedan.
 - Advancements (Bronze Age, efter Gem Bench): Novice Staff Maker's Bench → A Staff of Your Own → Moonlit Shaft (Moonwood-staff) och Without a Flaw (Flawless-staff).
 - Kod: `magic/Element.java`, `magic/StaffStats.java` (tabeller och uträkning, `StaffStats.held(player)` för mana-systemet), `magic/Staffs.java`, `magic/StaffBenchMenu.java`, `magic/StaffRepairRecipe.java`, `magic/StaffTooltips.java`, `client/StaffBenchScreen.java`; data, modell och textur: `scripts/gen_staff_bench.py`. Gametest: `staffs` (`magic/StaffTest.java`).
 
-### Spells (fas 3, del 1: spell-kärnan och fyra grundspells)
+### Spells (fas 3, del 1 och 2: spell-kärnan och nio grundspells)
 
 En staff kastar **grundspellen för gemens element**. Manan tas från orben (se A Spark Within). Shift+högerklick är reserverat för rune-spells senare.
 
@@ -2005,7 +2005,13 @@ En staff kastar **grundspellen för gemens element**. Manan tas från orben (se 
 | Ice | **Ice Shard** | Cast | 6 | 0.8 s | 3.5 | Snabb och rak, Slowness II i 3 s och lite frost |
 | Arcane | **Arcane Beam** | Channel | 12/s | — | 1.5 per 0.5 s | Violett stråle till det första du tittar på inom 16 block |
 | Death | **Life Drain** | Channel | 10/s | — | 1.25 per 0.5 s | Ett band till ett mål inom 12 block (håller kvar det upp till 14 block så länge du ser det), läker dig med halva skadan |
+| Earth | **Stone Spike** | Cast | 9 | 1.4 s | 4.5 | Stenspikar skjuter upp ur marken under det du tittar på (14 block) och kastar upp allt inom 1.3 block. Behöver mark under |
+| Wind | **Gust** | Cast | 7 | 1.5 s | 1.5 | En vindkon 6 block framåt som knuffar bort allt hårt. Du får Slow Falling i 2 s |
+| Lightning | **Chain Spark** | Cast | 10 | 1.6 s | 4 | Träffar det du tittar på (16 block) och hoppar till upp till 3 till inom 6 block, ×0.7 skada per hopp. Inte till dig eller dina tama djur |
+| Nature | **Thorn Lash** | Cast | 7 | 1 s | 3.5 | En törnpiska till ett mål inom 10 block, Poison I i 4 s |
+| Shadow | **Shade Bolt** | Cast | 8 | 1.2 s | 4 | En mörk projektil, Blindness i 2 s. Ingen gem har Shadow än |
 
+- Inga spells skadar block eller tänder eld. Andra spelare träffas bara där PvP tillåter det.
 - **Cast:** högerklick. Cooldown = grund × (1 − staffens Cooldown %), högst −50 %.
 - **Channel:** håll ned högerklick. Manan dras varje tick, det slutar när manan är slut eller när du släpper. Du går långsamt som med en spänd båge. En träff på 4 HP eller mer bryter den (1 s paus). Att starta kräver en halv sekunds mana.
 - **Skada** = grund × (1 + Magic Power / 10) × (1 + elementets affinity % / 100).
@@ -2013,4 +2019,4 @@ En staff kastar **grundspellen för gemens element**. Manan tas från orben (se 
 - **För lite mana:** spellen fräser (ljud och rök vid staffens huvud) och inget kastas. Element utan spell än: "This staff's element has no spell yet".
 - **Magic-XP:** manan som går åt / 5 när spellen träffar något levande (en cast mot luften ger 0). Döda något med en spell (sista träffen): maxhälsa / 2, ×2 för magiska varelser (taggen `mechanical:magical_creatures`: endermen, folklore-väsen, allt från Riften). Monster Hunting får sin XP som vanligt, Melee inte.
 - Advancements (Bronze Age, efter A Staff of Your Own): **First Spell** (kasta en spell) → **Channeler** (håll en channel i 5 s).
-- Kod: `magic/Spell.java`, `magic/Spells.java` (kärnan), `magic/BaseSpells.java` (de fyra spellsen), `magic/SpellBolt.java` (projektilen), `magic/SpellParticles.java`, `client/SpellParticle.java`, `client/SpellVisuals.java` (strålen och bandet); data: `scripts/gen_spells.py`. Gametest: `spells` (`magic/SpellsTest.java`).
+- Kod: `magic/Spell.java`, `magic/Spells.java` (kärnan), `magic/BaseSpells.java` (de nio spellsen), `magic/SpellBolt.java` (projektilen), `magic/SpellFx.java` (formen på de direkta spellsen till klienten), `client/SpikeChip.java` (Stone Spikes stenbitar), `magic/SpellParticles.java`, `client/SpellParticle.java`, `client/SpellVisuals.java` (strålen, bandet, spikarna, vinden, bågarna och piskan); data: `scripts/gen_spells.py`. Gametest: `spells` (`magic/SpellsTest.java`).

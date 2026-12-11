@@ -1,21 +1,37 @@
 package com.mechanical.magic;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 import org.jspecify.annotations.Nullable;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * The staffs' base spells (docs/staff-crafting-plan.md, "Spell-typer"; numbers there). Fire: Fireball, Ice: Ice Shard,
- * Arcane: Arcane Beam, Death: Life Drain. The channels' beams and tethers are drawn by client.SpellVisuals.
+ * Arcane: Arcane Beam, Death: Life Drain, Earth: Stone Spike, Wind: Gust, Lightning: Chain Spark, Nature: Thorn Lash,
+ * Shadow: Shade Bolt. The channels' beams and tethers and the instant spells' shapes ({@link SpellFx}) are drawn by
+ * client.SpellVisuals. None of them breaks a block or lights a fire.
  */
 public final class BaseSpells {
     // fire: white-hot core, orange, red rim; ice: white, pale blue, deep blue; arcane: lilac, violet, indigo; death: sick green, ash, crimson life
@@ -23,19 +39,38 @@ public final class BaseSpells {
     public static final int ICE_CORE = 0xF2FCFF, ICE = 0xA8E2FA, ICE_DEEP = 0x4F9AD8;
     public static final int ARCANE_CORE = 0xF4E6FF, ARCANE = 0xB070FF, ARCANE_DEEP = 0x6A2ED0;
     public static final int DEATH_CORE = 0xC8F08A, DEATH = 0x7E9C5E, DEATH_DARK = 0x26301E, LIFE = 0xE0283C;
+    // wind: white, pale sea-green, grey-green; lightning: white-hot, yellow, blue haze; nature: young leaf, leaf, dark vine, thorn;
+    // shadow: violet glint, violet, near-black
+    public static final int WIND_CORE = 0xF6FFFB, WIND = 0xCFEDE0, WIND_DEEP = 0x93C4B2;
+    public static final int SPARK_CORE = 0xFFFDEA, SPARK = 0xF4EC8A, SPARK_HAZE = 0x8EB6FF;
+    public static final int NATURE_CORE = 0xD4F08C, NATURE = 0x5CB848, NATURE_DARK = 0x2C5A22, THORN = 0xD8D49A;
+    public static final int SHADOW_CORE = 0xC9A2F2, SHADOW = 0x5A2E78, SHADOW_DARK = 0x160C20;
 
     public static final float BEAM_RANGE = 16, DRAIN_RANGE = 12, DRAIN_HOLD = 14, DRAIN_HEAL = 0.5F;
     public static final int PULSE = 10;
     public static final float FIREBALL_SPLASH = 2.5F;
+    public static final float SPIKE_RANGE = 14, SPIKE_RADIUS = 1.3F, SPIKE_LIFT = 0.62F;
+    public static final float GUST_RANGE = 6, GUST_CONE = 0.64F, GUST_PUSH = 1.1F;
+    public static final int GUST_SLOW_FALL = 40;
+    public static final float CHAIN_RANGE = 16, CHAIN_JUMP = 6, CHAIN_FALLOFF = 0.7F;
+    public static final int CHAIN_JUMPS = 3;
+    public static final float LASH_RANGE = 10;
+    public static final int LASH_POISON = 80, SHADE_BLIND = 40;
 
     public static final Spell FIREBALL = Spells.register(new Spell("fireball", Element.FIRE, Spell.Type.CAST, 10, 30, 5, BaseSpells::fireball));
     public static final Spell ICE_SHARD = Spells.register(new Spell("ice_shard", Element.ICE, Spell.Type.CAST, 6, 16, 3.5F, BaseSpells::iceShard));
     public static final Spell ARCANE_BEAM = Spells.register(new Spell("arcane_beam", Element.ARCANE, Spell.Type.CHANNEL, 12, 0, 1.5F, BaseSpells::arcaneBeam));
     public static final Spell LIFE_DRAIN = Spells.register(new Spell("life_drain", Element.DEATH, Spell.Type.CHANNEL, 10, 0, 1.25F, BaseSpells::lifeDrain));
+    public static final Spell STONE_SPIKE = Spells.register(new Spell("stone_spike", Element.EARTH, Spell.Type.CAST, 9, 28, 4.5F, BaseSpells::stoneSpike));
+    public static final Spell GUST = Spells.register(new Spell("gust", Element.WIND, Spell.Type.CAST, 7, 30, 1.5F, BaseSpells::gust));
+    public static final Spell CHAIN_SPARK = Spells.register(new Spell("chain_spark", Element.LIGHTNING, Spell.Type.CAST, 10, 32, 4, BaseSpells::chainSpark));
+    public static final Spell THORN_LASH = Spells.register(new Spell("thorn_lash", Element.NATURE, Spell.Type.CAST, 7, 20, 3.5F, BaseSpells::thornLash));
+    public static final Spell SHADE_BOLT = Spells.register(new Spell("shade_bolt", Element.SHADOW, Spell.Type.CAST, 8, 24, 4, BaseSpells::shadeBolt));
 
     static {
         SpellBolt.KINDS.put("fireball", new SpellBolt.Kind(1.25F, 0.008F, 60, BaseSpells::fireTrail, BaseSpells::fireImpact));
         SpellBolt.KINDS.put("ice_shard", new SpellBolt.Kind(2.4F, 0, 30, BaseSpells::iceTrail, BaseSpells::iceImpact));
+        SpellBolt.KINDS.put("shade_bolt", new SpellBolt.Kind(1.6F, 0, 40, BaseSpells::shadeTrail, BaseSpells::shadeImpact));
     }
 
     static void init() {}
@@ -174,6 +209,183 @@ public final class BaseSpells {
         if (id >= 0 && c.level().getEntity(id) instanceof LivingEntity held && held.isAlive()
                 && held.distanceToSqr(c.caster()) < DRAIN_HOLD * DRAIN_HOLD && c.caster().hasLineOfSight(held)) return held;
         return Spells.struck(Spells.ray(c.caster(), DRAIN_RANGE));
+    }
+
+    // ---- Stone Spike ----
+
+    /** Stone spikes burst from the ground under what the caster looks at (or the ground there): damage and a toss upward. */
+    private static boolean stoneSpike(Spell.Cast c) {
+        ServerLevel level = c.level();
+        HitResult hit = Spells.ray(c.caster(), SPIKE_RANGE);
+        LivingEntity target = Spells.struck(hit);
+        BlockPos start = hit instanceof BlockHitResult b && hit.getType() == HitResult.Type.BLOCK
+                ? (b.getDirection() == Direction.UP ? b.getBlockPos().above() : b.getBlockPos().relative(b.getDirection()))
+                : BlockPos.containing(hit.getLocation().add(0, 0.5, 0));
+        Vec3 at = target != null ? target.position() : hit.getLocation();
+        BlockPos ground = null;
+        for (int i = 0; i < 6 && ground == null; i++) {
+            BlockPos below = start.below(i + 1);
+            if (solid(level, below) && !solid(level, below.above())) ground = below;
+        }
+        Spells.play(c.caster(), Spells.sound("stone_spike.cast"), 0.9F, 0.9F + level.getRandom().nextFloat() * 0.15F);
+        if (ground == null) { // nothing to rise from: a puff of dust where it would have been
+            level.sendParticles(ParticleTypes.POOF, at.x, at.y, at.z, 6, 0.2, 0.1, 0.2, 0.02);
+            return false;
+        }
+        Vec3 spot = new Vec3(at.x, ground.getY() + 1, at.z);
+        boolean struck = false;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(spot, spot).inflate(SPIKE_RADIUS, 0, SPIKE_RADIUS).expandTowards(0, 2.5, 0)
+                .expandTowards(0, -0.5, 0), e -> e != c.caster() && e.isAlive() && canStrike(c.caster(), e)
+                && (e == target || Math.hypot(e.getX() - spot.x, e.getZ() - spot.z) < SPIKE_RADIUS))) {
+            if (!c.hurt(e, c.damage())) continue;
+            struck = true;
+            double lift = SPIKE_LIFT * (1 - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+            Vec3 m = e.getDeltaMovement();
+            e.setDeltaMovement(m.x * 0.3, Math.max(m.y, lift), m.z * 0.3);
+            e.needsSync = true;
+        }
+        SpellFx.send(level, "stone_spike", spot);
+        level.playSound(null, spot.x, spot.y, spot.z, Spells.sound("stone_spike.impact"), SoundSource.PLAYERS, 1, 0.85F + level.getRandom().nextFloat() * 0.2F);
+        return struck;
+    }
+
+    private static boolean solid(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP);
+    }
+
+    // ---- Gust ----
+
+    /** A cone of wind before the caster: a little damage and a hard shove away; the caster drifts down slowly for a moment. */
+    private static boolean gust(Spell.Cast c) {
+        ServerPlayer caster = c.caster();
+        Vec3 eye = caster.getEyePosition(), look = caster.getViewVector(1);
+        Vec3 flat = new Vec3(look.x, 0, look.z).normalize();
+        boolean struck = false;
+        for (LivingEntity e : c.level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, eye).inflate(GUST_RANGE + 1), e -> e != caster && e.isAlive()
+                && canStrike(caster, e) && !e.isPassengerOfSameVehicle(caster))) {
+            Vec3 to = e.getBoundingBox().getCenter().subtract(eye);
+            double d = to.length();
+            if (d > GUST_RANGE + e.getBbWidth() / 2 || (d > 0.5 && to.normalize().dot(look) < GUST_CONE) || !caster.hasLineOfSight(e)) continue;
+            c.hurt(e, c.damage()); // the shove comes even when a fresh hit is refused
+            double push = GUST_PUSH * (1 - 0.5 * Math.min(1, d / GUST_RANGE)) * (1 - e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+            Vec3 away = new Vec3(to.x, 0, to.z).lengthSqr() < 1.0E-4 ? flat : new Vec3(to.x, 0, to.z).normalize().add(flat).normalize();
+            e.setDeltaMovement(away.x * push, 0.2 + 0.25 * push, away.z * push);
+            e.needsSync = true;
+            struck = true;
+        }
+        caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, GUST_SLOW_FALL, 0, false, false, true));
+        caster.resetFallDistance();
+        SpellFx.send(c.level(), "gust", c.tip(), look);
+        Spells.play(caster, Spells.sound("gust.cast"), 1, 0.95F + c.level().getRandom().nextFloat() * 0.15F);
+        return struck;
+    }
+
+    // ---- Chain Spark ----
+
+    /** A spark to what the caster looks at, jumping on to up to three more close by, weaker with each jump. */
+    private static boolean chainSpark(Spell.Cast c) {
+        ServerLevel level = c.level();
+        HitResult hit = Spells.ray(c.caster(), CHAIN_RANGE);
+        LivingEntity target = Spells.struck(hit);
+        List<Vec3> path = new ArrayList<>(List.of(c.tip()));
+        Spells.play(c.caster(), Spells.sound("chain_spark.cast"), 0.9F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+        if (target == null) { // into a wall or the air: it grounds out where it ends
+            Vec3 end = hit.getLocation();
+            path.add(end);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, end.x, end.y, end.z, 8, 0.1, 0.1, 0.1, 0.2);
+            SpellFx.send(level, "chain_spark", path.toArray(Vec3[]::new));
+            return false;
+        }
+        Set<LivingEntity> struck = new HashSet<>();
+        float damage = c.damage();
+        for (int jump = 0; target != null && jump <= CHAIN_JUMPS; jump++) {
+            c.hurt(target, damage);
+            struck.add(target);
+            Vec3 at = target.getBoundingBox().getCenter();
+            path.add(at);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 10, target.getBbWidth() * 0.4, target.getBbHeight() * 0.3, target.getBbWidth() * 0.4, 0.15);
+            level.sendParticles(SpellParticles.spark(SPARK_CORE), at.x, at.y, at.z, 6, 0.2, 0.25, 0.2, 0.12);
+            level.playSound(null, at.x, at.y, at.z, Spells.sound("chain_spark.impact"), SoundSource.PLAYERS, 0.8F, 1.1F + jump * 0.12F);
+            damage *= CHAIN_FALLOFF;
+            target = nextLink(c, target, struck);
+        }
+        SpellFx.send(level, "chain_spark", path.toArray(Vec3[]::new));
+        return true;
+    }
+
+    /** The nearest living thing within a jump of {@code from} it can see, not yet struck, not the caster or the caster's pet. */
+    private static @Nullable LivingEntity nextLink(Spell.Cast c, LivingEntity from, Set<LivingEntity> struck) {
+        LivingEntity best = null;
+        double bestD = CHAIN_JUMP * CHAIN_JUMP;
+        for (LivingEntity e : c.level().getEntitiesOfClass(LivingEntity.class, from.getBoundingBox().inflate(CHAIN_JUMP))) {
+            double d = e.distanceToSqr(from);
+            if (d >= bestD || struck.contains(e) || e == c.caster() || !e.isAlive() || e.isSpectator() || !canStrike(c.caster(), e)
+                    || e instanceof OwnableEntity pet && pet.getOwner() == c.caster() || !from.hasLineOfSight(e)) continue;
+            best = e;
+            bestD = d;
+        }
+        return best;
+    }
+
+    // ---- Thorn Lash ----
+
+    /** A whip of thorns to what the caster looks at: damage and Poison I. */
+    private static boolean thornLash(Spell.Cast c) {
+        ServerLevel level = c.level();
+        HitResult hit = Spells.ray(c.caster(), LASH_RANGE);
+        LivingEntity target = Spells.struck(hit);
+        Vec3 end = target != null ? target.getBoundingBox().getCenter() : hit.getLocation();
+        SpellFx.send(level, "thorn_lash", c.tip(), end);
+        Spells.play(c.caster(), Spells.sound("thorn_lash.cast"), 0.9F, 0.95F + level.getRandom().nextFloat() * 0.15F);
+        if (target == null || !c.hurt(target, c.damage())) return false;
+        target.addEffect(new MobEffectInstance(MobEffects.POISON, LASH_POISON, 0), c.caster());
+        level.sendParticles(ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFF000000 | NATURE), end.x, end.y, end.z, 8,
+                target.getBbWidth() * 0.4, target.getBbHeight() * 0.3, target.getBbWidth() * 0.4, 0.05);
+        level.sendParticles(SpellParticles.shard(THORN, 0.8F), end.x, end.y, end.z, 6, 0.1, 0.15, 0.1, 0.12);
+        level.playSound(null, end.x, end.y, end.z, Spells.sound("thorn_lash.impact"), SoundSource.PLAYERS, 0.9F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+        return true;
+    }
+
+    // ---- Shade Bolt ----
+
+    private static boolean shadeBolt(Spell.Cast c) {
+        SpellBolt.shoot(c);
+        Spells.play(c.caster(), Spells.sound("shade_bolt.cast"), 0.9F, 0.9F + c.level().getRandom().nextFloat() * 0.15F);
+        return false;
+    }
+
+    /** A clot of darkness: a near-black body, a violet rim and a faint violet glint at its heart, shedding smoke and dark wisps. */
+    private static void shadeTrail(SpellBolt bolt, Vec3 from, Vec3 to) {
+        Level level = bolt.level();
+        RandomSource r = level.getRandom();
+        int steps = Math.max(1, (int) (from.distanceTo(to) / 0.16));
+        for (int i = 0; i < steps; i++) {
+            Vec3 p = from.lerp(to, (i + 1.0) / steps);
+            if (!clear(bolt, p)) continue;
+            level.addParticle(SpellParticles.glow(SHADOW_DARK, 3.6F), p.x, p.y, p.z, 0, 0, 0);
+            if (i % 2 == 0) level.addParticle(SpellParticles.glow(SHADOW, 2.2F), p.x + jitter(r, 0.06), p.y + jitter(r, 0.06), p.z + jitter(r, 0.06), 0, 0, 0);
+            if (r.nextInt(3) == 0) level.addParticle(SpellParticles.glow(SHADOW_DARK, 2.6F), p.x + jitter(r, 0.12), p.y + jitter(r, 0.12), p.z + jitter(r, 0.12),
+                    jitter(r, 0.012), 0.012, jitter(r, 0.012));
+        }
+        if (!clear(bolt, to)) return;
+        level.addParticle(SpellParticles.glow(SHADOW_CORE, 1.3F), to.x, to.y, to.z, 0, 0, 0);
+        if (r.nextInt(2) == 0) level.addParticle(ParticleTypes.SMOKE, from.x + jitter(r, 0.1), from.y + jitter(r, 0.1), from.z + jitter(r, 0.1), 0, 0.01, 0);
+        if (r.nextInt(3) == 0) level.addParticle(ParticleTypes.REVERSE_PORTAL, from.x, from.y, from.z, jitter(r, 0.03), jitter(r, 0.03), jitter(r, 0.03));
+    }
+
+    private static void shadeImpact(SpellBolt bolt, ServerLevel level, @Nullable LivingEntity target, Vec3 at) {
+        if (target != null && bolt.hurt(level, target, bolt.damage)) {
+            target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SHADE_BLIND, 0), bolt.getOwner());
+            Vec3 c = target.getEyePosition();
+            level.sendParticles(SpellParticles.glow(SHADOW_DARK, 3), c.x, c.y, c.z, 8, 0.2, 0.1, 0.2, 0.01);
+        }
+        level.sendParticles(SpellParticles.glow(SHADOW_DARK, 4), at.x, at.y, at.z, 18, 0.2, 0.2, 0.2, 0.07);
+        level.sendParticles(SpellParticles.glow(SHADOW, 3), at.x, at.y, at.z, 14, 0.25, 0.25, 0.25, 0.1);
+        level.sendParticles(SpellParticles.spark(SHADOW_CORE), at.x, at.y, at.z, 8, 0.15, 0.15, 0.15, 0.15);
+        level.sendParticles(ParticleTypes.SQUID_INK, at.x, at.y, at.z, 5, 0.15, 0.15, 0.15, 0.04);
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y, at.z, 12, 0.2, 0.2, 0.2, 0.08);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.2, at.z, 5, 0.25, 0.15, 0.25, 0.01);
+        level.playSound(null, at.x, at.y, at.z, Spells.sound("shade_bolt.impact"), SoundSource.PLAYERS, 0.9F, 0.85F + level.getRandom().nextFloat() * 0.2F);
     }
 
     // ---- helpers ----

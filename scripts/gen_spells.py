@@ -2,6 +2,7 @@
 
 - particles: mechanical:spell_glow (2 frames, soft stepped disc), spell_spark (4 frames, a twinkling four-point star),
   spell_shard (2 frames, an ice splinter with a lit facet). All drawn in white and grey, tinted in code.
+- Nine base spells (Fireball, Ice Shard, Arcane Beam, Life Drain, Stone Spike, Gust, Chain Spark, Thorn Lash, Shade Bolt).
 - sounds.json: mechanical:spell.<name> pointing at vanilla sounds until the ElevenLabs files come (then only the
   "sounds" lists change).
 - damage type mechanical:spell, its death messages; the entity tag mechanical:magical_creatures (double kill XP).
@@ -99,6 +100,15 @@ SOUNDS = {
     "arcane_beam.loop": [snd("block.beacon.ambient", 1.5, 0.9), snd("block.amethyst_block.resonate", 1.8, 0.5)],
     "life_drain.start": [snd("entity.evoker.prepare_attack", 0.6, 0.6)],
     "life_drain.loop": [snd("block.sculk_catalyst.bloom", 0.6, 0.8), snd("particle.soul_escape", 0.7, 1.0, 2)],
+    "stone_spike.cast": [snd("entity.evoker_fangs.attack", 0.7, 0.8)],
+    "stone_spike.impact": [snd("block.dripstone_block.break", 0.6, 1.0), snd("item.mace.smash_ground", 1.2, 0.6)],
+    "gust.cast": [snd("entity.breeze.wind_burst", 1.0, 0.9), snd("entity.wind_charge.wind_burst", 1.1, 0.9)],
+    "chain_spark.cast": [snd("entity.lightning_bolt.impact", 1.9, 0.35), snd("block.beacon.deactivate", 2.0, 0.5)],
+    "chain_spark.impact": [snd("block.copper_bulb.turn_on", 1.4, 0.9)],
+    "thorn_lash.cast": [snd("entity.player.attack.sweep", 1.4, 0.7), snd("block.vine.break", 0.8, 1.0)],
+    "thorn_lash.impact": [snd("enchant.thorns.hit", 1.0, 0.9), snd("block.sweet_berry_bush.break", 0.9, 0.8)],
+    "shade_bolt.cast": [snd("entity.illusioner.cast_spell", 0.7, 0.7), snd("particle.soul_escape", 0.5, 1.0)],
+    "shade_bolt.impact": [snd("entity.illusioner.mirror_move", 0.6, 0.8), snd("block.sculk.break", 0.7, 0.9)],
 }
 merge(A / "sounds.json", {f"spell.{k}": {"subtitle": f"subtitles.mechanical.spell.{k}", "sounds": v} for k, v in SOUNDS.items()})
 
@@ -112,11 +122,16 @@ w(D / "mechanical/tags/entity_type/magical_creatures.json", {"values": MAGICAL})
 
 SUBTITLES = {"fizzle": "Spell fizzles", "fireball.cast": "Fireball whooshes", "fireball.impact": "Fireball bursts",
              "ice_shard.cast": "Ice Shard flies", "ice_shard.impact": "Ice Shard shatters", "arcane_beam.start": "Arcane Beam ignites",
-             "arcane_beam.loop": "Arcane Beam hums", "life_drain.start": "Life Drain takes hold", "life_drain.loop": "Life Drain pulls"}
+             "arcane_beam.loop": "Arcane Beam hums", "life_drain.start": "Life Drain takes hold", "life_drain.loop": "Life Drain pulls",
+             "stone_spike.cast": "Stone Spike called", "stone_spike.impact": "Stone spikes burst up", "gust.cast": "Gust blasts",
+             "chain_spark.cast": "Chain Spark crackles", "chain_spark.impact": "Spark jumps", "thorn_lash.cast": "Thorn Lash cracks",
+             "thorn_lash.impact": "Thorns strike", "shade_bolt.cast": "Shade Bolt flies", "shade_bolt.impact": "Shade Bolt bursts"}
 merge(A / "lang/en_us.json", {
     **{f"subtitles.mechanical.spell.{k}": v for k, v in SUBTITLES.items()},
     "spell.mechanical.fireball": "Fireball", "spell.mechanical.ice_shard": "Ice Shard",
     "spell.mechanical.arcane_beam": "Arcane Beam", "spell.mechanical.life_drain": "Life Drain",
+    "spell.mechanical.stone_spike": "Stone Spike", "spell.mechanical.gust": "Gust", "spell.mechanical.chain_spark": "Chain Spark",
+    "spell.mechanical.thorn_lash": "Thorn Lash", "spell.mechanical.shade_bolt": "Shade Bolt",
     "tooltip.mechanical.staff.spell_cast": "Spell: %s (%s mana, %s s cooldown)",
     "tooltip.mechanical.staff.spell_channel": "Spell: %s (hold, %s mana/s)",
     "tooltip.mechanical.staff.no_spell": "No spell for this element yet",

@@ -4843,5 +4843,162 @@
         "weight": 2
       }
     ]
+  },
+  "spell.stone_spike.cast": {
+    "subtitle": "subtitles.mechanical.spell.stone_spike.cast",
+    "sounds": [
+      {
+        "name": "entity.evoker_fangs.attack",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.stone_spike.impact": {
+    "subtitle": "subtitles.mechanical.spell.stone_spike.impact",
+    "sounds": [
+      {
+        "name": "block.dripstone_block.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "weight": 1
+      },
+      {
+        "name": "item.mace.smash_ground",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.6,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.gust.cast": {
+    "subtitle": "subtitles.mechanical.spell.gust.cast",
+    "sounds": [
+      {
+        "name": "entity.breeze.wind_burst",
+        "type": "event",
+        "pitch": 1.0,
+        "volume": 0.9,
+        "weight": 1
+      },
+      {
+        "name": "entity.wind_charge.wind_burst",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 0.9,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.chain_spark.cast": {
+    "subtitle": "subtitles.mechanical.spell.chain_spark.cast",
+    "sounds": [
+      {
+        "name": "entity.lightning_bolt.impact",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 0.35,
+        "weight": 1
+      },
+      {
+        "name": "block.beacon.deactivate",
+        "type": "event",
+        "pitch": 2.0,
+        "volume": 0.5,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.chain_spark.impact": {
+    "subtitle": "subtitles.mechanical.spell.chain_spark.impact",
+    "sounds": [
+      {
+        "name": "block.copper_bulb.turn_on",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.9,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.thorn_lash.cast": {
+    "subtitle": "subtitles.mechanical.spell.thorn_lash.cast",
+    "sounds": [
+      {
+        "name": "entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7,
+        "weight": 1
+      },
+      {
+        "name": "block.vine.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.thorn_lash.impact": {
+    "subtitle": "subtitles.mechanical.spell.thorn_lash.impact",
+    "sounds": [
+      {
+        "name": "enchant.thorns.hit",
+        "type": "event",
+        "pitch": 1.0,
+        "volume": 0.9,
+        "weight": 1
+      },
+      {
+        "name": "block.sweet_berry_bush.break",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.8,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.shade_bolt.cast": {
+    "subtitle": "subtitles.mechanical.spell.shade_bolt.cast",
+    "sounds": [
+      {
+        "name": "entity.illusioner.cast_spell",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.7,
+        "weight": 1
+      },
+      {
+        "name": "particle.soul_escape",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.shade_bolt.impact": {
+    "subtitle": "subtitles.mechanical.spell.shade_bolt.impact",
+    "sounds": [
+      {
+        "name": "entity.illusioner.mirror_move",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8,
+        "weight": 1
+      },
+      {
+        "name": "block.sculk.break",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.9,
+        "weight": 1
+      }
+    ]
   }
 }
