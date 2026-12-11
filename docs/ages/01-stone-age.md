@@ -4207,6 +4207,9 @@ Samma kraft som håller monstren ute håller folket inne. **Förbannelsen bryts 
   den stående pelaren). Kan inte brytas i survival. Lootet är **varje spelares eget** (som vanillas vault): högerklick ger
   spelarens andel en gång (`mechanical:chests/wardens_coffer`: alltid en Snuffed Warden's Lantern, 2–3 av Flint 1–2 /
   Stick 1–3, och 1–2 Copper Coin), sedan är den tom för just den spelaren i **7 dagar**. De vanliga tornkistorna ger bara skräp.
+- **Echo** (`mechanical:echo`) – i skymningen går ibland en blek, genomskinlig vakt med hjälm, mantel och spjut sin runda på
+  murens krön eller runt Highwatch. Han dyker upp 20–44 block bort och bleknar bort när man kommer inom 12 block, tittar
+  på honom en stund eller slår honom, och när skymningen tar slut. Ingen skada, inga drops.
 - **Wizards** spawnar inte innanför muren, och en Wizards teleport hem till stammens land vägrar ("not past the Old Ward
   without a lit Warden's Lantern") om målet ligger utanför muren och man saknar tänd lykta.
 
@@ -4216,6 +4219,8 @@ Advancements (Stone Age-fliken):
 - **The Warden's Light** – låt Spawn Spirit tända lyktan (mål).
 - **Beyond the Old Ward** – lämna The Warded Wood för första gången, med tänd lykta (under The Warden's Light).
 - **The Watch That Failed** – stå inne i ett rasat vakttorn (under A Light at the Start).
+- **Echo of the Watch** – se en Echo, den bleka vakten som i skymningen går sin runda på muren eller runt Highwatch, och få
+  honom att blekna (kom nära eller titta på honom en stund; under The Watch That Failed).
 - **All Roads Lead to Kingsreach** – gå in i Kingsreach (mål).
 
 ## The Wardens' Clearing (docs/wardens-clearing-plan.md)

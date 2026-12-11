@@ -9722,5 +9722,8 @@
   "advancements.mechanical.stone_age.before_the_fall.title": "Before the Fall",
   "advancements.mechanical.stone_age.before_the_fall.description": "Find a Weathered Letter in an old chest of the Warded Wood. It is written in the old tongue",
   "advancements.mechanical.stone_age.what_the_watch_saw.title": "What the Watch Saw",
-  "advancements.mechanical.stone_age.what_the_watch_saw.description": "Find all twelve Weathered Letters and bring them to Eldrin. He reads them to you"
+  "advancements.mechanical.stone_age.what_the_watch_saw.description": "Find all twelve Weathered Letters and bring them to Eldrin. He reads them to you",
+  "entity.mechanical.echo": "Echo of the Watch",
+  "advancements.mechanical.stone_age.echo_of_the_watch.title": "Echo of the Watch",
+  "advancements.mechanical.stone_age.echo_of_the_watch.description": "At dusk, by The Old Ward or Highwatch, see a pale warden on his round before he fades"
 }

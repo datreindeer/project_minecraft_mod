@@ -471,6 +471,7 @@ public class Mechanical {
         com.mechanical.rift.RiftCreatures.init(modEventBus);
         com.mechanical.worldgen.SpawnMonument.init(modEventBus);
         com.mechanical.worldgen.Highwatch.init(modEventBus);
+        com.mechanical.folklore.Echo.init(modEventBus);
         com.mechanical.worldgen.Ashford.init(); com.mechanical.worldgen.AshfordTest.init(modEventBus);
         com.mechanical.worldgen.WardLandRuins.init(modEventBus);
         com.mechanical.worldgen.WardRuins.init(); com.mechanical.worldgen.WardRuinsTest.init(modEventBus);

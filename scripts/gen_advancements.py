@@ -2204,6 +2204,8 @@ TABS["stone_age"][1].extend([
      by_code()),
     ("the_watch_that_failed", "light_at_the_start", "minecraft:cracked_stone_bricks", T, "The Watch That Failed",
      "Stand inside one of the ruined watch towers along The Old Ward", by_code()),
+    ("echo_of_the_watch", "the_watch_that_failed", "minecraft:phantom_membrane", T, "Echo of the Watch",
+     "At dusk, by The Old Ward or Highwatch, see a pale warden on his round before he fades", by_code()),
     ("all_roads_lead_to_kingsreach", "beyond_the_old_ward", "minecraft:compass", G, "All Roads Lead to Kingsreach",
      "Reach Kingsreach, the great walled city the roads of Ealdmark lead to", by_code()),
     # The Wardens' Clearing (worldgen/WardensClearing.java, WardensFinds.java, docs/wardens-clearing-plan.md)
