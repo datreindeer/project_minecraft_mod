@@ -2863,7 +2863,7 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
     ("runed_core", "superior_arcane_dust", "runed_core", C, "Heart of Runes",
      "Craft a Runed Core: a Runed Shard from the Rift in the middle, Arcane Dust above and below, Superior Arcane Dust left and right", has("runed_core")),
     ("atlas_charm", "runed_core", "atlas_charm", G, "The Whole Map in Your Pocket",
-     "Wear the Atlas Charm in the Charm slot: a minimap in the corner of your eye, and your map (M) fills in twice as far round you", by_code()),
+     "Wear the Atlas Charm in the Charm slot: your map (M) and minimap fill in twice as far round you", by_code()),
     ("mage_guild", "atlas_charm", "guild_master_spawn_egg", C, "One of Us",
      "Finish the Wizard Order's last task: travel to Kingsreach, speak to the Guild Master of the Mage Guild and pay him twenty gold. "
      "You are a member of the Mage Guild", by_code()),

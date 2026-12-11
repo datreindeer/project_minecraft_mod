@@ -3938,12 +3938,12 @@ M (går att binda om under Controls) öppnar en helskärmskarta på pergament; M
 - **Hover:** marken eller platsen under muspekaren lyser upp, och en ruta uppe till höger visar koordinater och vad som finns där.
 - **Legend** (knappen **Legend**): tribes, tribe-byar, byar och antal platser. Håll över en rad för att markera marken, klicka för att hoppa dit, scrolla om listan är lång.
 - **All tribes** visar alla kända tribes marker på en gång; **+** och **−** zoomar. Rutnätet visar regioner, och chunks när du är nära.
+- **Minikarta** uppe till höger för alla från början: samma karta som M (samma pergament, utforskad mark, fog, markeringar, ditt ansikte och pilen som pekar dit du tittar), fast zoom (cirka 208 block tvärs över), norr uppåt. Flyttas ner under ikonerna för effekter när du har några. Döljs med F1, i debug-skärmen och i andra dimensioner.
 
 ### Atlas Charm (v0.319.0, fas 4 av docs/wizard-quest-plan.md)
 
 - **Atlas Charm** (EPIC): en kompassros av mässing på en guldögla, med blå emalj, röd nordspets och ett svagt blått sken. Bärs i **Charm**-platsen. Går inte att tillverka: belöningen för trollkarlarnas fjärde uppdrag (lämna in en Runed Core, se fas 5 nedan). Trollkarlar köper den för 3 Gold Coin.
-- **Minikarta** uppe till höger medan den bärs: samma karta som M (samma pergament, utforskad mark, fog, markeringar, ditt ansikte och pilen som pekar dit du tittar), fast zoom (cirka 208 block tvärs över), norr uppåt. Flyttas ner under ikonerna för effekter när du har några. Döljs med F1, i debug-skärmen, i andra dimensioner och när charmen tas av.
-- **Utforskar dubbelt så långt:** kartan fylls i inom 12 chunks från dig i stället för 6.
+- **Utforskar dubbelt så långt:** kartan och minikartan fylls i inom 12 chunks från dig i stället för 6. Det är allt den gör för nu; minikartan har alla från början (v0.427.x, tidigare låste charmen upp den).
 - Advancement (fliken Folklore, efter **Heart of Runes**): **The Whole Map in Your Pocket** (bär Atlas Charm i Charm-platsen).
 
 ## The Rift: blocken (v0.273.0, fas 3 av TODO #19)

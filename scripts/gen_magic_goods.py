@@ -18,8 +18,7 @@ NAMES = {"arcane_dust": "Arcane Dust", "starfall_shard": "Starfall Shard", "seer
          "rune_of_light": "Rune of Light", "rune_of_ward": "Rune of Ward",
          "superior_arcane_dust": "Superior Arcane Dust", "runed_core": "Runed Core", "uncut_seers_eye": "Uncut Seer's Eye",
          "atlas_charm": "Atlas Charm"}
-TOOLTIPS = {"tooltip.mechanical.atlas_charm.minimap": "Worn as a charm: a minimap of the land you have explored",
-            "tooltip.mechanical.atlas_charm.reach": "Your map fills in twice as far round you"}
+TOOLTIPS = {"tooltip.mechanical.atlas_charm.reach": "Worn as a charm: your map and minimap fill in twice as far round you"}
 
 # Hand-drawn 16x16 sprites: one char per pixel, '.' is transparent, every other char is looked up in the item's palette.
 SPRITES = {}

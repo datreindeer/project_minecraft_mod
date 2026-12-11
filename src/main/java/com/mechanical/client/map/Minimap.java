@@ -1,9 +1,6 @@
 package com.mechanical.client.map;
 
 import com.mechanical.Mechanical;
-import com.mechanical.equipment.Accessory;
-import com.mechanical.equipment.Equipment;
-import com.mechanical.people.MagicGoods;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -20,7 +17,7 @@ import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtension
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * The Atlas Charm's minimap, top right while the charm is in the Charm slot: a {@link MapScreen} that is never opened,
+ * The minimap, top right for everyone from the start: a {@link MapScreen} that is never opened,
  * so the same explored land, fog, marks and facing arrow as the world map (M), at a fixed zoom, north up. Overworld only,
  * hidden with the HUD (F1). It asks the server for its few regions like the open map does, more seldom.
  */
@@ -37,8 +34,7 @@ public final class Minimap {
     }
 
     private static boolean wanted(Minecraft mc) {
-        return mc.player != null && mc.level != null && mc.level.dimension() == Level.OVERWORLD
-                && Equipment.get(mc.player, Accessory.CHARM).is(MagicGoods.ATLAS_CHARM.get());
+        return mc.player != null && mc.level != null && mc.level.dimension() == Level.OVERWORLD;
     }
 
     @SubscribeEvent

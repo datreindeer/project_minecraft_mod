@@ -41,7 +41,7 @@ public final class MapClient {
         });
     }
 
-    /** The open map, else the Atlas Charm's minimap, else nobody. */
+    /** The open map, else the minimap, else nobody. */
     private static MapScreen target() {
         return Minecraft.getInstance().gui.screen() instanceof MapScreen map ? map : Minimap.map();
     }
