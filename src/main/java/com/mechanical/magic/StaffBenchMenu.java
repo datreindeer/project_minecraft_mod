@@ -26,8 +26,8 @@ import net.minecraft.world.level.block.Block;
  */
 public class StaffBenchMenu extends AbstractContainerMenu {
     public static final int GEM = 0, DUST = 1, LOG1 = 2, LOG2 = 3, RESULT = 4, INV = 5;
-    public static final int GEM_X = 10, DUST_X = 54, TOP_Y = 26, LOG_X = 32, LOG1_Y = 56, LOG2_Y = 78, RESULT_X = 116, RESULT_Y = 66,
-            INVENTORY_X = 100, INVENTORY_Y = 166; // the stats box sits right of the pockets, so the screen fits 1080p at GUI scale 4
+    public static final int GEM_X = 18, DUST_X = 50, TOP_Y = 32, LOG_X = 34, LOG1_Y = 66, LOG2_Y = 96, RESULT_X = 112, RESULT_Y = 72,
+            INVENTORY_X = 86, INVENTORY_Y = 168; // a staff of pockets, the result, the stats box beside; fits 1080p at GUI scale 4
 
     private final ContainerLevelAccess access;
     private final String bench;

@@ -370,6 +370,7 @@ public final class GuiShots {
             for (int i = 0; i < fill.length; i++) p.containerMenu.getSlot(i).set(fill[i]);
             p.containerMenu.broadcastChanges();
         }, () -> {
+            mc.getWindow().setWindowed(1920, 1080);
             mc.options.guiScale().set(4);
             mc.resizeGui();
             view(false, net.minecraft.client.CameraType.FIRST_PERSON);

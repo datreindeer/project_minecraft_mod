@@ -4,7 +4,9 @@ import static com.mechanical.client.ui.HideUi.DIM;
 import static com.mechanical.client.ui.HideUi.GOLD;
 import static com.mechanical.client.ui.HideUi.LABEL;
 import static com.mechanical.client.ui.HideUi.NAME;
+import static com.mechanical.client.ui.HideUi.SLOT_DARK;
 import static com.mechanical.client.ui.HideUi.SLOT_FILL;
+import static com.mechanical.client.ui.HideUi.SLOT_LIGHT;
 import static com.mechanical.client.ui.HideUi.TEXT;
 import static com.mechanical.magic.StaffBenchMenu.*;
 
@@ -35,12 +37,14 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /**
- * The staff maker's bench: gem and dust pockets over two log pockets, joined in a Y, the arrow and the staff. Beside, a box with the
- * staff drawn large and its stats for you (your MAGIC level counted, what you can't use yet in grey), as Tool Station's stats box.
+ * The staff maker's bench: the four pockets laid out as a staff engraved in the hide (gem and dust in its head, the two logs down
+ * its shaft), the arrow and the staff. Beside, a box with the staff's stats for you (your MAGIC level counted, what you can't use yet in grey), as Tool Station's stats box.
  * Slot positions are StaffBenchMenu's.
  */
 public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
-    private static final int W = 362, H = INVENTORY_Y + 82, BOX_X = 144, BOX_Y = 26, BOX_W = W - BOX_X - 7, BOX_H = 126, PIC = 52, COL = PIC + 16;
+    private static final int W = 334, H = INVENTORY_Y + 82, BOX_X = 140, BOX_Y = 26, BOX_W = W - BOX_X - 7, BOX_H = 128;
+    /** The stats box's leather (darker than the panel, lighter than the near-black inset) and the engraved staff's groove. */
+    private static final int BOX_FILL = 0xFF3B2C1E, GROOVE = 0xFF2E2216, INLAY = 0xFF8A5CD0, INLAY_LIT = 0xFFD8C0FF, INLAY_DARK = 0xFF4A2A80;
     private static final int GHOST = (0xA8 << 24) | (SLOT_FILL & 0xFFFFFF);
     private static final String[] POCKETS = {"gem", "dust", "log", "log"};
 
@@ -59,9 +63,7 @@ public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         HideUi.panel(g, leftPos, topPos, W, H);
         HideUi.seam(g, leftPos + 7, topPos + 20, W - 14);
-        // the Y: gem and dust run down into the logs
-        line(g, GEM_X + 12, TOP_Y + 18, LOG_X + 4, LOG1_Y - 2);
-        line(g, DUST_X + 4, TOP_Y + 18, LOG_X + 12, LOG1_Y - 2);
+        staff(g);
         for (Slot s : menu.slots) if (s.index != RESULT) HideUi.slot(g, leftPos + s.x - 1, topPos + s.y - 1);
         ItemStack[] ghosts = {item("ruby"), new ItemStack(MagicGoods.ARCANE_DUST.get()), new ItemStack(Mechanical.ROUGH_LOGS.get("oak").get()),
                 new ItemStack(Mechanical.ROUGH_LOGS.get("oak").get())};
@@ -81,18 +83,38 @@ public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
         box(g);
     }
 
-    /** A 1 px dotted line between two points (relative to the panel). */
-    private void line(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1) {
-        int steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-        for (int i = 0; i <= steps; i += 2) {
-            int x = leftPos + x0 + (x1 - x0) * i / steps, y = topPos + y0 + (y1 - y0) * i / steps;
-            g.fill(x, y, x + 1, y + 1, DIM);
-        }
+    /** A groove cut into the hide (relative to the panel): dark lip at the top and left, lit lip at the bottom and right. */
+    private void groove(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1) {
+        int x = leftPos + x0, y = topPos + y0, w = x1 - x0, h = y1 - y0;
+        g.fill(x, y, x + w, y + h, GROOVE);
+        g.fill(x, y, x + w, y + 1, SLOT_DARK);
+        g.fill(x, y, x + 1, y + h, SLOT_DARK);
+        g.fill(x, y + h - 1, x + w, y + h, SLOT_LIGHT);
+        g.fill(x + w - 1, y + 1, x + w, y + h, SLOT_LIGHT);
+    }
+
+    /** The staff the pockets sit in: a clawed head round gem and dust with a violet inlay between them, the shaft down the logs. */
+    private void staff(GuiGraphicsExtractor g) {
+        int cx = LOG_X + 8; // the staff's middle
+        groove(g, cx - 4, TOP_Y + 17, cx + 4, LOG2_Y + 26); // shaft
+        groove(g, cx - 2, LOG2_Y + 25, cx + 2, LOG2_Y + 30); // its foot
+        groove(g, GEM_X - 7, TOP_Y + 17, DUST_X + 23, TOP_Y + 23); // the head's cup
+        groove(g, GEM_X - 7, TOP_Y - 6, GEM_X - 3, TOP_Y + 20); // its claws, curling in at the top
+        groove(g, DUST_X + 19, TOP_Y - 6, DUST_X + 23, TOP_Y + 20);
+        groove(g, GEM_X - 4, TOP_Y - 6, GEM_X, TOP_Y - 2);
+        groove(g, DUST_X + 16, TOP_Y - 6, DUST_X + 20, TOP_Y - 2);
+        int ix = leftPos + cx - 3, iy = topPos + TOP_Y + 4; // the inlaid stone, a small lozenge
+        g.fill(ix + 2, iy, ix + 4, iy + 8, INLAY);
+        g.fill(ix, iy + 2, ix + 6, iy + 6, INLAY);
+        g.fill(ix + 2, iy + 1, ix + 3, iy + 3, INLAY_LIT);
+        g.fill(ix + 3, iy + 5, ix + 5, iy + 6, INLAY_DARK);
+        g.fill(ix + 3, iy + 6, ix + 4, iy + 7, INLAY_DARK);
     }
 
     private void box(GuiGraphicsExtractor g) {
         int bx = leftPos + BOX_X, by = topPos + BOX_Y;
-        HideUi.inset(g, bx, by, BOX_W, BOX_H);
+        HideUi.pocket(g, bx, by, BOX_W, BOX_H);
+        g.fill(bx + 2, by + 2, bx + BOX_W - 1, by + BOX_H - 1, BOX_FILL);
         ItemStack staff = menu.getSlot(RESULT).getItem();
         if (staff.isEmpty()) {
             int y = by + 10;
@@ -103,26 +125,19 @@ public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
             }
             return;
         }
-        HideUi.pocket(g, bx + 6, by + 6, PIC, PIC);
-        g.pose().pushMatrix();
-        g.pose().translate(bx + 8, by + 8);
-        g.pose().scale(3.0F, 3.0F);
-        g.item(staff, 0, 0);
-        g.pose().popMatrix();
         List<Component> lines = new ArrayList<>();
         lines.add(staff.getHoverName().copy().withStyle(ChatFormatting.BOLD));
         lines.addAll(Staffs.lines(staff, Skills.level(minecraft.player, Skill.MAGIC)));
-        int y = by + 6, bottom = by + BOX_H - 4;
+        int y = by + 7, bottom = by + BOX_H - 4;
         boolean first = true;
-        for (Component line : lines) {
-            boolean beside = y < by + PIC + 8;
-            int x = beside ? bx + COL : bx + 8, w = beside ? BOX_W - COL - 6 : BOX_W - 16;
+        for (Component line : lines) { // the staff itself shows in the result pocket, so the box is all words
+            int x = bx + 8, w = BOX_W - 16;
             for (FormattedCharSequence part : font.split(line, w)) {
                 if (y + 9 > bottom) return;
                 g.text(font, part, x, y, first ? NAME : TEXT, first);
                 y += 10;
             }
-            if (first) y += 4;
+            if (first) y += 3;
             first = false;
         }
     }
