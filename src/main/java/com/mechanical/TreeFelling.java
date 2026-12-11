@@ -164,6 +164,7 @@ public final class TreeFelling {
         return switch (leaf) {
             case "azalea", "flowering_azalea" -> "oak";
             case "apple" -> "wild_apple"; // the grafted apple
+            case "flowering_moonwood" -> "moonwood";
             default -> leaf;
         };
     }

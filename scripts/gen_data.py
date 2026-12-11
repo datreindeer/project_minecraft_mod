@@ -1096,6 +1096,9 @@ for path in _tjar.namelist():
         obj = from_birch(path, wood)
         if name == "birch_leaves.json" and folder == "assets/minecraft/items":
             obj["model"].pop("tints", None)  # our leaf textures are pre-coloured
+        if wood == "moonwood" and name == "birch_leaves.json" and folder == "data/minecraft/loot_table/blocks":
+            alt = obj["pools"][0]["entries"][0]  # moonwood leaves drop no sapling (sheared leaves and sticks stay)
+            alt["children"] = [c for c in alt["children"] if not c["name"].endswith("_sapling")]
         if folder.startswith("assets"):
             out = A / folder.split("/", 2)[2] / name.replace("birch", wood)
         else:
