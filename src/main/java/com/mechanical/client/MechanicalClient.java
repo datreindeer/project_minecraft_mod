@@ -35,6 +35,7 @@ public class MechanicalClient {
         event.<com.mechanical.LeatherworkingMenu, RecipeStationScreen<com.mechanical.LeatherworkingMenu>>register(Mechanical.LEATHERWORKING_MENU.get(), (menu, inventory, title) ->
                 new RecipeStationScreen<>(menu, inventory, title));
         event.register(com.mechanical.GemBench.MENU.get(), GemBenchScreen::new);
+        event.register(com.mechanical.magic.Staffs.MENU.get(), StaffBenchScreen::new);
         event.<com.mechanical.MoldBench.Menu, RecipeStationScreen<com.mechanical.MoldBench.Menu>>register(com.mechanical.MoldBench.MENU.get(), (menu, inventory, title) ->
                 new RecipeStationScreen<>(menu, inventory, title));
     }
@@ -50,6 +51,7 @@ public class MechanicalClient {
         event.registerAbove(VanillaGuiLayers.FOOD_LEVEL, TemperatureHud.ID, new TemperatureHud());
         event.registerAbove(VanillaGuiLayers.ARMOR_LEVEL, HorseStaminaHud.ID, HorseStaminaHud::render);
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, CalendarHud.ID, new CalendarHud());
+        event.registerAbove(VanillaGuiLayers.HOTBAR, ManaOrb.ID, ManaOrb::render);
         event.registerAbove(VanillaGuiLayers.CROSSHAIR, HarnessClient.ID, HarnessClient::render);
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, SanityClient.ID, SanityClient::render);
         event.wrapLayer(VanillaGuiLayers.TAB_LIST, vanilla -> (graphics, delta) -> {

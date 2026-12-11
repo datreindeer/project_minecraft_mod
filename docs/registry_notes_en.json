@@ -11300,7 +11300,7 @@
     "text": "Creative: spawns a [[entity:wizard]]."
   },
   "arcane_dust": {
-    "text": "Arcane Dust: the first raw stuff of magic, a violet powder that glitters. Butchered from the **Enderman** (75% chance of 1-2 per body with a flint knife, better knives more). Wizards buy it (they no longer sell it); their first task asks for 12."
+    "text": "Arcane Dust: the first raw stuff of magic, a violet powder that glitters. Butchered from the **Enderman** (75% chance of 1-2 per body with a flint knife, better knives more). Wizards buy it (they no longer sell it); their first task asks for 12. **Wakes magic:** the first time anything tagged `mechanical:magical` (Arcane Dust, Superior Arcane Dust or anything of Moonwood) is in the inventory, the player wakes to magic: the advancement **A Spark Within** and a violet **mana orb** right of the hotbar. Max Mana is 30 and grows at MAGIC milestones (35 at level 10, 60 at 50, 100 at 100); mana refills at about 0.5 a second and is not refilled by dying."
   },
   "starfall_shard": {
     "text": "Starfall Shard: a jagged pale blue fragment with a white-gold core and a twinkle, said to have fallen from the sky. Mined from a [[meteorite]] in a [[structure:meteor_crater]] with a Steel Pickaxe. The Wizard Order's second task asks for 8; Wizards buy shards but sell none."
@@ -11546,7 +11546,7 @@
     "category": "blocks"
   },
   "moonwood_log": {
-    "text": "Magic wood, the rarest tree in the world: about one tree in several thousand chunks, in any overworld land where a sapling could take root. Shining silver bark with veins of violet light; now and then a violet mote drifts off the bark. At night the crown's glints and blossoms glow clearly.\nThe wood is too hard for stone and bronze tools: the log, wood and stump need an Iron Axe or Iron Saw (or better); with less nothing happens and the action bar says the wood is too hard. Then felled like other trees ([[moonwood_stump]], [[moonwood_fallen_log]]). A broken Log gives 2 [[moonwood_firewood]]; the worked log becomes [[moonwood_rough_log]]. An axe (right-click) makes Stripped Moonwood Log. Keep the wood: wands and staffs will be made from it later.",
+    "text": "Magic wood, the rarest tree in the world: about one tree in several thousand chunks, in any overworld land where a sapling could take root. Shining silver bark with veins of violet light; now and then a violet mote drifts off the bark. At night the crown's glints and blossoms glow clearly.\nThe wood is too hard for stone and bronze tools: the log, wood and stump need an Iron Axe or Iron Saw (or better); with less nothing happens and the action bar says the wood is too hard. Then felled like other trees ([[moonwood_stump]], [[moonwood_fallen_log]]). A broken Log gives 2 [[moonwood_firewood]]; the worked log becomes [[moonwood_rough_log]]. An axe (right-click) makes Stripped Moonwood Log. Keep the wood: wands and staffs will be made from it later. Everything of Moonwood is magical (tag `mechanical:magical`): carrying it wakes the player's mana, see [[arcane_dust]].",
     "category": "blocks"
   },
   "moonwood_leaves": {
@@ -11699,5 +11699,11 @@
   },
   "entity:echo": {
     "text": "Echo of the Watch: at dusk a pale warden walks his round by The Old Ward or Highwatch, then fades. Harmless (**Echo of the Watch**)."
+  },
+  "novice_staff_bench": {
+    "text": "The bench where magic staffs are made (bronze and wood, runes along its front edge). **Right-click to open.** Four pockets in a Y: a cut or Flawless gem of tier 1–4 top left, [[arcane_dust]] or [[superior_arcane_dust]] top right, any two Rough Logs below. All four are needed. The staff's stats show before you take it, and you get 25 Magic XP. Novice craftsmanship: ×(0.5 + Magic level × 0.002) on magic stats and ×(0.65 + level × 0.002) on durability. Magic gems and the Wizards' stones only fit the Castle Arcane Staff Bench. Recipe: Cut Clear Quartz, Bronze Tool Rod and Arcane Dust on top, Bronze Plate, Planks and Bronze Plate in the middle, 3 Planks at the bottom."
+  },
+  "mage_staff": {
+    "text": "A dynamic staff from the [[novice_staff_bench]]. Its stats are always worked out from its parts (`staff_parts`: two logs, gem, dust, bench, the crafter's Magic level): **Magic Power, Max Mana, Mana Regen, Cooldown** and element affinity. The gem gives the element (the name reads e.g. \"Moonwood Fire Staff\"), the wood the base stats and durability, the dust ×0.8 or ×1.2 on everything. Flawless gems give more only from Magic 25 (second element at half strength) and fully at 50; high-end elements like Moon count from Magic 50. What doesn't count yet shows in grey. Rarity by quality: Moonwood +1, Flawless +1, Arcane bench +2 (1 Uncommon, 2–3 Rare, 4 Epic). Mended in a crafting table with 1–4 dust: 25% per Arcane Dust, 50% per Superior. Mana and spells come later."
   }
 }

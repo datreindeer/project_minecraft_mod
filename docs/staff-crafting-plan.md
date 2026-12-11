@@ -1,0 +1,453 @@
+# Staff crafting: Novice Staff Maker's Bench (plan, 2026-12-11)
+
+Status: **bara plan** (uppdaterad 2026-12-11 med runor, reparation och gem-bänkar). Ingen kod än. Mana och spells finns inte i modden ännu (bara skillen `MAGIC`, max nivå 100).
+Den här planen bestämmer bänkar, stats och dynamisk textur. Ett eget magisystem (mana och spells) är fas 3.
+
+## Idén i korthet
+
+- Alla funktionella **Castle Arcane**-block (Castle Arcane Staff Bench, Castle Arcane Gem Bench och senare fler) kräver
+  att spelaren är medlem i Wizard Order (`Wizards.guildMember(player)`, attachment `mechanical:mage_guild`). Andra spelare
+  får meddelandet *"Only sworn members of the Wizard Order may work this bench."*
+- Varje Arcane-bänk får en **Novice**-variant som vem som helst kan bygga. Den är tydligt sämre.
+  Den första är **Novice Staff Maker's Bench**.
+- Staffs är **dynamiska**. Stats och textur bestäms av delarna, på samma sätt som `tool_parts` i Tool Station och ArrowParts.
+
+## Novice Staff Maker's Bench
+
+GUI i stil med Fletching Table, med fyra inputs i ett Y och en output till höger:
+
+```
+   [Gem]   [Dust]
+       \   /
+       [Log]   ──►  [Staff]
+       [Log]
+```
+
+| Slot | Tar emot | Ger |
+|---|---|---|
+| Nedre två | Valfri **rough log** (alla 40 träslag, får blandas) | Magi-stats och durability. Värdet är medel av de två loggarna |
+| Övre vänster | En **cut** gem (Cut Ruby, Polished Agate …) eller en **flawless** gem, tier 1–4 | Stavens **element** (magikategori) och stats |
+| Övre höger | **Arcane Dust** (×0.8) eller **Superior Arcane Dust** (×1.2). Fler dusts kommer | Multiplikator på alla magi-stats |
+
+- **Alla fyra slots måste fyllas.** Annars blir det ingen output.
+- Rough gems tas inte emot. De måste först slipas på Lapidary Wheel.
+- Magiska gems (Bleedstone, Duskglass, Grave Onyx, Eyestone) och Wizards stones (Seer's Eye, Emberheart, Dawnstone,
+  Nightglass, Starfall Shard) passar **bara** i den riktiga Arcane-bänken. Det är en av sakerna som gör den bättre.
+- **Novice craftsmanship:** allt från Novice-bänken får cirka **×0.6** på magi-stats och **×0.75** på durability (exakt värde skalar med crafterns MAGIC-nivå, se MAGIC-skillen).
+  Castle Arcane Staff Bench ger ×1.0 och tar magiska gems. Senare kan den få en femte slot (rune eller core).
+- **Bronze Age.** Recept: 2 Bronze Plate, 1 Bronze Tool Rod, 4 valfria planks, 1 Arcane Dust och 1 Polished Clear Quartz.
+  Arcane Dust droppar från endermen när de styckas (Superior Arcane Dust från Ember Enderman), med 10 % chans per
+  Moonwood-block som huggs igenom (v0.425.0), och Wizards säljer den.
+
+## Stats
+
+| Stat | Vad det gör (när magisystemet finns) |
+|---|---|
+| Magic Power | Grundskada och styrka för spells |
+| Max Mana | Läggs på spelarens manapool |
+| Mana Regen | Mana per sekund |
+| Element affinity | +% styrka för spells av det elementet |
+| Cooldown | −% cooldown på cast-spells (och special spells). Max −50 %. Påverkar inte channeling |
+| Durability | Antal casts innan staffen går sönder. Grunden kommer från trä. Dust och bänk multiplicerar den som alla andra stats |
+
+**Element:** 12 grundelement och 7 high-end element. Se avsnittet Element.
+
+### Uträkning
+
+```
+trä     = medel(logg1, logg2)                       // magi-stats + durability
+gem     = gemens stats (flawless: se nedan)
+magi    = (trä + gem) × dust × bänk (novice 0.6, arcane 1.0)
+dur     = trä.durability × dust × bänk (novice 0.75, arcane 1.0)
+element = gemens primära element (+ flawless sekundära) + träets affinities
+```
+
+Exempel med Novice-bänken: Moonwood + Moonwood, Cut Ruby och Superior Arcane Dust (utan Rubyns lutning):
+Magic Power (6+7)×1.2×0.6 = **9.4**, Max Mana (60+40)×1.2×0.6 = **72**, Mana Regen 1.0×1.2×0.6 = **0.72/s**,
+Fire +25 % och Arcane +20 % (×1.2×0.6 → Fire +18 %, Arcane +14 %), durability 350×1.2×0.75 = **315**.
+
+## Träslag (rough logs)
+
+Moonwood är bäst. Träd med folklore-magi kommer sedan, och fruktträd ger nästan bara durability.
+
+| Trä | Magic Power | Max Mana | Regen/s | Affinity | Durability |
+|---|---|---|---|---|---|
+| **Moonwood** | +6 | +60 | +1.0 | Moon +15 %, Arcane +10 % (Moon räknas bara från MAGIC 50) | 350 |
+| Yew | +4 | +20 | +0.3 | Death +15 % | 450 |
+| Rowan | +3 | +30 | +0.5 | Light +15 % | 380 |
+| Ash | +3 | +25 | +0.4 | Lightning +10 %, Wind +10 % | 420 |
+| Dark Oak | +3 | +15 | +0.2 | Shadow +15 % | 460 |
+| Pale Oak | +3 | +20 | +0.2 | Death +10 %, Shadow +5 % | 320 |
+| Walnut | +3 | +15 | +0.1 | – | 420 |
+| Hazel | +2 | +40 | +0.6 | Arcane +10 % | 300 |
+| Willow | +2 | +30 | +0.5 | Water +15 % | 250 |
+| Oak | +2 | +15 | +0.2 | Earth +15 % | 480 |
+| Pomegranate | +2 | +10 | +0.2 | Blood +15 % | 260 |
+| Alder | +1 | +20 | +0.3 | Blood +10 %, Water +5 % | 300 |
+| Linden | +1 | +25 | +0.7 | Nature +10 % | 280 |
+| Wild Apple | +1 | +25 | +0.4 | Nature +5 %, Light +5 % | 260 |
+| Olive | +1 | +20 | +0.4 | Light +10 % | 400 |
+| Birch | +1 | +15 | +0.3 | Light +10 % | 240 |
+| Aspen | +1 | +15 | +0.3 | Wind +15 % | 220 |
+| Poplar | +1 | +10 | +0.2 | Wind +10 % | 240 |
+| Cherry | +1 | +20 | +0.3 | Wind +10 % | 260 |
+| Pine | +1 | +15 | +0.2 | Ice +10 % | 300 |
+| Spruce | +1 | +15 | +0.2 | Ice +15 % | 340 |
+| Acacia | +1 | +10 | +0.2 | Fire +15 % | 360 |
+| Date Palm | +1 | +10 | +0.3 | Fire +10 %, Wind +5 % | 260 |
+| Jungle | +1 | +15 | +0.3 | Nature +15 % | 320 |
+| Mangrove | +1 | +15 | +0.3 | Water +10 %, Nature +5 % | 340 |
+| Beech | 0 | +10 | +0.1 | – | 450 |
+| Chestnut | 0 | +5 | +0.1 | Earth +5 % | 460 |
+| Fruktträd* | 0 | +5 | +0.1 | – | 200–280 |
+
+\* Almond 220, Apricot 220, Bird Cherry 240, Bitter Orange 200, Clementine 200, Lemon 200, Medlar 260, Mulberry 260,
+Peach 220, Pear 260, Plum 240, Quince 280, Sweet Cherry 240.
+
+## Gems
+
+Gemen ger stavens **element**. Styrkan följer samma rarity tiers som `gem-tools-plan.md` (ju sällsyntare, desto bättre).
+
+| Tier | Magic Power | Max Mana | Primär affinity |
+|---|---|---|---|
+| 1 Common | +2 | +10 | +10 % |
+| 2 Uncommon | +3 | +20 | +15 % |
+| 3 Rare | +5 | +30 | +20 % |
+| 4 Very rare | +7 | +40 | +25 % |
+
+| Gem | Tier | Element | Flawless: andra element | Lutning |
+|---|---|---|---|---|
+| Garnet | 1 | Fire | Blood | – |
+| Carnelian | 1 | Fire | Earth | – |
+| Agate | 1 | Earth | Nature | – |
+| Jasper | 1 | Earth | Fire | – |
+| Amber | 1 | Nature | Fire | – |
+| Chalcedony | 1 | Ice | Water | – |
+| Clear Quartz | 1 | Arcane | – (i stället +50 % Max Mana) | mana |
+| Topaz | 2 | Lightning | Fire | power |
+| Jade | 2 | Nature | Earth | regen |
+| Opal | 2 | Arcane | slumpas vid crafting | – |
+| Turquoise | 2 | Wind | Water | – |
+| Rose Quartz | 2 | Light | Water | regen |
+| Citrine | 2 | Light | Fire | – |
+| Smoky Quartz | 2 | Death | Earth | – |
+| Aquamarine | 2 | Water | Wind | mana |
+| Celestine | 2 | Wind | Light | – |
+| Amethyst | 2 | Arcane | Light | mana |
+| Sapphire | 3 | Water | Ice | mana |
+| Peridot | 3 | Nature | Light | regen |
+| Fluorite | 3 | Arcane | Lightning | – |
+| Tourmaline | 3 | Lightning | Earth | – |
+| Bloodstone | 3 | Blood | Earth | power |
+| Emerald | 3 | Nature | Water | regen |
+| Ruby | 4 | Fire | Blood | power |
+| Diamond | 4 | Light | Lightning | power |
+| Moonstone | 4 | Ice | Arcane | regen (dubbel på natten) |
+
+"Lutning" flyttar 25 % av gemens stats mot den staten: power ger mer Magic Power, mana mer Max Mana och regen +0.1–0.4/s.
+
+### Flawless gems och magi-nivå
+
+En flawless gem ger **×1.5** gemstats och ett **andra element** med halva den primära affinityn. Hur mycket av det
+spelaren får ut beror på **MAGIC-nivån hos den som håller staffen**. Det räknas när staffen används, inte när den
+craftas, så en staff kan säljas eller ges bort.
+
+| MAGIC-nivå | Flawless-extra stats | Andra elementet |
+|---|---|---|
+| 0–24 | 0 % (fungerar som en cut gem) | låst |
+| 25–49 | nivå/50 (50–98 %) | 50 % styrka |
+| 50+ | 100 % | full styrka |
+
+Tooltipen visar delar som spelaren inte klarar än i grått, t.ex. "Blood (requires Magic 25)".
+
+## Dynamisk textur
+
+Staffens sprite byggs av lager, på samma sätt som tool_parts och ArrowParts:
+
+1. **Nedre skaft**: färgen från logg 1.
+2. **Övre skaft**: färgen från logg 2 (två träslag ger en tvåfärgad stav).
+3. **Huvudfattning**: en form per element (t.ex. klor för Fire, en krok för Nature, en ring för Arcane).
+4. **Sten**: gemens färg. Flawless får en glitter-overlay och det andra elementets färg som kant.
+5. **Dust-glöd**: Arcane Dust ger svagt skimmer och Superior Arcane Dust starkare glöd. Det fungerar som `DynamicLights`
+   om staffen hålls.
+
+Moonwood får en egen ljus, blåvit skafttextur. Den ska inte bara vara en färgad generisk stav (se quality-bar).
+**Byggt (fas 2, `scripts/gen_staff_look.py`):** item-definitionen väljer lager med item-model-propertyn
+`mechanical:staff_part` (`client/StaffLook`, nycklar från `Staffs.look`): nedre/övre skaft per träslag (barkens färger ur
+loggtexturen; i handen en stång med själva loggtexturen, Moonwood en egen blåvit textur som glöder svagt), en
+huvudfattning per element (19 st; i handen samma pixelrutnät byggt av kuber), en sten per gem (egen slipning och palett;
+flawless klarare, med glitter och en kant i det andra elementets färg, Flawless Opal en per möjligt andra element;
+magiska gems och Wizard-stenar finns redan), dust-glimt (violett / gyllene, självlysande i handen) och en ferrule i brons
+(Novice) eller silver (Arcane). Kvar: dust som `DynamicLights`-ljuskälla. Gametest `staffs` kollar att varje träslag, gem
+och element har en modell.
+
+Komponenten heter `staff_parts` (log1, log2, gem, dust, bench). Stats räknas från den och sparas aldrig som siffror,
+så att tabellerna ovan kan balanseras om senare.
+
+## Reparera staffs
+
+En skadad staff + Arcane Dust i en vanlig **crafting table** ger tillbaka **25 %** durability. Med Superior Arcane Dust blir
+det **50 %**. Det är ett shapeless-recept där staffen + 1–4 dust ger 25 % per dust. Reparationen ändrar inte stats eller
+`staff_parts`. Dusten som staffen byggdes med finns kvar.
+
+## Runes: special spells
+
+I dag är Rune of Flame, Rune of Frost, Rune of Light och Rune of Ward (`MagicGoods.RUNES`) bara items. Wizards säljer dem
+och de ges som quest-belöningar. Nu får de två användningar. De **ristas in i en staff** och ger den en special spell, som
+castas med shift + högerklick. De är också **ammunition** för Novice-staffs.
+
+| | Novice Staff Maker's Bench | Castle Arcane Staff Bench (Wizard Order) |
+|---|---|---|
+| Rista in | Ja: 1 runa i en extra slot, runan förbrukas | Ja: 1 runa, förbrukas |
+| Varje special attack | **Förbrukar 1 runa av samma slag** ur Rune Pouch (sedan inventory), plus mana och cooldown. Som pilar | **Permanent**: bara mana och cooldown, inga runor |
+| Styrka | ×0.6 (novice craftsmanship) | ×1.0 |
+
+- **En runa per staff.** Den kan skrapas av på bänken, men då förstörs den ristade runan.
+- **Element-match:** om runans element passar stavens element (Rune of Flame på en Fire-staff) blir spellen +25 % starkare
+  och kostar −25 % mana. En runa som inte passar fungerar ändå, men kostar mer mana.
+- Runorna blir därmed en vara som köps om och om igen hos Wizards (i dag 5 för 3 coins). Novice-magiker är beroende av
+  dem, och Order-medlemmar slipper det.
+
+| Rune | Special spell (förslag) | Element | Passar stavar med |
+|---|---|---|---|
+| Rune of Flame | **Flame Burst**: en eldkon framåt, sätter fiender i brand | Fire | Fire, Blood |
+| Rune of Frost | **Frost Nova**: en ring runt dig som saktar ned och fryser vatten | Ice | Ice, Water |
+| Rune of Light | **Dawnflare**: ett ljusklot som lyser upp en grotta en stund och skadar odöda och darkness monsters | Light | Light, Nature |
+| Rune of Ward | **Warding**: en sköld som tar upp skada i några sekunder | Arcane | Earth, Arcane |
+
+Framtida runor kan täcka resten av elementen, t.ex. Rune of Storm (Lightning/Wind), Rune of Grave (Death/Shadow),
+Rune of Blood och Rune of Growth (Nature). Homeward Rune förblir ett eget engångsitem och kan inte ristas in.
+Runed Core kan bli Arcane-bänkens femte slot (fas 4), så att staffen kan bära **två** runor.
+
+### Rune Pouch
+
+- Bärs i en av de två **Hip**-slotsen (`Accessory.HIP` / `HIP_2`), bredvid Quiver eller satchel.
+- 4 slots för runor, 16 per slot (samma upplägg som `Quiver`). Runor man plockar upp hamnar i pouchen. B-menyn visar den
+  tillsammans med satchel och quiver.
+- Syns på höften: en liten läderpung med en runsymbol på locket. Den ritas med en egen modell som `WornQuiverModel`.
+- Recept: läder + string + 1 Arcane Dust. Advancement i wilderness-fliken, likt `wilderness/quiver`.
+
+## Gem Cutter's Bench
+
+### Castle Arcane Gem Bench (Wizard Order)
+
+GUI: **Gem**, **Dust**, **Rune** (valfri) → **Output**. Bänken gör tre saker:
+
+1. **Cut → Flawless:** en cut gem + dust ger en *chans* på flawless. Om det misslyckas förstörs bara dusten och gemen
+   finns kvar.
+
+   | Tier | Grundchans |
+   |---|---|
+   | 1 | 50 % |
+   | 2 | 35 % |
+   | 3 | 20 % |
+   | 4 | 10 % |
+
+   Chansen = grundchans × dust (Arcane ×0.8, Superior ×1.2) + MAGIC-nivå/4 procentenheter, max 90 %.
+   GUI:t visar chansen innan man tar ut resultatet.
+2. **Skära magiska gems:** bänken är den "magic chisel" som saknas i `gem-tools-plan.md`. Rough Bleedstone, Duskglass,
+   Grave Onyx, Eyestone och Uncut Seer's Eye + dust ger en cut gem, och det kräver MAGIC 25. Därefter kan de också
+   uppgraderas till flawless enligt punkt 1. Då kan de användas i staffs och verktyg.
+3. **Ladda om element:** en cut eller flawless gem + en runa byter gemens **primära** element till runans element.
+   Runan förbrukas. En flawless gems andra element finns kvar. Det sparas som en komponent på gemen (`gem_attunement`),
+   och tooltipen visar "Attuned: Fire".
+
+### Novice Gem Cutter's Bench
+
+- Kan **bara** göra Cut → Flawless, och bara för **tier 1–2**.
+- Chansen är hälften av Arcane-bänkens. Magic-nivån räknas inte.
+- Kan inte skära magiska gems och inte ladda om element.
+- **Bronze Age.** Recept: 2 Bronze Plate, 1 Bronze Ingot, 4 valfria planks, 1 Smooth Stone (slipskivan) och 1 Arcane Dust.
+
+## Spell-typer
+
+Varje spell har en typ. Grundspells använder Cast och Channel. De andra typerna används av special spells (runor) och
+senare spells.
+
+| Typ | Hur | Kostnad | Exempel |
+|---|---|---|---|
+| **Cast** | Ett klick ger en projektil eller en effekt där man tittar | Mana per cast + **cooldown** | Fireball, Ice Shard, Stone Spike |
+| **Channel** | Håll ned högerklick. Spellen pågår så länge man håller | Mana **per sekund**, ingen cooldown. Slutar när manan är slut eller man släpper | Arcane Beam, Life Drain, Ember Stream |
+| **Charge** | Håll ned för att ladda och släpp. Ju längre man laddar (upp till 2 s), desto starkare | Mana när man släpper (skalar med laddning) + cooldown | Charged Lightning, Boulder Throw |
+| **Nova** (AOE runt dig) | En ring eller en våg ut från spelaren | Mana + lång cooldown | Frost Nova, Gust Ring, Dawn Pulse |
+| **Zone** (AOE där du tittar) | En yta på marken som ligger kvar några sekunder och skadar eller påverkar alla i den | Mana + cooldown | Firestorm, Bramble Field, Rift Tear, Blizzard |
+| **Aura** (på/av) | Slås på och av. Ger en effekt runt dig så länge den är på | Mana per sekund medan den är på | Warding Aura, Burning Aura, Moonlit Veil |
+| **Self** (buff) | Effekt på dig själv under en tid | Mana + cooldown | Stoneskin, Haste of Wind, Shadow Step (kort teleport) |
+| **Summon** | Kallar fram en tillfällig hjälpare | Mana + mycket lång cooldown. Max 1–2 åt gången | Soul Wisp-följeslagare, Ember Imp, Stone Guardian |
+| **Trap** | En runa läggs på marken och löser ut när en fiende går på den | Mana + cooldown. Max 3 utlagda | Frost Rune, Fire Glyph |
+
+- Channel-spells saktar ned spelaren (som att spänna en båge) och avbryts om man tar en stor träff.
+- Skada och XP för channel räknas per tick, men XP är fortfarande mana / 5.
+- Staffens **grundspell** följer gemens element. Special spells (runor) är alltid Cast.
+
+| Element | Grundspell | Typ |
+|---|---|---|
+| Fire | Fireball (exploderar lite, tänder) | Cast |
+| Water | Water Jet (knuff, släcker) | Channel |
+| Ice | Ice Shard (saktar ned) | Cast |
+| Earth | Stone Spike (upp ur marken framför dig) | Cast |
+| Wind | Gust (knuff, fallskydd för dig) | Cast |
+| Lightning | Chain Spark (hoppar till 3 fiender) | Cast |
+| Nature | Thorn Lash (gift) | Cast |
+| Light | Sunbeam (bränner odöda) | Channel |
+| Shadow | Shade Bolt (blindhet) | Cast |
+| Death | Life Drain (stjäl HP) | Channel |
+| Blood | Blood Lance (kostar HP i stället för mana) | Cast |
+| Arcane | Arcane Beam | Channel |
+| Rift | Unmaking Beam (tär bort block och fiender) | Channel |
+| Soul | Soul Wisp (söker upp mål) | Cast |
+| Mind | Daze (förvirrar en fiende) | Cast |
+| Celestial | Starfall (ett stjärnfall där du tittar, kräver himmel) | Cast |
+| Moon | Moonbeam (starkare på natten) | Channel |
+| Dawn | Dawnlight (läker dig och bränner odöda) | Channel |
+| Ember | Ember Stream (eld som vatten inte släcker) | Channel |
+
+Cooldown-statens källor: lätta och snabba träslag (Aspen, Poplar, Cherry och Ash −5 till −10 %) och gems med Wind eller
+Lightning (Turquoise, Celestine, Topaz och Tourmaline −5 % per tier). Dusten multiplicerar den som alla andra stats.
+
+## Mana och HUD
+
+**Grundmana 30.** Max Mana ökar med **milstolpar** i MAGIC och med staffens stats. Den ökar inte per nivå.
+
+| MAGIC-nivå | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Max Mana (utan staff) | 35 | 40 | 45 | 50 | 60 | 65 | 70 | 75 | 80 | 100 |
+
+Nivå 50 och 100 ger lite extra. Staffen är den stora källan: en Novice Moonwood-staff ger cirka +70. Därför måste
+manakostnaderna i fas 3 utgå från ungefär 30–150 mana totalt, och staffs Max Mana kan behöva skalas ned när spells
+balanseras. Regen är cirka 0.5/s utan staff. Mana sparas som en attachment (`mana`, `max_mana`), synkas till klienten och
+fylls inte på vid död.
+
+### Mana-orben (HUD)
+
+- En rund orb i Diablo-stil **till höger om hotbaren**, i spegelbild till var health sitter. Vätskan är violett och
+  blåaktig, har en svag rörelse på ytan och fylls nedifrån. Siffran syns när man håller muspekaren över den eller när
+  F3 är öppen.
+- **Syns först när spelaren har rört något magiskt.** När ett item med taggen `mechanical:magical` hamnar i inventoryt
+  får spelaren attachmenten `magic_awakened` och en advancement, **"A Spark Within"**. Taggen innehåller i dag Arcane Dust,
+  Superior Arcane Dust och alla Moonwood-items (log, rough log, planks, sapling …). Senare kommer runor och gems.
+- Första gången tonar orben in med en liten puls och ett ljud.
+
+## Element
+
+**Grundelement (12)** kommer från vanliga gems och träslag och kan användas på Novice-bänken:
+
+| Element | Färg | Känsla |
+|---|---|---|
+| Fire | orange-röd | brand, skada över tid |
+| Water | blå | knuff, släcker, läker lite |
+| Ice | ljusblå | saktar ned, fryser |
+| Earth | brun | sten, rustning, knockback-motstånd |
+| Wind | blekgrön-vit | knuff, fart, fallskydd |
+| Lightning | gul-vit | kedjor mellan fiender, stun |
+| Nature | grön | rötter, gift, regen |
+| Light | guld | ljus, skada mot odöda och darkness monsters |
+| Shadow | mörklila | osynlighet, blindhet |
+| Death | grå-grön | wither, livsstöld |
+| Blood | mörkröd | kostar HP i stället för mana, stark |
+| Arcane | violett | ren kraft, mana-effekter |
+
+**High-end element (7)** kommer bara från magiska gems, Wizards stones och Moonwood. De kräver **Castle Arcane Staff
+Bench** och **MAGIC 50**. Under nivå 50 är de låsta och visas i grått i tooltipen.
+
+| Element | Källa | Andra element (flawless) | Känsla |
+|---|---|---|---|
+| **Rift** | Bleedstone, Duskglass | Blood / Shadow | Världsätarens magi: tär bort block och fiender, dissonant och farlig. Kostar lite HP |
+| **Soul** | Grave Onyx | Death | andar som hjälper eller binds, skada genom rustning |
+| **Mind** | Seer's Eye, Eyestone | Arcane / Rift | se igenom väggar, förvirra, styra fiender en kort stund |
+| **Celestial** | Starfall Shard | Light | stjärnfall från himlen, stark ute under bar himmel |
+| **Moon** | Moonwood, Nightglass | Ice / Shadow | starkare på natten och vid fullmåne (kopplat till kalendern) |
+| **Dawn** | Dawnstone | Light / Fire | helande, starkt vid gryning och skymning, bränner odöda |
+| **Ember** | Emberheart | Fire | eld som inte släcks av vatten och smälter sten |
+
+Senare kan fler komma, t.ex. **Ward** (de gamla vaktarnas skyddsmagi från Warded Wood) och **Time**. Rift-magi kan vara
+farlig att använda för mycket, t.ex. att man drar uppmärksamhet från Corrupt-varelser. Det är en idé till senare.
+
+## Ljud (ElevenLabs)
+
+Ett nytt skript, `scripts/gen_spell_sfx.py`, byggs som `gen_voices.py`. Det använder ElevenLabs sound effects-API med
+samma nyckel (`~/.elevenlabs_key`) och ffmpeg till .ogg. Det ingår inte i generator-kedjan eftersom det kostar tecken.
+Befintliga klipp behålls.
+
+- Per element: **cast**, **träff** och **loop**, när en spell håller på (t.ex. Frost Nova eller Rift-tärning).
+- Per special spell (runa): ett eget ljud.
+- UI: orben tonar in, mana är slut, runan ristas in, flawless lyckas eller misslyckas vid gem-skärning.
+- Tre varianter per ljud, så att det inte låter likadant varje gång.
+
+## MAGIC-skillen (förslag)
+
+I dag ger MAGIC ingen XP och har inga perks (`Skills.perks(MAGIC)` är tom). XP-kurvan är densamma som för andra skills:
+nivå 25 ≈ 16 200 XP, nivå 50 ≈ 63 700 XP och nivå 100 ≈ 252 000 XP.
+
+### XP-källor
+
+| Handling | XP |
+|---|---|
+| Vanlig spell som träffar något (eller gör sin effekt) | mana som används / 5. En cast mot luften ger 0 |
+| Special spell (runa) | 15 |
+| Döda något med en spell (sista träffen) | mobens max-HP / 2. Magiska varelser (endermen, darkness monsters, Rift) ×2 |
+| Bygga en staff | Novice 25, Arcane 50 |
+| Cut → Flawless | 40 om det lyckas, 10 om det misslyckas |
+| Skära en magisk gem | 60 |
+| Rista in en runa / ladda om element | 30 |
+| Wizard Order-quests | 500–2000 per steg |
+
+XP:n följer mana, så att spamma spells stoppas av manan och inte av en extra spärr. Före magisystemet (fas 3) kommer XP
+från crafting och quests. Det räcker för att nå MAGIC 25 och skära magiska gems.
+
+### Nivån påverkar crafting
+
+Staffen sparar **crafterns MAGIC-nivå** i `staff_parts`, och tooltipen visar "Crafted at Magic 42". En staff från en mästare
+blir alltså bättre, och det ger staffs ett handelsvärde.
+
+| Bänk | Craftsmanship (i stället för fast ×0.6 / ×1.0) |
+|---|---|
+| Novice | 0.5 + nivå × 0.002 (0.5 på nivå 1, 0.6 på nivå 50, 0.7 på nivå 100) |
+| Arcane | 0.8 + nivå × 0.002 (0.8 på nivå 1, 1.0 på nivå 100) |
+
+Durability-faktorn följer samma mönster (Novice 0.65–0.85, Arcane 0.9–1.1).
+
+### Nivåkrav
+
+| Nivå | Låser upp |
+|---|---|
+| 10 | Rista in runor |
+| 25 | Skära magiska gems, flawless-gemens andra element (50 %), ladda om element |
+| 50 | Flawless-gems fullt ut, Wizards stones i staffs (Arcane) |
+| 75 | Runed Core: två runor per staff (Arcane) |
+
+### Perks (samma `Skills.Perk`-system som andra skills)
+
+- **Max Mana:** inte per nivå, utan **milstolpar** (se Mana och HUD).
+- **Mana Regen:** +0.5 % per nivå.
+- **Spell Power:** +0.5 % per nivå.
+- **Rune Thrift** (Novice-ammunition): 10 % chans att inte förbruka runan på nivå 30, 20 % på 60 och 30 % på 90.
+- Gem-skärning: +nivå/4 procentenheter på flawless-chansen (se Gem Cutter's Bench).
+
+## Faser
+
+1. **Bänkar och data:** Novice Staff Maker's Bench (block, recept, menu, skärm), `staff_parts`-komponenten, stats-tabeller,
+   tooltip, reparation med dust och medlemskrav på alla funktionella Castle Arcane-block. Gametest för uträkningen.
+2. **Dynamisk textur:** lagermodell, Moonwood-skaft, element-huvuden och flawless-glitter. Screenshot. *(Byggd.)*
+3. **Magisystem (egen plan):** manabar, regen, några grundspells per element och durability per cast.
+4. **Runor:** inristning (Novice och Arcane), de fyra special spells, rune-ammunition och Rune Pouch.
+5. **Gem-bänkar:** Novice Gem Cutter's Bench, Castle Arcane Gem Bench (flawless-chans, magic chisel, element-laddning).
+6. **Arcane-bänken fullt ut:** magiska gems och Wizards stones i staffs, femte slot (Runed Core), fler dusts.
+
+Varje fas får advancements i rätt age-flik, plus uppdaterade registry.html och progression.json.
+
+## Beslutat
+
+- Mage Guild och Wizard Order är samma sak (`Wizards.guildMember`, attachment `mechanical:mage_guild`).
+- Alla fyra slots i Novice Staff Maker's Bench måste fyllas. Två olika träslag får blandas.
+- Staffs repareras med dust i crafting table.
+- Novice-staffs förbrukar runor som ammunition. Arcane-ristade runor är permanenta.
+- Novice-bänkarna hör till Bronze Age och byggs av brons, trä och annat. Arcane Dust kommer från endermen och Wizards.
+- Dust multiplicerar **alla** stats, durability också.
+- Grundmana 20–50 (planen: 30). Max Mana ökar med MAGIC-milstolpar, inte per nivå.
+- Mana-orben i Diablo-stil syns först när spelaren har rört något magiskt (Arcane Dust, Moonwood).
+- Spell-ljud görs med ElevenLabs.
+- Två spell-typer: Cast (med cooldown) och Channel (håll ned, mana per sekund). Cooldown är en stat.
+- High-end element (bl.a. Rift) ska finnas.
+
+Inga öppna frågor just nu. Nästa planeringssteg är magisystemet (fas 3).

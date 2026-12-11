@@ -11294,7 +11294,7 @@
     "text": "Skapar en [[entity:wizard]] (kreativt)."
   },
   "arcane_dust": {
-    "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Styckas ur **Enderman** (75 % chans till 1–2 per kropp med flintkniv, bättre knivar mer). Trollkarlar köper den (säljer den inte längre); deras första uppdrag vill ha 12."
+    "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Styckas ur **Enderman** (75 % chans till 1–2 per kropp med flintkniv, bättre knivar mer). Trollkarlar köper den (säljer den inte längre); deras första uppdrag vill ha 12. **Väcker magin:** första gången något med taggen `mechanical:magical` (Arcane Dust, Superior Arcane Dust eller vad som helst av Moonwood) ligger i inventoryt vaknar spelaren till magi: advancement **A Spark Within** och en violett **mana-orb** till höger om hotbaren. Max Mana är 30 och växer med MAGIC-milstolpar (35 på nivå 10, 60 på 50, 100 på 100); mana fylls på med cirka 0.5 per sekund och fylls inte vid död."
   },
   "starfall_shard": {
     "text": "Starfall Shard: ett taggigt blekblått fragment med en vitgyllene kärna och ett blänk, som sägs ha fallit från himlen. Bryts ur [[meteorite]] i en [[structure:meteor_crater]] med Steel Pickaxe. Trollkarlarnas andra uppdrag vill ha 8; de köper skärvor men säljer inga."
@@ -11540,7 +11540,7 @@
     "category": "blocks"
   },
   "moonwood_log": {
-    "text": "Magiskt träslag, det sällsyntaste trädet i världen: ungefär ett träd på flera tusen chunks, i vilket överjordiskt landskap som helst där en sapling kan slå rot. Silverblank bark med violetta ljusådror; ibland driver en violett ljusprick ut från barken. På natten lyser kronans glimtar och blommor tydligt.\nVeden är för hård för sten- och bronsverktyg: stocken, veden och stubben kräver Iron Axe eller Iron Saw (eller bättre), annars händer ingenting och actionbaren säger att veden är för hård. Fälls sedan som andra träd ([[moonwood_stump]], [[moonwood_fallen_log]]). En Log som bryts ger 2 [[moonwood_firewood]]; den bearbetade stocken blir [[moonwood_rough_log]]. Yxa (högerklick) gör Stripped Moonwood Log. Spara virket: det ska bli trollstavar och stavar längre fram.",
+    "text": "Magiskt träslag, det sällsyntaste trädet i världen: ungefär ett träd på flera tusen chunks, i vilket överjordiskt landskap som helst där en sapling kan slå rot. Silverblank bark med violetta ljusådror; ibland driver en violett ljusprick ut från barken. På natten lyser kronans glimtar och blommor tydligt.\nVeden är för hård för sten- och bronsverktyg: stocken, veden och stubben kräver Iron Axe eller Iron Saw (eller bättre), annars händer ingenting och actionbaren säger att veden är för hård. Fälls sedan som andra träd ([[moonwood_stump]], [[moonwood_fallen_log]]). En Log som bryts ger 2 [[moonwood_firewood]]; den bearbetade stocken blir [[moonwood_rough_log]]. Yxa (högerklick) gör Stripped Moonwood Log. Spara virket: det ska bli trollstavar och stavar längre fram. Allt av Moonwood är magiskt (taggen `mechanical:magical`): att bära det väcker spelarens mana, se [[arcane_dust]].",
     "category": "blocks"
   },
   "moonwood_leaves": {
@@ -11693,5 +11693,11 @@
   },
   "entity:echo": {
     "text": "Echo of the Watch: i skymningen går en blek vakt sin runda vid The Old Ward eller Highwatch och bleknar bort. Ofarlig (**Echo of the Watch**)."
+  },
+  "novice_staff_bench": {
+    "text": "Bänken där man bygger magiska staffs (brons och trä, med runor på framkanten). **Högerklicka för att öppna.** Fyra fack i ett Y: en slipad eller Flawless gem tier 1–4 överst till vänster, [[arcane_dust]] eller [[superior_arcane_dust]] överst till höger, två valfria Rough Logs under. Alla fyra krävs. Stavens stats visas innan man tar den, och man får 25 Magic-XP. Novice-hantverk: ×(0.5 + Magic-nivå × 0.002) på magi-stats och ×(0.65 + nivå × 0.002) på durability. Magiska gems och Wizard-stenar passar bara i Castle Arcane Staff Bench. Recept: Cut Clear Quartz, Bronze Tool Rod och Arcane Dust överst, Bronze Plate, Planks och Bronze Plate i mitten, 3 Planks nederst."
+  },
+  "mage_staff": {
+    "text": "En dynamisk staff från [[novice_staff_bench]]. Stats räknas alltid från delarna (`staff_parts`: två stockar, gem, dust, bänk, crafterns Magic-nivå): **Magic Power, Max Mana, Mana Regen, Cooldown** och element-affinity. Gemen ger elementet (namnet blir t.ex. \"Moonwood Fire Staff\"), träet grundstats och durability, dusten ×0.8 eller ×1.2 på allt. Flawless gems ger mer först från Magic 25 (andra elementet på halv styrka) och fullt vid 50; high-end element som Moon räknas från Magic 50. Det som ännu inte räknas visas i grått. Rarity efter kvalitet: Moonwood +1, Flawless +1, Arcane-bänk +2 (1 Uncommon, 2–3 Rare, 4 Epic). Lagas i crafting table med 1–4 dust: 25 % per Arcane Dust, 50 % per Superior. Mana och spells kommer senare."
   }
 }

@@ -948,6 +948,19 @@ TABS = {
         ("gem_set", "gem_bench", "mechanical:flawless_topaz", G, "Set in Stone",
          "Chisel a Flawless gem into a tool at the Gem Bench: it gives its bonus in your hand, and the gem shows on the tool",
          by_code()),
+        # magic/Staffs.java: the Novice Staff Maker's Bench and dynamic staffs (docs/staff-crafting-plan.md)
+        ("staff_bench", "gem_bench", "novice_staff_bench", T, "Novice Staff Maker's Bench",
+         "Build a Novice Staff Maker's Bench from 2 Bronze Plates, a Bronze Tool Rod, 4 Planks, Arcane Dust and Cut Clear Quartz",
+         has("novice_staff_bench")),
+        ("first_staff", "staff_bench", "mage_staff", G, "A Staff of Your Own",
+         "Make a staff at the bench: a cut gem, Arcane Dust and two Rough Logs. The gem gives its element, the wood its power",
+         by_code()),
+        ("moonwood_staff", "first_staff", "moonwood_rough_log", C, "Moonlit Shaft",
+         "Make a staff with a Rough Moonwood Log: the best wood for magic, and Moon magic once you reach Magic 50",
+         by_code()),
+        ("flawless_staff", "first_staff", "mechanical:flawless_ruby", G, "Without a Flaw",
+         "Make a staff with a Flawless gem. Its full power and second element wake as your Magic grows (25, then 50)",
+         by_code()),
         ("bronze_armor", "armor_station", "bronze_helmet", G, "Bronze Plate",
          "Rivet Bronze Plates onto Leather with a pickaxe or hammer at the Armor Station: a Bronze Helmet or Greaves",
          has("bronze_helmet", "bronze_greaves")),
@@ -2950,6 +2963,10 @@ TABS["folklore"][1].extend([
     ("moonwood", "root", "moonwood_log", C, "Silver Bark, Violet Light",
      "Find a Moonwood, the rarest tree in the world: silver bark and violet leaves shedding motes of light. Fell it for Moonwood Logs "
      "and Rough Moonwood Logs, and keep them well", has("moonwood_log", "moonwood_rough_log")),
+    # magic.Mana: the first magical item (#mechanical:magical) in the inventory wakes the mana orb; granted from Java
+    ("spark_within", "root", "arcane_dust", T, "A Spark Within",
+     "Touch something magical: carry Arcane Dust or anything of Moonwood, a log, a sapling or a plank. A mana orb wakes beside "
+     "your hotbar, and it fills again slowly", by_code()),
 ])
 
 

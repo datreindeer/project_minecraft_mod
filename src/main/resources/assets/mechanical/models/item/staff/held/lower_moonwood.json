@@ -1,0 +1,93 @@
+{
+  "parent": "mechanical:item/staff/held/base",
+  "textures": {
+    "wood": "mechanical:item/staff/moonwood_shaft",
+    "particle": "mechanical:item/staff/moonwood_shaft"
+  },
+  "elements": [
+    {
+      "from": [
+        7.25,
+        -4,
+        7.25
+      ],
+      "to": [
+        8.75,
+        10,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            0,
+            8,
+            16
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            6,
+            0,
+            8,
+            16
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            6,
+            0,
+            8,
+            16
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            6,
+            0,
+            8,
+            16
+          ],
+          "texture": "#wood"
+        }
+      },
+      "light_emission": 6
+    },
+    {
+      "from": [
+        7.25,
+        -4,
+        7.25
+      ],
+      "to": [
+        8.75,
+        10,
+        8.75
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#wood"
+        }
+      },
+      "light_emission": 6
+    }
+  ]
+}

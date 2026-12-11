@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:bronze_age/gem_bench",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:novice_staff_bench"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:novice_staff_bench"
+    },
+    "title": {
+      "translate": "advancements.mechanical.bronze_age.staff_bench.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.bronze_age.staff_bench.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

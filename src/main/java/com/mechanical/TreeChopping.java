@@ -244,7 +244,12 @@ public final class TreeChopping {
             if (random.nextFloat() < successChance(axe) * 0.5F) Block.popResource(level, pos, new ItemStack(Mechanical.ROUGH_LOGS.get(wood).get(), wood2));
         } else if (random.nextFloat() < successChance(axe)) Block.popResource(level, pos, new ItemStack(Mechanical.ROUGH_LOGS.get(wood).get(), wood2));
         else Block.popResource(level, pos, new ItemStack(Items.STICK, 2 + random.nextInt(2)));
+        // moonwood's heartwood holds magic: hewn through, now and then a pinch of Arcane Dust falls out
+        if (stage == FallenLogBlock.LAST_STAGE && wood.equals("moonwood") && random.nextFloat() < MOONWOOD_DUST_CHANCE)
+            Block.popResource(level, pos, new ItemStack(com.mechanical.people.MagicGoods.ARCANE_DUST.get()));
     }
+
+    static final float MOONWOOD_DUST_CHANCE = 0.1F;
 
     /**
      * One Bronze Saw stroke across a fallen log (push or pull, see {@link SawItem}): rasp, sawdust from the cut, and the
