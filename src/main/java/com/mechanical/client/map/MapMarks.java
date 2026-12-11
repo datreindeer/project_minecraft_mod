@@ -18,6 +18,8 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places, List<Are
     static final int SPAWN_BLUE = 0x9FE8FF, WARD_VIOLET = 0xB48CFF;
     /** Lindholt's land: linden-leaf green. */
     static final int LINDEN = 0x8DB65A;
+    /** Ashford's land: 9 x 9 chunks round its square, covering the burnt town inside its wall (AshfordTown.R). */
+    static final int ASH_GREY = 0xA59D8F;
 
     /** A rectangle in blocks, from (x0, z0) up to (x1, z1). */
     record Rect(int x0, int z0, int x1, int z1) {}
@@ -118,10 +120,11 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places, List<Are
                 case "world_spawn" -> SPAWN_BLUE;
                 case "eldrin" -> WARD_VIOLET;
                 case "lindholt" -> LINDEN;
+                case "ashford" -> ASH_GREY;
                 default -> -1;
             };
             if (colour < 0) continue;
-            int r = p.kind().equals("lindholt") ? 2 : 1, side = (2 * r + 1) * 16;
+            int r = p.kind().equals("lindholt") ? 2 : p.kind().equals("ashford") ? 4 : 1, side = (2 * r + 1) * 16;
             int x0 = ((p.x() >> 4) - r) * 16, z0 = ((p.z() >> 4) - r) * 16, x1 = x0 + side, z1 = z0 + side;
             lands.add(0, new Land(Kind.SPAWN, p.kind(), net.minecraft.network.chat.Component.translatable("gui.mechanical.map.place." + p.kind()).getString(),
                     colour, (2 * r + 1) * (2 * r + 1), Shape.of(List.of(new int[] {x0, z0, x1, z0, x1, z1, x0, z1})), null, p.x(), p.z()));

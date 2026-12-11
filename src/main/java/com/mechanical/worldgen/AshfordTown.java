@@ -1094,10 +1094,13 @@ public final class AshfordTown {
         return level.dimension() == Level.OVERWORLD ? data(level).centre : null;
     }
 
-    /** Signed distance to the town wall, negative inside (for PlaceTitles); very far where there is no Ashford. */
+    /**
+     * Signed distance for PlaceTitles, negative inside; very far where there is no Ashford. Measured from MARGIN outside the
+     * wall, so "entering" shows as you pass through its gap, not 12 blocks further in among the houses.
+     */
     public static double distance(ServerLevel level, double x, double z) {
         BlockPos c = centre(level);
-        return c == null ? 1.0E9 : Math.hypot(x - c.getX(), z - c.getZ()) - R;
+        return c == null ? 1.0E9 : Math.hypot(x - c.getX(), z - c.getZ()) - R - com.mechanical.people.PlaceTitles.MARGIN;
     }
 
     /** New worlds (SpawnMonument.onStarted): the town at the seed's site, road 3 through it. Null where the seed has no site. */
