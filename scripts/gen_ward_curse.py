@@ -699,8 +699,10 @@ KEYS = {
     "talk.mechanical.spawn_spirit.lantern_lit": "Your lamp still burns. Keep it lit beyond the Ward, and the souls there will not touch you.",
     "talk.mechanical.oak_keeper.lantern": "That lamp burned with the light of the dead. Ours is the light of green and growing things. "
                                           "Take it to the spirit where the world began.",
-    "talk.mechanical.watcher.lantern": "We keep the stones, not the lamps of the wall. That is not our kind of light. "
-                                       "The spirit at the world's beginning may know it.",
+    "talk.mechanical.watcher.lantern": "A warden's lamp, far from its wall. We kept watch beside the wardens once, on the outer ring. "
+                                       "There. It burns again. Cross the clearing with it, and the souls will let you by.",
+    "talk.mechanical.watcher.lantern_not_yet": "A warden's lamp... It will not wake for you yet. That light knows a life lived long, "
+                                               "and we feel %1$s of it in you; it asks for %2$s. Grow in your crafts, and come back.",
     "talk.mechanical.wizard.no_lantern": "I can send you there, but not past the Old Ward without a lit Warden's Lantern. "
                                          "The souls on the wall would only drag you straight back.",
 }

@@ -151,6 +151,22 @@ public final class WardTest {
             for (WardGates.Gate g : WardGates.all(net, line)) if (Math.hypot(g.x() - home[0], g.z() - home[1]) < WardLine.HOME_IN * 3 + 1) atGate++;
         }
         h.assertTrue(atGate == 12, "every waking is on a gate's road: " + atGate + " of 12");
+        // the outer wall round The Wardens' Clearing: the ring's width out, with gates of its own; from outside, wake beyond it facing out
+        WardLine outer = line.outer();
+        h.assertTrue(!WardGates.all(net, outer).isEmpty(), "the outer wall has gates");
+        for (int i = 0; i < 12; i++) {
+            double[] p = line.point(line.length() * i / 12);
+            double w = -outer.distance(p[0], p[1]);
+            h.assertTrue(w >= WardensClearing.MEAN - WardensClearing.SWING - 2 && w <= WardensClearing.WIDEST * 1.5,
+                    "the outer wall stands the clearing's width out: " + w + " at " + i);
+            double l = Math.hypot(p[0], p[1]);
+            double x = p[0] * (l + w - 30) / l, z = p[1] * (l + w - 30) / l; // in the band, from the outside
+            double[] home = line.homeOutside(net, x, z, true, 16);
+            double d = outer.distance(home[0], home[1]);
+            h.assertTrue(d > 16 && d < 16 + 6, "wakes just beyond the outer wall: " + d + " at " + i);
+            double yaw = Math.toRadians(home[2]);
+            h.assertTrue(outer.distance(home[0] - Math.sin(yaw) * 4, home[1] + Math.cos(yaw) * 4) > d, "faces outward at " + i);
+        }
         h.succeed();
     }
 

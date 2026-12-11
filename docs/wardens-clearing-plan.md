@@ -179,6 +179,13 @@ Clearing**, inte allt utanför muren. Innanför muren och utanför ringen är ma
   Warden's Coffers (släckta lyktor). **Stone Watchers** (vid waystones) tänder en släckt lykta gratis, med samma nivåkrav 100
   som Spawn Spirit. En annan spelare får gärna ge en tänd lykta.
 - Fas A: förbannelsen (WardCurse, Ward.width, home utanför, tester). Fas B: yttre muren, coffers, Watchers tänder.
+- **Byggt 2026-12-11:** fas A v0.429.0, fas B v0.430.0. Den yttre muren är `WardLine.outer()` (en andra linje där varje
+  stråle ligger ringens jämna bredd från den inre, mätt som biomen mäter; eget seed), byggd av samma `OldWard` (torn, portar
+  där vägarna går ut, Coffers, förfall). På den yttre muren står portens Coffer på utsidan och milstenens inre skylt säger
+  "The Wardens' Clearing". Bältet räknas mellan murarna (`distance - outer().distance`), så båda murarna ligger i de fria
+  12 blocken. Utifrån vaknar man 16 block utanför den yttre muren (`WardLine.homeOutside`). Stone Watchers tänder en släckt
+  lykta i handen från nivå 100 (`WardensLantern.kindle`, samma ljusström som Spawn Spirit). Test: `ward_home` (yttre muren,
+  portar, vakna utanför), `ward_curse_return`/`ward_curse_lantern` (båda hållen, ender pearl). Ej sett i spel än.
 
 **Lore:** samma kraft som håller monstren ute och dricker ur marken utanför håller också folket inne. Wardens kunde aldrig
 lämna sin post utan sina lyktor. Lindholts folk har försökt gå ut, utan framgång. **Förbannelsen bryts aldrig.**

@@ -51,6 +51,31 @@ public final class WardLine {
         for (int i = 0; i < RAYS; i++) along[i + 1] = along[i] + Math.hypot(vx[(i + 1) % RAYS] - vx[i], vz[(i + 1) % RAYS] - vz[i]);
     }
 
+    private volatile @Nullable WardLine outer;
+
+    /**
+     * The outer wall's line (docs/wardens-clearing-plan.md §10): round the outer edge of The Wardens' Clearing, where each
+     * ray is the ring's smooth width (without its ragged edge) from this line, measured as the biome measures it. Its own
+     * seed, so its stretches, towers and gates are its own. Only of the inner line.
+     */
+    public WardLine outer() {
+        WardLine o = outer;
+        if (o == null) {
+            double[] r = new double[RAYS], at = new double[4];
+            for (int i = 0; i < RAYS; i++) {
+                double c = Math.cos(angle(i)), s = Math.sin(angle(i)), lo = radius[i], hi = radius[i] + WardensClearing.WIDEST * 3;
+                for (int k = 0; k < 24; k++) {
+                    double m = (lo + hi) / 2, d = nearest(m * c, m * s, at);
+                    if (d < WardensClearing.MEAN + WardensClearing.SWING * WardensClearing.along(this, at[0])) lo = m;
+                    else hi = m;
+                }
+                r[i] = hi;
+            }
+            outer = o = new WardLine(seed ^ 0x0A7E_12A11L, r, 0);
+        }
+        return o;
+    }
+
     static double angle(int ray) {
         return 2 * Math.PI * ray / RAYS;
     }
@@ -198,7 +223,7 @@ public final class WardLine {
 
     /**
      * Where a player taken from the outside wakes, as {x, z, yaw}: straight out from the nearest gate (with no gate known,
-     * from the nearest point of the wall) until {@code past} blocks beyond The Wardens' Clearing, facing out.
+     * from the nearest point of the wall) until {@code past} blocks beyond the outer wall, facing out.
      */
     public double[] homeOutside(WorldGenLevel level, double x, double z, double past) {
         RoadNetwork net = Trails.network(level, level.getLevel().getChunkSource().getGenerator());
@@ -232,9 +257,10 @@ public final class WardLine {
             dx = p[0] / l;
             dz = p[1] / l;
         }
+        WardLine o = outer();
         for (double k = 16; k < WardensClearing.WIDEST * 3; k += 2) {
             double hx = ox + dx * k, hz = oz + dz * k;
-            if (WardensClearing.ring(this, hx, hz) > past) return new double[] {hx, hz, yaw(dx, dz)};
+            if (o.distance(hx, hz) > past) return new double[] {hx, hz, yaw(dx, dz)};
         }
         // a gate road leaving at a slant that never clears the ring: straight out from 0,0 instead
         double l = Math.hypot(x, z), r = radiusAt(x, z) + WardensClearing.WIDEST + past + 4;

@@ -10,7 +10,6 @@ import com.mechanical.FirePit;
 import com.mechanical.Mechanical;
 import com.mechanical.RigTravel;
 import com.mechanical.worldgen.WardLine;
-import com.mechanical.worldgen.WardensClearing;
 
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.particles.ParticleTypes;
@@ -57,6 +56,8 @@ public final class WardCurse {
     public static final int LINGER = 400;
     /** Ticks the screen takes to go black before the waking. */
     public static final int FADE = 50;
+    /** How far past the outer wall a player from the outside wakes: clear of its rubble and towers. */
+    static final double OUT_HOME = 16;
     public static final byte NONE = 0, TAKING = 1, WOKE = 2;
 
     /**
@@ -111,12 +112,12 @@ public final class WardCurse {
 
             @Override
             public double width(double x, double z) {
-                return WardensClearing.width(line, x, z);
+                return line.distance(x, z) - line.outer().distance(x, z); // inner wall to outer wall
             }
 
             @Override
             public double[] home(double x, double z, boolean outside) {
-                return outside ? line.homeOutside(level, x, z, WardLine.HOME_IN) : line.home(level, x, z);
+                return outside ? line.homeOutside(level, x, z, OUT_HOME) : line.home(level, x, z);
             }
         };
     }

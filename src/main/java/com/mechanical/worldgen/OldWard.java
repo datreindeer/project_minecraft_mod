@@ -155,11 +155,16 @@ public final class OldWard extends StoneAgeFeature {
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ();
         // cheap test first: the chunk's middle against the ring's radius, before the line is even asked for
         double r = Math.hypot(x0 + 8, z0 + 8);
-        if (r < WardLine.MIN - REACH || r > WardLine.MAX + REACH) return false;
+        if (r < WardLine.MIN - REACH || r > WardLine.MAX + WardensClearing.WIDEST + REACH) return false;
         WardLine line = WardLine.of(net);
-        if (line == null || Math.abs(line.distance(x0 + 8, z0 + 8)) > REACH) return false;
-        new Build(level, generator, net, line, chunk).run();
-        return true;
+        if (line == null) return false;
+        boolean built = false;
+        for (WardLine l : new WardLine[] {line, line.outer()}) // the inner wall and the outer one round The Wardens' Clearing
+            if (Math.abs(l.distance(x0 + 8, z0 + 8)) <= REACH) {
+                new Build(level, generator, net, l, chunk, l != line).run();
+                built = true;
+            }
+        return built;
     }
 
     /** One chunk's share of the wall. */
@@ -175,8 +180,11 @@ public final class OldWard extends StoneAgeFeature {
         final List<WardGates.Gate> gates;
         final boolean[] structures = new boolean[9];
         final @Nullable BlockPos fisher;
+        /** The outer wall: its coffers stand outside (reached without crossing the clearing), its signs face the clearing. */
+        final boolean outerWall;
 
-        Build(WorldGenLevel level, ChunkGenerator gen, RoadNetwork net, WardLine line, ChunkPos chunk) {
+        Build(WorldGenLevel level, ChunkGenerator gen, RoadNetwork net, WardLine line, ChunkPos chunk, boolean outerWall) {
+            this.outerWall = outerWall;
             this.level = level;
             this.gen = gen;
             this.net = net;
@@ -562,7 +570,7 @@ public final class OldWard extends StoneAgeFeature {
                         }
                     }
                     // the Warden's Coffer: inside the wall, at the foot of the standing pier, its lid towards the road
-                    double cu = -outSide * (PIER_U + 1), cv = (span + 1) * (whole ? 1 : -breakSide);
+                    double cu = (outerWall ? outSide : -outSide) * (PIER_U + 1), cv = (span + 1) * (whole ? 1 : -breakSide);
                     if (Math.abs(u - cu) < 0.5 && Math.abs(v - cv) < 0.5) coffer(x, z, Direction.getApproximateNearest(gate.dz() * Math.signum(cv), 0, -gate.dx() * Math.signum(cv)));
                     // the milestone: beside the road, a little outside the wall
                     double mu = outSide * 7, mv = span + 1.5;
@@ -645,7 +653,7 @@ public final class OldWard extends StoneAgeFeature {
             set(level, g.above(2), Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState());
             Direction out = Direction.getApproximateNearest(gate.dx() * outSide, 0, gate.dz() * outSide);
             if (!out.getAxis().isHorizontal()) out = Direction.NORTH;
-            sign(g.above().relative(out.getOpposite()), out.getOpposite(), "place.mechanical.warded_wood");
+            sign(g.above().relative(out.getOpposite()), out.getOpposite(), outerWall ? "place.mechanical.wardens_clearing" : "place.mechanical.warded_wood");
             sign(g.above().relative(out), out, "place.mechanical.ealdmark");
         }
 
@@ -697,10 +705,11 @@ public final class OldWard extends StoneAgeFeature {
         @Override
         public boolean shouldPlace(net.minecraft.world.level.levelgen.placement.PlacementContext context, RandomSource random, BlockPos pos) {
             double r = Math.hypot(pos.getX(), pos.getZ());
-            if (r < WardLine.MIN - 10 || r > WardLine.MAX + 10) return true;
+            if (r < WardLine.MIN - 10 || r > WardLine.MAX + WardensClearing.WIDEST + 10) return true;
             WardLine line = WardLine.ready(context.getLevel());
             if (line == null) return true;
-            double d = Math.abs(line.distance(pos.getX() + 0.5, pos.getZ() + 0.5));
+            double d = Math.min(Math.abs(line.distance(pos.getX() + 0.5, pos.getZ() + 0.5)),
+                    Math.abs(line.outer().distance(pos.getX() + 0.5, pos.getZ() + 0.5)));
             return d >= 5 || d >= 2 && random.nextDouble() < (d - 2) / 3;
         }
 

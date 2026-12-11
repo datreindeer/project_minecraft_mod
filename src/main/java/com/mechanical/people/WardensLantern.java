@@ -102,6 +102,22 @@ public final class WardensLantern {
         return null;
     }
 
+    /** A spirit's light streaming from {@code from} into the player's lantern, a soft burst there, and the advancements. */
+    static void kindle(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 from, net.minecraft.server.level.ServerPlayer player, int pale, int glow) {
+        var to = player.position().add(0, 1.0, 0);
+        int steps = Math.max(6, (int) from.distanceTo(to) * 3);
+        for (int i = 0; i <= steps; i++) {
+            var p = from.lerp(to, i / (double) steps).add(0, Math.sin(Math.PI * i / steps) * 0.6, 0);
+            level.sendParticles(StoneWatchers.mote(i % 3 == 0 ? pale : glow), p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0.0);
+        }
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, to.x, to.y, to.z, 16, 0.2, 0.2, 0.2, 0.03);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL, to.x, to.y + 0.3, to.z, 6, 0.3, 0.3, 0.3, 0.02);
+        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 0.7F);
+        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.SOUL_ESCAPE.value(), net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 1.0F);
+        com.mechanical.FirePit.award(player, "stone_age/wardens_lantern_lit");
+        com.mechanical.FirePit.award(player, "main_quest/lantern_lit");
+    }
+
     /** Whether the player has a lantern of either kind anywhere (hands, Charm slot, inventory). */
     static boolean hasAny(Player player, Item item) {
         return Equipment.get(player, Accessory.CHARM).is(item) || player.getInventory().contains(s -> s.is(item));
