@@ -905,6 +905,8 @@
     "mechanical:headless_statue",
     "mechanical:statue_head",
     "mechanical:offering_bowl",
-    "mechanical:old_milestone"
+    "mechanical:old_milestone",
+    "mechanical:carved_stone_bricks",
+    "mechanical:carved_dolomite_bricks"
   ]
 }

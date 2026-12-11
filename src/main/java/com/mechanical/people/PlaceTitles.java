@@ -104,6 +104,9 @@ public final class PlaceTitles {
         }
         if (!known || !now.equals(was)) player.setData(INSIDE, List.copyOf(now));
         if (OldWard.inTower(level, player.blockPosition())) FirePit.award(player, "stone_age/the_watch_that_failed");
+        net.minecraft.core.BlockPos tower = com.mechanical.worldgen.SpawnMonument.centre(level); // Highwatch: standing on its paving, inside the ring
+        if (tower != null && Math.abs(player.getY() - tower.getY()) < 4 && Math.hypot(player.getX() - tower.getX() - 0.5, player.getZ() - tower.getZ() - 0.5) < 6.5)
+            FirePit.award(player, "stone_age/highwatch");
     }
 
     /** Tells a client to show "You are now entering/leaving" over a place's name. */

@@ -2220,7 +2220,10 @@ TABS["stone_age"][1].extend([
 TABS["stone_age"][1].extend([
     ("lindholt", "light_at_the_start", "minecraft:spruce_log", T, "Lindholt",
      "Find Lindholt, the old village of hunters and gatherers under the lindens of The Warded Wood", by_code()),
-    ("ashes_of_ashford", "light_at_the_start", "charred_beam", T, "Ashes of Ashford",
+    # the ruins and memories of the Warded Wood (docs/warded-wood-ruins-plan.md §1, §3, §5; people/WardMemories.java)
+    ("highwatch", "light_at_the_start", "carved_dolomite_bricks", T, "Highwatch",
+     "Stand inside Highwatch, the fallen watch tower where you first woke", by_code()),
+    ("ashes_of_ashford", "highwatch", "charred_beam", T, "Ashes of Ashford",
      "Find Ashford, the burnt town of The Warded Wood, and walk in through the gap in its broken wall", by_code()),
     # the Wardens' sites (worldgen/WardRuins.java, docs/warded-wood-ruins-plan.md §4)
     ("cold_hearths", "light_at_the_start", "rotted_bed_frame", T, "Cold Hearths",
@@ -2233,6 +2236,10 @@ TABS["stone_age"][1].extend([
      "Find the Wardens' Graveyard, rows of cairns with rusted helms near Ashford or Highwatch", by_code()),
     ("let_the_dead_lie", "where_the_wardens_lie", "wardens_cairn", C, "Let the Dead Lie",
      "Dig into a warden's cairn, and be taken by the Ward's Curse for it", by_code()),
+    ("before_the_fall", "ashes_of_ashford", "weathered_letter", T, "Before the Fall",
+     "Find a Weathered Letter in an old chest of the Warded Wood. It is written in the old tongue", has("weathered_letter")),
+    ("what_the_watch_saw", "before_the_fall", "scroll_of_experience", G, "What the Watch Saw",
+     "Find all twelve Weathered Letters and bring them to Eldrin. He reads them to you", by_code()),
     ("aldric_saga", "lindholt", "minecraft:soul_lantern", G, "The Whole Saga",
      "Hear Old Aldric of Lindholt tell the whole saga of The Old Ward, chapter by chapter, to the curse at its end", by_code()),
 ])

@@ -29,7 +29,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * highwatch: the tower builds on flat ground with its sigil, a clear 5 x 5 to land on, five orbs and one Spawn Spirit, and
+ * highwatch: the tower builds on flat ground with its sigil, a clear 5 x 5 to land on, five orbs, one Spawn Spirit, its chest and carvings, and
  * its wall ring is closed: walking from the middle you only get out through the arch, and every ray out through the wall
  * meets stone at every height up to the lowest crown (but the arch). highwatch_ground: built on real ground far off, it leaves
  * no bare earth banks or pits round it and no drop at the arch.
@@ -102,6 +102,12 @@ public final class HighwatchTest {
             var orbs = SpawnMonument.orbsNear(level, c, 12);
             h.assertTrue(orbs.size() == 5, "five orbs: " + orbs.size());
             h.assertTrue(SpawnMonument.spirits(level, c).size() == 1, "one spirit at the post");
+            int chests = 0, carved = 0; // the watch's memories (WardMemories): one personal chest, some carved names
+            for (BlockPos q : BlockPos.betweenClosed(c.offset(-9, -1, -9), c.offset(9, 3, 9))) {
+                if (level.getBlockEntity(q) instanceof AshfordChest.Entity) chests++;
+                if (level.getBlockState(q).is(com.mechanical.people.WardMemories.CARVED_DOLOMITE_BRICKS.get())) carved++;
+            }
+            h.assertTrue(chests == 1 && carved >= 1, "one chest and carvings in the wall: " + chests + ", " + carved);
             for (int x = 10; x <= 32; x++)
                 for (int z = 20; z <= 21; z++)
                     for (int y = 2; y <= 4; y++) {

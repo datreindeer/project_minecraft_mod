@@ -89,6 +89,11 @@ public class Eldrin extends Wizard {
         ambientSoundTime = -1200; // no muttering over his own tale
         var done = sp.level().getServer().getAdvancements().get(net.minecraft.resources.Identifier.fromNamespaceAndPath("mechanical", "main_quest/eldrin"));
         boolean heard = done != null && sp.getAdvancements().getOrStartProgress(done).isDone();
+        Component memories = heard ? WardMemories.eldrin(sp) : null; // the tale first, then letters and insignia
+        if (memories != null) {
+            TribeDialog.open(sp, this, memories, 0);
+            return InteractionResult.SUCCESS_SERVER;
+        }
         TribeDialog.open(sp, this, heard ? Component.translatable("talk.mechanical.eldrin.again") : tale(sp), 0);
         FirePit.award(sp, "main_quest/root");
         FirePit.award(sp, "main_quest/eldrin");

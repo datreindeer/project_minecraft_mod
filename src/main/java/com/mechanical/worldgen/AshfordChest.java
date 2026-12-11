@@ -53,11 +53,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Ashford Chest (docs/warded-wood-ruins-plan.md §3): personal loot. Each player who opens it gets their own 27 slots,
  * rolled from {@link #LOOT} the first time and kept (by UUID) in the block entity, so the next player still finds it
  * full and nobody gets a second roll. It cannot be broken in survival (like a vault), so its contents cannot be duped
- * or spilled; creative players and commands can remove it.
+ * or spilled; creative players and commands can remove it. Every first roll also gets the player's Ward memories (a letter,
+ * sometimes an insignia: people.WardMemories#stock), and a chest placed elsewhere may roll another table ({@link Entity#setLoot}).
  */
 public class AshfordChest extends Block implements EntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(Mechanical.MODID, "chests/ashford"));
+    /** Highwatch's chest (worldgen.Highwatch): a few old things, the memories on top. */
+    public static final ResourceKey<LootTable> HIGHWATCH_LOOT = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(Mechanical.MODID, "chests/highwatch"));
     public static final int SIZE = 27;
     private static final VoxelShape SHAPE = box(1, 0, 1, 15, 14, 15);
 
@@ -105,6 +108,7 @@ public class AshfordChest extends Block implements EntityBlock {
     /** Every player's own contents, by UUID. */
     public static class Entity extends BlockEntity {
         private final Map<UUID, SimpleContainer> stores = new HashMap<>();
+        private ResourceKey<LootTable> loot = LOOT;
 
         public Entity(BlockPos pos, BlockState state) {
             super(Ashford.ASHFORD_CHEST_ENTITY.get(), pos, state);
@@ -119,11 +123,19 @@ public class AshfordChest extends Block implements EntityBlock {
             if (level instanceof ServerLevel server) {
                 LootParams params = new LootParams.Builder(server).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(worldPosition))
                         .withLuck(player.getLuck()).withParameter(LootContextParams.THIS_ENTITY, player).create(LootContextParamSets.CHEST);
-                server.getServer().reloadableRegistries().getLootTable(LOOT).fill(box, params, 0L);
-                CriteriaTriggers.GENERATE_LOOT.trigger(player, LOOT);
+                server.getServer().reloadableRegistries().getLootTable(loot).fill(box, params, 0L);
+                CriteriaTriggers.GENERATE_LOOT.trigger(player, loot);
+                com.mechanical.people.WardMemories.stock(player, box, com.mechanical.people.WardMemories.LETTER_CHANCE,
+                        com.mechanical.people.WardMemories.INSIGNIA_CHANCE);
             }
             setChanged();
             return box;
+        }
+
+        /** The table every player's first look rolls (default {@link #LOOT}). */
+        public void setLoot(ResourceKey<LootTable> table) {
+            loot = table;
+            setChanged();
         }
 
         public boolean opened(UUID player) {
@@ -156,6 +168,7 @@ public class AshfordChest extends Block implements EntityBlock {
         @Override
         protected void saveAdditional(ValueOutput output) {
             super.saveAdditional(output);
+            if (loot != LOOT) output.store("Loot", Identifier.CODEC, loot.identifier());
             ValueOutput.ValueOutputList list = output.childrenList("Players");
             stores.forEach((id, box) -> {
                 ValueOutput o = list.addChild();
@@ -168,6 +181,7 @@ public class AshfordChest extends Block implements EntityBlock {
         protected void loadAdditional(ValueInput input) {
             super.loadAdditional(input);
             stores.clear();
+            loot = input.read("Loot", Identifier.CODEC).map(id -> ResourceKey.create(Registries.LOOT_TABLE, id)).orElse(LOOT);
             for (ValueInput in : input.childrenListOrEmpty("Players")) {
                 UUID id = in.read("Id", UUIDUtil.CODEC).orElse(null);
                 if (id == null) continue;

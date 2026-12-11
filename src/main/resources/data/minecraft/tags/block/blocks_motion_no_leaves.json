@@ -2244,6 +2244,8 @@
     "mechanical:yew_stairs",
     "mechanical:yew_stump",
     "mechanical:yew_trapdoor",
-    "mechanical:yew_wood"
+    "mechanical:yew_wood",
+    "mechanical:carved_stone_bricks",
+    "mechanical:carved_dolomite_bricks"
   ]
 }
