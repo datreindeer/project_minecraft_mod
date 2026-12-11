@@ -11636,5 +11636,11 @@
   "scroll_of_superior_experience": {
     "text": "Scroll of Superior Experience: like the [[scroll_of_experience]] but with a gold ribbon, a purple seal and gold rods, and **15 points** (15 levels). No source yet; creative tab and /give.",
     "category": "tools"
+  },
+  "novice_staff_bench": {
+    "text": "The bench where magic staffs are made (bronze and wood, runes along its front edge). **Right-click to open.** Four pockets in a Y: a cut or Flawless gem of tier 1–4 top left, [[arcane_dust]] or [[superior_arcane_dust]] top right, any two Rough Logs below. All four are needed. The staff's stats show before you take it, and you get 25 Magic XP. Novice craftsmanship: ×(0.5 + Magic level × 0.002) on magic stats and ×(0.65 + level × 0.002) on durability. Magic gems and the Wizards' stones only fit the Castle Arcane Staff Bench. Recipe: Cut Clear Quartz, Bronze Tool Rod and Arcane Dust on top, Bronze Plate, Planks and Bronze Plate in the middle, 3 Planks at the bottom."
+  },
+  "mage_staff": {
+    "text": "A dynamic staff from the [[novice_staff_bench]]. Its stats are always worked out from its parts (`staff_parts`: two logs, gem, dust, bench, the crafter's Magic level): **Magic Power, Max Mana, Mana Regen, Cooldown** and element affinity. The gem gives the element (the name reads e.g. \"Moonwood Fire Staff\"), the wood the base stats and durability, the dust ×0.8 or ×1.2 on everything. Flawless gems give more only from Magic 25 (second element at half strength) and fully at 50; high-end elements like Moon count from Magic 50. What doesn't count yet shows in grey. Rarity by quality: Moonwood +1, Flawless +1, Arcane bench +2 (1 Uncommon, 2–3 Rare, 4 Epic). Mended in a crafting table with 1–4 dust: 25% per Arcane Dust, 50% per Superior. Mana and spells come later."
   }
 }

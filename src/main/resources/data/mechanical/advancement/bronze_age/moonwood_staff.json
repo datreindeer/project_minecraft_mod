@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:bronze_age/first_staff",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:moonwood_rough_log"
+    },
+    "title": {
+      "translate": "advancements.mechanical.bronze_age.moonwood_staff.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.bronze_age.moonwood_staff.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

@@ -79,6 +79,8 @@ public final class FurnitureUse {
 
     static InteractionResult use(CapitalFurniture.Piece piece, BlockState state, Level level, BlockPos pos, Player player) {
         String name = piece.name();
+        InteractionResult bench = com.mechanical.magic.Staffs.castleUse(name, state, level, pos, player); // the Arcane benches: Wizard Order only
+        if (bench != null) return bench;
         if (SEATS.contains(name)) return sit(piece, state, level, pos, player);
         if (BEDS.contains(name)) {
             if (player instanceof ServerPlayer sp) {

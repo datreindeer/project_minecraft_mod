@@ -11630,5 +11630,11 @@
   "scroll_of_superior_experience": {
     "text": "Scroll of Superior Experience: som [[scroll_of_experience]] men med guldband, lila sigill och guldstavar, och **15 poäng** (15 nivåer). Ingen källa än; creative-fliken och /give.",
     "category": "tools"
+  },
+  "novice_staff_bench": {
+    "text": "Bänken där man bygger magiska staffs (brons och trä, med runor på framkanten). **Högerklicka för att öppna.** Fyra fack i ett Y: en slipad eller Flawless gem tier 1–4 överst till vänster, [[arcane_dust]] eller [[superior_arcane_dust]] överst till höger, två valfria Rough Logs under. Alla fyra krävs. Stavens stats visas innan man tar den, och man får 25 Magic-XP. Novice-hantverk: ×(0.5 + Magic-nivå × 0.002) på magi-stats och ×(0.65 + nivå × 0.002) på durability. Magiska gems och Wizard-stenar passar bara i Castle Arcane Staff Bench. Recept: Cut Clear Quartz, Bronze Tool Rod och Arcane Dust överst, Bronze Plate, Planks och Bronze Plate i mitten, 3 Planks nederst."
+  },
+  "mage_staff": {
+    "text": "En dynamisk staff från [[novice_staff_bench]]. Stats räknas alltid från delarna (`staff_parts`: två stockar, gem, dust, bänk, crafterns Magic-nivå): **Magic Power, Max Mana, Mana Regen, Cooldown** och element-affinity. Gemen ger elementet (namnet blir t.ex. \"Moonwood Fire Staff\"), träet grundstats och durability, dusten ×0.8 eller ×1.2 på allt. Flawless gems ger mer först från Magic 25 (andra elementet på halv styrka) och fullt vid 50; high-end element som Moon räknas från Magic 50. Det som ännu inte räknas visas i grått. Rarity efter kvalitet: Moonwood +1, Flawless +1, Arcane-bänk +2 (1 Uncommon, 2–3 Rare, 4 Epic). Lagas i crafting table med 1–4 dust: 25 % per Arcane Dust, 50 % per Superior. Mana och spells kommer senare."
   }
 }
