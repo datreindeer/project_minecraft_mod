@@ -1,0 +1,80 @@
+{
+  "variants": {
+    "facing=north,head=true": [
+      {
+        "model": "mechanical:block/rotted_bed_frame_head"
+      },
+      {
+        "model": "mechanical:block/rotted_bed_frame_head_broken"
+      }
+    ],
+    "facing=north,head=false": [
+      {
+        "model": "mechanical:block/rotted_bed_frame"
+      },
+      {
+        "model": "mechanical:block/rotted_bed_frame_broken"
+      }
+    ],
+    "facing=east,head=true": [
+      {
+        "model": "mechanical:block/rotted_bed_frame_head",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rotted_bed_frame_head_broken",
+        "y": 90
+      }
+    ],
+    "facing=east,head=false": [
+      {
+        "model": "mechanical:block/rotted_bed_frame",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rotted_bed_frame_broken",
+        "y": 90
+      }
+    ],
+    "facing=south,head=true": [
+      {
+        "model": "mechanical:block/rotted_bed_frame_head",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rotted_bed_frame_head_broken",
+        "y": 180
+      }
+    ],
+    "facing=south,head=false": [
+      {
+        "model": "mechanical:block/rotted_bed_frame",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rotted_bed_frame_broken",
+        "y": 180
+      }
+    ],
+    "facing=west,head=true": [
+      {
+        "model": "mechanical:block/rotted_bed_frame_head",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rotted_bed_frame_head_broken",
+        "y": 270
+      }
+    ],
+    "facing=west,head=false": [
+      {
+        "model": "mechanical:block/rotted_bed_frame",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rotted_bed_frame_broken",
+        "y": 270
+      }
+    ]
+  }
+}

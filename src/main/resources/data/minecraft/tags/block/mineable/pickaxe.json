@@ -899,6 +899,8 @@
     "mechanical:sooty_stone_stairs",
     "mechanical:mossy_sooty_stone",
     "mechanical:half_cut_stone",
-    "mechanical:rusted_quarry_tools"
+    "mechanical:rusted_quarry_tools",
+    "mechanical:wardens_cairn",
+    "mechanical:rusted_warden_helm"
   ]
 }

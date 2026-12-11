@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,spear=true": {
+      "model": "mechanical:block/wardens_weapon_rack"
+    },
+    "facing=north,spear=false": {
+      "model": "mechanical:block/wardens_weapon_rack_empty"
+    },
+    "facing=east,spear=true": {
+      "model": "mechanical:block/wardens_weapon_rack",
+      "y": 90
+    },
+    "facing=east,spear=false": {
+      "model": "mechanical:block/wardens_weapon_rack_empty",
+      "y": 90
+    },
+    "facing=south,spear=true": {
+      "model": "mechanical:block/wardens_weapon_rack",
+      "y": 180
+    },
+    "facing=south,spear=false": {
+      "model": "mechanical:block/wardens_weapon_rack_empty",
+      "y": 180
+    },
+    "facing=west,spear=true": {
+      "model": "mechanical:block/wardens_weapon_rack",
+      "y": 270
+    },
+    "facing=west,spear=false": {
+      "model": "mechanical:block/wardens_weapon_rack_empty",
+      "y": 270
+    }
+  }
+}
