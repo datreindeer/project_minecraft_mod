@@ -156,6 +156,9 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     into "build/generated/sources/modMetadata"
 }
 // The item notes double as the recipe viewer's in-game text.
+// The mod jar passed 65 535 entries (staff textures, spell sounds): the plain zip format stops there.
+tasks.named('jar') { zip64 = true }
+
 tasks.named('processResources') {
     from('docs/registry_notes_en.json') {
         into 'assets/mechanical'
