@@ -41,7 +41,7 @@ Wanderer, many skins (think Gandalf: robes, hats, staffs, beards). Own faction `
 7. **Town Wizard** and the Mage Guild "not worthy" button.
 
 Every phase also updates: `scripts/gen_*.py` chain, advancements ([[advancements-for-everything]]),
-`docs/registry_notes*.json` + `gen_registry.py`, `news.txt`, `mod_version`.
+`docs/registry_notes*.json` + `gen_registry.py`, `mod_version`.
 
 ## Decisions made
 

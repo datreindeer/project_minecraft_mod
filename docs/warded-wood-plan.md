@@ -150,7 +150,7 @@ Stone Age-fliken:
    Bilder skickas till användaren innan den genereras (`quality-bar.md`).
 5. **OldWard i worldgen:** muren chunk för chunk, med ras, natur, floder och strukturer som får plats.
 6. **WardGates:** korsningar med vägarna, portbyggnader, hål och milstolpar.
-7. **Advancements, registry och dokument:** `registry.html`, `progression.json`, `docs/ages/stone.md` och news.txt.
+7. **Advancements, registry och dokument:** `registry.html`, `progression.json` och `docs/ages/stone.md`.
 8. **Kontroll:** fyra seeds flygs runt hela muren med korta bilder av portar, floder och vakttorn
    (`short-visual-tests.md`). Ett gametest och sedan push.
 

@@ -191,4 +191,4 @@ Glest, ungefär 1 ruin per 150–250 block innanför muren. Ingen ruin hamnar p�
 5. **Minnen och Scrolls** (§5–6): brev, Eldrins översättning, scrolls, insignia, Carved Names och advancements.
 6. **Echoes** (§5).
 
-Varje fas avslutas med registry.html, docs/ages, progression.json och news.txt enligt de vanliga reglerna.
+Varje fas avslutas med registry.html, docs/ages och progression.json enligt de vanliga reglerna.

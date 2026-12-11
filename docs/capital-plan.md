@@ -881,7 +881,7 @@ Katedralen står nu till största delen utanför planens tomt. Två saker hör h
 - `CapitalWays`: gatans trappa vid x 66..84 står kvar; förgårdens kant och terrassmuren ansluter till dess sidomurar.
 - `CapitalShots`: läget `cathedral`.
 - `CapitalFurniture.GLOWS`: lågpartiklar för ljusen om det ser bra ut (fas 3).
-- Lang, loot, registret (`docs/registry.html`), advancement för att ha besökt katedralen, `mod_version`, `news.txt`.
+- Lang, loot, registret (`docs/registry.html`), advancement för att ha besökt katedralen, `mod_version`.
 
 **Tester att utöka**
 - `CapitalTest.blocks()`: bygg `CapitalCathedral.parts()` i räknesinken och kontrollera: 27 utsättningar; `cathedral_slate` på nocken; färgat glas i de tre rosorna; högaltaret, cathedra, orgeln och en klocka på sin plats; fria vägar (`CLEAR`-lista som Melee: de fem portalerna, mittgången, sidodörrarna, trapporna till krypta och klockvåning, Mourners' Stair); inget block över g + 137; ingen del över cirka 80 000 skrivningar.

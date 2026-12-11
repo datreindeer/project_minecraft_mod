@@ -221,7 +221,7 @@ lämna sin post utan sina lyktor. Lindholts folk har försökt gå ut, utan fram
 4. **Platstitel, karta**, advancement.
 5. **Warden's Post, Suspicious Coarse Dirt, Warden's Badge.**
 6. **The Last Wardens' Barrow** + op-kommando.
-7. **Eldrin-repliken**, docs/ages, registry.html, news.txt, gametests (ringens bredd, att floder behålls, att plantor inte växer).
+7. **Eldrin-repliken**, docs/ages, registry.html, gametests (ringens bredd, att floder behålls, att plantor inte växer).
 
 **Byggt 2026-12-10 (feat/wardens-clearing):** fas 1–6 och testerna i fas 7: biomen (§1–2), Hewn Stumps med klomärken,
 Wardens' Cairns, kråkor i spawnlistan (§3), plantor som inte växer (§4), platstitel, kartnamn och advancement (§5), Warden's
