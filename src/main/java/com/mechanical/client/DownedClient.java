@@ -70,7 +70,7 @@ public final class DownedClient {
     private static final Set<Identifier> HIDDEN = Set.of(VanillaGuiLayers.HOTBAR, VanillaGuiLayers.SELECTED_ITEM_NAME, VanillaGuiLayers.CROSSHAIR,
             VanillaGuiLayers.PLAYER_HEALTH, VanillaGuiLayers.ARMOR_LEVEL, VanillaGuiLayers.FOOD_LEVEL, VanillaGuiLayers.AIR_LEVEL,
             VanillaGuiLayers.EXPERIENCE_LEVEL, VanillaGuiLayers.CONTEXTUAL_INFO_BAR, VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND,
-            VanillaGuiLayers.VEHICLE_HEALTH);
+            VanillaGuiLayers.VEHICLE_HEALTH, ManaOrb.ID);
     /** Players whose pose this forced (to let go of when they get up). */
     private static final Set<Integer> FORCED = new HashSet<>();
     private static boolean held, waking;

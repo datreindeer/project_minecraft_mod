@@ -19,9 +19,9 @@ import net.minecraft.world.item.Item;
 public final class StaffTooltips {
     private static final String K = "tooltip.mechanical.staff_part.";
 
-    /** Whether this player sees the staff lines at all. shortcut: always for now; at merge wired to the magic_awakened attachment. */
+    /** Whether this player sees the staff lines at all: only once magic has woken in them (Mana.awakened), like the mana orb. */
     public static boolean visible(@Nullable Player player) {
-        return true;
+        return player != null && Mana.awakened(player);
     }
 
     /** The lines for this item (empty if it is no staff ingredient). */

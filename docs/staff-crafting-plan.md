@@ -37,7 +37,7 @@ GUI i stil med Fletching Table, med fyra inputs i ett Y och en output till höge
   Castle Arcane Staff Bench ger ×1.0 och tar magiska gems. Senare kan den få en femte slot (rune eller core).
 - **Bronze Age.** Recept: 2 Bronze Plate, 1 Bronze Tool Rod, 4 valfria planks, 1 Arcane Dust och 1 Polished Clear Quartz.
   Arcane Dust droppar från endermen när de styckas (Superior Arcane Dust från Ember Enderman), med 10 % chans per
-  Moonwood-block som huggs igenom (v0.423.0), och Wizards säljer den.
+  Moonwood-block som huggs igenom (v0.425.0), och Wizards säljer den.
 
 ## Stats
 

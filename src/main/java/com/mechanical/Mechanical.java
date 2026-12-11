@@ -475,6 +475,7 @@ public class Mechanical {
         com.mechanical.worldgen.Signposts.init(modEventBus);
         com.mechanical.people.Wizards.init(modEventBus);
         com.mechanical.magic.Staffs.init(modEventBus);
+        com.mechanical.magic.Mana.init(); com.mechanical.magic.ManaTest.init(modEventBus);
         com.mechanical.people.ExperienceScrolls.init();
         com.mechanical.people.LindholtFolk.init(modEventBus);
         com.mechanical.people.Caplings.init(modEventBus);

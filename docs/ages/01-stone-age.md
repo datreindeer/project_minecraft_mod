@@ -4100,7 +4100,7 @@ Marken i World Spawn-området (3x3 chunkar) är skyddad: inga fientliga mobs (Sp
 ## Arcane Dust från Endermen och Runed Core (v0.317.0, fas 1 av docs/wizard-quest-plan.md)
 
 - **Arcane Dust**: vanliga **Endermen** lämnar den när kroppen styckas (som alla monster blir de en kropp, se Butchery). 75 % chans till 1–2 Arcane Dust per kropp med flintkniv (i snitt cirka 1,1), bättre knivar ger högre chans. Ender Pearl som förut (60 %). Trollkarlarnas första uppdrag vill ha 12.
-- **Arcane Dust ur Moonwood** (v0.423.0): när en Moonwood-stock huggs igenom med yxa (spelare eller NPC-huggare) faller 1 Arcane Dust med 10 % chans per block. Sågning ger ingen.
+- **Arcane Dust ur Moonwood** (v0.425.0): när en Moonwood-stock huggs igenom med yxa (spelare eller NPC-huggare) faller 1 Arcane Dust med 10 % chans per block. Sågning ger ingen.
 - **Superior Arcane Dust** (sällsynt, RARE): ember-orange Arcane Dust. Styckas ur den sällsynta **Ember Enderman** (se fas 3 nedan). Trollkarlar köper 1 för 3 Silver Coin.
 - **Runed Core** (EPIC): en Runed Shard bunden med båda stofttyperna. Görs i vanligt Crafting Table:
 
@@ -4112,6 +4112,14 @@ Marken i World Spawn-området (3x3 chunkar) är skyddad: inga fientliga mobs (Sp
 
   Ger 1 Runed Core. Inlämning i trollkarlarnas fjärde uppdrag (ger Atlas Charm) och används senare till magi. Trollkarlar köper den för 2 Gold Coin.
 - Advancements (fliken Folklore): **A Pinch of Magic** (beskrivningen nämner nu Endermen) → **Embers of Magic** (håll Superior Arcane Dust) → **Heart of Runes** (håll en Runed Core).
+
+## Mana och den magiska väckningen (docs/staff-crafting-plan.md, "Mana och HUD")
+
+- **Väckning:** första gången ett item med taggen `mechanical:magical` ligger i inventoryt vaknar spelaren till magi. Taggen innehåller **Arcane Dust**, **Superior Arcane Dust** och allt av Moonwood (**Moonwood Log**, **Rough Moonwood Log**, **Moonwood Planks**, **Moonwood Sapling**, **Moonwood Leaves**, slab, stairs, door med mera). Ett Oak Log räknas inte. Spelaren får attachmenten `magic_awakened` (behålls vid död), ett klingande ljud och advancement **A Spark Within** (fliken Folklore, under roten).
+- **Mana-orben:** en rund violett orb till höger om hotbaren, med glasrand och en vätskeyta som rör sig sakta. Den tonar in med en liten puls första gången. Dold innan väckningen och i spectator. Siffran (t.ex. 23/60) syns när F3 är öppen eller när man håller en staff (taggen `mechanical:staffs`).
+- **Max Mana:** 30, plus MAGIC-milstolpar: +5 på nivå 10, 20, 30, 40, 60, 70, 80 och 90, +10 på 50 (60 totalt) och +20 på 100 (100 totalt). Staffs och annat lägger till mer senare.
+- **Regen:** 0,5 mana per sekund (+0,5 % per MAGIC-nivå). Mana behålls vid död men fylls inte på.
+- Ännu finns inga spells: mana används först när staffs och spells kommer.
 
 ## Ember Enderman och Seer's Eye (v0.318.0, fas 3 av docs/wizard-quest-plan.md)
 

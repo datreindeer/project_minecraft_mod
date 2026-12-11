@@ -1,0 +1,31 @@
+{
+  "values": [
+    "mechanical:arcane_dust",
+    "mechanical:superior_arcane_dust",
+    "mechanical:flowering_moonwood_leaves",
+    "mechanical:moonwood",
+    "mechanical:moonwood_bark",
+    "mechanical:moonwood_bark_roof",
+    "mechanical:moonwood_button",
+    "mechanical:moonwood_door",
+    "mechanical:moonwood_fallen_bark",
+    "mechanical:moonwood_fallen_log",
+    "mechanical:moonwood_fence",
+    "mechanical:moonwood_fence_gate",
+    "mechanical:moonwood_firewood",
+    "mechanical:moonwood_leaf_litter",
+    "mechanical:moonwood_leaves",
+    "mechanical:moonwood_log",
+    "mechanical:moonwood_planks",
+    "mechanical:moonwood_pressure_plate",
+    "mechanical:moonwood_rough_log",
+    "mechanical:moonwood_sapling",
+    "mechanical:moonwood_slab",
+    "mechanical:moonwood_stairs",
+    "mechanical:moonwood_stump",
+    "mechanical:moonwood_trapdoor",
+    "mechanical:moonwood_wood",
+    "mechanical:stripped_moonwood_log",
+    "mechanical:stripped_moonwood_wood"
+  ]
+}

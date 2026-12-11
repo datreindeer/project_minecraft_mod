@@ -93,6 +93,9 @@ public final class Staffs {
     public static void init(IEventBus modEventBus) {
         SERIALIZERS.register(modEventBus);
         StaffTest.init(modEventBus);
+        // a held staff adds its Max Mana and Regen to the wielder's pool (the orb follows)
+        Mana.MAX_SOURCES.add(p -> { StaffStats.Stats s = StaffStats.held(p); return s == null ? 0 : s.maxMana(); });
+        Mana.REGEN_SOURCES.add(p -> { StaffStats.Stats s = StaffStats.held(p); return s == null ? 0 : s.regen(); });
     }
 
     /** The Novice Staff Maker's Bench: the Mold Bench's facing and outline, the staff menu. */
