@@ -32,7 +32,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 /**
  * Dev only: with {@code echoshots.flag} in the game directory (line 1: output folder, line 2: seed), the client makes a
  * fresh world "EchoShots", lays a short stretch of ruined wall at dusk, sets an Echo on it and screenshots him to
- * echo_&lt;name&gt;.png (the camera a spectator, whom he ignores), then quits. Does nothing without the flag.
+ * echo_&lt;name&gt;.png (the camera a spectator, whom he ignores; last he walks along it), then quits. Does nothing without the flag.
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class EchoShots {
@@ -42,6 +42,8 @@ public final class EchoShots {
     private static long seed;
     private static File out;
     private static List<View> views = List.of();
+    private static Echo echo;
+    private static double walkZ;
     private static final String WORLD = "EchoShots";
 
     @SubscribeEvent
@@ -115,6 +117,7 @@ public final class EchoShots {
                 server.execute(() -> go(views.get(0)));
                 return;
             }
+            if (views.get(view).name().equals("walk")) server.execute(EchoShots::walk);
             if (ticks < 140) return;
             shot(mc, views.get(view).name());
             view++;
@@ -142,15 +145,29 @@ public final class EchoShots {
                 }
                 for (int yy = top; yy < top + 6; yy++) level.setBlock(new BlockPos(x0 + dx, yy, z0 + dz), Blocks.AIR.defaultBlockState(), 2);
             }
+        // clear the trees on the cameras' side, so no trunk stands between them and him
+        for (int dx = -14; dx <= -2; dx++)
+            for (int dz = -10; dz <= 12; dz++)
+                for (int yy = y + 1; yy < y + 16; yy++) level.setBlock(new BlockPos(x0 + dx, yy, z0 + dz), Blocks.AIR.defaultBlockState(), 2);
         double ex = x0 + 0.5, ey = y + 4, ez = z0 + 0.5;
-        Echo echo = Echo.ECHO.get().create(level, EntitySpawnReason.COMMAND);
+        echo = Echo.ECHO.get().create(level, EntitySpawnReason.COMMAND);
         echo.snapTo(ex, ey, ez, 90, 0); // facing west, towards the camera side
         echo.setYHeadRot(70);
         echo.yBodyRot = 90;
         level.addFreshEntity(echo);
+        walkZ = ez - 4;
         return List.of(
-                new View("wall", ex - 7, ey + 0.4, ez + 4.5, ex, ey + 1.3, ez),
-                new View("close", ex - 2.6, ey + 1.7, ez - 1.6, ex, ey + 1.2, ez));
+                new View("wall", ex - 12, ey + 0.6, ez + 8.5, ex, ey + 1.2, ez),
+                new View("close", ex - 2.6, ey + 1.7, ez - 1.6, ex, ey + 1.2, ez),
+                new View("walk", ex - 4.2, ey + 1.5, ez + 5.0, ex, ey + 1.0, ez + 3));
+    }
+
+    /** The last view: he walks south along the wall's crown, so his tails stream and his mist trails. */
+    private static void walk() {
+        walkZ += 0.05;
+        echo.snapTo(echo.getX(), echo.getY(), walkZ, 0, 0);
+        echo.setYHeadRot(0);
+        echo.yBodyRot = 0;
     }
 
     private static void finish(Minecraft mc) {

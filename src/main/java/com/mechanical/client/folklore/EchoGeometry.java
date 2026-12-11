@@ -19,60 +19,119 @@ final class EchoGeometry {
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition body = hover.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(36, 0).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F)
-                .texOffs(112, 0).addBox(-3.0F, 0.5F, -2.5F, 6.0F, 11.0F, 1.0F)
-                .texOffs(20, 53).addBox(-4.5F, 8.0F, -2.5F, 9.0F, 1.0F, 5.0F)
-                .texOffs(0, 44).addBox(-5.0F, -0.5F, -3.0F, 10.0F, 3.0F, 6.0F),
+                .texOffs(0, 33).addBox(-3.0F, 0.5F, -2.5F, 6.0F, 11.0F, 1.0F)
+                .texOffs(72, 54).addBox(-4.5F, 8.0F, -2.5F, 9.0F, 1.0F, 5.0F)
+                .texOffs(0, 45).addBox(-5.0F, -0.5F, -3.0F, 10.0F, 3.0F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(78, 33).addBox(-4.5F, 0.0F, -2.5F, 9.0F, 5.0F, 5.0F),
+                .texOffs(64, 33).addBox(-4.5F, 0.0F, -2.5F, 9.0F, 5.0F, 5.0F),
                 PartPose.offset(0.0F, 12.0F, 0.0F));
+        PartDefinition tail0_0 = skirt.addOrReplaceChild("tail0_0", CubeListBuilder.create()
+                .texOffs(0, 61).addBox(-3.5F, 0.0F, 0.0F, 7.0F, 6.0F, 0.0F, PLANE)
+                .texOffs(112, 0).addBox(0.0F, 0.0F, -3.5F, 0.0F, 6.0F, 7.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 4.5F, 1.0F, 0.75F, 0.0F, 0.0F));
+        PartDefinition tail0_1 = tail0_0.addOrReplaceChild("tail0_1", CubeListBuilder.create()
+                .texOffs(26, 61).addBox(-2.5F, 0.0F, 0.0F, 5.0F, 6.0F, 0.0F, PLANE)
+                .texOffs(54, 33).addBox(0.0F, 0.0F, -2.5F, 0.0F, 6.0F, 5.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 6.0F, 0.0F, 0.4F, 0.0F, 0.0F));
+        PartDefinition tail0_2 = tail0_1.addOrReplaceChild("tail0_2", CubeListBuilder.create()
+                .texOffs(42, 61).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 6.0F, 0.0F, PLANE)
+                .texOffs(98, 45).addBox(0.0F, 0.0F, -1.5F, 0.0F, 6.0F, 3.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 6.0F, 0.0F, 0.35F, 0.0F, 0.0F));
+        PartDefinition tail1_0 = skirt.addOrReplaceChild("tail1_0", CubeListBuilder.create()
+                .texOffs(80, 61).addBox(-2.0F, 0.0F, 0.0F, 4.0F, 5.0F, 0.0F, PLANE)
+                .texOffs(76, 45).addBox(0.0F, 0.0F, -2.0F, 0.0F, 5.0F, 4.0F, PLANE),
+                PartPose.offsetAndRotation(-3.0F, 4.5F, -1.0F, 0.6F, 0.0F, 0.0F));
+        PartDefinition tail1_1 = tail1_0.addOrReplaceChild("tail1_1", CubeListBuilder.create()
+                .texOffs(102, 61).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 5.0F, 0.0F, PLANE)
+                .texOffs(110, 45).addBox(0.0F, 0.0F, -1.5F, 0.0F, 5.0F, 3.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 5.0F, 0.0F, 0.35F, 0.0F, 0.0F));
+        PartDefinition tail1_2 = tail1_1.addOrReplaceChild("tail1_2", CubeListBuilder.create()
+                .texOffs(122, 61).addBox(-1.0F, 0.0F, 0.0F, 2.0F, 5.0F, 0.0F, PLANE)
+                .texOffs(64, 54).addBox(0.0F, 0.0F, -1.0F, 0.0F, 5.0F, 2.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 5.0F, 0.0F, 0.35F, 0.0F, 0.0F));
+        PartDefinition tail2_0 = skirt.addOrReplaceChild("tail2_0", CubeListBuilder.create()
+                .texOffs(88, 61).addBox(-2.0F, 0.0F, 0.0F, 4.0F, 5.0F, 0.0F, PLANE)
+                .texOffs(84, 45).addBox(0.0F, 0.0F, -2.0F, 0.0F, 5.0F, 4.0F, PLANE),
+                PartPose.offsetAndRotation(3.0F, 4.5F, -1.0F, 0.45F, 0.0F, 0.0F));
+        PartDefinition tail2_1 = tail2_0.addOrReplaceChild("tail2_1", CubeListBuilder.create()
+                .texOffs(108, 61).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 5.0F, 0.0F, PLANE)
+                .texOffs(116, 45).addBox(0.0F, 0.0F, -1.5F, 0.0F, 5.0F, 3.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 5.0F, 0.0F, 0.35F, 0.0F, 0.0F));
+        PartDefinition tail2_2 = tail2_1.addOrReplaceChild("tail2_2", CubeListBuilder.create()
+                .texOffs(0, 67).addBox(-1.0F, 0.0F, 0.0F, 2.0F, 5.0F, 0.0F, PLANE)
+                .texOffs(68, 54).addBox(0.0F, 0.0F, -1.0F, 0.0F, 5.0F, 2.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 5.0F, 0.0F, 0.35F, 0.0F, 0.0F));
         PartDefinition cloak0 = body.addOrReplaceChild("cloak0", CubeListBuilder.create()
-                .texOffs(40, 33).addBox(-5.0F, 0.0F, 0.0F, 10.0F, 10.0F, 1.0F),
-                PartPose.offsetAndRotation(0.0F, 0.5F, 2.6F, 0.06F, 0.0F, 0.0F));
+                .texOffs(92, 33).addBox(-5.0F, 0.0F, 0.0F, 10.0F, 9.0F, 1.0F),
+                PartPose.offsetAndRotation(0.0F, 0.5F, 2.6F, 0.08F, 0.0F, 0.0F));
         PartDefinition cloak1 = cloak0.addOrReplaceChild("cloak1", CubeListBuilder.create()
-                .texOffs(98, 44).addBox(-4.5F, 0.0F, 0.0F, 9.0F, 6.0F, 1.0F),
-                PartPose.offsetAndRotation(0.0F, 10.0F, 0.0F, 0.1F, 0.0F, 0.0F));
+                .texOffs(100, 54).addBox(-4.5F, 0.0F, 0.0F, 9.0F, 5.0F, 1.0F),
+                PartPose.offsetAndRotation(0.0F, 9.0F, 0.0F, 0.12F, 0.0F, 0.0F));
         PartDefinition cloak2 = cloak1.addOrReplaceChild("cloak2", CubeListBuilder.create()
-                .texOffs(48, 53).addBox(-3.5F, 0.0F, 0.0F, 7.0F, 5.0F, 1.0F),
-                PartPose.offsetAndRotation(0.0F, 6.0F, 0.0F, 0.14F, 0.0F, 0.0F));
-        PartDefinition cloak3 = cloak2.addOrReplaceChild("cloak3", CubeListBuilder.create()
-                .texOffs(94, 53).addBox(-2.0F, 0.0F, 0.0F, 4.0F, 4.0F, 1.0F),
-                PartPose.offsetAndRotation(0.0F, 5.0F, 0.0F, 0.2F, 0.0F, 0.0F));
+                .texOffs(56, 61).addBox(-3.5F, 0.0F, 0.0F, 7.0F, 4.0F, 1.0F),
+                PartPose.offsetAndRotation(0.0F, 5.0F, 0.0F, 0.16F, 0.0F, 0.0F));
+        PartDefinition cwisp0_0 = cloak2.addOrReplaceChild("cwisp0_0", CubeListBuilder.create()
+                .texOffs(16, 67).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 4.0F, 0.0F, PLANE)
+                .texOffs(44, 54).addBox(0.0F, 0.0F, -1.5F, 0.0F, 4.0F, 3.0F, PLANE),
+                PartPose.offsetAndRotation(-2.5F, 3.5F, 0.5F, 0.25F, 0.0F, 0.0F));
+        PartDefinition cwisp0_1 = cwisp0_0.addOrReplaceChild("cwisp0_1", CubeListBuilder.create()
+                .texOffs(114, 61).addBox(-1.0F, 0.0F, 0.0F, 2.0F, 5.0F, 0.0F, PLANE)
+                .texOffs(56, 54).addBox(0.0F, 0.0F, -1.0F, 0.0F, 5.0F, 2.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 4.0F, 0.0F, 0.25F, 0.0F, 0.0F));
+        PartDefinition cwisp0_2 = cwisp0_1.addOrReplaceChild("cwisp0_2", CubeListBuilder.create()
+                .texOffs(4, 67).addBox(-0.5F, 0.0F, 0.0F, 1.0F, 5.0F, 0.0F, PLANE)
+                .texOffs(52, 61).addBox(0.0F, 0.0F, -0.5F, 0.0F, 5.0F, 1.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 5.0F, 0.0F, 0.3F, 0.0F, 0.0F));
+        PartDefinition cwisp1_0 = cloak2.addOrReplaceChild("cwisp1_0", CubeListBuilder.create()
+                .texOffs(72, 61).addBox(-2.0F, 0.0F, 0.0F, 4.0F, 5.0F, 0.0F, PLANE)
+                .texOffs(68, 45).addBox(0.0F, 0.0F, -2.0F, 0.0F, 5.0F, 4.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 3.5F, 0.5F, 0.2F, 0.0F, 0.0F));
+        PartDefinition cwisp1_1 = cwisp1_0.addOrReplaceChild("cwisp1_1", CubeListBuilder.create()
+                .texOffs(96, 61).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 5.0F, 0.0F, PLANE)
+                .texOffs(104, 45).addBox(0.0F, 0.0F, -1.5F, 0.0F, 5.0F, 3.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 5.0F, 0.0F, 0.25F, 0.0F, 0.0F));
+        PartDefinition cwisp1_2 = cwisp1_1.addOrReplaceChild("cwisp1_2", CubeListBuilder.create()
+                .texOffs(48, 61).addBox(-1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 0.0F, PLANE)
+                .texOffs(122, 45).addBox(0.0F, 0.0F, -1.0F, 0.0F, 6.0F, 2.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 5.0F, 0.0F, 0.3F, 0.0F, 0.0F));
+        PartDefinition cwisp2_0 = cloak2.addOrReplaceChild("cwisp2_0", CubeListBuilder.create()
+                .texOffs(22, 67).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 4.0F, 0.0F, PLANE)
+                .texOffs(50, 54).addBox(0.0F, 0.0F, -1.5F, 0.0F, 4.0F, 3.0F, PLANE),
+                PartPose.offsetAndRotation(2.5F, 3.5F, 0.5F, 0.25F, 0.0F, 0.0F));
+        PartDefinition cwisp2_1 = cwisp2_0.addOrReplaceChild("cwisp2_1", CubeListBuilder.create()
+                .texOffs(118, 61).addBox(-1.0F, 0.0F, 0.0F, 2.0F, 5.0F, 0.0F, PLANE)
+                .texOffs(60, 54).addBox(0.0F, 0.0F, -1.0F, 0.0F, 5.0F, 2.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 4.0F, 0.0F, 0.25F, 0.0F, 0.0F));
+        PartDefinition cwisp2_2 = cwisp2_1.addOrReplaceChild("cwisp2_2", CubeListBuilder.create()
+                .texOffs(6, 67).addBox(-0.5F, 0.0F, 0.0F, 1.0F, 5.0F, 0.0F, PLANE)
+                .texOffs(54, 61).addBox(0.0F, 0.0F, -0.5F, 0.0F, 5.0F, 1.0F, PLANE),
+                PartPose.offsetAndRotation(0.0F, 5.0F, 0.0F, 0.3F, 0.0F, 0.0F));
         PartDefinition head = hover.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(4, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(76, 0).addBox(-4.5F, -9.5F, -4.5F, 9.0F, 4.0F, 9.0F)
-                .texOffs(74, 44).addBox(-3.0F, -10.5F, -3.0F, 6.0F, 1.0F, 6.0F)
-                .texOffs(0, 33).addBox(-5.0F, -6.0F, -5.0F, 10.0F, 1.0F, 10.0F)
-                .texOffs(52, 44).addBox(-0.5F, -11.5F, -3.5F, 1.0F, 2.0F, 7.0F)
-                .texOffs(120, 53).addBox(-0.5F, -6.0F, -5.2F, 1.0F, 3.0F, 1.0F)
-                .texOffs(0, 53).addBox(-4.5F, -5.0F, 3.6F, 9.0F, 6.0F, 1.0F),
+                .texOffs(0, 54).addBox(-3.0F, -10.5F, -3.0F, 6.0F, 1.0F, 6.0F)
+                .texOffs(14, 33).addBox(-5.0F, -6.0F, -5.0F, 10.0F, 1.0F, 10.0F)
+                .texOffs(52, 45).addBox(-0.5F, -11.5F, -3.5F, 1.0F, 2.0F, 7.0F)
+                .texOffs(28, 67).addBox(-0.5F, -6.0F, -5.2F, 1.0F, 3.0F, 1.0F)
+                .texOffs(24, 54).addBox(-4.5F, -5.0F, 3.6F, 9.0F, 6.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition right_arm = hover.addOrReplaceChild("right_arm", CubeListBuilder.create()
                 .texOffs(60, 0).addBox(-3.0F, -2.0F, -2.0F, 4.0F, 10.0F, 4.0F)
-                .texOffs(32, 44).addBox(-3.5F, -2.5F, -2.5F, 5.0F, 4.0F, 5.0F)
-                .texOffs(64, 53).addBox(-2.5F, 8.0F, -1.5F, 3.0F, 3.0F, 3.0F),
+                .texOffs(32, 45).addBox(-3.5F, -2.5F, -2.5F, 5.0F, 4.0F, 5.0F)
+                .texOffs(14, 61).addBox(-2.5F, 8.0F, -1.5F, 3.0F, 3.0F, 3.0F),
                 PartPose.offset(-5.0F, 2.0F, 0.0F));
         PartDefinition left_arm = hover.addOrReplaceChild("left_arm", CubeListBuilder.create()
                 .texOffs(60, 0).mirror().addBox(-1.0F, -2.0F, -2.0F, 4.0F, 10.0F, 4.0F).mirror(false)
-                .texOffs(32, 44).mirror().addBox(-1.5F, -2.5F, -2.5F, 5.0F, 4.0F, 5.0F).mirror(false)
-                .texOffs(64, 53).mirror().addBox(-0.5F, 8.0F, -1.5F, 3.0F, 3.0F, 3.0F).mirror(false),
+                .texOffs(32, 45).mirror().addBox(-1.5F, -2.5F, -2.5F, 5.0F, 4.0F, 5.0F).mirror(false)
+                .texOffs(14, 61).mirror().addBox(-0.5F, 8.0F, -1.5F, 3.0F, 3.0F, 3.0F).mirror(false),
                 PartPose.offset(5.0F, 2.0F, 0.0F));
         PartDefinition spear = right_arm.addOrReplaceChild("spear", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-0.5F, -22.0F, -0.5F, 1.0F, 32.0F, 1.0F)
-                .texOffs(112, 53).addBox(-1.0F, -23.0F, -1.0F, 2.0F, 2.0F, 2.0F)
-                .texOffs(88, 53).addBox(-1.5F, -29.0F, 0.0F, 3.0F, 6.0F, 0.0F, PLANE)
-                .texOffs(68, 44).addBox(0.0F, -29.0F, -1.5F, 0.0F, 6.0F, 3.0F, PLANE),
+                .texOffs(8, 67).addBox(-1.0F, -23.0F, -1.0F, 2.0F, 2.0F, 2.0F)
+                .texOffs(36, 61).addBox(-1.5F, -29.0F, 0.0F, 3.0F, 6.0F, 0.0F, PLANE)
+                .texOffs(92, 45).addBox(0.0F, -29.0F, -1.5F, 0.0F, 6.0F, 3.0F, PLANE),
                 PartPose.offset(-1.0F, 9.5F, 0.0F));
-        PartDefinition right_leg = hover.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(62, 33).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 7.0F, 4.0F)
-                .texOffs(76, 53).addBox(-1.5F, 7.0F, -1.5F, 3.0F, 3.0F, 3.0F)
-                .texOffs(104, 53).addBox(-1.0F, 10.0F, -1.0F, 2.0F, 2.0F, 2.0F),
-                PartPose.offset(-2.0F, 12.0F, 0.0F));
-        PartDefinition left_leg = hover.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(62, 33).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 7.0F, 4.0F).mirror(false)
-                .texOffs(76, 53).mirror().addBox(-1.5F, 7.0F, -1.5F, 3.0F, 3.0F, 3.0F).mirror(false)
-                .texOffs(104, 53).mirror().addBox(-1.0F, 10.0F, -1.0F, 2.0F, 2.0F, 2.0F).mirror(false),
-                PartPose.offset(2.0F, 12.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
 

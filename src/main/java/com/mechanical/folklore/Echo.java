@@ -207,11 +207,24 @@ public class Echo extends PathfinderMob {
     public void aiStep() {
         super.aiStep();
         if (level() instanceof ServerLevel level) serverStep(level);
-        else if (random.nextInt(3) == 0) {
-            // mist curling off his cloak and feet
-            float a = 1 - fading() / (float) FADE_TICKS;
-            if (random.nextFloat() < a)
-                level().addParticle(ParticleTypes.WHITE_ASH, getRandomX(0.6), getY() + random.nextDouble() * 0.6, getRandomZ(0.6), 0, 0.01, 0);
+        else mist();
+    }
+
+    /** Client: mist curling off his hem, a faint trail of it behind him as he walks, and much more as he fades. */
+    private void mist() {
+        double dx = getX() - xo, dz = getZ() - zo;
+        boolean walking = dx * dx + dz * dz > 1.0E-4;
+        if (random.nextInt(walking ? 2 : 3) == 0)
+            level().addParticle(ParticleTypes.WHITE_ASH, getRandomX(0.7) - dx * 4, getY() + random.nextDouble() * 0.7, getRandomZ(0.7) - dz * 4, 0, 0.01, 0);
+        if (walking && random.nextInt(6) == 0)
+            level().addParticle(ParticleTypes.END_ROD, getRandomX(0.5) - dx * 6, getY() + 0.2 + random.nextDouble() * 0.5, getRandomZ(0.5) - dz * 6,
+                    -dx * 0.2, 0.004, -dz * 0.2);
+        if (fading() > 0) {
+            for (int i = 0; i < 3; i++)
+                level().addParticle(ParticleTypes.WHITE_ASH, getRandomX(0.8), getY() + random.nextDouble() * 1.9, getRandomZ(0.8), 0, 0.02, 0);
+            if (random.nextInt(2) == 0)
+                level().addParticle(ParticleTypes.END_ROD, getRandomX(0.6), getY() + 0.3 + random.nextDouble() * 1.5, getRandomZ(0.6),
+                        random.nextGaussian() * 0.01, 0.02, random.nextGaussian() * 0.01);
         }
     }
 
