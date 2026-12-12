@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/upper_center_a",
+  "textures": {
+    "particle": "mechanical:block/black_currant_stage2",
+    "leaves": "mechanical:block/black_currant_stage2",
+    "inner": "mechanical:block/black_currant_inner",
+    "stems": "mechanical:block/black_currant_stems",
+    "sprig": "mechanical:block/black_currant_sprig"
+  }
+}

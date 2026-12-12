@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "mechanical:block/sea_buckthorn_lower_stage3"
+    "model": "mechanical:block/sea_buckthorn_item"
   }
 }

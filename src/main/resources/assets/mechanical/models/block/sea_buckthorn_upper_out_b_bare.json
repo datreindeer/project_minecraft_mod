@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/upper_out_b",
+  "textures": {
+    "particle": "mechanical:block/sea_buckthorn_bare",
+    "leaves": "mechanical:block/sea_buckthorn_bare",
+    "inner": "mechanical:block/sea_buckthorn_bare",
+    "stems": "mechanical:block/sea_buckthorn_stems",
+    "sprig": "mechanical:block/sea_buckthorn_sprig_bare"
+  }
+}

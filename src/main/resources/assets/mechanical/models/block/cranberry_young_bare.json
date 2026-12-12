@@ -5,7 +5,7 @@
     "particle": "mechanical:block/cranberry_bare",
     "leaves": "mechanical:block/cranberry_bare",
     "inner": "mechanical:block/cranberry_bare",
-    "stems": "mechanical:block/cranberry_stems_bare",
+    "stems": "mechanical:block/cranberry_stems",
     "sprig": "mechanical:block/cranberry_sprig_bare"
   },
   "elements": [

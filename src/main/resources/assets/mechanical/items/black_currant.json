@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "mechanical:block/black_currant_lower_stage3"
+    "model": "mechanical:block/black_currant_item"
   }
 }

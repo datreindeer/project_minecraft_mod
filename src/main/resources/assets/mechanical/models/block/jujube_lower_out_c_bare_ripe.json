@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_out_c",
+  "textures": {
+    "particle": "mechanical:block/jujube_bare_ripe",
+    "leaves": "mechanical:block/jujube_bare_ripe",
+    "inner": "mechanical:block/jujube_bare",
+    "stems": "mechanical:block/jujube_stems",
+    "sprig": "mechanical:block/jujube_sprig_bare"
+  }
+}

@@ -798,13 +798,12 @@ def bunches(p, seed):
     along the twig). Same places in every stage."""
     rng = random.Random(seed)
     out = []
-    cells = [(i % 3, i // 3) for i in range(9)]
-    rng.shuffle(cells)
-    for gx, gy in cells[:p["bunches"]]:  # spread the bunches over a 3x3 grid, not in a pattern
-        x, y = gx * 5 + rng.randint(1, 4), gy * 5 + rng.randint(3, 5)
-        dx = rng.choice((-1, 1))
-        n = 2 + rng.randint(0, 2)
-        out.append((x, y, dx, n, rng.random()))
+    for _ in range(300):  # scattered, never on a grid, inside the tile (the two layouts share the tile's border)
+        x, y = rng.randint(2, 12), rng.randint(5, 14)
+        if all((x - a) ** 2 + (y - b) ** 2 >= 27 for a, b, *_ in out):
+            out.append((x, y, rng.choice((-1, 1)), 2 + rng.randint(0, 2), rng.random()))
+        if len(out) >= p["bunches"]:
+            break
     return out
 
 
@@ -818,16 +817,20 @@ def draw_bunches(px, p, spots, col, flowers=False):
                 px[(bx % 16, by % 16)] = col[2] if i % 3 == 0 else col[1] if i % 2 else col[0]
             continue
         tips = [(tx, ty), (tx - dx, ty + 1), (tx + dx, ty + 1), (tx, ty + 2)][:n]
+        if p["fruit"] == "sloe" and not flowers:  # clear of one another, so each reads as a fruit of its own
+            tips = [(tx, ty), (tx - 3 * dx, ty + 1), (tx - dx, ty + 3)][:n - 1]
         for i, (bx, by) in enumerate(tips):
             if flowers:  # five petals round a pale yellow eye
                 for ox, oy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
                     px[((bx + ox) % 16, (by + oy) % 16)] = col[0] if (ox + oy + i) % 2 else col[1]
                 px[(bx % 16, by % 16)] = col[2]
-            elif p["fruit"] == "sloe":  # round 2x2 sloe, dark below, 1 px bloom highlight
-                for ox, oy in ((0, 0), (1, 0), (0, 1), (1, 1)):
-                    px[((bx + ox) % 16, (by + oy) % 16)] = col[1]
-                px[((bx + 1) % 16, (by + 1) % 16)] = col[0]
-                px[(bx % 16, by % 16)] = col[2]
+            elif p["fruit"] == "sloe":  # round sloe, pale bloom on its lit side, its shadow on the leaves below
+                green = px.get((bx % 16, (by + 2) % 16)) in p["leaf"]
+                under = p["leaf"][4] if green else p["bark"][0]
+                for ox, oy, c in ((0, 0, col[2]), (1, 0, col[1]), (0, 1, col[1]), (1, 1, col[1]), (2, 1, col[0]),
+                                  (1, 2, col[0]), (0, 2, under), (2, 2, under)) if i == 0 else (
+                                 (0, 0, col[1]), (1, 0, col[0]), (0, 1, col[0]), (1, 1, col[0]), (0, 2, under)):
+                    px[((bx + ox) % 16, (by + oy) % 16)] = c
             else:  # jujube: an oval drupe hanging 2x3, glossy spot
                 for ox, oy in ((0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2)):
                     px[((bx + ox) % 16, (by + 1 + oy) % 16)] = col[1]
@@ -878,7 +881,7 @@ THICKETS.update({
         clump=(1.3, 2.0), stretch=(1.0, 1.0), coverage=0.72, fruit="hip", bunches=5, seed=51, thorny=True, canes=2),
     "crowberry": dict(  # heath mat: tiny dark needle leaves crowded along reddish stems, shiny black berries
         leaf=["7c9c50", "56783a", "3e5e2c", "2c4622", "1e3018"], bark=["4a2018", "7e3826", "a04a32"],
-        flower=["a82848", "6e1a30", "e070a0"], unripe=["4a6a2a", "7a9a40", "b8d080"], ripe=["140a1c", "3a2248", "6a7290"],
+        flower=["a82848", "6e1a30", "e070a0"], unripe=["4a6a2a", "7a9a40", "b8d080"], ripe=["140a1c", "3a2248", "a8b4e0"],
         winter=["6e7a4a", "52603a", "3e4a2c", "2c3420", "1c2216"],
         clump=(1.6, 2.6), stretch=(1.0, 1.0), coverage=0.86, style="needle", stamps=22, soft=True,
         low=True, evergreen=True, fruit="heath", bunches=6, nmax=2, seed=63),
@@ -903,7 +906,7 @@ THICKETS.update({
         clump=(2.4, 3.4), stretch=(1.0, 1.0), coverage=0.76, style="maple", soft=True, fruit="currant", bunches=5, seed=101),
     "black_currant": dict(  # the same lobed leaves, darker; dull pink flower strings, glossy black currants
         leaf=["8ec468", "5c9a40", "427c32", "2e5c26", "1e3c18"], bark=["40302a", "5e4636", "7e624a"],
-        flower=["d8a8b0", "a87884", "e8e0a0"], unripe=["4a7a2a", "78aa44", "c0e090"], ripe=["08080c", "1e1c28", "4c5470"],
+        flower=["d8a8b0", "a87884", "e8e0a0"], unripe=["4a7a2a", "78aa44", "c0e090"], ripe=["08080c", "1e1c28", "7c88b0"],
         clump=(2.4, 3.4), stretch=(1.0, 1.0), coverage=0.76, style="maple", soft=True, fruit="currant", bunches=5, seed=113,
         dim_glint=True),
     # flora 4 (berries)
@@ -913,7 +916,7 @@ THICKETS.update({
         clump=(2.4, 3.4), stretch=(1.0, 1.0), coverage=0.76, style="maple", soft=True, fruit="currant", bunches=5, seed=127),
     "gooseberry": dict(  # thorny arching twigs, small lobed leaves in tufts, single fat veined berries hanging one by one
         leaf=["a6d47a", "70ac4c", "52903a", "386c2a", "24481c"], bark=["4a3a2a", "6e5a40", "a49272"],
-        flower=["8a3a32", "c47a58", "dcd890"], unripe=["4e7a26", "7eae40", "c4e488"], ripe=["6a8a24", "b8d25a", "f0f8b4"],
+        flower=["8a3a32", "c47a58", "dcd890"], unripe=["4e7a26", "7eae40", "c4e488"], ripe=["8a9c28", "d0e468", "fbffd0"],
         vein="8aa834", clump=(1.6, 2.4), stretch=(1.0, 1.0), coverage=0.72, style="maple", soft=True, fruit="goose", bunches=5,
         seed=139, thorny=True),
     "cranberry": dict(  # bog mat: tiny leathery oval leaves on thread-thin red runners over the moss, glossy crimson berries
@@ -924,55 +927,69 @@ THICKETS.update({
         low=True, evergreen=True, fruit="bear", bunches=6, nmax=2, seed=151),
 })
 
-def despeckle(px):
-    """Soft clumps: a pixel no neighbour shares, sitting among 3+ neighbours of one colour, takes that colour; leaf pixels
-    with at most one leaf neighbour (stray single pixels at the rim) go."""
-    out = dict(px)
-    for (x, y), c in px.items():
-        nb = [px.get(((x + ox) % 16, (y + oy) % 16)) for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-        filled = [n for n in nb if n]
-        if len(filled) <= 1:
-            del out[(x, y)]
-        elif c not in filled:
-            best = max(set(filled), key=filled.count)
-            if filled.count(best) >= 3:
-                out[(x, y)] = best
-    return out
+# One leaf of each shape, tip up and left: (dx, dy, step down the kind's five colours from the leaf's own tone)
+LEAVES = {
+    "small": [(0, 0, 0), (1, 0, 1), (0, 1, 1), (1, 1, 0), (2, 1, 1), (1, 2, 1), (2, 2, 2)],
+    "narrow": [(0, 0, 0), (1, 0, 1), (1, 1, 0), (2, 1, 2), (2, 2, 1), (3, 2, 2), (3, 3, 2)],
+    "medium": [(0, 0, 0), (1, 0, 1), (0, 1, 1), (1, 1, 0), (2, 1, 1), (3, 1, 2), (1, 2, 1), (2, 2, 1), (2, 3, 2)],
+    "large": [(1, 0, 0), (2, 0, 1), (0, 1, 0), (1, 1, 0), (2, 1, 1), (3, 1, 1), (0, 2, 1), (1, 2, 2), (2, 2, 0), (3, 2, 1),
+              (1, 3, 1), (2, 3, 2), (3, 3, 2)],
+    "maple": [(1, 0, 0), (4, 0, 1), (0, 1, 1), (1, 1, 0), (2, 1, 1), (3, 1, 1), (4, 1, 1), (1, 2, 1), (2, 2, 0), (3, 2, 2),
+              (0, 3, 2), (1, 3, 2), (2, 3, 1), (3, 3, 2), (4, 3, 2), (2, 4, 3)],
+    "round": [(1, 0, 0), (2, 0, 1), (0, 1, 0), (1, 1, 0), (2, 1, 1), (3, 1, 2), (0, 2, 1), (1, 2, 1), (2, 2, 2), (3, 2, 2),
+              (1, 3, 2), (2, 3, 3)],
+    "needle": [(0, 0, 0), (4, 0, 0), (2, 0, 0), (1, 1, 1), (2, 1, 1), (3, 1, 1), (2, 2, 2), (2, 3, 3)],
+}
+
+
+def stamp(px, L, x, y, shape, tone, flip):
+    """One leaf at (x, y), wrapping round the tile, with its shadow on the leaves under it."""
+    cells = {((x + (-dx if flip else dx)) % 16, (y + dy) % 16): min(4, max(0, tone + step)) for dx, dy, step in LEAVES[shape]}
+    for cx, cy in cells:
+        under = (cx, (cy + 1) % 16)
+        if under not in cells and under in px:
+            px[under] = L[min(4, L.index(px[under]) + 1)]
+    for c, i in cells.items():
+        px[c] = L[i]
 
 
 def leaf_mass(p, seed, coverage=None, darken=0, leaf=None):
-    """The leaves of a kind: lit clumps (the phase 1 look), then the kind's own surface: needle sprigs (heath), a glossy
-    rim of light on the top left of every leaf (leathery and fleshy leaves), notched lobes (currants). Trailing kinds get
-    their runners showing in the gaps between the leaves."""
-    p = dict(p, leaf=leaf or p["leaf"])
-    px = clumps(p, seed, coverage, darken)
-    style = p.get("style")
-    rng = random.Random(seed + 2)
-    L = p["leaf"]
-    if style == "needle":  # short upright needle tufts, lit at the tips
-        for _ in range(p["stamps"]):
-            x, y = rng.randrange(16), rng.randrange(16)
-            put(px, x, y, L[min(4, 2 + darken)])
-            put(px, x, y - 1, L[min(4, 1 + darken)])
-            put(px, x + rng.choice((-1, 1)), y - 2, L[min(4, darken)])
-    if style in ("oval", "round"):  # glossy: light catches every leaf edge facing the top left
-        for (x, y), c in list(px.items()):
-            if ((x - 1) % 16, y) not in px and (x, (y - 1) % 16) not in px:
-                px[(x, y)] = L[min(4, darken)]
-    if style == "maple":  # a few small notches in the upper rims of the broad clumps, so they read as lobed leaves
-        for (x, y) in list(px):
-            if ((x, (y - 1) % 16) not in px and ((x - 1) % 16, y) in px and ((x + 1) % 16, y) in px
-                    and rng.random() < 0.18):
-                px.pop((x, y), None)
+    """The leaves of a kind, tileable: a few boughs lit from the top left, each made of single leaves of the kind's own
+    shape lying over one another (shaded ones first), dark depth between them and a few clear holes. Trailing kinds get
+    their runners showing in the gaps."""
+    L = leaf or p["leaf"]
+    shape = p["shape"]
+    rng = random.Random(seed)
+    boughs = [(gx * 5.33 + rng.uniform(1, 4), gy * 8 + rng.uniform(1, 6) + (gx % 2) * 4) for gx in range(3) for gy in range(2)]
+
+    def tone(x, y):
+        dx, dy = min((((x - bx + 8) % 16 - 8, (y - by + 8) % 16 - 8) for bx, by in boughs), key=lambda d: d[0] ** 2 + d[1] ** 2)
+        light = -(dx * 0.55 + dy * 0.85) / 4 + rng.uniform(-0.25, 0.25)
+        return (0 if light > 0.3 else 1 if light > -0.25 else 2 if light > -0.8 else 3) + darken
+
+    px = clumps(dict(p, leaf=[L[3]] * 5, clump=(1.6, 2.6), stretch=(1.0, 1.0)), seed + 3, 0.62)  # the depth behind
+    wide = max(c[0] for c in LEAVES[shape]) + 1
+    n = round(16 / max(2.6, wide * 0.85))
+    step = 16 / n
+    spots = [(int(i * step + rng.uniform(0, step)), int(j * step + rng.uniform(0, step))) for i in range(n) for j in range(n)]
+    spots = [(x, y, tone(x + 1, y + 1)) for x, y in spots]
+    for x, y, t in sorted(spots, key=lambda s: -s[2]):
+        stamp(px, L, x, y, shape, t, rng.random() < 0.45)
+    for _ in range(200):  # fill up what the grid left bare
+        if len(px) >= 256 * (coverage or 0.9):
+            break
+        x, y = rng.randrange(16), rng.randrange(16)
+        if (x, y) not in px:
+            stamp(px, L, x - 1, y - 1, shape, tone(x, y) + 1, rng.random() < 0.5)
     for _ in range(p.get("trail", 0)):  # runners, seen only in the gaps
         x, y, dx = rng.randrange(16), rng.randrange(16), rng.choice((-1, 1))
         for i in range(16):
-            if (x % 16, y % 16) not in px:
+            if px.get((x % 16, y % 16), L[3]) == L[3]:
                 px[(x % 16, y % 16)] = p["bark"][1 if i % 4 else 2]
             x += dx
             if rng.random() < 0.35:
                 y += rng.choice((-1, 1))
-    return despeckle(px) if p.get("soft") else px
+    return px
 
 
 def put(px, x, y, c):
@@ -1103,113 +1120,69 @@ def blossom_twigs(p, bare, seed):
     rng.shuffle(twig)
     centres = []
     for x, y in twig:
-        if all(abs(x - a) + abs(y - b) >= 4 for a, b in centres):
+        if all(abs(x - a) + abs(y - b) >= 6 for a, b in centres):
             centres.append((x, y))
-        if len(centres) >= 11:
+        if len(centres) >= 5:
             break
     white, shade, eye = p["flower"]
     eye = "b4bc4c"  # a yellow-green eye
-    for cx, cy in centres:
-        blossoms = [(cx, cy)] + [(cx + rng.choice((-3, 3)), cy + rng.choice((-1, 1, 2)))
-                                 for _ in range(rng.randint(0, 1))]
-        for bx, by in sorted(blossoms, key=lambda b: b[1]):  # top ones first, lower ones overlap
-            for ox, oy, c in ((0, -1, white), (-1, 0, white), (1, 0, shade), (0, 1, shade)):
-                put(px, bx + ox, by + oy, c)
-            if rng.random() < 0.5:  # the fifth petal peeking out at a corner
-                put(px, bx + rng.choice((-1, 1)), by + 1, shade)
-            put(px, bx, by, eye)
+    for cx, cy in centres:  # a froth of small blossoms: ragged, white to the top left, one or two eyes
+        r = rng.uniform(1.7, 2.6)
+        for oy in range(-3, 4):
+            for ox in range(-3, 4):
+                if (ox * ox + oy * oy) ** 0.5 <= r + rng.uniform(-0.9, 0.5):
+                    put(px, cx + ox, cy + oy, shade if ox + oy > 0 and rng.random() < 0.7 else white)
+        put(px, cx, cy, eye)
+        if r > 2.1:
+            put(px, cx + rng.choice((-2, 1)), cy + rng.choice((1, -2)), eye)
     for x, y in twig[:6]:  # closed buds sitting on the twigs
         if all(abs(x - a) + abs(y - b) >= 3 for a, b in centres):
             put(px, x, y, shade)
     return px
 
 
-SPRIG_LEAF = {"blackthorn": "small", "sea_buckthorn": "narrow", "jujube": "large", "rosehip": "medium", "crowberry": "needle",
-              "bearberry": "small", "barberry": "small", "caper": "medium", "red_currant": "large", "black_currant": "large",
-              "white_currant": "large", "gooseberry": "medium", "cranberry": "small"}
+LEAF_SHAPE = {"blackthorn": "small", "sea_buckthorn": "narrow", "jujube": "large", "rosehip": "medium", "crowberry": "needle",
+              "bearberry": "small", "barberry": "small", "caper": "round", "red_currant": "maple", "black_currant": "maple",
+              "white_currant": "maple", "gooseberry": "maple", "cranberry": "small"}
 
 
 def sprig_images(name, p):
-    """The two upright planes sticking out of the bush: 3-5 tidy leafy shoots, a thin stem growing up and out to the left
-    and right edges with paired leaves along it and a leafy tip, clear between them. _sprig_bare: the same shoots as bare
-    twigs (evergreen mats: the shoots in their winter leaves). Visible rows: bush lower part 3-14, upper 7-16, mats 11-16."""
-    rng = random.Random(p["seed"] + 21)
-    kind = SPRIG_LEAF[name]
-    low = p.get("low")
-    shoots = []  # (start x, start y, end x, end y)
-    if low:
-        for ex, ey in ((0, 11), (15, 11), (2, 12), (13, 12)):
-            shoots.append((rng.randint(6, 9), 15, ex, ey, 1.0))
-    else:
-        # separate shoots fanning out: the tall ones rise straight and bend late, the low ones lean out early
-        for ex, ey, sx, bend in ((0, 3, 6, 2.2), (15, 4, 9, 2.2), (0, 9, 5, 1.0), (15, 8, 10, 1.0)):
-            shoots.append((sx + rng.choice((0, 1)) * (1 if sx > 8 else -1), 15, ex, ey, bend))
-
-    def paint(leafy, leaf):
+    """The loose tufts sticking out of the bush and its top: three shoots from the bottom middle, leaves along them, clear
+    between. _sprig_bare: the same shoots as bare twigs (evergreen mats: the shoots in their winter leaves)."""
+    def paint(leafy, L):
+        rng = random.Random(p["seed"] + 21)
         px = {}
-        for sx, sy, ex, ey, bend in shoots:
-            pts = []
-            for i in range(41):  # rises first, then bends out toward the edge
-                t = i / 40
-                q = (round(sx + (ex - sx) * t ** bend), round(sy + (ey - sy) * (t ** 0.6 if low else t)))
-                if not pts or pts[-1] != q:
-                    pts.append(q)
-            for j, (x, y) in enumerate(pts):
-                px[(x % 16, y)] = p["bark"][0 if j < len(pts) * 0.3 else 1]
-            for j in range(int(len(pts) * 0.4), len(pts) - 1, 3 if kind != "needle" else 1):  # bare stem low down
-                (x, y), (x2, y2) = pts[j], pts[min(len(pts) - 1, j + 1)]
-                dx, dy = x2 - x, y2 - y
-                nx, ny = -dy, dx  # the two sides of the stem
-                if not leafy:
-                    if p.get("thorny") and j % 2:
-                        put(px, x + nx, y + ny, p["bark"][2])
-                    elif j % 3 == 2:
-                        put(px, x + nx, y + ny, p["bark"][2])  # a bud
-                    continue
-                for side in (1, -1):
-                    sxn, syn = nx * side, ny * side
-                    lit = sxn + syn <= 0  # the side facing the top left
-                    c0, c1 = (leaf[0], leaf[1]) if lit else (leaf[2], leaf[3])
-                    if kind == "needle":
-                        if (j + side) % 2:
-                            put(px, x + sxn, y + syn, c1)
-                        continue
-                    put(px, x + sxn, y + syn, c1)
-                    if kind in ("medium", "large", "narrow"):
-                        put(px, x + 2 * sxn + dx, y + 2 * syn + dy, c0)
-                    if kind == "large":
-                        put(px, x + sxn + dx, y + syn + dy, c0)
-                        put(px, x + 2 * sxn, y + 2 * syn, c1)
-                    if kind == "small":
-                        put(px, x + sxn + dx, y + syn + dy, c0)
-                    if kind == "medium":
-                        put(px, x + sxn + dx, y + syn + dy, c1)
-                if p.get("thorny") and j % 2:
-                    put(px, x - nx, y - ny, p["bark"][2])
-            if leafy:  # the leafy tip
-                x, y = pts[-1]
-                put(px, x, y, leaf[1])
-                put(px, x, y - 1, leaf[0])
-        return {k: v for k, v in px.items() if 0 <= k[1] < 16}
+        for ex, ey in ((2, 5), (8, 1), (13, 6)):
+            pts = [(round(8 + (ex - 8) * (i / 14) ** 1.3), round(15 - (15 - ey) * i / 14)) for i in range(15)]
+            for j, q in enumerate(pts):
+                if j >= 4 or not leafy:  # no bare stick under the leaves of a tuft hanging before the bush
+                    px[q] = p["bark"][0 if j < 5 else 1]
+            if not leafy:
+                for j in range(4, 14, 3):
+                    x, y = pts[j]
+                    px[(x + rng.choice((-1, 1)), y - 1)] = p["bark"][2]
+                continue
+            for j, flip in ((4, False), (6, True), (8, False), (9, True), (11, False), (12, True), (14, False)):
+                x, y = pts[j]
+                leaf = {}
+                stamp(leaf, L, 8, 8, p["shape"], rng.randint(0, 2), flip)
+                xs, ys = [k[0] for k in leaf], [k[1] for k in leaf]
+                ox = x - (max(xs) if flip else min(xs)) if j < 14 else x - (min(xs) + max(xs)) // 2
+                oy = y - (min(ys) + max(ys)) // 2
+                for (lx, ly), c in leaf.items():
+                    px[(lx + ox, ly + oy)] = c
+        return {k: v for k, v in px.items() if 0 <= k[0] < 16 and 0 <= k[1] < 16}
 
-    leaf = p["leaf"]
-    return {f"block/{name}_sprig.png": to_img(paint(True, leaf)),
-            f"block/{name}_sprig_bare.png": to_img(paint(True, p["winter"]) if p.get("evergreen") else paint(False, leaf))}
+    return {f"block/{name}_sprig.png": to_img(paint(True, p["leaf"])),
+            f"block/{name}_sprig_bare.png": to_img(paint(True, p["winter"]) if p.get("evergreen") else paint(False, p["leaf"]))}
 
 
 def thicket_images(name, p):
     out = {}
+    p = dict(p, shape=LEAF_SHAPE[name])
     leaves = leaf_mass(p, p["seed"])
-    spots = bunches(p, p["seed"] + 1)
-    bare = thorny_twigs(p, p["seed"] + 5)
+    bare = thorny_twigs(p, p["seed"] + 5, 9)
     new = "style" in p or p["fruit"] == "hip"
-
-    def fruit(px, stage):
-        if new:
-            draw_fruit(px, p, spots, stage)
-        else:
-            draw_bunches(px, p, spots, {1: p["flower"], 2: p["unripe"], 3: p["ripe"]}[stage], flowers=stage == 1)
-        return px
 
     def canes(px):  # thorny arching canes showing through the leaves (dog rose)
         rng = random.Random(p["seed"] + 4)
@@ -1225,23 +1198,35 @@ def thicket_images(name, p):
 
     leaves = canes(leaves)
     out[f"block/{name}_stage0.png"] = to_img(leaves)
-    if p.get("blossom_heavy"):  # blackthorn flowers before its leaves
-        out[f"block/{name}_stage1.png"] = to_img(blossom_twigs(p, bare, p["seed"] + 9))
-    else:
-        out[f"block/{name}_stage1.png"] = to_img(fruit(dict(leaves), 1))
-    for stage in (2, 3):
-        out[f"block/{name}_stage{stage}.png"] = to_img(fruit(dict(leaves), stage))
-    if p.get("evergreen"):  # the mat keeps its leaves through winter, duller
-        bare = leaf_mass(p, p["seed"], leaf=p["winter"])
-    out[f"block/{name}_bare.png"] = to_img(bare)
-    out[f"block/{name}_bare_ripe.png"] = to_img(fruit(dict(bare), 3))
+    winter = leaf_mass(p, p["seed"], leaf=p["winter"]) if p.get("evergreen") else bare  # a mat keeps its leaves, duller
+    out[f"block/{name}_bare.png"] = to_img(winter)
+    # two layouts of flowers and fruit over the same leaves, so a thicket does not repeat block by block
+    for suffix, seed in (("", p["seed"] + 1), ("_b", p["seed"] + 41)):
+        spots = bunches(p, seed)
+
+        def fruit(px, stage):
+            if new:
+                draw_fruit(px, p, spots, stage)
+            else:
+                draw_bunches(px, p, spots, {1: p["flower"], 2: p["unripe"], 3: p["ripe"]}[stage], flowers=stage == 1)
+            return px
+
+        if p.get("blossom_heavy"):  # blackthorn flowers before its leaves
+            out[f"block/{name}_stage1{suffix}.png"] = to_img(blossom_twigs(p, bare, seed + 9))
+        else:
+            out[f"block/{name}_stage1{suffix}.png"] = to_img(fruit(dict(leaves), 1))
+        for stage in (2, 3):
+            out[f"block/{name}_stage{stage}{suffix}.png"] = to_img(fruit(dict(leaves), stage))
+        out[f"block/{name}_bare_ripe{suffix}.png"] = to_img(fruit(dict(winter), 3))
     # inner layer: the shaded heart of the bush, seen through the gaps (darker, denser)
-    out[f"block/{name}_inner.png"] = to_img(clumps(dict(p, clump=p.get("clump", (1.4, 2.2)), stretch=p.get("stretch", (1, 1)),
-                                                         coverage=0.85), p["seed"] + 13, 0.85, darken=2))
+    heart = clumps(dict(p, clump=p.get("clump", (1.4, 2.2)), stretch=p.get("stretch", (1, 1))), p["seed"] + 13, 0.85, darken=2)
+    for x in range(16):  # no daylight through the middle of the bush
+        for y in range(16):
+            heart.setdefault((x, y), p["leaf"][4])
+    out[f"block/{name}_inner.png"] = to_img(heart)
     # the branch planes: stems forking up from the root, ending in leafy tips that poke out over the crown
     rng = random.Random(p["seed"] + 3)
     st = {}
-    tips = []
     for x0 in (4, 8, 12):
         x = x0
         for y in range(15, 2, -1):
@@ -1251,13 +1236,6 @@ def thicket_images(name, p):
             if y in (9, 6) and rng.random() < 0.7:
                 bx = max(0, min(15, x + rng.choice((-2, 2))))
                 st[(bx, y - 1)] = p["bark"][2]
-                tips.append((bx, y - 2))
-        tips.append((x, 2))
-    out[f"block/{name}_stems_bare.png"] = to_img(st)
-    for tx, ty in tips:  # little leaf sprays at the branch ends
-        for ox, oy, c in ((0, 0, 1), (-1, 0, 2), (1, 0, 2), (0, -1, 0), (-1, 1, 3), (1, 1, 3)):
-            if 0 <= tx + ox < 16 and 0 <= ty + oy < 16:
-                st[(tx + ox, ty + oy)] = p["leaf"][c]
     out[f"block/{name}_stems.png"] = to_img(st)
     out.update(sprig_images(name, p))
     return out

@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/low_corner_out",
+  "textures": {
+    "particle": "mechanical:block/cranberry_stage0",
+    "leaves": "mechanical:block/cranberry_stage0",
+    "inner": "mechanical:block/cranberry_inner",
+    "stems": "mechanical:block/cranberry_stems",
+    "sprig": "mechanical:block/cranberry_sprig"
+  }
+}

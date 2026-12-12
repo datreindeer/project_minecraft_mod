@@ -537,10 +537,11 @@ def rotate_block(p, rx, ry):
 
 # ---------------------------------------------------------------- thumbnail renderer
 
-def render_thumb(quads, textures, size=THUMB, ss=2):
-    """Isometric-ish orthographic view from the front-left (north-west) and above, z-buffered, alpha cut-out."""
+def render_thumb(quads, textures, size=THUMB, ss=2, cam=(-1.0, 0.85, -1.0), cull=False):
+    """Isometric-ish orthographic view (default from the front-left, north-west, and above), z-buffered, alpha cut-out.
+    cull: drop faces turned away, as the game does (thicket_preview.py: holes show as they would in game)."""
     S = size * ss
-    cam = np.array([-1.0, 0.85, -1.0])
+    cam = np.array(cam, dtype=np.float64)
     f = -cam / np.linalg.norm(cam)
     r = np.cross(f, [0.0, 1.0, 0.0])
     r /= np.linalg.norm(r)
@@ -567,9 +568,14 @@ def render_thumb(quads, textures, size=THUMB, ss=2):
         if nn < 1e-12:
             continue
         n /= nn
+        if cull and n @ f <= 1e-9:  # corners run clockwise from outside, so n points into the box
+            continue
         if n @ f > 0:
             n = -n
         shade = 0.55 + 0.45 * max(0.0, float(n @ light))
+        if cull:  # the game's own face shading (n is turned to the camera by now)
+            shade = 1.0 if n[1] < -0.5 else 0.5 if n[1] > 0.5 else 0.8 if abs(n[2]) > abs(n[0]) else 0.6
+            shade = 1.0 if abs(n[1]) > 0.5 and f[1] < 0 else shade
         for tri in ((0, 1, 2), (0, 2, 3)):
             x0, y0 = X[qi, tri[0]], Y[qi, tri[0]]
             x1, y1 = X[qi, tri[1]], Y[qi, tri[1]]

@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/low_center_c",
+  "textures": {
+    "particle": "mechanical:block/bearberry_stage0",
+    "leaves": "mechanical:block/bearberry_stage0",
+    "inner": "mechanical:block/bearberry_inner",
+    "stems": "mechanical:block/bearberry_stems",
+    "sprig": "mechanical:block/bearberry_sprig"
+  }
+}

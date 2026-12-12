@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_out_b",
+  "textures": {
+    "particle": "mechanical:block/red_currant_bare_ripe_b",
+    "leaves": "mechanical:block/red_currant_bare_ripe_b",
+    "inner": "mechanical:block/red_currant_bare",
+    "stems": "mechanical:block/red_currant_stems",
+    "sprig": "mechanical:block/red_currant_sprig_bare"
+  }
+}

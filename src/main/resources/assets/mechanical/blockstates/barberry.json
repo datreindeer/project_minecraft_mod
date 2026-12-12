@@ -25,9 +25,68 @@
         "leafless": "false",
         "age": "0"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_stage0"
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage0",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage0",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -37,10 +96,117 @@
         "age": "0",
         "north": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage0",
-        "y": 0
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage0",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage0",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage0",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "north": "false",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage0",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "north": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage0",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "north": "false",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage0",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -50,10 +216,117 @@
         "age": "0",
         "east": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage0",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage0",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage0",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage0",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage0",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage0",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage0",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -63,10 +336,117 @@
         "age": "0",
         "south": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage0",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage0",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage0",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage0",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage0",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage0",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage0",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -76,10 +456,117 @@
         "age": "0",
         "west": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage0",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage0",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage0",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage0",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "0",
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage0",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -88,9 +575,68 @@
         "leafless": "false",
         "age": "1"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_stage1"
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -100,10 +646,117 @@
         "age": "1",
         "north": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage1",
-        "y": 0
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage1",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage1",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage1",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "north": "false",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage1",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "north": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage1",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "north": "false",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage1",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -113,10 +766,117 @@
         "age": "1",
         "east": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage1",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage1",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage1",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage1",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage1",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage1",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage1",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -126,10 +886,117 @@
         "age": "1",
         "south": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage1",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage1",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage1",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage1",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage1",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage1",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -139,10 +1006,117 @@
         "age": "1",
         "west": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage1",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage1",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "1",
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -151,9 +1125,68 @@
         "leafless": "false",
         "age": "2"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_stage2"
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -163,10 +1196,117 @@
         "age": "2",
         "north": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage2",
-        "y": 0
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage2",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage2",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage2",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "north": "false",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage2",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "north": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage2",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "north": "false",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage2",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -176,10 +1316,117 @@
         "age": "2",
         "east": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage2",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage2",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage2",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage2",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage2",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage2",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage2",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -189,10 +1436,117 @@
         "age": "2",
         "south": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage2",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage2",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage2",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage2",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage2",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage2",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -202,10 +1556,117 @@
         "age": "2",
         "west": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage2",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage2",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "2",
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -214,9 +1675,68 @@
         "leafless": "false",
         "age": "3"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_stage3"
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_stage3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_stage3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -226,10 +1746,117 @@
         "age": "3",
         "north": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage3",
-        "y": 0
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage3",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage3",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage3",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "north": "false",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage3",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "north": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage3",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "north": "false",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage3",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -239,10 +1866,117 @@
         "age": "3",
         "east": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage3",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage3",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage3",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage3",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage3",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage3",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage3",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -252,10 +1986,117 @@
         "age": "3",
         "south": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage3",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage3",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage3",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage3",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage3",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage3",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -265,10 +2106,117 @@
         "age": "3",
         "west": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_stage3",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_stage3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_stage3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_stage3",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "false",
+        "age": "3",
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_stage3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -277,9 +2225,68 @@
         "leafless": "true",
         "age": "0|1|2"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_bare"
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_center_a_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_bare",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_bare",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -289,10 +2296,117 @@
         "age": "0|1|2",
         "north": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_bare",
-        "y": 0
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_bare",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_bare",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_bare",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "north": "false",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_bare",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "north": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_bare",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "north": "false",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_bare",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -302,10 +2416,117 @@
         "age": "0|1|2",
         "east": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_bare",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_bare",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_bare",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_bare",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_bare",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_bare",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_bare",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -315,10 +2536,117 @@
         "age": "0|1|2",
         "south": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_bare",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_bare",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_bare",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_bare",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_bare",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_bare",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_bare",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -328,10 +2656,117 @@
         "age": "0|1|2",
         "west": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_bare",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_bare",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_bare",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_bare",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "0|1|2",
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_bare",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -340,9 +2775,68 @@
         "leafless": "true",
         "age": "3"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_bare_ripe"
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_center_a_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_a_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_b_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_center_c_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -352,10 +2846,117 @@
         "age": "3",
         "north": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_bare_ripe",
-        "y": 0
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "north": "false",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "north": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "north": "false",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -365,10 +2966,117 @@
         "age": "3",
         "east": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_bare_ripe",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -378,10 +3086,117 @@
         "age": "3",
         "south": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_bare_ripe",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -391,10 +3206,117 @@
         "age": "3",
         "west": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_lower_side_bare_ripe",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_join_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_out_a_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_b_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_out_c_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_join_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_corner_out_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_l_a_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_l_b_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "leafless": "true",
+        "age": "3",
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_lower_end_r_a_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_lower_end_r_b_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -403,9 +3325,68 @@
         "leafless": "false",
         "age": "0"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_stage0"
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage0",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage0",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -415,10 +3396,117 @@
         "age": "0",
         "north": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage0",
-        "y": 0
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage0",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage0",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage0",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "north": "false",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage0",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "north": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage0",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "north": "false",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage0",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -428,10 +3516,117 @@
         "age": "0",
         "east": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage0",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage0",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage0",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage0",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage0",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage0",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage0",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage0",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -441,10 +3636,117 @@
         "age": "0",
         "south": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage0",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage0",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage0",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage0",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage0",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage0",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage0",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage0",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -454,10 +3756,117 @@
         "age": "0",
         "west": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage0",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage0",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage0",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage0",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage0",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "0",
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage0",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage0",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -466,9 +3875,68 @@
         "leafless": "false",
         "age": "1"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_stage1"
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -478,10 +3946,117 @@
         "age": "1",
         "north": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage1",
-        "y": 0
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage1",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage1",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage1",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "north": "false",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage1",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "north": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage1",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "north": "false",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage1",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -491,10 +4066,117 @@
         "age": "1",
         "east": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage1",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage1",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage1",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage1",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage1",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage1",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage1",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage1",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -504,10 +4186,117 @@
         "age": "1",
         "south": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage1",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage1",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage1",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage1",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage1",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage1",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage1",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -517,10 +4306,117 @@
         "age": "1",
         "west": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage1",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage1",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage1",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "1",
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage1",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage1",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -529,9 +4425,68 @@
         "leafless": "false",
         "age": "2"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_stage2"
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -541,10 +4496,117 @@
         "age": "2",
         "north": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage2",
-        "y": 0
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage2",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage2",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage2",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "north": "false",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage2",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "north": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage2",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "north": "false",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage2",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -554,10 +4616,117 @@
         "age": "2",
         "east": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage2",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage2",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage2",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage2",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage2",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage2",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage2",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage2",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -567,10 +4736,117 @@
         "age": "2",
         "south": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage2",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage2",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage2",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage2",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage2",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage2",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage2",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -580,10 +4856,117 @@
         "age": "2",
         "west": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage2",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage2",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage2",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "2",
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage2",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage2",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -592,9 +4975,68 @@
         "leafless": "false",
         "age": "3"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_stage3"
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_stage3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_stage3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -604,10 +5046,117 @@
         "age": "3",
         "north": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage3",
-        "y": 0
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage3",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage3",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage3",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "north": "false",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage3",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "north": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage3",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "north": "false",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage3",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -617,10 +5166,117 @@
         "age": "3",
         "east": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage3",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage3",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage3",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage3",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage3",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage3",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage3",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage3",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -630,10 +5286,117 @@
         "age": "3",
         "south": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage3",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage3",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage3",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage3",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage3",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage3",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage3",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -643,10 +5406,117 @@
         "age": "3",
         "west": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_stage3",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_stage3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_stage3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_stage3",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_stage3",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "false",
+        "age": "3",
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_stage3",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_stage3",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -655,9 +5525,68 @@
         "leafless": "true",
         "age": "0|1|2"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_bare"
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_center_a_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_bare",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_bare",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -667,10 +5596,117 @@
         "age": "0|1|2",
         "north": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_bare",
-        "y": 0
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_bare",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_bare",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_bare",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "north": "false",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_bare",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "north": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_bare",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "north": "false",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_bare",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -680,10 +5716,117 @@
         "age": "0|1|2",
         "east": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_bare",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_bare",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_bare",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_bare",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_bare",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_bare",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_bare",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_bare",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -693,10 +5836,117 @@
         "age": "0|1|2",
         "south": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_bare",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_bare",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_bare",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_bare",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_bare",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_bare",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_bare",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_bare",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -706,10 +5956,117 @@
         "age": "0|1|2",
         "west": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_bare",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_bare",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_bare",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_bare",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_bare",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "0|1|2",
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_bare",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_bare",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -718,9 +6075,68 @@
         "leafless": "true",
         "age": "3"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_bare_ripe"
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_center_a_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_a_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_b_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_center_c_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -730,10 +6146,117 @@
         "age": "3",
         "north": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_bare_ripe",
-        "y": 0
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "north": "false",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "north": "true",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "north": "false",
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -743,10 +6266,117 @@
         "age": "3",
         "east": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_bare_ripe",
-        "y": 90
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "east": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "east": "false",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "east": "true",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "east": "false",
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_bare_ripe",
+          "y": 90,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -756,10 +6386,117 @@
         "age": "3",
         "south": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_bare_ripe",
-        "y": 180
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "south": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_bare_ripe",
+          "y": 180,
+          "uvlock": true
+        }
+      ]
     },
     {
       "when": {
@@ -769,10 +6506,117 @@
         "age": "3",
         "west": "true"
       },
-      "apply": {
-        "model": "mechanical:block/barberry_upper_side_bare_ripe",
-        "y": 270
-      }
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_join_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "west": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_out_a_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_b_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_out_c_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_join_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "west": "false",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_corner_out_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "west": "true",
+        "north": "false"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_l_a_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_l_b_bare_ripe",
+          "y": 0,
+          "uvlock": true
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "leafless": "true",
+        "age": "3",
+        "west": "false",
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/barberry_upper_end_r_a_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        },
+        {
+          "model": "mechanical:block/barberry_upper_end_r_b_bare_ripe",
+          "y": 270,
+          "uvlock": true
+        }
+      ]
     }
   ]
 }

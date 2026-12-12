@@ -5,7 +5,7 @@
     "particle": "mechanical:block/white_currant_bare",
     "leaves": "mechanical:block/white_currant_bare",
     "inner": "mechanical:block/white_currant_bare",
-    "stems": "mechanical:block/white_currant_stems_bare",
+    "stems": "mechanical:block/white_currant_stems",
     "sprig": "mechanical:block/white_currant_sprig_bare"
   },
   "elements": [
