@@ -72,6 +72,15 @@ public final class StaffTooltips {
             out.add(Component.translatable(K + "arcane_only").withStyle(ChatFormatting.DARK_GRAY));
             return out;
         }
+        Runes.Rune rune = Runes.of(item);
+        if (rune != null) {
+            MutableComponent fits = Component.empty();
+            for (Element e : rune.fits()) fits.append(fits.getSiblings().isEmpty() ? "" : ", ").append(e.title());
+            out.add(Component.translatable(K + "rune", Component.translatable("spell.mechanical." + rune.spell().id()).withColor(rune.spell().element().colour()), Runes.INSCRIBE_LEVEL)
+                    .withStyle(ChatFormatting.GRAY));
+            out.add(Component.translatable(K + "rune_fits", fits).withStyle(ChatFormatting.GRAY));
+            return out;
+        }
         double dust = StaffStats.dust(item);
         if (dust > 0) out.add(Component.translatable(K + "dust", Component.literal("×" + num(dust)).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
         return out;

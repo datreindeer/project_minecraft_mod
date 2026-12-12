@@ -72,6 +72,7 @@ public class MechanicalClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Mechanical.FALLING_TREE.get(), FallingTreeRenderer::new);
+        event.registerEntityRenderer(com.mechanical.magic.SpellZone.TYPE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(com.mechanical.magic.SpellBolt.TYPE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new); // drawn by its particles
         com.mechanical.magic.BaseSpells.firstPerson = e -> SpellVisuals.firstPerson(net.minecraft.client.Minecraft.getInstance(), (net.minecraft.world.entity.player.Player) e);
         event.registerEntityRenderer(Mechanical.FELLED_LOG.get(), FelledLogRenderer::new);

@@ -17,7 +17,10 @@ import net.minecraft.world.phys.Vec3;
  * registered for its element ({@link Spells#register}, {@link Spells#base}).
  */
 public record Spell(String id, Element element, Type type, float mana, int cooldown, float damage, Effect effect) {
-    /** Only CAST and CHANNEL work yet; the others are for rune spells and later spells. */
+    /**
+     * CAST and CHANNEL are the base spells'. Runes also have NOVA (a ring round the caster: {@link Spells#nova}), ZONE (a place
+     * that stays for a while: {@link SpellZone}) and SELF, all cast with one click. The others are for later spells.
+     */
     public enum Type { CAST, CHANNEL, CHARGE, NOVA, ZONE, AURA, SELF, SUMMON, TRAP }
 
     /**

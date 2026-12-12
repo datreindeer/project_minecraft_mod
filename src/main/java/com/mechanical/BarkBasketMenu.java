@@ -29,7 +29,7 @@ public class BarkBasketMenu extends AbstractContainerMenu {
     /** The Leather Satchel (equipment.PackMenu) takes anything except other containers (no bags in bags). */
     public static final Predicate<ItemStack> SATCHEL = s -> !s.has(DataComponents.CONTAINER) && !s.has(DataComponents.BUNDLE_CONTENTS)
             && !(s.getItem() instanceof BarkBasketItem) && !(s.getItem() instanceof LeatherSatchelItem)
-            && !(s.getItem() instanceof com.mechanical.equipment.QuiverItem);
+            && !(s.getItem() instanceof com.mechanical.equipment.QuiverItem) && !(s.getItem() instanceof com.mechanical.equipment.RunePouchItem);
     private static final int INV_START = SIZE, INV_END = SIZE + 36;
 
     /** Inventory index of the open basket (40 = off hand), -1 on the client. */

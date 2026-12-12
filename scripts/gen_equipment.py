@@ -2,12 +2,13 @@
 docs/ages/01-stone-age.md "Utrustning").
 
 - item tags mechanical:equipment/<slot> = what each slot takes: cloak (Otter Fur Cape, Ermine Mantle, Glider Cloak),
-  back (Leather Satchel, Steel-Frame Pack), hip (Quiver, Leather Pouch; two Hip slots, at most one quiver), neck (Gold/Silver Necklace), ring (Gold/Silver Ring), charm (Bone Charm)
+  back (Leather Satchel, Steel-Frame Pack), hip (Quiver, Leather Pouch, Rune Pouch; two Hip slots, at most one quiver and one rune pouch), neck (Gold/Silver Necklace), ring (Gold/Silver Ring), charm (Bone Charm)
 - the cloaks stay in #minecraft:chest_armor: that tag is what makes them enchantable like a chest piece (Protection,
   Thorns, Unbreaking, Mending), and Equipment applies those enchantments from the Cloak slot
 - Quiver: item model + definition, lang. Sewn at the Leatherworking Bench (LeatherworkingRecipes, Java)
 - Leather Pouch (replaces vanilla's Bundle, whose recipes gen_age_recipes.py turns off): item model + definition, lang,
   crafting recipe Cordage over Leather (vanilla's bundle shape: string over leather)
+- Rune Pouch (equipment.RunePouch): item model + definition, lang, crafting recipe string over Arcane Dust over Leather
 - lang: the B key, slot names for the "Worn in the ... slot" tooltip, the message when nothing is worn to open
 Textures: scripts/gen_equipment_textures.py. Advancements (worn_satchel, quiver, worn_cloak): scripts/gen_advancements.py.
 Generator order: ... gen_pots.py, gen_equipment.py, gen_block_items.py, gen_unlocks.py, gen_advancements.py, gen_registry.py.
@@ -39,7 +40,7 @@ SLOTS = {
              M + "waystone_amulet"],  # trial 5 of the Watchers (gen_stone_watchers.py)
     "back": [M + "leather_satchel", M + "steel_frame_pack"],
     "ring": [M + "gold_ring", M + "silver_ring", M + "electrum_ring", M + "town_signet"],  # Town Signet: gen_town_rewards.py
-    "hip": [M + "quiver", M + "leather_pouch"],
+    "hip": [M + "quiver", M + "leather_pouch", M + "rune_pouch"],
     "charm": [M + "bone_charm", M + "fern_flower_charm", M + "atlas_charm", M + "sprite_glass", M + "snuffed_wardens_lantern", M + "wardens_lantern"],  # Sprite Glass: gen_oak_gifts.py; the Elkwight's Bone Charm (gen_elkwight.py), the Fern Flower Charm (gen_flora.py), the Atlas Charm (gen_magic_goods.py), the Warden's Lantern (gen_ward_curse.py)
 }
 for slot, items in SLOTS.items():
@@ -56,12 +57,19 @@ w(A / "items/leather_pouch.json", {"model": {"type": "minecraft:model", "model":
 w(D / "mechanical/recipe/leather_pouch.json", {"type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["C", "L"],
                                                "key": {"C": M + "cordage", "L": "minecraft:leather"}, "result": {"id": M + "leather_pouch"}})
 
+# ---------------------------------------------------------------- rune pouch
+w(A / "models/item/rune_pouch.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "mechanical:item/rune_pouch"}})
+w(A / "items/rune_pouch.json", {"model": {"type": "minecraft:model", "model": "mechanical:item/rune_pouch"}})
+w(D / "mechanical/recipe/rune_pouch.json", {"type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["S", "A", "L"],
+                                            "key": {"S": "minecraft:string", "A": M + "arcane_dust", "L": "minecraft:leather"}, "result": {"id": M + "rune_pouch"}})
+
 # ---------------------------------------------------------------- lang
 lang = {
     "item.mechanical.quiver": "Quiver",
     "item.mechanical.leather_pouch": "Leather Pouch",
+    "item.mechanical.rune_pouch": "Rune Pouch",
     "key.mechanical.open_pack": "Open Satchel, Pouch & Quiver",
-    "message.mechanical.nothing_to_open": "Nothing to open: wear a Leather Satchel (Back slot), or a Leather Pouch or Quiver (Hip slots)",
+    "message.mechanical.nothing_to_open": "Nothing to open: wear a Leather Satchel (Back slot), or a Leather Pouch, Rune Pouch or Quiver (Hip slots)",
     "container.mechanical.belt": "Belt",
     "tooltip.mechanical.worn_in": "Worn in the %s slot",
     "slot.mechanical.cloak": "Cloak",

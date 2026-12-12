@@ -3,6 +3,7 @@
 Makes (under src/main/resources/assets/mechanical/textures/):
   item/quiver.png                         16x16 hide quiver with three fletched arrows
   item/leather_pouch.png                  16x16 leather drawstring pouch, tied with cordage
+  item/rune_pouch.png, entity/worn/rune_pouch(_glow).png   the Rune Pouch: violet leather, a glowing ward sign on slate
   entity/worn/leather_pouch.png           32x32 worn pouch (bag, tied neck, belt as the quiver's)
   gui/sprites/container/slot/cloak.png    16x16 empty-slot ghost icons, vanilla style (one grey, rest clear):
   gui/sprites/container/slot/neck.png       cloak, neck, back, ring, hip, charm
@@ -379,6 +380,47 @@ for f, rect in belt.items():
     fill(img, rect, ["S", "T"], LEATHER, rng, [4, 1])
 draw(img, ["SBbS"], LEATHER, belt["front"][0] + 2, belt["front"][1])  # bone buckle
 save(img, "entity/worn/leather_pouch.png")
+
+
+# ---------------------------------------------------------------- 4c2. rune pouch, item and worn (the leather pouch's boxes)
+RUNE_LEATHER = {**LEATHER, "O": "1c1228", "T": "2a1b3c", "D": "38244e", "M": "4c3368", "L": "634685", "H": "8a68ae", "S": "3c2a30",
+                "c": "e0bc62", "n": "9a7634", "k": "1e1830", "g": "b47cff", "G": "f0e0ff", "B": "ecd08a", "b": "b08c46"}
+RUNE_POUCH_ITEM = [
+    "................",
+    "....c......c....",
+    ".....c....c.....",
+    "......cccc......",
+    ".....OnccnO.....",
+    "....OMLLLLMO....",
+    ".....OccccO.....",
+    "....OHLLLLDO....",
+    "...OHkkkkkMDO...",
+    "..OHkgkGkgkMDO..",
+    "..OHkkgGgkkMDO..",
+    "..OLkkkGkkkMDO..",
+    "..OLMkkgkkMDDO..",
+    "..OLMMkkkMDDDO..",
+    "...OMMMMMMDDO...",
+    "....OOOOOOOO....",
+]
+assert all(len(r) == 16 for r in RUNE_POUCH_ITEM)
+img = Image.new("RGBA", (16, 16))
+draw(img, RUNE_POUCH_ITEM, RUNE_LEATHER)
+save(img, "item/rune_pouch.png")
+img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+FACE = {"top": ["TTT", "TTT"], "bottom": ["DDD", "DDD"], "front": ["kLk", "LkM", "MkD"], "back": SIDE3, "right": SIDE2, "left": SIDE2}
+for f, (x, y, w, h) in bag.items():
+    draw(img, FACE[f], RUNE_LEATHER, x, y)
+for f, (x, y, w, h) in neck.items():
+    draw(img, [("cn" * w)[:w]] * h, RUNE_LEATHER, x, y)
+rng = random.Random(17)
+for f, rect in belt.items():
+    fill(img, rect, ["S", "T"], LEATHER, rng, [4, 1])
+draw(img, ["SBbS"], LEATHER, belt["front"][0] + 2, belt["front"][1])
+save(img, "entity/worn/rune_pouch.png")
+img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+draw(img, ["g.g", ".G.", ".g."], RUNE_LEATHER, *bag["front"][:2])  # the sign, fully lit
+save(img, "entity/worn/rune_pouch_glow.png")
 
 
 # ---------------------------------------------------------------- 4d. the Miner's ore sack (64x32, client/MinerSackModel)

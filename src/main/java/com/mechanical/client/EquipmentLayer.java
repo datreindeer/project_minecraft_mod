@@ -27,7 +27,7 @@ import net.minecraft.util.LightCoordsUtil;
  * <li>a cloak ({@link CloakItem}): its humanoid equipment layer over body and shoulders (a size above chest armour),
  * then a cape like a skin cape (textures/entity/cloak/&lt;id&gt;.png, pushed out over chest armour) or, for the Glider
  * Cloak, its wings ({@link GliderWingsModel});</li>
- * <li>the Leather Satchel ({@link WornSatchelModel}), the Quiver ({@link WornQuiverModel}) and the Leather Pouches ({@link WornPouchModel}) of the two Hip slots;</li>
+ * <li>the Leather Satchel ({@link WornSatchelModel}), the Quiver ({@link WornQuiverModel}) and the Leather and Rune Pouches ({@link WornPouchModel}) of the two Hip slots;</li>
  * <li>the Miner's ore sack ({@link MinerSackModel}, people.TribespersonRenderer adds this layer too);</li>
  * <li>a tribesperson's gear: hood, mantle, cloak, necklace, braids, beard, feathers ({@link TribeGearModel}).</li>
  * </ul>
@@ -41,7 +41,7 @@ public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
     private final WornSatchelModel satchel;
     private final WornPackModel pack;
     private final WornQuiverModel quiver;
-    private final WornPouchModel pouch;
+    private final WornPouchModel pouch, runePouch;
     private final MinerSackModel minerSack;
     private final TribeGearModel tribeGear;
     private final WornLanternModel lantern;
@@ -55,7 +55,8 @@ public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
         this.satchel = new WornSatchelModel(models.bakeLayer(WornSatchelModel.LAYER));
         this.pack = new WornPackModel(models.bakeLayer(WornPackModel.LAYER));
         this.quiver = new WornQuiverModel(models.bakeLayer(WornQuiverModel.LAYER));
-        this.pouch = new WornPouchModel(models.bakeLayer(WornPouchModel.LAYER));
+        this.pouch = new WornPouchModel(models.bakeLayer(WornPouchModel.LAYER), false);
+        this.runePouch = new WornPouchModel(models.bakeLayer(WornPouchModel.LAYER), true);
         this.minerSack = new MinerSackModel(models.bakeLayer(MinerSackModel.LAYER));
         this.tribeGear = new TribeGearModel(models.bakeLayer(TribeGearModel.LAYER));
         this.lantern = new WornLanternModel(models.bakeLayer(WornLanternModel.LAYER));
@@ -93,8 +94,12 @@ public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
         if (EquipmentClient.pack(state)) {
             collector.submitModel(pack, state, poseStack, RenderTypes.entityCutout(WornPackModel.TEXTURE), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
         }
-        if (EquipmentClient.pouch(state) || EquipmentClient.pouchLeft(state)) {
+        if (EquipmentClient.pouch(state, false, false) || EquipmentClient.pouch(state, true, false)) {
             collector.submitModel(pouch, state, poseStack, RenderTypes.entityCutout(WornPouchModel.TEXTURE), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        }
+        if (EquipmentClient.pouch(state, false, true) || EquipmentClient.pouch(state, true, true)) {
+            collector.submitModel(runePouch, state, poseStack, RenderTypes.entityCutout(WornPouchModel.RUNE_TEXTURE), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+            collector.order(1).submitModel(runePouch, state, poseStack, RenderTypes.eyes(WornPouchModel.RUNE_GLOW), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
         }
         Identifier gear = EquipmentClient.tribeGear(state);
         if (gear != null) {

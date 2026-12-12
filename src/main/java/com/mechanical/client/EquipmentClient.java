@@ -60,6 +60,7 @@ public final class EquipmentClient {
     private static final ContextKey<Boolean> GLIDING = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "gliding"));
     private static final ContextKey<Boolean> SATCHEL = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "worn_satchel"));
     private static final ContextKey<Boolean> PACK = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "worn_pack"));
+    /** A pouch in that Hip slot: true a Rune Pouch, false a Leather Pouch. */
     private static final ContextKey<Boolean> POUCH = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "worn_pouch"));
     private static final ContextKey<Boolean> POUCH_LEFT = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "worn_pouch_left"));
     private static final ContextKey<Integer> QUIVER = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "worn_quiver"));
@@ -146,8 +147,8 @@ public final class EquipmentClient {
             if (hips[i].getItem() instanceof QuiverItem) {
                 state.setRenderData(QUIVER, Quiver.filledSlots(hips[i]));
                 if (i == 1) state.setRenderData(QUIVER_LEFT, true);
-            } else if (hips[i].getItem() instanceof com.mechanical.LeatherPouchItem) {
-                state.setRenderData(i == 0 ? POUCH : POUCH_LEFT, true);
+            } else if (hips[i].getItem() instanceof com.mechanical.LeatherPouchItem || hips[i].getItem() instanceof com.mechanical.equipment.RunePouchItem) {
+                state.setRenderData(i == 0 ? POUCH : POUCH_LEFT, hips[i].getItem() instanceof com.mechanical.equipment.RunePouchItem);
             }
         }
         ItemStack charm = worn.get(Accessory.CHARM);
@@ -183,14 +184,10 @@ public final class EquipmentClient {
         return state.getRenderData(PACK) != null;
     }
 
-    /** A pouch in the first Hip slot: at the front of the right hip. */
-    static boolean pouch(AvatarRenderState state) {
-        return state.getRenderData(POUCH) != null;
-    }
-
-    /** A pouch in the second Hip slot: behind the left hip. */
-    static boolean pouchLeft(AvatarRenderState state) {
-        return state.getRenderData(POUCH_LEFT) != null;
+    /** A pouch of this kind (Rune or Leather) in the first Hip slot, at the front of the right hip; {@code second}: behind the left hip. */
+    static boolean pouch(AvatarRenderState state, boolean second, boolean runes) {
+        Boolean worn = state.getRenderData(second ? POUCH_LEFT : POUCH);
+        return worn != null && worn == runes;
     }
 
     /** The quiver hangs behind the left hip (worn in the second Hip slot) instead of the right. */

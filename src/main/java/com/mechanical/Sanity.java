@@ -125,6 +125,8 @@ public final class Sanity {
             int held = Math.max(heldLight(e.getMainHandItem()), heldLight(e.getOffhandItem()));
             if (held > light) light = Math.max(light, held - (int) e.distanceTo(player));
         }
+        for (var zone : level.getEntitiesOfClass(com.mechanical.magic.SpellZone.class, player.getBoundingBox().inflate(HELD_LIGHT_RANGE))) // a Dawnflare
+            light = Math.max(light, zone.light() - (int) zone.distanceTo(player));
         return light;
     }
 

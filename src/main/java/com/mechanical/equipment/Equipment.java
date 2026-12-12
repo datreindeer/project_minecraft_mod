@@ -126,12 +126,12 @@ public final class Equipment {
 
     /**
      * Can this player put this item into that slot now? As {@link #fits}, and a quiver only while the other Hip slot holds
-     * none: two pouches, or a pouch and one quiver, but never two quivers.
+     * none (the same for a Rune Pouch): two pouches, or a pouch and one quiver, but never two quivers.
      */
     public static boolean canWear(Player player, Accessory slot, ItemStack stack) {
         if (!fits(slot, stack)) return false;
         Accessory other = otherHip(slot);
-        return other == null || !(stack.getItem() instanceof QuiverItem) || !(get(player, other).getItem() instanceof QuiverItem);
+        return other == null || !(stack.getItem() instanceof QuiverItem || stack.getItem() instanceof RunePouchItem) || !get(player, other).is(stack.getItem());
     }
 
     /** What the player wears in both Hip slots, first slot first (EMPTY where nothing is). */
@@ -240,6 +240,7 @@ public final class Equipment {
     private static void onWorn(ServerPlayer player, Accessory slot, ItemStack stack) {
         if (slot == Accessory.BACK && stack.is(Mechanical.LEATHER_SATCHEL.get())) award(player, "wilderness/worn_satchel");
         if ((slot == Accessory.HIP || slot == Accessory.HIP_2) && stack.getItem() instanceof QuiverItem) award(player, "wilderness/quiver");
+        if (otherHip(slot) != null && stack.getItem() instanceof RunePouchItem) award(player, "wilderness/rune_pouch");
         // both Hip slots in use: two pouches, or a pouch and the quiver
         Accessory other = otherHip(slot);
         if (other != null && !get(player, other).isEmpty()) award(player, "wilderness/two_hip_bags");

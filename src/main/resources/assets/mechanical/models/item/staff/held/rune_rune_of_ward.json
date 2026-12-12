@@ -1,0 +1,767 @@
+{
+  "parent": "mechanical:item/staff/held/base",
+  "textures": {
+    "rune": "mechanical:item/staff/rune_rune_of_ward",
+    "particle": "mechanical:item/staff/rune_rune_of_ward"
+  },
+  "elements": [
+    {
+      "from": [
+        7.15,
+        14.2,
+        7.15
+      ],
+      "to": [
+        8.85,
+        19.5,
+        8.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            8,
+            7,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            6,
+            8,
+            7,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            6,
+            8,
+            7,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            6,
+            8,
+            7,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            6,
+            8,
+            7,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            6,
+            8,
+            7,
+            9
+          ],
+          "texture": "#rune"
+        }
+      }
+    },
+    {
+      "from": [
+        7.75,
+        18.2,
+        7.0
+      ],
+      "to": [
+        8.25,
+        19.1,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        }
+      },
+      "light_emission": 14
+    },
+    {
+      "from": [
+        7.0,
+        18.2,
+        7.75
+      ],
+      "to": [
+        9.0,
+        19.1,
+        8.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        }
+      },
+      "light_emission": 14
+    },
+    {
+      "from": [
+        7.25,
+        17.3,
+        7.0
+      ],
+      "to": [
+        8.75,
+        18.2,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        }
+      },
+      "light_emission": 14
+    },
+    {
+      "from": [
+        7.0,
+        17.3,
+        7.25
+      ],
+      "to": [
+        9.0,
+        18.2,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        }
+      },
+      "light_emission": 14
+    },
+    {
+      "from": [
+        7.75,
+        16.4,
+        7.0
+      ],
+      "to": [
+        8.25,
+        17.3,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        }
+      },
+      "light_emission": 14
+    },
+    {
+      "from": [
+        7.0,
+        16.4,
+        7.75
+      ],
+      "to": [
+        9.0,
+        17.3,
+        8.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            7,
+            8,
+            8,
+            9
+          ],
+          "texture": "#rune"
+        }
+      },
+      "light_emission": 14
+    },
+    {
+      "from": [
+        7.75,
+        15.5,
+        7.0
+      ],
+      "to": [
+        8.25,
+        16.4,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        }
+      },
+      "light_emission": 14
+    },
+    {
+      "from": [
+        7.0,
+        15.5,
+        7.75
+      ],
+      "to": [
+        9.0,
+        16.4,
+        8.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        }
+      },
+      "light_emission": 14
+    },
+    {
+      "from": [
+        7.75,
+        14.6,
+        7.0
+      ],
+      "to": [
+        8.25,
+        15.5,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        }
+      },
+      "light_emission": 14
+    },
+    {
+      "from": [
+        7.0,
+        14.6,
+        7.75
+      ],
+      "to": [
+        9.0,
+        15.5,
+        8.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#rune"
+        }
+      },
+      "light_emission": 14
+    }
+  ]
+}

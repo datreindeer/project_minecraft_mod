@@ -24,10 +24,17 @@ public class WornPouchModel extends HumanoidModel<AvatarRenderState> {
     public static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/worn/leather_pouch.png");
     private static final float POUCH_Z = -2.6F, BACK_POUCH_Z = 2.6F;
 
-    private final ModelPart pouch, backPouch, belt, beltArmored;
+    /** The Rune Pouch: the same bag in its own leather, a glowing stone on its front (RUNE_GLOW, full-bright). */
+    public static final Identifier RUNE_TEXTURE = Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/worn/rune_pouch.png"),
+            RUNE_GLOW = Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/worn/rune_pouch_glow.png");
 
-    public WornPouchModel(ModelPart root) {
+    private final ModelPart pouch, backPouch, belt, beltArmored;
+    private final boolean runes;
+
+    /** {@code runes}: draws the worn Rune Pouch, else the Leather Pouches (both kinds can hang on one belt). */
+    public WornPouchModel(ModelPart root, boolean runes) {
         super(root);
+        this.runes = runes;
         this.pouch = body.getChild("pouch");
         this.backPouch = body.getChild("back_pouch");
         this.belt = body.getChild("belt");
@@ -64,12 +71,12 @@ public class WornPouchModel extends HumanoidModel<AvatarRenderState> {
     public void setupAnim(AvatarRenderState state) {
         super.setupAnim(state);
         boolean armored = EquipmentClient.chestArmored(state), cloak = EquipmentClient.cloak(state) != null;
-        pouch.visible = EquipmentClient.pouch(state);
-        backPouch.visible = EquipmentClient.pouchLeft(state);
+        pouch.visible = EquipmentClient.pouch(state, false, runes);
+        backPouch.visible = EquipmentClient.pouch(state, true, runes);
         pouch.z = POUCH_Z - (armored ? 1.0F : 0.0F);
         backPouch.z = BACK_POUCH_Z + (armored ? 1.0F : 0.0F) + (cloak ? 1.25F : 0.0F); // out over armour, behind a cape like the quiver
-        // one belt: a worn quiver draws the same one (two would flicker in each other)
-        boolean quiver = EquipmentClient.quiverArrows(state) >= 0;
+        // one belt: a worn quiver draws the same one (two would flicker in each other), and of two kinds of pouch the leather one
+        boolean quiver = EquipmentClient.quiverArrows(state) >= 0 || runes && (EquipmentClient.pouch(state, false, false) || EquipmentClient.pouch(state, true, false));
         belt.visible = !armored && !quiver;
         beltArmored.visible = armored && !quiver;
         if (HoldPoses.rummagingWorn(state)) { // lifted off the belt towards the hands, its neck tipped open

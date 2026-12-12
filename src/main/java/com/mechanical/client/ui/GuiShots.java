@@ -568,12 +568,165 @@ public final class GuiShots {
         }
     }
 
+    private static ItemStack rune(ItemStack staff, String rune, boolean permanent) {
+        return com.mechanical.magic.Runes.inscribe(staff, modItem("rune_of_" + rune), permanent);
+    }
+
+    /** Runes (names rune_): the bench's rune corner, inscribed staffs as icons and held, the Rune Pouch worn and opened, the four special spells. */
+    private static void runeShots() {
+        Minecraft mc = Minecraft.getInstance();
+        Consumer<ServerPlayer> away = p -> { // from the spawn monument
+            int ground = p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, 60, 60);
+            stand = new Vec3(60.5, ground, 60.5);
+            spot = BlockPos.containing(60.5, ground, 62.5);
+            reset(p);
+            p.getInventory().clearContent();
+            for (var slot : com.mechanical.equipment.Accessory.values()) com.mechanical.equipment.Equipment.of(p).set(slot, ItemStack.EMPTY);
+            if (dummy != null) dummy.discard();
+            if (eye != null) eye.discard();
+            dummy = null;
+            eye = null;
+            p.setData(Skills.XP.get(), java.util.Map.of(Skill.MAGIC.key(), Skills.xpForLevel(20)));
+            p.teleportTo(p.level(), stand.x, stand.y, stand.z, java.util.Set.of(), 0, 8, true);
+        };
+        Runnable big = () -> {
+            mc.getWindow().setWindowed(1920, 1080);
+            mc.options.guiScale().set(4);
+            mc.resizeGui();
+            view(false, net.minecraft.client.CameraType.FIRST_PERSON);
+        };
+        ItemStack fire = staff("moonwood", "moonwood", "flawless_ruby", true, true, 0), ice = staff("birch", "birch", "moonstone", true, false, 0),
+                light = staff("oak", "oak", "citrine", false, false, 0), arcane = staff("dark_oak", "dark_oak", Items.AMETHYST_SHARD, false, false, 0);
+        ItemStack[] parts = {new ItemStack(modItem("ruby")), new ItemStack(com.mechanical.people.MagicGoods.ARCANE_DUST.get()),
+                new ItemStack(Mechanical.ROUGH_LOGS.get("yew").get()), new ItemStack(Mechanical.ROUGH_LOGS.get("yew").get())};
+        for (String kind : List.of("", "_locked", "_scrape", "_new")) {
+            inWorld("rune_bench" + kind, p -> {
+                away.accept(p);
+                if (kind.equals("_locked")) p.setData(Skills.XP.get(), java.util.Map.of());
+                open(p, com.mechanical.magic.Staffs.NOVICE_STAFF_BENCH.get());
+                var slots = p.containerMenu;
+                if (kind.equals("_locked") || kind.equals("_new")) for (int i = 0; i < parts.length; i++) slots.getSlot(i).set(parts[i].copy());
+                ItemStack worn = kind.equals("_scrape") ? rune(ice, "frost", false) : arcane.copy();
+                worn.setDamageValue(60);
+                if (kind.isEmpty() || kind.equals("_scrape")) slots.getSlot(com.mechanical.magic.StaffBenchMenu.STAFF).set(worn);
+                if (kind.isEmpty() || kind.equals("_new")) slots.getSlot(com.mechanical.magic.StaffBenchMenu.RUNE).set(new ItemStack(modItem(kind.isEmpty() ? "rune_of_ward" : "rune_of_flame"), 3));
+                slots.broadcastChanges();
+            }, big, null);
+        }
+        inWorld("rune_icons", p -> {
+            away.accept(p);
+            ItemStack[] shown = {rune(fire, "flame", true), rune(ice, "frost", false), rune(light, "light", false), rune(arcane, "ward", false), fire.copy(), ice.copy(),
+                    new ItemStack(Mechanical.RUNE_POUCH.get()), new ItemStack(Mechanical.LEATHER_POUCH.get()), new ItemStack(modItem("rune_of_flame"), 16)};
+            for (int i = 0; i < shown.length; i++) p.getInventory().setItem(9 + i, shown[i]);
+        }, () -> {
+            big.run();
+            mc.options.guiScale().set(5);
+            mc.resizeGui();
+            show(new InventoryScreen(mc.player));
+        }, () -> mc.gui.screen() instanceof InventoryScreen s ? new int[] {s.getLeftPos() + 16, s.getTopPos() + 110} : null);
+        inWorld("rune_pack", p -> {
+            away.accept(p);
+            ItemStack pouch = new ItemStack(Mechanical.RUNE_POUCH.get());
+            com.mechanical.equipment.Equipment.of(p).set(com.mechanical.equipment.Accessory.HIP, pouch);
+            for (String r : List.of("flame", "frost", "ward")) com.mechanical.equipment.RunePouch.insert(p, new ItemStack(modItem("rune_of_" + r), 9));
+            com.mechanical.equipment.PackMenu.openWorn(p);
+        }, big, null);
+        // held: first person, and from the front; the pouch with a quiver in either order
+        Object[][] held = {{"rune_held_fp", fire, "flame", "fp"}, {"rune_held_fp2", arcane, "ward", "fp"}, {"rune_held_tp", ice, "frost", "front"},
+                {"rune_pouch_front", null, "", "front"}, {"rune_pouch_side", null, "", "right"}, {"rune_pouch_left", null, "swap", "left"}, {"rune_pouch_back", null, "swap", "back"}};
+        for (Object[] shot : held) {
+            String cam = (String) shot[3];
+            inWorld((String) shot[0], p -> {
+                away.accept(p);
+                if (shot[1] != null) p.setItemInHand(InteractionHand.MAIN_HAND, rune((ItemStack) shot[1], (String) shot[2], true));
+                else {
+                    boolean swap = shot[2].equals("swap");
+                    ItemStack quiver = new ItemStack(Mechanical.QUIVER.get());
+                    var worn = com.mechanical.equipment.Equipment.of(p);
+                    worn.set(com.mechanical.equipment.Accessory.HIP, swap ? quiver : new ItemStack(Mechanical.RUNE_POUCH.get()));
+                    worn.set(com.mechanical.equipment.Accessory.HIP_2, swap ? new ItemStack(Mechanical.RUNE_POUCH.get()) : quiver);
+                    com.mechanical.equipment.Quiver.insert(p, new ItemStack(Items.ARROW, 64));
+                }
+                if (cam.equals("fp")) return;
+                double[] e = switch (cam) { // x, height, z off the player, yaw: close to the hip, or the whole staff
+                    case "front" -> new double[] {shot[1] != null ? -0.4 : -0.5, shot[1] != null ? 0 : -0.5, shot[1] != null ? 2.8 : 1.9, 180 - (shot[1] != null ? 8 : 14)};
+                    case "right" -> new double[] {-1.9, -0.5, 0.2, -90};
+                    case "left" -> new double[] {1.9, -0.5, -0.4, 80};
+                    default -> new double[] {0.4, -0.5, -1.9, 10};
+                };
+                eye = EntityTypes.ARMOR_STAND.create(p.level(), EntitySpawnReason.COMMAND);
+                eye.snapTo(stand.x + e[0], stand.y + e[1], stand.z + e[2], (float) e[3], shot[1] != null ? 5 : 8);
+                eye.setYHeadRot((float) e[3]);
+                eye.yBodyRot = (float) e[3];
+                eye.setInvisible(true);
+                eye.setNoGravity(true);
+                p.level().addFreshEntity(eye);
+            }, () -> runeCamera(mc, cam.equals("fp")), null);
+            LATE.put((String) shot[0], List.<Object[]>of(new Object[] {62, null, (Runnable) () -> mc.setCameraEntity(mc.player)}));
+        }
+        // the spells: name, staff, rune, camera, cast tick (the picture is at 60), target distance
+        Object[][] spells = {{"rune_flame_side", fire, "flame", "side", 54, 5}, {"rune_flame_fp", fire, "flame", "fp", 55, 5}, {"rune_frost_ring", ice, "frost", "wide", 55, 3},
+                {"rune_frost_spikes", ice, "frost", "wide", 47, 3}, {"rune_frost_fp", ice, "frost", "fp", 53, 4}, {"rune_flare_open", light, "light", "side", 47, 7},
+                {"rune_flare_hang", light, "light", "wide", 20, 7}, {"rune_ward_rise", arcane, "ward", "near", 55, 6}, {"rune_ward", arcane, "ward", "near", 40, 6}, {"rune_ward_fp", arcane, "ward", "fp", 40, 5}};
+        for (Object[] shot : spells) {
+            String name = (String) shot[0], cam = (String) shot[3];
+            int distance = (int) shot[5];
+            inWorld(name, p -> {
+                away.accept(p);
+                var server = p.level().getServer();
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), name.startsWith("rune_flare") ? "time set midnight" : "time set noon");
+                p.setData(com.mechanical.magic.RuneSpells.WARDED, new com.mechanical.magic.RuneSpells.Ward(0, 0));
+                p.setItemInHand(InteractionHand.MAIN_HAND, rune((ItemStack) shot[1], (String) shot[2], true));
+                p.getCooldowns().removeCooldown(Identifier.fromNamespaceAndPath(Mechanical.MODID, "rune_of_" + shot[2]));
+                p.setData(com.mechanical.magic.Mana.AWAKENED, true);
+                com.mechanical.magic.Mana.set(p, com.mechanical.magic.Mana.max(p));
+                BlockPos feet = BlockPos.containing(stand);
+                for (BlockPos pond : BlockPos.betweenClosed(feet.offset(-4, -1, 1), feet.offset(-2, -1, 3))) // a pond for the frost
+                    p.level().setBlock(pond, (name.startsWith("rune_frost") ? Blocks.WATER : Blocks.GRASS_BLOCK).defaultBlockState(), 3);
+                dummy = (name.startsWith("rune_flare") ? EntityTypes.HUSK : EntityTypes.VINDICATOR).create(p.level(), EntitySpawnReason.COMMAND);
+                dummy.snapTo(stand.x, stand.y, stand.z + distance, 180, 0);
+                dummy.setYHeadRot(180);
+                dummy.yBodyRot = 180;
+                dummy.setNoAi(true);
+                dummy.setPersistenceRequired();
+                p.level().addFreshEntity(dummy);
+                if (cam.equals("fp")) return;
+                eye = EntityTypes.ARMOR_STAND.create(p.level(), EntitySpawnReason.COMMAND);
+                if (cam.equals("near")) eye.snapTo(stand.x + 3.4, stand.y + 0.2, stand.z + 2.2, 122, 14);
+                else if (cam.equals("wide")) eye.snapTo(stand.x + 8, stand.y + 3.2, stand.z + distance * 0.5, 90, 26);
+                else eye.snapTo(stand.x + 6.5, stand.y - 0.1, stand.z + distance * 0.5, 90, 6);
+                eye.setYHeadRot(eye.getYRot());
+                eye.yBodyRot = eye.getYRot();
+                eye.setInvisible(true);
+                eye.setNoGravity(true);
+                p.level().addFreshEntity(eye);
+            }, () -> runeCamera(mc, cam.equals("fp")), null);
+            LATE.put(name, List.<Object[]>of(new Object[] {shot[4], (Consumer<ServerPlayer>) p -> {
+                p.setShiftKeyDown(true);
+                p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
+                p.setShiftKeyDown(false);
+                p.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+            }, null}, new Object[] {62, null, (Runnable) () -> mc.setCameraEntity(mc.player)}));
+        }
+    }
+
+    /** The shot through {@link #eye} if it stands there, else the player's own view. */
+    private static void runeCamera(Minecraft mc, boolean firstPerson) {
+        mc.getWindow().setWindowed(1920, 1080);
+        mc.options.guiScale().set(3);
+        mc.resizeGui();
+        view(!firstPerson, net.minecraft.client.CameraType.FIRST_PERSON);
+        var camera = eye == null ? null : mc.level.getEntity(eye.getId());
+        mc.setCameraEntity(camera != null ? camera : mc.player);
+    }
+
     /** The shots in the world: built once it is there (item stacks need a loaded world). */
     private static void worldShots() {
         Minecraft mc = Minecraft.getInstance();
         spellShots();
         staffShots();
         gemBenchShots();
+        runeShots();
         // the mana orb right of the hotbar (client.ManaOrb): waking (mid-pulse), then full, half with a staff (the number), empty
         inWorld("hud_mana_wake", p -> {
             reset(p);

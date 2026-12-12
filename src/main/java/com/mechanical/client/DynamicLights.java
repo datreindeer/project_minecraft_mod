@@ -53,6 +53,7 @@ public final class DynamicLights {
         if (entity instanceof com.mechanical.wildlife.GiantDeer) return 7; // a soft glow around the giant
         if (entity instanceof net.minecraft.world.entity.player.Player p && com.mechanical.people.WardensLantern.carriesLight(p)) return 12; // worn in the Charm slot too
         if (entity instanceof LivingEntity living) return Math.max(com.mechanical.people.OakFolk.lightOf(entity), Math.max(emission(living.getMainHandItem()), emission(living.getOffhandItem())));
+        if (entity instanceof com.mechanical.magic.SpellZone zone) return zone.light(); // Dawnflare's little sun
         if (entity instanceof ItemEntity item) return emission(item.getItem());
         return 0;
     }

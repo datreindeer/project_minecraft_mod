@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.mechanical.Mechanical;
+import com.mechanical.magic.RuneSpells;
 import com.mechanical.magic.Spell;
 import com.mechanical.magic.SpellFx;
 import com.mechanical.magic.SpellParticles;
@@ -42,6 +43,8 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
  * spiralling wind, Chain Spark's flickering arcs and Thorn Lash's whip.
  * The high-end channels: Unmaking Beam, Moonbeam, Dawnlight's column round the caster and Ember Stream's cone; Starfall's
  * landing ring.
+ * The runes' spells: Flame Burst's billows, Frost Nova's racing ring, Dawnflare's flash (its orb: RuneSpells.flareDraw) and
+ * Warding's rune circle, then the shield itself from the synced {@link RuneSpells#WARDED}.
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class SpellVisuals {
@@ -70,6 +73,10 @@ public final class SpellVisuals {
             case "thorn_lash" -> pts.size() < 2 ? null : lash(pts.get(0), pts.get(1));
             case "starfall" -> starfall(pts.get(0));
             case "daze" -> pts.size() < 2 ? null : daze(pts.get(0), pts.get(1), pts.size() > 2 ? (int) pts.get(2).x : -1, pts.size() > 2 ? (int) pts.get(2).y : 0);
+            case "flame_burst" -> pts.size() < 2 ? null : flameBurst(pts.get(0), pts.get(1).normalize());
+            case "frost_nova" -> pts.size() < 2 ? null : frostNova(mc.level, pts.get(0), pts.get(1).x);
+            case "dawnflare" -> dawnflare(pts.get(0));
+            case "warding" -> warding(pts.get(0));
             default -> null;
         };
         if (shape == null) return;
@@ -92,6 +99,8 @@ public final class SpellVisuals {
                 AGES.remove(i);
             }
         for (Player p : level.players()) {
+            RuneSpells.Ward ward = p.getData(RuneSpells.WARDED);
+            if (ward.left() > 0 && level.getGameTime() < ward.until() && p.distanceToSqr(mc.player) < 64 * 64) ward(level, p, ward, firstPerson(mc, p));
             int mark = p.getData(Spells.CHANNEL);
             if (mark == 0 || p.distanceToSqr(mc.player) > 64 * 64) continue;
             ItemStack staff = p.isUsingItem() ? p.getUseItem() : StaffStats.heldStaff(p);
@@ -792,6 +801,179 @@ public final class SpellVisuals {
             }
             return true;
         };
+    }
+
+    // ---- the runes' spells ----
+
+    /**
+     * Flame Burst: for a few ticks the staff roars out a wide cone of fire, white-yellow at its heart and deep red at its edge,
+     * its front thrown out first; then single flames and smoke hang where it was.
+     */
+    private static Fx flameBurst(Vec3 tip, Vec3 dir) {
+        Vec3[] f = frame(dir);
+        Vec3 side = f[0], up = f[1];
+        double reach = RuneSpells.FLAME_RANGE;
+        return (level, r, age) -> {
+            if (age > 10) return false;
+            if (age < 6) {
+                for (int i = 0; i < (age < 2 ? 46 : 30); i++) {
+                    double a = r.nextDouble() * Math.PI * 2, out = Math.sqrt(r.nextDouble()); // even over the cone's mouth
+                    Vec3 v = dir.add(side.scale(Math.cos(a) * out * 0.72)).add(up.scale(Math.sin(a) * out * 0.5)).normalize()
+                            .scale(reach * (1 - 0.86) * (0.75 + r.nextDouble() * 0.4)); // a glow's drift slows by 0.86 a tick
+                    int colour = out < 0.35 ? EMBER_CORE : out < 0.8 ? EMBER : EMBER_DEEP;
+                    Vec3 at = tip.add(v.scale(r.nextDouble() * 1.5));
+                    level.addParticle(SpellParticles.glow(colour, (float) (2.0 + out * 1.6 + r.nextFloat()) * near(at)), at.x, at.y, at.z, v.x, v.y + 0.012, v.z);
+                }
+                for (int i = 0; i < 9; i++) {
+                    Vec3 v = dir.add(side.scale(jitter(r, 0.6))).add(up.scale(jitter(r, 0.4))).normalize().scale(reach * (1 - 0.96) * (0.9 + r.nextDouble() * 0.5));
+                    level.addParticle(ParticleTypes.FLAME, tip.x, tip.y, tip.z, v.x, v.y, v.z);
+                }
+                glow(level, EMBER, 4.5F, tip);
+                glow(level, EMBER_CORE, 2.6F, tip);
+            }
+            if (age == 2) for (int i = 0; i < 6; i++) { // gobs of fire spat out of it
+                Vec3 at = tip.add(dir.scale(2 + r.nextDouble() * 3)).add(side.scale(jitter(r, 1.2)));
+                level.addParticle(ParticleTypes.LAVA, at.x, at.y, at.z, 0, 0, 0);
+            }
+            for (int i = 0; i < 3 && age > 2; i++) {
+                double d = reach * (0.45 + r.nextDouble() * 0.5);
+                Vec3 at = tip.add(dir.scale(d)).add(side.scale(jitter(r, d * 0.5))).add(up.scale(jitter(r, d * 0.3)));
+                level.addParticle(i == 0 ? ParticleTypes.LARGE_SMOKE : i == 1 ? ParticleTypes.SMOKE : SpellParticles.spark(EMBER_CORE), at.x, at.y, at.z, dir.x * 0.03, 0.05, dir.z * 0.03);
+            }
+            return true;
+        };
+    }
+
+    /** The top of the ground within 2 blocks of {@code y} (also under a roof), or {@code y}. */
+    private static double ground(ClientLevel level, double x, double y, double z) {
+        for (int i = 1; i >= -2; i--) {
+            BlockPos pos = BlockPos.containing(x, y + i - 0.01, z);
+            BlockState state = level.getBlockState(pos);
+            if (!state.getFluidState().isEmpty()) return pos.getY() + 0.9;
+            var shape = state.getCollisionShape(level, pos);
+            if (!shape.isEmpty()) return pos.getY() + shape.max(net.minecraft.core.Direction.Axis.Y);
+        }
+        return y;
+    }
+
+    /**
+     * Frost Nova: a wall of cold races out over the ground from the caster to its edge, snow mist behind it, and two rings of
+     * ice spikes burst up in its wake, leaning out; they stand a moment and sink.
+     */
+    private static Fx frostNova(ClientLevel level0, Vec3 feet, double radius) {
+        RandomSource rnd = level0.getRandom();
+        Minecraft mc = Minecraft.getInstance();
+        for (int ring = 0; ring < 2; ring++) {
+            int n = ring == 0 ? 9 : 16;
+            double out = radius * (ring == 0 ? 0.48 : 0.86);
+            for (int k = 0; k < n; k++) {
+                double a = (k + jitter(rnd, 0.3)) * Math.PI * 2 / n, d = out + jitter(rnd, 0.35);
+                double x = feet.x + Math.cos(a) * d, z = feet.z + Math.sin(a) * d, lean = 0.3 + rnd.nextDouble() * 0.2;
+                BlockState ice = (k % 3 == 0 ? Blocks.BLUE_ICE : Blocks.PACKED_ICE).defaultBlockState();
+                SpikeChip.spike(mc, level0, ice, new Vec3(x, ground(level0, x, feet.y, z), z), Math.cos(a) * lean, Math.sin(a) * lean,
+                        0.7 + rnd.nextDouble() * (ring == 0 ? 0.5 : 0.9), 0.3 + rnd.nextDouble() * 0.14, ring == 0 ? 1 : 4);
+            }
+        }
+        return (level, r, age) -> {
+            if (age > 12) return false;
+            double front = radius * (1 - Math.pow(1 - Math.min(1, (age + 1) / 7.0), 2));
+            float fade = 1 - age / 13F;
+            if (age < 8) {
+                int n = (int) (16 + front * 13);
+                for (int k = 0; k < n; k++) {
+                    double a = k * Math.PI * 2 / n + age * 0.08, x = feet.x + Math.cos(a) * front, z = feet.z + Math.sin(a) * front;
+                    double y = ground(level, x, feet.y, z);
+                    glow(level, k % 2 == 0 ? ICE_CORE : ICE, 2.6F * fade + 0.6F, new Vec3(x, y + 0.12, z));
+                    glow(level, ICE_DEEP, 3.2F * fade, new Vec3(x - Math.cos(a) * 0.25, y + 0.3 + r.nextDouble() * 0.25, z - Math.sin(a) * 0.25));
+                    if (k % 4 == 0) level.addParticle(SpellParticles.shard(ICE_CORE, 0.9F), x, y + 0.2, z, Math.cos(a) * 0.1, 0.1 + r.nextDouble() * 0.12, Math.sin(a) * 0.1);
+                    if (k % 5 == 0) level.addParticle(ParticleTypes.SNOWFLAKE, x, y + 0.3, z, Math.cos(a) * 0.08, 0.05, Math.sin(a) * 0.08);
+                }
+            }
+            for (int i = 0; i < 8; i++) { // the mist it leaves
+                double a = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * front;
+                double x = feet.x + Math.cos(a) * d, z = feet.z + Math.sin(a) * d;
+                level.addParticle(SpellParticles.glow(i % 2 == 0 ? ICE : ICE_CORE, 2.4F * fade + 0.4F), x, ground(level, x, feet.y, z) + 0.2, z, Math.cos(a) * 0.02, 0.012, Math.sin(a) * 0.02);
+            }
+            return true;
+        };
+    }
+
+    /** Dawnflare opens: a white flash, long rays turning as they fade, sparks and motes thrown out all round. */
+    private static Fx dawnflare(Vec3 at) {
+        return (level, r, age) -> {
+            if (age > 8) return false;
+            float fade = 1 - age / 9F;
+            glow(level, 0xFFFFFF, 7 * fade, at);
+            glow(level, LIGHT, 8 * fade, at);
+            for (int k = 0; k < 12; k++) { // rays in a tilted wheel, every other one short
+                double a = k * Math.PI / 6 + age * 0.06, len = (k % 2 == 0 ? 2.6 : 1.5) * Math.min(1, (age + 1) / 3.0);
+                Vec3 out = new Vec3(Math.cos(a), Math.sin(a) * 0.9, Math.sin(a + k % 2) * 0.5).normalize();
+                for (double d = 0.4; d < len; d += 0.12) glow(level, d < len * 0.5 ? LIGHT_CORE : LIGHT, (float) (1.7 * (1 - d / len) + 0.4) * fade, at.add(out.scale(d)));
+            }
+            if (age == 0) for (int i = 0; i < 36; i++) {
+                Vec3 v = new Vec3(jitter(r, 1), jitter(r, 1), jitter(r, 1)).normalize().scale(0.12 + r.nextDouble() * 0.2);
+                level.addParticle(i % 3 == 0 ? SpellParticles.glow(LIGHT_CORE, 2) : SpellParticles.spark(i % 3 == 1 ? LIGHT : LIGHT_CORE), at.x, at.y, at.z, v.x, v.y, v.z);
+            }
+            return true;
+        };
+    }
+
+    private static final int WARD_SIGNS = 6;
+
+    /** Warding is cast: a circle of rune strokes on the ground that lifts round the caster from feet to head and opens into the shield. */
+    private static Fx warding(Vec3 feet) {
+        return (level, r, age) -> {
+            if (age > 9) return false;
+            double y = Math.min(2.1, age * 0.25) + 0.1, radius = 1.0 + 0.1 * Math.sin(age * 0.4);
+            for (int k = 0; k < 44; k++) {
+                double a = k * Math.PI * 2 / 44 + age * 0.12;
+                glow(level, k % 4 == 0 ? RuneSpells.WARD_CORE : RuneSpells.WARD, 1.5F, feet.add(Math.cos(a) * radius, y, Math.sin(a) * radius));
+                if (k % 2 == 0 && age < 6) glow(level, RuneSpells.WARD_DEEP, 1.8F, feet.add(Math.cos(a) * 1.25, 0.08, Math.sin(a) * 1.25));
+            }
+            for (int s = 0; s < WARD_SIGNS && age < 8; s++) sign(level, feet.add(0, y - 0.1, 0), s * Math.PI * 2 / WARD_SIGNS - age * 0.06, 1.15, 0.36, 1.2F);
+            for (int i = 0; i < 4; i++) {
+                double a = r.nextDouble() * Math.PI * 2;
+                level.addParticle(SpellParticles.spark(RuneSpells.WARD_CORE), feet.x + Math.cos(a) * 1.1, feet.y + 0.1, feet.z + Math.sin(a) * 1.1, 0, 0.12, 0);
+            }
+            return true;
+        };
+    }
+
+    /** One rune stroke standing on a circle round {@code c}: a stave with two raised arms, the old sign of warding. */
+    private static void sign(ClientLevel level, Vec3 c, double angle, double radius, double height, float size) {
+        Vec3 out = new Vec3(Math.cos(angle), 0, Math.sin(angle)), along = new Vec3(-out.z, 0, out.x), base = c.add(out.scale(radius));
+        for (double t = 0; t <= 1; t += 0.2) glow(level, RuneSpells.WARD_CORE, size, base.add(0, t * height, 0));
+        for (int s = -1; s <= 1; s += 2)
+            for (double t = 0.25; t <= 1; t += 0.25) glow(level, RuneSpells.WARD_CORE, size, base.add(along.scale(s * t * height * 0.45)).add(0, height * (0.45 + 0.55 * t), 0));
+    }
+
+    /**
+     * The shield while it lasts: a shell of pale green motes lying in slow meridians round the caster, two belts turning against
+     * each other, the ward signs going round at chest height; thinner as it is worn down and flickering in its last second.
+     * In first person only one belt with its signs, wider and at the lower edge of the view, so it is seen but never blinds.
+     */
+    private static void ward(ClientLevel level, Player p, RuneSpells.Ward ward, boolean fp) {
+        long left = ward.until() - level.getGameTime();
+        if (left < 20 && left % 4 < 2) return;
+        double t = level.getGameTime();
+        Vec3 c = p.position().add(0, p.getBbHeight() * 0.52 + (fp ? 0.55 : 0), 0);
+        double wide = fp ? 1.7 : 0.95, tall = p.getBbHeight() * 0.64;
+        float strength = (float) Math.clamp(0.55 + ward.left() / 16.0, 0.6, 1.0);
+        if (!fp) {
+            int meridians = 8;
+            for (int m = 0; m < meridians; m++)
+                for (int k = 1; k < 10; k++) {
+                    double lat = -Math.PI / 2 + k * Math.PI / 10, a = m * Math.PI * 2 / meridians + t * 0.03 + Math.sin(lat) * 0.5;
+                    Vec3 at = c.add(Math.cos(a) * Math.cos(lat) * wide, Math.sin(lat) * tall, Math.sin(a) * Math.cos(lat) * wide);
+                    glow(level, (k + (int) (t * 0.5)) % 5 == 0 ? RuneSpells.WARD_CORE : m % 2 == 0 ? RuneSpells.WARD : RuneSpells.WARD_DEEP, 1.15F * strength, at);
+                }
+        }
+        for (int belt = fp ? 1 : 0; belt < 2; belt++)
+            for (int k = 0; k < 26; k++) {
+                double h = belt == 0 ? 0.45 : -0.45, r = wide * Math.sqrt(1 - h * h) + 0.04, a = k * Math.PI * 2 / 26 + (belt == 0 ? t : -t) * 0.07;
+                glow(level, k % 3 == 0 ? RuneSpells.WARD_CORE : RuneSpells.WARD, 1.2F * strength, c.add(Math.cos(a) * r, h * tall + Math.sin(a * 3) * 0.03, Math.sin(a) * r));
+            }
+        for (int s = 0; s < WARD_SIGNS; s++) sign(level, c.add(0, fp ? -0.6 : -0.15, 0), s * Math.PI * 2 / WARD_SIGNS + t * 0.05, wide + 0.12, fp ? 0.2 : 0.3, 0.9F * strength);
     }
 
     private static void add(ClientLevel level, net.minecraft.core.particles.ParticleOptions particle, Vec3 at) {

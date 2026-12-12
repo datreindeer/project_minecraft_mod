@@ -331,6 +331,11 @@ public class Mechanical {
     public static final DeferredItem<com.mechanical.equipment.QuiverItem> QUIVER = ITEMS.registerItem("quiver", com.mechanical.equipment.QuiverItem::new, p -> p.stacksTo(1)
             .component(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY));
 
+    /** Rune Pouch: 4 slots for runes, worn in a Hip slot (com.mechanical.equipment.RunePouch). */
+    public static final DeferredItem<com.mechanical.equipment.RunePouchItem> RUNE_POUCH = ITEMS.registerItem("rune_pouch", com.mechanical.equipment.RunePouchItem::new, p -> p.stacksTo(1)
+            .rarity(net.minecraft.world.item.Rarity.UNCOMMON)
+            .component(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY));
+
     // Firewood: what logs drop (2 each), one per wood type so 4 of them (2x2) craft back into that log.
     public static final Map<String, DeferredItem<Item>> FIREWOOD = WOODS.stream().collect(Collectors.toMap(w -> w, w -> ITEMS.<Item>registerItem(w + "_firewood", p -> new FirewoodItem(p, w))));
     /** Firewood stacked on the ground (FirewoodItem): no item of its own, it is the firewood. */

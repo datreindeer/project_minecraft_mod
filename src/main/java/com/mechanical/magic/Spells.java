@@ -61,7 +61,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * release or on a hit of {@link #INTERRUPT_DAMAGE} or more). Each cast and each second of channel costs one durability.
  * Damage = base x (1 + power / 10) x (1 + affinity % / 100). MAGIC XP: the mana spent / 5 when the spell reaches something
  * alive; a spell kill pays max health / 2, doubled for {@link #MAGICAL_CREATURES}. Server authoritative: the client only
- * starts the use and draws (client.SpellVisuals). Shift+right-click is kept for rune spells.
+ * starts the use and draws (client.SpellVisuals). Shift + right-click casts the inscribed rune's special spell ({@link Runes}).
  */
 @EventBusSubscriber(modid = MODID)
 public final class Spells {
@@ -99,7 +99,8 @@ public final class Spells {
                 "chain_spark.impact", "thorn_lash.cast", "thorn_lash.impact", "shade_bolt.cast", "shade_bolt.impact", "water_jet.start", "water_jet.loop", "sunbeam.start", "sunbeam.loop",
                 "blood_lance.cast", "blood_lance.impact", "soul_wisp.cast", "soul_wisp.impact", "daze.cast", "daze.impact", "unmaking_beam.start",
                 "unmaking_beam.loop", "starfall.cast", "starfall.impact", "moonbeam.start", "moonbeam.loop", "dawnlight.start", "dawnlight.loop",
-                "ember_stream.start", "ember_stream.loop"))
+                "ember_stream.start", "ember_stream.loop", "rune.inscribe", "rune.scrape", "flame_burst.cast", "frost_nova.cast", "dawnflare.cast",
+                "dawnflare.impact", "dawnflare.end", "warding.cast", "warding.absorb", "warding.end"))
             SOUNDS.put(name, SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MODID, "spell." + name)));
         BaseSpells.init();
     }
@@ -186,15 +187,35 @@ public final class Spells {
         return hit instanceof EntityHitResult e && e.getEntity() instanceof LivingEntity l ? l : null;
     }
 
-    private static StaffStats.Stats stats(Player player, ItemStack staff) {
+    static StaffStats.Stats stats(Player player, ItemStack staff) {
         return StaffStats.of(staff.get(Staffs.STAFF_PARTS.get()), Skills.level(player, Skill.MAGIC));
+    }
+
+    /** May an area spell touch {@code e}? Never the caster or the caster's tamed animals and mount, nor a player PvP protects. */
+    public static boolean mayHarm(ServerPlayer caster, LivingEntity e) {
+        return e != caster && e.isAlive() && !e.isSpectator() && BaseSpells.canStrike(caster, e) && !e.isPassengerOfSameVehicle(caster)
+                && !(e instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwner() == caster);
+    }
+
+    /**
+     * A nova: {@code hit} on everyone within {@code radius} of the caster that the caster can see; true if it reached any. Its
+     * ring is sent as a SpellFx named as the spell (the caster's feet, then the radius as x).
+     */
+    public static boolean nova(Spell.Cast c, float radius, java.util.function.Predicate<LivingEntity> hit) {
+        ServerPlayer caster = c.caster();
+        boolean struck = false;
+        for (LivingEntity e : c.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(radius), e -> mayHarm(caster, e)))
+            if (Math.hypot(e.getX() - caster.getX(), e.getZ() - caster.getZ()) <= radius + e.getBbWidth() / 2 && caster.hasLineOfSight(e)) struck |= hit.test(e);
+        SpellFx.send(c.level(), c.spell().id(), caster.position(), new Vec3(radius, 0, 0));
+        return struck;
     }
 
     // ---- the staff's use (Staffs.StaffItem) ----
 
     public static InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack staff = player.getItemInHand(hand);
-        if (!staff.has(Staffs.STAFF_PARTS.get()) || player.isSecondaryUseActive()) return InteractionResult.PASS; // shift: rune spells, later
+        if (!staff.has(Staffs.STAFF_PARTS.get())) return InteractionResult.PASS;
+        if (player.isSecondaryUseActive()) return Runes.use(level, player, hand, staff);
         Spell spell = base(staff);
         if (spell == null || (spell.type() != Spell.Type.CAST && spell.type() != Spell.Type.CHANNEL)) {
             if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("message.mechanical.spell.none"));
@@ -291,6 +312,12 @@ public final class Spells {
 
     public static void play(Entity at, SoundEvent sound, float volume, float pitch) {
         at.level().playSound(null, at.getX(), at.getY(), at.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
+    }
+
+    /** A lasting spell of kind {@code id} ended: its sound ("<id>.end"), if it has one. */
+    static void playEnd(Entity at, String id) {
+        SoundEvent end = SOUNDS.get(id + ".end");
+        if (end != null) play(at, end, 0.8F, 1);
     }
 
     private static void award(ServerPlayer player, String path) {

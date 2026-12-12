@@ -628,4 +628,31 @@ för mer. Alla runor får Rarity (silverram från Rare).
 - En runa per staff. Runed Core (Arcane, MAGIC 75) ger en andra runa, och man växlar mellan dem med scroll eller en tangent.
 - Mind är en vanlig runa nu (Mind Snare). Mind-staffs kräver fortfarande Eyestone.
 - Rune Pouch: läder + string + 1 Arcane Dust.
-- Inga öppna frågor. Planen är klar och inget är påbörjat.
+- Inga öppna frågor.
+
+### Byggt (fas 4a + 4b)
+
+**Inristning.** Båda stavbänkarna har en plats för en färdig staff och en runplats under de fyra vanliga platserna. Runa +
+fyra delar ger en ny ristad staff. Runa + färdig staff ger samma staff ristad (stats, slitage, namn och enchantments kvar).
+MAGIC 10, 30 MAGIC XP, runan förbrukas. "Scrape" tar bort och förstör runan; en ristad staff måste skrapas innan en ny runa
+får plats. Runan ligger i en egen komponent, `staff_runes` (lista av runa + permanent), så gamla staffs laddas som förut och
+Runed Core kan få en andra runa. Novice-bänken ger ammunitionsruna, Arcane-bänken permanent runa.
+
+**Special spells** (shift + högerklick). Siffrorna är före staffens stats. Rätt element: +25 % styrka och -25 % mana.
+Fel element: +25 % mana. Egen cooldown per runslag, skild från grundspellen. 15 MAGIC XP per cast som träffar, eller per Warding.
+
+| Runa | Spell | Mana | Cooldown | Verkan |
+|---|---|---|---|---|
+| Flame | Flame Burst | 14 | 6 s | 7 skada, kon 7 block, 5 s eld på mål, tänder aldrig block |
+| Frost | Frost Nova | 16 | 10 s | 4 skada, radie 5, Slowness III i 4 s, vatten fryser och tinar igen |
+| Light | Dawnflare | 16 | 15 s | Klot i 30 s, ljus 15, 1,5 skada två gånger per sekund mot ljusrädda inom 6 block |
+| Ward | Warding | 18 | 20 s | Sköld som tar 8 x styrkan i skada, 6 s |
+
+Dawnflare placerar inget ljusblock: klotet är en entitet som lyser, så inget kan bli kvar. Nova och Zone finns som färdiga
+typer för 4c (`Spells.nova`, `SpellZone`). Zonen sparas inte och försvinner om castaren dör eller lämnar.
+
+**Ammunition.** En runa av samma slag per cast, först Rune Pouch, sedan inventoryt. Utan runa fräser staffen och ingen mana dras.
+
+**Rune Pouch.** 4 x 16 runor, HIP eller HIP_2, läder + string + 1 Arcane Dust. Högst en åt gången.
+
+**Kvar:** 4c och 4d, samt egna ljud. Ljudnamnen finns men pekar på befintliga ljud.

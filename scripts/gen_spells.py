@@ -135,6 +135,17 @@ SOUNDS = {
     "dawnlight.loop": [snd("block.beacon.ambient", 1.1, 0.7), snd("block.amethyst_cluster.step", 1.4, 0.5)],
     "ember_stream.start": [snd("item.firecharge.use", 0.8, 1.0), snd("entity.blaze.shoot", 0.7, 0.7)],
     "ember_stream.loop": [snd("block.fire.ambient", 0.8, 1.0), snd("entity.blaze.burn", 0.7, 0.8)],
+    # runes (magic/Runes, RuneSpells): vanilla placeholders, no clips ordered yet
+    "rune.inscribe": [snd("block.enchantment_table.use", 1.2, 0.8), snd("block.amethyst_block.resonate", 1.2, 1.0)],
+    "rune.scrape": [snd("block.grindstone.use", 1.4, 0.6)],
+    "flame_burst.cast": [snd("entity.blaze.shoot", 0.7, 1.0), snd("item.firecharge.use", 0.6, 1.0)],
+    "frost_nova.cast": [snd("block.glass.break", 0.7, 1.0), snd("entity.player.hurt_freeze", 0.7, 0.9)],
+    "dawnflare.cast": [snd("block.beacon.power_select", 1.7, 0.7)],
+    "dawnflare.impact": [snd("entity.firework_rocket.blast", 1.3, 0.8), snd("block.amethyst_block.chime", 0.8, 1.0)],
+    "dawnflare.end": [snd("block.candle.extinguish", 0.7, 1.0)],
+    "warding.cast": [snd("block.beacon.activate", 1.4, 0.8)],
+    "warding.absorb": [snd("item.shield.block", 1.4, 0.7), snd("block.amethyst_block.hit", 0.8, 1.0)],
+    "warding.end": [snd("block.amethyst_block.break", 0.8, 0.9)],
 }
 
 
@@ -177,7 +188,12 @@ SUBTITLES = {"mana_empty": "Magic runs dry", "interrupt": "Spell broken", "awake
              "unmaking_beam.start": "Unmaking Beam tears open", "unmaking_beam.loop": "Unmaking Beam grinds",
              "starfall.cast": "Starfall called", "starfall.impact": "A star strikes", "moonbeam.start": "Moonbeam shines",
              "moonbeam.loop": "Moonbeam hums", "dawnlight.start": "Dawnlight rises", "dawnlight.loop": "Dawnlight glows",
-             "ember_stream.start": "Ember Stream roars", "ember_stream.loop": "Ember Stream burns"}
+             "ember_stream.start": "Ember Stream roars", "ember_stream.loop": "Ember Stream burns", "rune.inscribe": "Rune burns into a staff", "rune.scrape": "Rune scraped off",
+             "flame_burst.cast": "Flame Burst roars", "frost_nova.cast": "Frost Nova cracks", "dawnflare.cast": "Dawnflare flies",
+             "dawnflare.impact": "Dawnflare opens", "dawnflare.end": "Dawnflare fades", "warding.cast": "Warding rises",
+             "warding.absorb": "Ward takes a blow", "warding.end": "Ward fades"}
+# Frost Nova's ice on water (magic/SpellFrostBlock): looks like vanilla's frosted ice
+w(A / "blockstates/spell_frost.json", {"variants": {f"age={i}": {"model": f"minecraft:block/frosted_ice_{i}"} for i in range(4)}})
 merge(A / "lang/en_us.json", {
     **{f"subtitles.mechanical.spell.{k}": v for k, v in SUBTITLES.items()},
     "spell.mechanical.fireball": "Fireball", "spell.mechanical.ice_shard": "Ice Shard",
@@ -187,6 +203,8 @@ merge(A / "lang/en_us.json", {
     "spell.mechanical.water_jet": "Water Jet", "spell.mechanical.sunbeam": "Sunbeam", "spell.mechanical.blood_lance": "Blood Lance",
     "spell.mechanical.soul_wisp": "Soul Wisp", "spell.mechanical.daze": "Daze",
     "spell.mechanical.unmaking_beam": "Unmaking Beam", "spell.mechanical.starfall": "Starfall", "spell.mechanical.moonbeam": "Moonbeam",
+    "spell.mechanical.flame_burst": "Flame Burst", "spell.mechanical.frost_nova": "Frost Nova", "spell.mechanical.dawnflare": "Dawnflare",
+    "spell.mechanical.warding": "Warding", "entity.mechanical.spell_zone": "Spell", "block.mechanical.spell_frost": "Spell Frost",
     "spell.mechanical.dawnlight": "Dawnlight", "spell.mechanical.ember_stream": "Ember Stream",
     "tooltip.mechanical.staff.spell_health": "Spell: %s (%s health, %s s cooldown)",
     "tooltip.mechanical.staff.spell_cast": "Spell: %s (%s mana, %s s cooldown)",

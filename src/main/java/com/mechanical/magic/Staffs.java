@@ -98,7 +98,11 @@ public final class Staffs {
 
     public static void init(IEventBus modEventBus) {
         SERIALIZERS.register(modEventBus);
+        Runes.init();
+        RuneSpells.init();
+        SpellZone.init();
         StaffTest.init(modEventBus);
+        RunesTest.init(modEventBus);
         GemCutterTest.init(modEventBus);
         // a held staff adds its Max Mana and Regen to the wielder's pool (the orb follows)
         Mana.MAX_SOURCES.add(p -> { StaffStats.Stats s = StaffStats.held(p); return s == null ? 0 : s.maxMana(); });
@@ -223,6 +227,17 @@ public final class Staffs {
                         : Spells.costsHealth(spell) ? "tooltip.mechanical.staff.spell_health" : "tooltip.mechanical.staff.spell_cast",
                         Component.translatable("spell.mechanical." + spell.id()).withColor(spell.element().colour()), String.format(Locale.ROOT, "%.0f", spell.mana()),
                         String.format(Locale.ROOT, "%.1f", Spells.cooldownTicks(spell, s) / 20F)).withStyle(ChatFormatting.GRAY));
+        Runes.Inscription on = Runes.on(staff);
+        Runes.Rune rune = on == null ? null : Runes.of(on.rune());
+        if (rune != null) {
+            int colour = rune.spell().element().colour();
+            out.add(Component.translatable("tooltip.mechanical.staff.rune", on.rune().getDefaultInstance().getHoverName().copy().withColor(colour),
+                    Component.translatable("spell.mechanical." + rune.spell().id()).withColor(colour), StaffTooltips.num(Runes.mana(staff, rune)),
+                    String.format(Locale.ROOT, "%.1f", Spells.cooldownTicks(rune.spell(), s) / 20F)).withStyle(ChatFormatting.GRAY));
+            MutableComponent how = Component.translatable(on.permanent() ? "tooltip.mechanical.staff.rune_permanent" : "tooltip.mechanical.staff.rune_ammo");
+            if (Runes.fits(staff, rune)) how.append(Component.translatable("tooltip.mechanical.staff.rune_fits"));
+            out.add(how.withStyle(ChatFormatting.GRAY));
+        }
         s.affinities().forEach((e, v) -> out.add(Component.translatable("tooltip.mechanical.staff.affinity", e.title(),
                 String.format(Locale.ROOT, "+%.0f%%", v))));
         s.locked().forEach((e, lvl) -> out.add(Component.translatable("tooltip.mechanical.staff.locked",

@@ -1323,6 +1323,44 @@
               "fallback": {
                 "type": "minecraft:empty"
               }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "mechanical:staff_part",
+              "part": "rune",
+              "cases": [
+                {
+                  "when": "rune_of_flame",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_flame"
+                  }
+                },
+                {
+                  "when": "rune_of_frost",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_frost"
+                  }
+                },
+                {
+                  "when": "rune_of_light",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_light"
+                  }
+                },
+                {
+                  "when": "rune_of_ward",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_ward"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:empty"
+              }
             }
           ]
         }
@@ -2635,6 +2673,44 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "mechanical:item/staff/held/dust_superior_arcane_dust"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:empty"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "mechanical:staff_part",
+          "part": "rune",
+          "cases": [
+            {
+              "when": "rune_of_flame",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_flame"
+              }
+            },
+            {
+              "when": "rune_of_frost",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_frost"
+              }
+            },
+            {
+              "when": "rune_of_light",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_light"
+              }
+            },
+            {
+              "when": "rune_of_ward",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_ward"
               }
             }
           ],

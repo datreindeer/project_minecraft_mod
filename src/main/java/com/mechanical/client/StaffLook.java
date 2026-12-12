@@ -19,7 +19,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterSelectItemModelPropertyEvent;
 
-/** The item model property {@code mechanical:staff_part}: one part of a staff's look (Staffs.look; models: scripts/gen_staff_look.py). */
+/** The item model property {@code mechanical:staff_part}: one part of a staff's look (Staffs.look, Runes.look; models: scripts/gen_staff_look.py). */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class StaffLook {
     public record Property(String part) implements SelectItemModelProperty<String> {
@@ -28,6 +28,7 @@ public final class StaffLook {
 
         @Override
         public String get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner, int seed, ItemDisplayContext context) {
+            if (part.equals("rune")) return com.mechanical.magic.Runes.look(stack);
             StaffStats.Parts parts = stack.get(Staffs.STAFF_PARTS.get());
             return parts == null ? "none" : Staffs.look(parts, part);
         }

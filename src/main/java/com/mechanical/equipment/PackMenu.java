@@ -33,7 +33,7 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 
 /**
- * The Leather Satchel's 3x3 and the 2x2s of what hangs at the hip (the Quiver: arrows only; or a Leather Pouch: what a
+ * The Leather Satchel's 3x3 and the 2x2s of what hangs at the hip (the Quiver: arrows only; the Rune Pouch: runes only; or a Leather Pouch: what a
  * satchel takes; one per Hip slot) side by side, or whichever of them is there, over the player inventory. Opened with B for what is worn in the Back and both Hip slots ({@link #openWorn}), or by right-clicking one in
  * hand ({@link #openHeld}; that inventory slot is locked while open). The contents are read from and written to the
  * items themselves ({@link ItemContents}). Layout shared with client.PackScreen.
@@ -73,16 +73,25 @@ public class PackMenu extends AbstractContainerMenu {
     /** Where a bag comes from: worn in an accessory slot, or at an inventory index (40 = off hand). */
     record Source(ItemStack stack, @Nullable Accessory worn, int inventorySlot) {}
 
-    /** One 2x2 bag at the hip in this menu: its contents, where it comes from (null on the client), its name, pouch or quiver. */
-    record Hip(Container contents, @Nullable Source source, Component name, boolean pouch) {
-        Predicate<ItemStack> allowed() {
-            return allowed(pouch);
+    /** The 2x2 bags for the hip, and what each takes. */
+    enum Bag {
+        QUIVER(Quiver.ARROWS), POUCH(BarkBasketMenu.SATCHEL), RUNES(com.mechanical.magic.Runes::isRune);
+
+        final Predicate<ItemStack> allowed;
+
+        Bag(Predicate<ItemStack> allowed) {
+            this.allowed = allowed;
         }
 
-        static Predicate<ItemStack> allowed(boolean pouch) {
-            return pouch ? BarkBasketMenu.SATCHEL : Quiver.ARROWS;
+        /** Null: no hip bag. */
+        static @Nullable Bag of(ItemStack stack) {
+            return stack.getItem() instanceof QuiverItem ? QUIVER : stack.getItem() instanceof RunePouchItem ? RUNES
+                    : stack.getItem() instanceof LeatherPouchItem ? POUCH : null;
         }
     }
+
+    /** One 2x2 bag at the hip in this menu: its contents, where it comes from (null on the client), its name and kind. */
+    record Hip(Container contents, @Nullable Source source, Component name, Bag bag) {}
 
     public final boolean hasSatchel, hasHip;
     /** How many hip bags are shown: 0, 1, or 2 (both Hip slots, from B). */
@@ -105,8 +114,8 @@ public class PackMenu extends AbstractContainerMenu {
         int hipCount = buf.readVarInt();
         List<Hip> hips = new ArrayList<>();
         for (int i = 0; i < hipCount; i++) {
-            boolean pouch = buf.readBoolean();
-            hips.add(new Hip(new SimpleContainer(Quiver.SIZE), null, ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf), pouch));
+            Bag bag = buf.readEnum(Bag.class);
+            hips.add(new Hip(new SimpleContainer(Quiver.SIZE), null, ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf), bag));
         }
         return new PackMenu(id, inventory, hasSatchel ? new SimpleContainer(columns * columns + tools) : null, null, satchelName, hips, columns, tools);
     }
@@ -142,7 +151,7 @@ public class PackMenu extends AbstractContainerMenu {
             int[] at = hipPosition(hasSatchel, this.columns, this.tools, hipCount, n);
             Hip h = hips.get(n);
             for (int row = 0; row < 2; row++) {
-                for (int col = 0; col < 2; col++) addSlot(bagSlot(h.contents(), col + row * 2, at[0] + col * 18, at[1] + row * 18, h.allowed()));
+                for (int col = 0; col < 2; col++) addSlot(bagSlot(h.contents(), col + row * 2, at[0] + col * 18, at[1] + row * 18, h.bag().allowed));
             }
         }
         invStart = slots.size();
@@ -196,11 +205,6 @@ public class PackMenu extends AbstractContainerMenu {
 
     // ---------------------------------------------------------------- opening (server)
 
-    /** A 2x2 bag for the hip: the Quiver or the Leather Pouch. */
-    private static boolean isHipBag(ItemStack stack) {
-        return stack.getItem() instanceof QuiverItem || stack.getItem() instanceof LeatherPouchItem;
-    }
-
     /** The bag worn on the back (a Leather Satchel or the Steel-Frame Pack), or null. */
     private static @Nullable Source wornSatchel(Player player) {
         ItemStack back = Equipment.get(player, Accessory.BACK);
@@ -212,7 +216,7 @@ public class PackMenu extends AbstractContainerMenu {
         List<Source> hips = new ArrayList<>();
         for (Accessory slot : new Accessory[] {Accessory.HIP, Accessory.HIP_2}) {
             ItemStack hip = Equipment.get(player, slot);
-            if (isHipBag(hip)) hips.add(new Source(hip, slot, -1));
+            if (Bag.of(hip) != null) hips.add(new Source(hip, slot, -1));
         }
         return hips;
     }
@@ -233,7 +237,7 @@ public class PackMenu extends AbstractContainerMenu {
         ItemStack stack = player.getItemInHand(hand);
         int slot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : Inventory.SLOT_OFFHAND;
         Source source = new Source(stack, null, slot);
-        if (isHipBag(stack)) open(player, null, List.of(source));
+        if (Bag.of(stack) != null) open(player, null, List.of(source));
         else if (stack.getItem() instanceof LeatherSatchelItem) open(player, source, List.of());
     }
 
@@ -249,7 +253,7 @@ public class PackMenu extends AbstractContainerMenu {
                     ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, satchelName);
                     buf.writeVarInt(hipSources.size());
                     for (Source s : hipSources) {
-                        buf.writeBoolean(s.stack().getItem() instanceof LeatherPouchItem);
+                        buf.writeEnum(Bag.of(s.stack()));
                         ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, s.stack().getHoverName());
                     }
                 });
@@ -261,8 +265,8 @@ public class PackMenu extends AbstractContainerMenu {
 
     /** Server: a hip bag's live contents in the menu. */
     private static Hip hip(Source source) {
-        boolean pouch = source.stack().getItem() instanceof LeatherPouchItem;
-        return new Hip(new ItemContents(source.stack(), Quiver.SIZE, Hip.allowed(pouch)), source, source.stack().getHoverName(), pouch);
+        Bag bag = Bag.of(source.stack());
+        return new Hip(new ItemContents(source.stack(), Quiver.SIZE, bag.allowed), source, source.stack().getHoverName(), bag);
     }
 
     /** Tests: the menu as B would open it for {@code bag} worn on the back (server side, nothing sent). */
@@ -306,15 +310,15 @@ public class PackMenu extends AbstractContainerMenu {
         if (index < invStart) {
             if (!moveItemStackTo(stack, invStart, invEnd, true)) return ItemStack.EMPTY;
         } else {
-            // arrows into the quiver first, tools into the tool loops, the rest (and arrows that don't fit) into the satchel, then the pouches
+            // arrows into the quiver and runes into their pouch first, tools into the tool loops, the rest (and what didn't fit) into the satchel, then the pouches
             boolean moved = false;
             for (int n = 0; n < hipCount && !stack.isEmpty(); n++) {
-                if (!hips.get(n).pouch() && Quiver.ARROWS.test(stack)) moved |= moveItemStackTo(stack, hipStart(n), hipStart(n + 1), false);
+                if (hips.get(n).bag() != Bag.POUCH && hips.get(n).bag().allowed.test(stack)) moved |= moveItemStackTo(stack, hipStart(n), hipStart(n + 1), false);
             }
             if (!stack.isEmpty() && tools > 0 && Satchels.isTool(stack)) moved |= moveItemStackTo(stack, toolStart, hipStart, false);
             if (!stack.isEmpty() && hasSatchel && BarkBasketMenu.SATCHEL.test(stack)) moved |= moveItemStackTo(stack, 0, toolStart, false);
             for (int n = 0; n < hipCount && !stack.isEmpty(); n++) {
-                if (hips.get(n).pouch() && hips.get(n).allowed().test(stack)) moved |= moveItemStackTo(stack, hipStart(n), hipStart(n + 1), false);
+                if (hips.get(n).bag() == Bag.POUCH && Bag.POUCH.allowed.test(stack)) moved |= moveItemStackTo(stack, hipStart(n), hipStart(n + 1), false);
             }
             if (!moved) return ItemStack.EMPTY;
         }

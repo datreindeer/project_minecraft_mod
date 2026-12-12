@@ -136,6 +136,14 @@ public final class GearTest {
         h.assertTrue(pack.slots.get(pack.hipStart(1)).getItem().is(Items.ARROW), "shift-clicked arrows go into the quiver (second bag)");
         h.assertTrue(pack.slots.get(pack.hipStart(0)).getItem().is(Items.FLINT), "flint goes into the pouch (first bag)");
         h.assertTrue(slot(worn.get(Accessory.HIP), 4, 0).is(Items.FLINT), "and is saved in the pouch item");
+        worn.set(Accessory.HIP, new ItemStack(Mechanical.RUNE_POUCH.get())); // the same screen with a Rune Pouch: runes go in, flint does not
+        p.getInventory().setItem(9, new ItemStack(com.mechanical.people.MagicGoods.RUNE_OF_FROST.get(), 5));
+        p.getInventory().setItem(10, new ItemStack(Items.FLINT, 3));
+        pack = PackMenu.wornForTest(p);
+        pack.quickMoveStack(p, inv);
+        pack.quickMoveStack(p, inv + 1);
+        h.assertTrue(pack.slots.get(pack.hipStart(0)).getItem().getCount() == 5 && !pack.slots.get(pack.hipStart(0) + 1).hasItem()
+                && com.mechanical.equipment.RunePouch.holds(p, com.mechanical.people.MagicGoods.RUNE_OF_FROST.get()), "runes go into the Rune Pouch, flint does not");
         int[] a = PackMenu.hipPosition(false, 3, 0, 2, 0), b = PackMenu.hipPosition(false, 3, 0, 2, 1);
         h.assertTrue(b[0] >= a[0] + 36 + 4, "the two 2x2s side by side don't overlap");
         int[] pa = PackMenu.hipPosition(true, 5, 3, 2, 0), pb = PackMenu.hipPosition(true, 5, 3, 2, 1);

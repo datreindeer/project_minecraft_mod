@@ -113,9 +113,13 @@ public final class Quiver {
      */
     public static boolean insert(Player player, ItemStack stack) {
         if (stack.isEmpty() || !ARROWS.test(stack)) return false;
-        ItemStack quiver = worn(player);
-        if (quiver.isEmpty()) return false;
-        NonNullList<ItemStack> items = contents(quiver);
+        return insertInto(player, worn(player), stack);
+    }
+
+    /** {@link #insert} into this worn quiver or Rune Pouch (EMPTY: nothing goes in). */
+    static boolean insertInto(Player player, ItemStack bag, ItemStack stack) {
+        if (bag.isEmpty()) return false;
+        NonNullList<ItemStack> items = contents(bag);
         int before = stack.getCount();
         for (int pass = 0; pass < 2 && !stack.isEmpty(); pass++) {
             for (int i = 0; i < SIZE && !stack.isEmpty(); i++) {
@@ -130,17 +134,17 @@ public final class Quiver {
             }
         }
         if (stack.getCount() == before) return false;
-        setContents(quiver, items);
+        setContents(bag, items);
         Equipment.of(player).setChanged();
         return true;
     }
 
     /**
      * Wraps the {@code player.getInventory().add(stack)} of a pickup (ItemEntityMixin, AbstractArrowMixin): arrows go into
-     * the worn quiver first, what doesn't fit into the inventory. The pickup counts as done if either took some.
+     * the worn quiver first and runes into the worn Rune Pouch, what doesn't fit into the inventory. The pickup counts as done if either took some.
      */
     public static boolean pickUp(Player player, ItemStack stack, Predicate<ItemStack> addToInventory) {
-        boolean quivered = insert(player, stack);
+        boolean quivered = insert(player, stack) || RunePouch.insert(player, stack);
         if (stack.isEmpty()) return true;
         return addToInventory.test(stack) || quivered;
     }

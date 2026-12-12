@@ -361,7 +361,7 @@ public final class HoldPoses {
 
     private static boolean bag(ItemStack stack) {
         return stack.is(Mechanical.BARK_BASKET.get()) || stack.is(Mechanical.LEATHER_SATCHEL.get()) || stack.is(Mechanical.LEATHER_POUCH.get())
-                || stack.getItem() instanceof com.mechanical.equipment.QuiverItem;
+                || stack.getItem() instanceof com.mechanical.equipment.QuiverItem || stack.getItem() instanceof com.mechanical.equipment.RunePouchItem;
     }
 
     /** Rummaging in the satchel or pouch they wear (WornSatchelModel / WornPouchModel pull it forward). */

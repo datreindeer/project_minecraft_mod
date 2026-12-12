@@ -15,6 +15,7 @@ import java.util.List;
 
 import com.mechanical.Mechanical;
 import com.mechanical.client.ui.HideUi;
+import com.mechanical.magic.Runes;
 import com.mechanical.magic.StaffBenchMenu;
 import com.mechanical.magic.Staffs;
 import com.mechanical.people.MagicGoods;
@@ -24,6 +25,7 @@ import com.mechanical.skills.Skills;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -39,6 +41,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 /**
  * The staff maker's bench: the four pockets laid out as a staff engraved in the hide (gem and dust in its head, the two logs down
  * its shaft), the arrow and the staff. Beside, a box with the staff's stats for you (your MAGIC level counted, what you can't use yet in grey), as Tool Station's stats box.
+ * Below the staff the rune corner: a pocket for a finished staff, one for the rune, and the Scrape button.
  * Slot positions are StaffBenchMenu's.
  */
 public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
@@ -46,7 +49,8 @@ public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
     /** The stats box's leather (darker than the panel, lighter than the near-black inset) and the engraved staff's groove. */
     private static final int BOX_FILL = 0xFF3B2C1E, GROOVE = 0xFF2E2216, INLAY = 0xFF8A5CD0, INLAY_LIT = 0xFFD8C0FF, INLAY_DARK = 0xFF4A2A80;
     private static final int GHOST = (0xA8 << 24) | (SLOT_FILL & 0xFFFFFF);
-    private static final String[] POCKETS = {"gem", "dust", "log", "log"};
+    private static final String[] POCKETS = {"gem", "dust", "log", "log", "staff", "rune"};
+    private static final int SCRAPE_X = 12, SCRAPE_Y = RUNE_Y + 21, SCRAPE_W = 60, SCRAPE_H = 16;
 
     public StaffBenchScreen(StaffBenchMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, W, H);
@@ -64,10 +68,11 @@ public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
         HideUi.panel(g, leftPos, topPos, W, H);
         HideUi.seam(g, leftPos + 7, topPos + 20, W - 14);
         staff(g);
+        runes(g, mouseX, mouseY);
         for (Slot s : menu.slots) if (s.index != RESULT) HideUi.slot(g, leftPos + s.x - 1, topPos + s.y - 1);
         ItemStack[] ghosts = {item("ruby"), new ItemStack(MagicGoods.ARCANE_DUST.get()), new ItemStack(Mechanical.ROUGH_LOGS.get("oak").get()),
-                new ItemStack(Mechanical.ROUGH_LOGS.get("oak").get())};
-        for (int i = 0; i < 4; i++) {
+                new ItemStack(Mechanical.ROUGH_LOGS.get("oak").get()), ghostStaff(), item("rune_of_flame")};
+        for (int i = 0; i < ghosts.length; i++) {
             Slot s = menu.getSlot(i);
             if (!s.hasItem()) {
                 g.item(ghosts[i], leftPos + s.x, topPos + s.y);
@@ -81,6 +86,49 @@ public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
         HideUi.pocket(g, leftPos + RESULT_X - 5, topPos + RESULT_Y - 5, 26, 26);
         if (made) g.outline(leftPos + RESULT_X - 6, topPos + RESULT_Y - 6, 28, 28, GOLD);
         box(g);
+    }
+
+    private static ItemStack ghostStaff() {
+        var oak = Mechanical.ROUGH_LOGS.get("oak").get();
+        return Staffs.make(new com.mechanical.magic.StaffStats.Parts(oak, oak, item("ruby").getItem(), MagicGoods.ARCANE_DUST.get(),
+                com.mechanical.magic.StaffStats.NOVICE_BENCH, 1, 0));
+    }
+
+    private boolean canScrape() {
+        return Runes.on(menu.getSlot(STAFF).getItem()) != null;
+    }
+
+    private boolean overScrape(double mouseX, double mouseY) {
+        return isHovering(SCRAPE_X, SCRAPE_Y, SCRAPE_W, SCRAPE_H, mouseX, mouseY);
+    }
+
+    /** The rune corner's frame: a seam over it, "staff + rune", the button and what to do (or why not). */
+    private void runes(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        HideUi.seam(g, leftPos + 8, topPos + RUNE_Y - 17, 69);
+        Component title = Component.translatable("gui.mechanical.staff_bench.runes");
+        g.text(font, title, leftPos + 42 - font.width(title) / 2, topPos + RUNE_Y - 12, LABEL, false);
+        g.text(font, "+", leftPos + 40, topPos + RUNE_Y + 4, LABEL, false);
+        boolean scrape = canScrape();
+        HideUi.row(g, leftPos + SCRAPE_X, topPos + SCRAPE_Y, SCRAPE_W, SCRAPE_H, scrape && overScrape(mouseX, mouseY), scrape);
+        Component label = Component.translatable("gui.mechanical.staff_bench.scrape");
+        g.text(font, label, leftPos + SCRAPE_X + (SCRAPE_W - font.width(label)) / 2, topPos + SCRAPE_Y + 4, scrape ? TEXT : DIM, false);
+        boolean locked = !Runes.canInscribe(minecraft.player);
+        Component hint = locked ? Component.translatable("gui.mechanical.staff_bench.rune_locked", Runes.INSCRIBE_LEVEL)
+                : Component.translatable(scrape ? "gui.mechanical.staff_bench.rune_scrape" : "gui.mechanical.staff_bench.rune_hint");
+        int y = topPos + SCRAPE_Y + SCRAPE_H + 4;
+        for (FormattedCharSequence line : font.split(hint, 72)) {
+            g.text(font, line, leftPos + 9, y, locked ? HideUi.BAD : DIM, false);
+            y += 9;
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && canScrape() && overScrape(event.x(), event.y())) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, SCRAPE);
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     /** A groove cut into the hide (relative to the panel): dark lip at the top and left, lit lip at the bottom and right. */
@@ -115,7 +163,7 @@ public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
         int bx = leftPos + BOX_X, by = topPos + BOX_Y;
         HideUi.pocket(g, bx, by, BOX_W, BOX_H);
         g.fill(bx + 2, by + 2, bx + BOX_W - 1, by + BOX_H - 1, BOX_FILL);
-        ItemStack staff = menu.getSlot(RESULT).getItem();
+        ItemStack staff = menu.getSlot(menu.getSlot(RESULT).hasItem() ? RESULT : STAFF).getItem();
         if (staff.isEmpty()) {
             int y = by + 10;
             for (FormattedCharSequence line : font.split(Component.translatable(menu.arcane() ? "gui.mechanical.staff_bench.hint_arcane"
@@ -130,7 +178,7 @@ public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
         lines.addAll(Staffs.lines(staff, Skills.level(minecraft.player, Skill.MAGIC)));
         int y = by + 7, bottom = by + BOX_H - 4;
         boolean first = true;
-        for (Component line : lines) { // the staff itself shows in the result pocket, so the box is all words
+        for (Component line : lines) { // the staff itself shows in its pocket, so the box is all words
             int x = bx + 8, w = BOX_W - 16;
             for (FormattedCharSequence part : font.split(line, w)) {
                 if (y + 9 > bottom) return;
@@ -152,7 +200,8 @@ public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
     @Override
     protected void extractTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         super.extractTooltip(g, mouseX, mouseY);
-        for (int i = 0; i < 4; i++) {
+        if (overScrape(mouseX, mouseY)) g.setTooltipForNextFrame(font, Component.translatable("gui.mechanical.staff_bench.scrape_tip"), mouseX, mouseY);
+        for (int i = 0; i < POCKETS.length; i++) {
             Slot s = menu.getSlot(i);
             if (!s.hasItem() && menu.getCarried().isEmpty() && isHovering(s.x, s.y, 16, 16, mouseX, mouseY))
                 g.setTooltipForNextFrame(font, Component.translatable("gui.mechanical.staff_bench." + POCKETS[i]), mouseX, mouseY);

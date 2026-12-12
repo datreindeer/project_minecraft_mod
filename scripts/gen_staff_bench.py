@@ -206,6 +206,17 @@ lang.update({
                                               "two Rough Logs. Its craftsmanship is far finer than a novice bench's.",
     "gui.mechanical.staff_bench.gem": "Cut or Flawless gem (tier 1-4); the Order's bench also takes magic gems", "gui.mechanical.staff_bench.dust": "Arcane Dust or Superior Arcane Dust",
     "gui.mechanical.staff_bench.log": "Rough Log (any wood)",
+    # runes (magic/Runes)
+    "gui.mechanical.staff_bench.runes": "Runes", "gui.mechanical.staff_bench.staff": "A finished staff, to inscribe or scrape",
+    "gui.mechanical.staff_bench.rune": "A rune: its special spell goes onto the staff (the rune is used up)",
+    "gui.mechanical.staff_bench.scrape": "Scrape", "gui.mechanical.staff_bench.scrape_tip": "Scrapes the rune off the staff. The rune is destroyed",
+    "gui.mechanical.staff_bench.rune_locked": "Runes need Magic %s", "gui.mechanical.staff_bench.rune_hint": "Add a rune to a new or finished staff",
+    "gui.mechanical.staff_bench.rune_scrape": "Scrape off its rune to put on another",
+    "tooltip.mechanical.staff.rune": "%s: %s (%s mana, %s s cooldown)",
+    "tooltip.mechanical.staff.rune_permanent": "Shift + right-click, permanent", "tooltip.mechanical.staff.rune_ammo": "Shift + right-click, uses 1 rune",
+    "tooltip.mechanical.staff.rune_fits": ", fits the staff",
+    "tooltip.mechanical.staff_part.rune": "Special spell: %s (inscribe at Magic %s)", "tooltip.mechanical.staff_part.rune_fits": "Fits staffs of: %s",
+    "message.mechanical.rune.none_left": "No %s left to cast with",
     # what a staff ingredient gives (magic/StaffTooltips)
     **{"tooltip.mechanical.staff_part." + k: v for k, v in {
         "wood": "Staff wood:", "gem": "Staff gem: %s", "and": " and %s (Magic %s)", "more_mana": "+50% Max Mana",

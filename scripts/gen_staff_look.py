@@ -2,7 +2,7 @@
 
 items/mage_staff.json: a select on the display context. The GUI, ground, frame and shelf show a composite of flat 16x16
 layers (item/generated); the hand shows a composite of 3D models about body height (the Walking Staff's size and hold).
-Both are six selects on the item model property mechanical:staff_part:
+Both are seven selects on the item model property mechanical:staff_part:
   log1 / log2  lower / upper shaft: every wood's own bark, sampled from its log texture (the source the rough logs use);
                held: a 1.5-wide pole wearing the log texture itself. Moonwood: its own pale blue-white shaft with glow
                flecks (the held one glows faintly).
@@ -13,6 +13,8 @@ Both are six selects on the item model property mechanical:staff_part:
                ones are clearer, carry a sparkle and a thin rim in their second element's colour (a Flawless Opal one per
                possible second element); magic gems and the Wizard stones for the Arcane bench later.
   dust         Arcane Dust a faint violet shimmer round the stone, Superior Arcane Dust a stronger golden glow.
+  rune         the rune inscribed on it (magic/Runes.look): a dark band burnt into the upper shaft with the rune's sign glowing
+               on it, in its own colour; none without a rune.
 Layers are drawn in that order (later ones cover earlier ones' pixels, as vanilla's layered items do).
 Generator order: after gen_staff_bench.py (it no longer writes items/mage_staff.json). Textures and models are its own;
 nothing later in the chain touches them. Run: python scripts/gen_staff_look.py [--sheet <png>]
@@ -502,6 +504,26 @@ def dust(superior):
     return img
 
 
+# ---------------------------------------------------------------- runes
+# D the burnt band, G the glow, c its heart (the rune items' own colours); icon: rows 8-10 of the shaft; held: the sign, 3x5
+RUNES = {
+    "rune_of_flame": dict(pal="4a1608 ff9628 ffe68c", icon=["DcGD", "DGcD", "DcGD"], sign=[".#.", "##.", "#.#", "#.#", ".#."]),
+    "rune_of_frost": dict(pal="16324e 7ed4ff ecfaff", icon=["DcGD", "DccD", "DGcD"], sign=["#.#", ".#.", "###", ".#.", "#.#"]),
+    "rune_of_light": dict(pal="4e3606 ffd454 fff0aa", icon=["DGcD", "DccD", "DcGD"], sign=[".#.", "###", "#.#", "###", ".#."]),
+    "rune_of_ward": dict(pal="12381c 6ee064 ccffb8", icon=["DccD", "DGcD", "DGGD"], sign=[".#.", "###", ".#.", ".#.", ".#."]),
+}
+RUNE_TOP = 8
+
+
+def rune_icon(rune):
+    img = blank()
+    pal = dict(zip("DGc", ramp(rune["pal"])))
+    for r, line in enumerate(rune["icon"]):
+        for (x, y), ch in zip(row(RUNE_TOP + r), line):
+            put(img, x, y, pal[ch])
+    return img
+
+
 # ---------------------------------------------------------------- held: 3D models
 S = 0.85          # one icon pixel of the head, in model units
 STONE_C = 27.0    # the stone's centre height
@@ -662,6 +684,25 @@ def held_dust(name, superior):
     return {"textures": {"dust": M + f"item/staff/dust_{name}", "particle": M + f"item/staff/dust_{name}"}, "elements": els}
 
 
+def held_rune(name):
+    """The band round the upper shaft and the sign standing proud of it on all four sides, glowing."""
+    rune = RUNES[name]
+    at = {}
+    for r, line in enumerate(rune["icon"]):
+        for p, ch in zip(row(RUNE_TOP + r), line):
+            at.setdefault(ch, pixel_uv(*p))
+    y0, cw, ch_ = 14.6, 0.5, 0.9
+    els = [box([7.15, y0 - 0.4, 7.15], [8.85, y0 + 5 * ch_ + 0.4, 8.85], "#rune", at["D"])]
+    for r, line in enumerate(rune["sign"]):
+        y = y0 + (4 - r) * ch_
+        for c0, n, ch in runs(line):
+            a, b = 7.25 + c0 * cw, 7.25 + (c0 + n) * cw
+            uv = at["c" if r in (1, 2) else "G"]
+            els.append(box([a, y, 7.0], [b, y + ch_, 9.0], "#rune", uv, 14, "nsewud"))
+            els.append(box([7.0, y, a], [9.0, y + ch_, b], "#rune", uv, 14, "nsewud"))
+    return {"textures": {"rune": M + f"item/staff/rune_{name}", "particle": M + f"item/staff/rune_{name}"}, "elements": els}
+
+
 # ---------------------------------------------------------------- write
 def write(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -701,6 +742,8 @@ def main():
         layers[f"stone_{k}"] = img
     layers["dust_arcane_dust"] = dust(False)
     layers["dust_superior_arcane_dust"] = dust(True)
+    for k, rune in RUNES.items():
+        layers[f"rune_{k}"] = rune_icon(rune)
     keep = {f"{k}.png" for k in layers} | {"moonwood_shaft.png"}
     for p in TEX.glob("*.png"):
         if p.name not in keep:
@@ -727,6 +770,9 @@ def main():
     write(MODELS / "held/dust_arcane_dust.json", held(held_dust("arcane_dust", False)))
     write(MODELS / "held/dust_superior_arcane_dust.json", held(held_dust("superior_arcane_dust", True)))
 
+    for k in RUNES:
+        write(MODELS / f"held/rune_{k}.json", held(held_rune(k)))
+
     def tree(kind):
         return {"type": "minecraft:composite", "models": [
             select("log1", {w: ref(f"{kind}/lower_{w}") for w in WOODS}, ref(f"{kind}/lower_oak")),
@@ -734,7 +780,8 @@ def main():
             select("bench", {b: ref(f"{kind}/bench_{b}") for b in BENCH}, ref(f"{kind}/bench_novice")),
             select("element", {e: ref(f"{kind}/head_{e}") for e in ELEMENTS}, ref(f"{kind}/head_arcane")),
             select("gem", {k: ref(f"{kind}/stone_{k}") for k in stones}, ref(f"{kind}/stone_clear_quartz")),
-            select("dust", {d: ref(f"{kind}/dust_{d}") for d in ("arcane_dust", "superior_arcane_dust")}, {"type": "minecraft:empty"})]}
+            select("dust", {d: ref(f"{kind}/dust_{d}") for d in ("arcane_dust", "superior_arcane_dust")}, {"type": "minecraft:empty"}),
+            select("rune", {k: ref(f"{kind}/rune_{k}") for k in RUNES}, {"type": "minecraft:empty"})]}
 
     write(A / "items/mage_staff.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
         "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": tree("icon")}], "fallback": tree("held")}})
@@ -743,9 +790,9 @@ def main():
         preview(layers, stones, sheet)
 
 
-def compose(layers, lower, upper, b, e, g, d=None):
+def compose(layers, lower, upper, b, e, g, d=None, r=None):
     img = blank()
-    for k in (f"lower_{lower}", f"upper_{upper}", f"bench_{b}", f"head_{e}", f"stone_{g}") + ((f"dust_{d}",) if d else ()):
+    for k in (f"lower_{lower}", f"upper_{upper}", f"bench_{b}", f"head_{e}", f"stone_{g}") + ((f"dust_{d}",) if d else ()) + ((f"rune_{r}",) if r else ()):
         img.alpha_composite(layers[k])
     return img
 
@@ -767,6 +814,8 @@ def preview(layers, stones, path):
               compose(layers, "oak", "moonwood", "novice", "water", "sapphire", "arcane_dust"),
               compose(layers, "birch", "spruce", "novice", "arcane", "amethyst", "arcane_dust"),
               compose(layers, "yew", "yew", "arcane", "soul", "grave_onyx", "superior_arcane_dust")]
+    tiles += [compose(layers, w, w, "novice", e, g, None, r) for w in ("oak", "birch", "moonwood") for e, g, r in (
+        ("fire", "ruby", "rune_of_flame"), ("ice", "chalcedony", "rune_of_frost"), ("light", "diamond", "rune_of_light"), ("arcane", "amethyst", "rune_of_ward"))]
     n = 10
     k = 8
     out = Image.new("RGBA", (n * (16 * k + 8), ((len(tiles) + n - 1) // n) * (16 * k + 8)), (139, 139, 139, 255))

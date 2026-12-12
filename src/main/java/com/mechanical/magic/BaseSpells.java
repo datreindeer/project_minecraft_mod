@@ -794,12 +794,12 @@ public final class BaseSpells {
     public static java.util.function.Predicate<Entity> firstPerson = e -> false;
 
     /** False for the first stretch of flight right before the caster's own eyes in first person, where particles would fill the view. */
-    private static boolean clear(SpellBolt bolt, Vec3 at) {
+    static boolean clear(SpellBolt bolt, Vec3 at) {
         return !(bolt.getOwner() instanceof net.minecraft.world.entity.player.Player caster) || !firstPerson.test(caster)
                 || caster.getEyePosition().distanceToSqr(at) > 1.8 * 1.8;
     }
 
-    private static boolean canStrike(@Nullable Entity caster, LivingEntity e) {
+    static boolean canStrike(@Nullable Entity caster, LivingEntity e) {
         return !(e instanceof net.minecraft.world.entity.player.Player other && caster instanceof net.minecraft.world.entity.player.Player p && !p.canHarmPlayer(other));
     }
 

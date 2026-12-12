@@ -90,6 +90,7 @@ public final class StaffTest {
         for (String bench : List.of(StaffStats.NOVICE_BENCH, StaffStats.ARCANE_BENCH)) layers.add("bench_" + bench);
         h.assertTrue(layers.contains("stone_flawless_opal_blood") && layers.contains("stone_grave_onyx") && layers.contains("stone_diamond"),
                 "opal seconds, magic gems and vanilla gems are looked at");
+        for (String rune : Runes.all().keySet()) layers.add("rune_" + rune);
         for (String layer : layers) {
             for (String kind : List.of("icon", "held"))
                 h.assertTrue(StaffTest.class.getResource("/assets/mechanical/models/item/staff/" + kind + "/" + layer + ".json") != null,

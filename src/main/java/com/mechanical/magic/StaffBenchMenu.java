@@ -24,11 +24,16 @@ import net.minecraft.world.level.block.Block;
  * The staff maker's bench, a Y of pockets (docs/staff-crafting-plan.md): gem top left, dust top right, two rough logs below in a
  * column, the staff on the right. All four must be filled; taking the staff uses one of each, records the crafter's MAGIC level
  * and pays MAGIC XP (Novice 25, Arcane 50). Slot positions are drawn by client/StaffBenchScreen.
+ * Below them two pockets for runes ({@link Runes}, from {@link Runes#INSCRIBE_LEVEL}): a rune alone goes onto the staff being
+ * made; with a finished staff beside it the result is that same staff, inscribed. A staff takes one rune: {@link #SCRAPE}
+ * removes (and destroys) the one it has.
  */
 public class StaffBenchMenu extends AbstractContainerMenu {
-    public static final int GEM = 0, DUST = 1, LOG1 = 2, LOG2 = 3, RESULT = 4, INV = 5;
+    public static final int GEM = 0, DUST = 1, LOG1 = 2, LOG2 = 3, STAFF = 4, RUNE = 5, RESULT = 6, INV = 7;
+    /** The menu button that scrapes the rune off the staff in its pocket. */
+    public static final int SCRAPE = 0;
     public static final int GEM_X = 18, DUST_X = 50, TOP_Y = 32, LOG_X = 34, LOG1_Y = 66, LOG2_Y = 96, RESULT_X = 112, RESULT_Y = 72,
-            INVENTORY_X = 86, INVENTORY_Y = 168; // a staff of pockets, the result, the stats box beside; fits 1080p at GUI scale 4
+            STAFF_X = 18, RUNE_X = 50, RUNE_Y = 147, INVENTORY_X = 86, INVENTORY_Y = 168; // a staff of pockets, the result, the stats box beside; fits 1080p at GUI scale 4
 
     private final ContainerLevelAccess access;
     private final String bench;
@@ -39,7 +44,7 @@ public class StaffBenchMenu extends AbstractContainerMenu {
     /** Drawn once per opening: a Flawless Opal's second element. */
     private final int seed;
     private final ResultContainer result = new ResultContainer();
-    private final SimpleContainer inputs = new SimpleContainer(4) {
+    private final SimpleContainer inputs = new SimpleContainer(6) {
         @Override
         public void setChanged() {
             super.setChanged();
@@ -64,6 +69,8 @@ public class StaffBenchMenu extends AbstractContainerMenu {
         input(DUST, DUST_X, TOP_Y, s -> StaffStats.dust(s.getItem()) > 0);
         input(LOG1, LOG_X, LOG1_Y, s -> StaffStats.wood(s.getItem()) != null);
         input(LOG2, LOG_X, LOG2_Y, s -> StaffStats.wood(s.getItem()) != null);
+        input(STAFF, STAFF_X, RUNE_Y, s -> s.has(Staffs.STAFF_PARTS.get()));
+        input(RUNE, RUNE_X, RUNE_Y, s -> Runes.isRune(s) && Runes.canInscribe(player));
         addSlot(new Slot(result, 0, RESULT_X, RESULT_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -72,8 +79,14 @@ public class StaffBenchMenu extends AbstractContainerMenu {
 
             @Override
             public void onTake(Player player, ItemStack carried) {
-                if (player instanceof ServerPlayer sp) made(sp, carried);
-                for (int i = 0; i < 4; i++) inputs.removeItem(i, 1);
+                boolean finished = inputs.getItem(STAFF).isEmpty(), rune = !inputs.getItem(RUNE).isEmpty(); // finished: a new staff
+                if (player instanceof ServerPlayer sp) {
+                    if (finished) made(sp, carried);
+                    if (rune) inscribed(sp);
+                }
+                if (finished) for (int i = GEM; i <= LOG2; i++) inputs.removeItem(i, 1);
+                else inputs.removeItem(STAFF, 1);
+                inputs.removeItem(RUNE, 1);
                 super.onTake(player, carried);
             }
         });
@@ -104,13 +117,41 @@ public class StaffBenchMenu extends AbstractContainerMenu {
         if (StaffStats.element(parts).highEnd()) Skills.award(sp, "folklore/high_end_staff");
     }
 
+    private static void inscribed(ServerPlayer sp) {
+        Skills.addXp(sp, Skill.MAGIC, Runes.INSCRIBE_XP);
+        Skills.award(sp, "bronze_age/inscribed_staff");
+        Spells.play(sp, Spells.sound("rune.inscribe"), 1, 1);
+    }
+
+    /** With a staff in its pocket the result is that staff with the rune on it; else a new one of the four parts, the rune on it if there is one. */
     @Override
     public void slotsChanged(Container container) {
+        ItemStack old = inputs.getItem(STAFF), rune = inputs.getItem(RUNE);
+        boolean inscribe = Runes.isRune(rune) && Runes.canInscribe(player);
+        if (!old.isEmpty()) {
+            result.setItem(0, inscribe && Runes.on(old) == null ? Runes.inscribe(old, rune.getItem(), arcane()) : ItemStack.EMPTY);
+            broadcastChanges();
+            return;
+        }
         ItemStack gem = inputs.getItem(GEM), dust = inputs.getItem(DUST), log1 = inputs.getItem(LOG1), log2 = inputs.getItem(LOG2);
-        result.setItem(0, StaffStats.fits(arcane(), log1.getItem(), log2.getItem(), gem.getItem(), dust.getItem())
+        ItemStack made = StaffStats.fits(arcane(), log1.getItem(), log2.getItem(), gem.getItem(), dust.getItem())
                 ? Staffs.make(new StaffStats.Parts(log1.getItem(), log2.getItem(), gem.getItem(), dust.getItem(), bench, Skills.level(player, Skill.MAGIC), seed))
-                : ItemStack.EMPTY);
+                : ItemStack.EMPTY;
+        result.setItem(0, inscribe && !made.isEmpty() ? Runes.inscribe(made, rune.getItem(), arcane()) : made);
         broadcastChanges();
+    }
+
+    /** {@link #SCRAPE}: the rune is destroyed, the staff is as it was before it. */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        ItemStack staff = inputs.getItem(STAFF);
+        if (id != SCRAPE || Runes.on(staff) == null) return false;
+        if (player instanceof ServerPlayer sp) {
+            staff.remove(Runes.STAFF_RUNES.get());
+            inputs.setChanged();
+            Spells.play(sp, Spells.sound("rune.scrape"), 1, 1);
+        }
+        return true;
     }
 
     @Override
@@ -133,7 +174,7 @@ public class StaffBenchMenu extends AbstractContainerMenu {
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
         else slot.setChanged();
         if (stack.getCount() == copy.getCount()) return ItemStack.EMPTY;
-        slot.onTake(player, stack);
+        slot.onTake(player, index == RESULT ? copy : stack); // the moved stack is empty by now: the staff's awards read the copy
         return copy;
     }
 
