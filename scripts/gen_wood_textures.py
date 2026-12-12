@@ -1594,18 +1594,137 @@ written = []
 def save(img, rel):
     path = os.path.join(out, rel); img.save(path); written.append((rel, img))
 
+# ------------------------------------------------------------------ muted wood style (chestnut was the approved model)
+# middle plank tone per wood, close to vanilla in strength and far enough apart to tell them from each other
+MUTED = dict(
+    aspen=(188, 178, 148), alder=(158, 104, 72), beech=(178, 142, 112), linden=(200, 184, 140), willow=(176, 164, 134),
+    ash=(206, 196, 170), hazel=(168, 128, 100), pine=(184, 142, 92), yew=(156, 88, 60), wild_apple=(156, 114, 90),
+    pear=(184, 138, 116), medlar=(134, 96, 76), sweet_cherry=(152, 90, 66), plum=(132, 80, 70), lemon=(204, 186, 128),
+    clementine=(196, 162, 106), bitter_orange=(184, 166, 118), walnut=(108, 80, 60), chestnut=(146, 118, 79),
+    quince=(188, 154, 118), peach=(170, 112, 88), apricot=(178, 122, 78), almond=(188, 162, 128),
+    pomegranate=(170, 140, 98), mulberry=(164, 128, 70), rowan=(182, 148, 128), bird_cherry=(170, 142, 102),
+    olive=(168, 146, 104), date_palm=(174, 146, 102))
+for _n, _c in MUTED.items():
+    SPECIES[_n]["wood"] = [shade(_c, f) for f in (0.51, 0.65, 0.79, 0.9, 1.0, 1.09, 1.18)]
+# these had black iron bars or studs on their doors: wood instead
+for _n in ("chestnut", "olive", "bitter_orange", "pomegranate", "peach"):
+    SPECIES[_n]["metal"] = (SPECIES[_n]["wood"][1], SPECIES[_n]["wood"][2])
+
+# board heights (gap included) per wood: what tells planks apart besides the colour
+NARROW, WIDE, MIXED = (4, 4, 4, 4), (8, 8), (5, 3, 5, 3)
+BOARDS = {n: WIDE for n in ("walnut", "ash", "linden", "yew", "mulberry", "beech", "plum")}
+BOARDS.update({n: MIXED for n in ("pine", "wild_apple", "pear", "quince", "willow", "apricot", "almond", "olive", "alder")})
+KNOTTY = ("pine", "yew", "wild_apple", "walnut", "olive")
+
+def muted_planks(name, p):
+    W = p["wood"]; r = random.Random(name + "_planks"); img = new(); y = 0
+    joints = [11, 4, 14, 7] if name == "chestnut" else [(r.randrange(16) + 7 * i) % 16 for i in range(4)]
+    for k, h in enumerate(BOARDS.get(name, NARROW)):
+        for a in range(h - 1):
+            base, tone, left = 3 + (k + len(name)) % 2, 0, 0
+            for x in range(16):
+                if not left: tone, left = base + r.choice((-1, 0, 0, 0, 1)), r.randint(2, 5)
+                left -= 1
+                put(img, x, y + a, W[tone])
+        for x in range(16): put(img, x, y + h - 1, W[1])
+        for d in range(h - 1): put(img, joints[k], y + d, W[1]); put(img, joints[k] + 1, y + d, W[5])
+        if name in KNOTTY and k % 2 == 0:
+            x = joints[k] + 7
+            put(img, x, y + 1, W[1]); put(img, x + 1, y + 1, W[2]); put(img, x - 1, y + 1, W[5])
+        y += h
+    return img
+
+def muted_log_top(name, p):
+    W = p["wood"]; img = new()
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            d = math.hypot(dx, dy) * 0.45 + max(abs(dx), abs(dy)) * 0.55
+            put(img, x, y, rim(name, x, y) if max(abs(dx), abs(dy)) > 6.6 else W[3 if int(d) % 2 else 5])
+    for x, y in ((8, 8), (7, 7), (8, 7), (7, 8)): put(img, x, y, W[2])
+    if name == "chestnut":     # its drying check, as approved
+        for x, y in ((9, 6), (10, 5), (11, 4), (6, 9), (5, 10)): put(img, x, y, W[1])
+    return img
+
+def furrowed(seed, b, ridges, slant, wob):
+    """thick ridges between deep furrows; slant = ridge widths moved sideways per tile, so it still tiles"""
+    r = random.Random(seed); img = new(); period = 16 / ridges
+    for y in range(16):
+        for x in range(16):
+            u = (x - y * slant * period / 16 + wob * math.sin(y * math.pi / 8 + x // 5)) % period / period
+            tone = 0 if u < 0.17 else 1 if u < 0.3 else 5 if u < 0.45 else 4 if u < 0.68 else 3 if u < 0.86 else 2
+            if tone > 1: tone = max(2, min(5, tone + r.choice((-1, 0, 0, 0, 0, 1))))
+            put(img, x, y, b[tone])
+    return img
+
+def calm(b, k=0.4):
+    """the same bark ramp with less contrast"""
+    mean = tuple(sum(c[i] for c in b) // len(b) for i in range(3))
+    return [mix(c, mean, k) for c in b]
+
+def calm_cherry(name, p):
+    b = calm(p["bark"], 0.3); img = smooth_bark(name, b, 0.2, 0.85)
+    return dashes(img, name + "_calm", 6, {1: b[5], 2: b[0]}, 5)
+
+def calm_olive(p):
+    b = calm(p["bark"], 0.25); img = smooth_bark("olive", b, 0.4, 0.95)
+    for x0, amp, ph in ((3, 1.2, 0.0), (11, 1.6, 2.5)):
+        for y in range(16):
+            x = x0 + round(amp * math.sin(2 * math.pi * y / 16 + ph))
+            put(img, x, y, b[0]); put(img, x + 1, y, b[1]); put(img, x - 1, y, b[5])
+    return img
+
+BARK.update({
+    "chestnut": lambda p: furrowed("chestnut", p["bark"], 3, 1, 0.6),
+    "walnut": lambda p: furrowed("walnut", calm(p["bark"], 0.25), 4, 0, 0.9),
+    "peach": lambda p: calm_cherry("peach", p), "sweet_cherry": lambda p: calm_cherry("sweet_cherry", p),
+    "olive": calm_olive,
+    "quince": lambda p: plates("quince_calm", calm(p["bark"]), 10, 0.6, 0.36, (1.8, 2.6)),
+    "date_palm": lambda p: bark_date_palm(dict(p, bark=calm(p["bark"], 0.3))),
+})
+
+# chestnut's door and trapdoor as approved: framed boards with wooden pegs
+def _framed(p):
+    W = p["wood"]; r = random.Random("chestnut_frame"); img = new()
+    for x in range(16):
+        base, tone, left = r.choice((3, 4, 4)), 0, 0
+        for y in range(16):
+            if not left: tone, left = base + r.choice((-1, 0, 0, 0, 1)), r.randint(2, 5)
+            left -= 1
+            put(img, x, y, W[tone])
+    for x in (5, 10, 0, 15):
+        for y in range(16): put(img, x, y, W[1 if x in (5, 10) else 2])
+    return img
+
+def _rail(img, W, y):
+    for x in range(1, 15): put(img, x, y, W[5]); put(img, x, y + 1, W[3]); put(img, x, y + 2, W[1])
+    for x in (2, 13): put(img, x, y + 1, W[0])
+
+def chestnut_joinery(p):
+    W = p["wood"]; top, bot, trap = _framed(p), _framed(p), _framed(p)
+    for x in range(16): put(top, x, 0, W[2]); put(bot, x, 15, W[2]); put(trap, x, 0, W[2]); put(trap, x, 15, W[2])
+    for img, y in ((top, 1), (top, 12), (bot, 0), (bot, 11), (trap, 1), (trap, 12)): _rail(img, W, y)
+    for y in range(3, 12):
+        for x in range(5, 11):
+            put(top, x, y, W[1] if x == 5 or y == 3 else W[6])
+    for y in range(4, 11):
+        for x in range(6, 10): top.putpixel((x, y), (0, 0, 0, 0))
+    for y in range(5, 11):
+        for x in (2, 3, 12, 13): trap.putpixel((x, y), (0, 0, 0, 0))
+    return top, bot, trap
+
 for name, p in SPECIES.items():
     bark = BARK[name](p); _rims[name] = bark
     save(bark, f"block/{name}_log.png")
-    save(palm_top(p) if name == "date_palm" else recolour_planks(name, "oak_log_top", p), f"block/{name}_log_top.png")
+    save(palm_top(p) if name == "date_palm" else muted_log_top(name, p) if name in MUTED else recolour_planks(name, "oak_log_top", p), f"block/{name}_log_top.png")
     strip = stripped_side(p)
     if name == "beech": flecks(strip, p, "beechs", 14)
     if name == "olive": figure(strip, p, "olives", (3, 10))
     if name == "date_palm": fibres(strip, "palms", True)
     save(strip, f"block/stripped_{name}_log.png")
     _rims[name] = strip
-    save(recolour_planks(name, "stripped_oak_log_top", p), f"block/stripped_{name}_log_top.png")
-    planks = recolour_planks(name, "oak_planks", p)
+    save(muted_log_top(name, p) if name in MUTED else recolour_planks(name, "stripped_oak_log_top", p), f"block/stripped_{name}_log_top.png")
+    planks = muted_planks(name, p) if name in MUTED else recolour_planks(name, "oak_planks", p)
     if name == "beech": flecks(planks, p, "beechp", 10)
     if name == "olive": figure(planks, p, "olivep", (2, 6, 13))
     if name == "date_palm": fibres(planks, "palmp", False)
@@ -1618,9 +1737,10 @@ for name, p in SPECIES.items():
     else: save(leaves(name, p), f"block/{name}_leaves.png")
     save(SAPLING_FN.get(name, sapling)(name, p), f"block/{name}_sapling.png")
     top_rows, bottom_rows = DOORS[name]
-    save(paint(top_rows, p, planks), f"block/{name}_door_top.png")
-    save(paint(bottom_rows, p, planks), f"block/{name}_door_bottom.png")
-    save(trapdoor(name, p, planks), f"block/{name}_trapdoor.png")
+    top, bot, trap = chestnut_joinery(p) if name == "chestnut" else (paint(top_rows, p, planks), paint(bottom_rows, p, planks), trapdoor(name, p, planks))
+    save(top, f"block/{name}_door_top.png")
+    save(bot, f"block/{name}_door_bottom.png")
+    save(trap, f"block/{name}_trapdoor.png")
     save(item_door(name, p, planks), f"item/{name}_door.png")
 # the grafted apple (Trees.APPLE_LEAVES / APPLE_SAPLING): wild apple wood, fresher leaves, red apples, a raffia graft tie on the sapling
 apple = dict(SPECIES["wild_apple"], leaf=dict(D=(34, 66, 26), S=(50, 90, 34), M=(70, 118, 46), L=(96, 146, 60), H=(140, 180, 90)))
