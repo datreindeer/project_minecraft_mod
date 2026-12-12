@@ -179,7 +179,7 @@ public final class OakGrove {
     public static GroveEntity plant(ServerLevel level, BlockPos at, Player planter) {
         level.setBlock(at, SAPLING.get().defaultBlockState(), Block.UPDATE_ALL);
         GroveEntity grove = (GroveEntity) level.getBlockEntity(at);
-        grove.owner = com.mechanical.clan.Clans.sharerOf(planter);
+        grove.owner = planter.getUUID();
         grove.seed = level.getRandom().nextLong();
         grove.planted = level.getOverworldClockTime();
         grove.setChanged();
@@ -293,7 +293,7 @@ public final class OakGrove {
         }
     }
 
-    /** Who planted it (their tribe), its shape seed, when, and how far it has grown. */
+    /** Who planted it (a player; a tribe in groves from before parties), its shape seed, when, and how far it has grown. */
     public static class GroveEntity extends BlockEntity {
         UUID owner;
         long seed;
@@ -386,8 +386,9 @@ public final class OakGrove {
     }
 
     /** Full grown: the planter's tribe has done its PLANT quest (if that is where it stands); its members online hear of it. */
-    static void finished(ServerLevel level, BlockPos at, UUID owner) {
-        if (owner == null) return;
+    static void finished(ServerLevel level, BlockPos at, UUID planter) {
+        if (planter == null) return;
+        UUID owner = com.mechanical.clan.Clans.sharerOf(level.getServer(), planter); // the tribe or party they are in by now
         boolean quest = OakQuests.groveGrown(level.getServer(), owner);
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
             if (!owner.equals(com.mechanical.clan.Clans.sharerOf(p))) continue;

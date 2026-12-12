@@ -19,7 +19,8 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * The tribe page (G; your standing with the NPC peoples is the Relations screen, J). Without a tribe: found one by a free Fire Pit, or answer invitations. In a tribe: the members with
- * their rank and buttons for what your rank allows, inviting, the running vote or starting one, leaving. Every button
+ * their rank and buttons for what your rank allows, inviting, the running vote or starting one, leaving. A party (started anywhere)
+ * has the same page without ranks and votes; there an invitation, or founding a tribe by a Fire Pit, takes the vote's place. Every button
  * sends a {@link ClanNetwork.Action}; the server checks it and sends back a fresh {@link View}, which rebuilds the page.
  */
 public class ClanScreen extends Screen {
@@ -62,25 +63,19 @@ public class ClanScreen extends Screen {
 
     @Override
     protected void init() {
-        panelH = view.inClan() ? PAD + 14 + ROWS * ROW + 4 + BTN + 4 + 12 + BTN + 4 + BTN + PAD : PAD + 14 + 24 + BTN + 8 + Math.max(1, view.invites().size()) * ROW + 12 + PAD;
+        panelH = view.inClan() ? PAD + 14 + ROWS * ROW + 4 + BTN + 4 + 12 + BTN + 4 + BTN + PAD : PAD + 14 + 24 + BTN + 8 + Math.max(1, view.invites().size()) * ROW + 12 + BTN + 4 + PAD;
         top = (this.height - panelH) / 2;
         int left = (width - W) / 2, x = left + PAD, inner = W - 2 * PAD;
         if (!view.inClan()) {
             int y = top + PAD + 14 + 12;
-            if (view.canPit()) {
-                nameBox = new EditBox(font, x, y, inner - 84, BTN, Component.translatable("gui.mechanical.clan.name"));
-                nameBox.setMaxLength(Clans.NAME_MAX);
-                nameBox.setValue(typedName);
-                nameBox.setResponder(s -> typedName = s);
-                addRenderableWidget(nameBox);
-                button("gui.mechanical.clan.found", x + inner - 80, y, 80, b -> send(ClanNetwork.FOUND, ClanNetwork.NONE, typedName));
-            }
+            if (view.canPit()) foundRow(x, y, inner);
             y += BTN + 8 + 12;
             for (Entry invite : view.invites()) {
-                button("gui.mechanical.clan.accept", x + inner - 124, y, 60, b -> send(ClanNetwork.ACCEPT, invite.id()));
-                button("gui.mechanical.clan.decline", x + inner - 60, y, 60, b -> send(ClanNetwork.DECLINE, invite.id()));
+                answerRow(invite, x, y, inner);
                 y += ROW;
             }
+            button("gui.mechanical.clan.party", x, top + panelH - PAD - BTN, inner, b -> send(ClanNetwork.PARTY, ClanNetwork.NONE))
+                    .setTooltip(Tooltip.create(Component.translatable("gui.mechanical.clan.party_tip")));
             return;
         }
         boolean leader = view.myRank() == Clans.LEADER, elder = view.myRank() == Clans.ELDER;
@@ -96,11 +91,11 @@ public class ClanScreen extends Screen {
             if (leader && r.rank() != Clans.LEADER) {
                 icon("✕", "gui.mechanical.clan.kick", bx, y, b -> send(ClanNetwork.KICK, r.id()));
                 bx -= BTN + 2;
-                icon("★", "gui.mechanical.clan.hand_over", bx, y, b -> send(ClanNetwork.HAND_OVER, r.id()));
+                icon("★", view.party() ? "gui.mechanical.clan.party_hand_over" : "gui.mechanical.clan.hand_over", bx, y, b -> send(ClanNetwork.HAND_OVER, r.id()));
                 bx -= BTN + 2;
-                if (r.rank() != Clans.NEWCOMER) icon("-", "gui.mechanical.clan.demote", bx, y, b -> send(ClanNetwork.DEMOTE, r.id()));
+                if (!view.party() && r.rank() != Clans.NEWCOMER) icon("-", "gui.mechanical.clan.demote", bx, y, b -> send(ClanNetwork.DEMOTE, r.id()));
                 bx -= BTN + 2;
-                if (r.rank() != Clans.ELDER) icon("+", "gui.mechanical.clan.promote", bx, y, b -> send(ClanNetwork.PROMOTE, r.id()));
+                if (!view.party() && r.rank() != Clans.ELDER) icon("+", "gui.mechanical.clan.promote", bx, y, b -> send(ClanNetwork.PROMOTE, r.id()));
             } else if (elder && r.rank() == Clans.NEWCOMER) {
                 icon("✕", "gui.mechanical.clan.kick", bx, y, b -> send(ClanNetwork.KICK, r.id()));
             }
@@ -113,8 +108,8 @@ public class ClanScreen extends Screen {
             icon("▼", "gui.mechanical.clan.page_down", left - BTN - 2, top + PAD + 14 + BTN + 2, b -> { page = Math.min(pages - 1, page + 1); rebuildWidgets(); });
         }
         y = top + PAD + 14 + ROWS * ROW + 4;
-        // invite: pick an online player without a tribe, then invite
-        if ((leader || elder) && !view.invitable().isEmpty()) {
+        // invite: pick an online player without a tribe, then invite (the server lists none if you may not)
+        if (!view.invitable().isEmpty()) {
             invitePick = Math.floorMod(invitePick, view.invitable().size());
             Entry pick = view.invitable().get(invitePick);
             addRenderableWidget(Button.builder(Component.literal(pick.name()), b -> { invitePick++; rebuildWidgets(); })
@@ -122,7 +117,10 @@ public class ClanScreen extends Screen {
             button("gui.mechanical.clan.invite", x + inner - 80, y, 80, b -> send(ClanNetwork.INVITE, pick.id()));
         }
         y += BTN + 4 + 12;
-        if (view.voteKind() >= 0) {
+        if (view.party()) {
+            if (!view.invites().isEmpty()) answerRow(view.invites().getFirst(), x, y, inner);
+            else if (view.canPit()) foundRow(x, y, inner);
+        } else if (view.voteKind() >= 0) {
             boolean mayVote = !(view.voteKind() == Clans.VOTE_LEADER && leader);
             if (mayVote) {
                 button(view.myBallot() == 1 ? "gui.mechanical.clan.yes_chosen" : "gui.mechanical.clan.yes", x, y, inner / 2 - 2, b -> send(ClanNetwork.YES, ClanNetwork.NONE));
@@ -133,12 +131,27 @@ public class ClanScreen extends Screen {
             button("gui.mechanical.clan.vote_disband", x + inner / 2 + 2, y, inner / 2 - 2, b -> send(ClanNetwork.VOTE_DISBAND, ClanNetwork.NONE));
         }
         y += BTN + 4;
-        if (view.canPit()) button("gui.mechanical.clan.claim_pit", x, y, inner / 2 - 2, b -> send(ClanNetwork.CLAIM_PIT, ClanNetwork.NONE));
-        Button leave = button("gui.mechanical.clan.leave", x + inner / 2 + 2, y, inner / 2 - 2, b -> send(ClanNetwork.LEAVE, ClanNetwork.NONE));
-        if (leader) {
+        if (view.canPit() && !view.party()) button("gui.mechanical.clan.claim_pit", x, y, inner / 2 - 2, b -> send(ClanNetwork.CLAIM_PIT, ClanNetwork.NONE));
+        Button leave = button(view.party() ? "gui.mechanical.clan.party_leave" : "gui.mechanical.clan.leave", x + inner / 2 + 2, y, inner / 2 - 2, b -> send(ClanNetwork.LEAVE, ClanNetwork.NONE));
+        if (leader && !view.party()) {
             leave.active = false;
             leave.setTooltip(Tooltip.create(Component.translatable("gui.mechanical.clan.leader_cant_leave")));
         }
+    }
+
+    /** Name the tribe and found it at the Fire Pit you stand by. */
+    private void foundRow(int x, int y, int inner) {
+        nameBox = new EditBox(font, x, y, inner - 84, BTN, Component.translatable("gui.mechanical.clan.name"));
+        nameBox.setMaxLength(Clans.NAME_MAX);
+        nameBox.setValue(typedName);
+        nameBox.setResponder(s -> typedName = s);
+        addRenderableWidget(nameBox);
+        button("gui.mechanical.clan.found", x + inner - 80, y, 80, b -> send(ClanNetwork.FOUND, ClanNetwork.NONE, typedName));
+    }
+
+    private void answerRow(Entry invite, int x, int y, int inner) {
+        button("gui.mechanical.clan.accept", x + inner - 124, y, 60, b -> send(ClanNetwork.ACCEPT, invite.id()));
+        button("gui.mechanical.clan.decline", x + inner - 60, y, 60, b -> send(ClanNetwork.DECLINE, invite.id()));
     }
 
     private Component colourName() {
@@ -177,7 +190,12 @@ public class ClanScreen extends Screen {
             }
             y = top + PAD + 14 + ROWS * ROW + 4 + BTN + 4;
             Component status;
-            if (view.voteKind() >= 0) {
+            if (view.party()) {
+                boolean invited = !view.invites().isEmpty();
+                status = Component.translatable(invited ? "gui.mechanical.clan.invites" : view.canPit() ? "gui.mechanical.clan.party_name"
+                        : view.myRank() == Clans.LEADER ? "gui.mechanical.clan.party_need_pit" : "gui.mechanical.clan.party_member");
+                if (invited) graphics.text(font, Component.literal(view.invites().getFirst().name()), x, y + 12 + 6, TITLE);
+            } else if (view.voteKind() >= 0) {
                 status = Component.translatable("gui.mechanical.clan.vote_status",
                         Component.translatable("gui.mechanical.clan.vote." + Clans.VOTES[view.voteKind()], view.voteWho()),
                         view.yes(), view.no(), view.voters(), view.daysLeft());

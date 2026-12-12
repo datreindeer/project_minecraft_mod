@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class ClanNetwork {
     public static final int FOUND = 0, CLAIM_PIT = 1, INVITE = 2, ACCEPT = 3, DECLINE = 4, LEAVE = 5, KICK = 6, PROMOTE = 7,
-            DEMOTE = 8, HAND_OVER = 9, VOTE_DISBAND = 10, VOTE_MOVE = 11, VOTE_LEADER = 12, YES = 13, NO = 14, COLOUR = 15;
+            DEMOTE = 8, HAND_OVER = 9, VOTE_DISBAND = 10, VOTE_MOVE = 11, VOTE_LEADER = 12, YES = 13, NO = 14, COLOUR = 15, PARTY = 16;
     public static final UUID NONE = new UUID(0, 0);
 
     public record Request() implements CustomPacketPayload {
@@ -69,9 +69,10 @@ public final class ClanNetwork {
 
     /**
      * What one player sees. {@code voteKind} -1 when no vote runs; {@code myBallot} -1 not voted, 0 no, 1 yes.
+     * {@code party}: the tribe is only a party ({@link Clans.Clan#party}), whose leader founds a tribe where {@code canPit}.
      * {@code open}: open the screen (an answer to the G key) rather than only refresh it.
      */
-    public record View(boolean open, boolean inClan, String name, int age, int colour, int myRank, boolean hasPit, boolean canPit,
+    public record View(boolean open, boolean inClan, boolean party, String name, int age, int colour, int myRank, boolean hasPit, boolean canPit,
                        List<Row> members, int voteKind, String voteWho, int yes, int no, int voters, long daysLeft, int myBallot,
                        boolean canLeaderVote, List<Entry> invites, List<Entry> invitable, List<Relation> relations) implements CustomPacketPayload {
         public static final Type<View> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "clan_view"));
@@ -80,6 +81,7 @@ public final class ClanNetwork {
         private static void write(RegistryFriendlyByteBuf b, View v) {
             b.writeBoolean(v.open);
             b.writeBoolean(v.inClan);
+            b.writeBoolean(v.party);
             b.writeUtf(v.name);
             b.writeVarInt(v.age);
             b.writeVarInt(v.colour);
@@ -106,7 +108,7 @@ public final class ClanNetwork {
         }
 
         private static View read(RegistryFriendlyByteBuf b) {
-            return new View(b.readBoolean(), b.readBoolean(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readBoolean(),
+            return new View(b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readBoolean(),
                     readRows(b),
                     b.readVarInt(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarLong(), b.readVarInt(),
                     b.readBoolean(), readEntries(b), readEntries(b), readRelations(b));
@@ -226,6 +228,7 @@ public final class ClanNetwork {
             case YES -> data.ballot(player, true);
             case NO -> data.ballot(player, false);
             case COLOUR -> data.colour(player, parse(a.text()));
+            case PARTY -> data.startParty(player);
             default -> false;
         };
         if (changed) refreshAll(player.level().getServer());
@@ -301,14 +304,14 @@ public final class ClanNetwork {
         List<Entry> invites = new ArrayList<>();
         data.invitesFor(player.getUUID()).forEach((id, name) -> invites.add(new Entry(id, name)));
         if (clan == null) {
-            return new View(open, false, "", 0, 0, -1, false, data.freePitNear(player) != null, List.of(), -1, "", 0, 0, 0, 0, -1,
+            return new View(open, false, false, "", 0, 0, -1, false, data.freePitNear(player) != null, List.of(), -1, "", 0, 0, 0, 0, -1,
                     false, invites, List.of(), relations(player));
         }
         List<Row> rows = rows(server, clan, null);
         int myRank = clan.member(player.getUUID()).rank;
         List<Entry> invitable = new ArrayList<>();
-        if (myRank <= Clans.ELDER) for (ServerPlayer sp : server.getPlayerList().getPlayers())
-            if (data.clanOf(sp.getUUID()) == null) invitable.add(new Entry(sp.getUUID(), sp.getGameProfile().name()));
+        if (Clans.mayInvite(clan, player.getUUID())) for (ServerPlayer sp : server.getPlayerList().getPlayers())
+            if (data.invitable(clan, sp.getUUID())) invitable.add(new Entry(sp.getUUID(), sp.getGameProfile().name()));
         int kind = -1, yes = 0, no = 0, voters = 0, ballot = -1;
         long left = 0;
         String who = "";
@@ -325,7 +328,7 @@ public final class ClanNetwork {
             ballot = mine == null ? -1 : mine ? 1 : 0;
         }
         boolean canPit = clan.pit.isEmpty() && myRank == Clans.LEADER && data.freePitNear(player) != null;
-        return new View(open, true, clan.name, clan.age(), clan.colour, myRank, clan.pit.isPresent(), canPit, rows, kind, who, yes, no, voters, left,
+        return new View(open, true, clan.party, clan.name, clan.age(), clan.colour, myRank, clan.pit.isPresent(), canPit, rows, kind, who, yes, no, voters, left,
                 ballot, data.canCallLeaderVote(server, clan), invites, invitable, relations(player));
     }
 

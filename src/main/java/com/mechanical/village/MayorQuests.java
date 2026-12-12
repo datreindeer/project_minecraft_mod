@@ -155,6 +155,17 @@ public final class MayorQuests extends SavedData {
         data.setDirty();
     }
 
+    /** Clans#carryQuests: {@code from}'s progress with every town becomes {@code to}'s; {@code joining}: the further of the two. */
+    public static void carry(MinecraftServer server, java.util.UUID from, java.util.UUID to, boolean joining) {
+        MayorQuests data = get(server);
+        for (String key : List.copyOf(data.progress.keySet())) {
+            if (!key.startsWith(from + "/")) continue;
+            data.progress.merge(to + key.substring(from.toString().length()), data.progress.get(key), (old, in) -> joining
+                    && (old.stage() != in.stage() ? old.stage() > in.stage() : old.delivered() >= in.delivered()) ? old : in);
+            data.setDirty();
+        }
+    }
+
     /** Closed while the town dislikes the player (below 0); the last quest waits until they are its friend. */
     static boolean closed(Player player, Tribe town) {
         return town.reputation(player) < 0;

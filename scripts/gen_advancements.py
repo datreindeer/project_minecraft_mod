@@ -1694,6 +1694,8 @@ TABS["stone_age"][1].append(
      "Press M to open the World Map. It shows what you and your tribe have explored, and where your tribe mates are", by_code()))
 # player tribes (clan/Clans.java): granted from Java
 TABS["stone_age"][1].extend([
+    ("form_party", "root", "minecraft:bread", T, "Better Together",
+     "Press G, start a party and invite a friend: you share quests, recipes and the map from the first day, no Fire Pit needed", by_code()),
     ("found_tribe", "fire_pit", "fire_pit", T, "Hearth of the Tribe",
      "Press G by a Fire Pit and found a tribe: the pit becomes its centre and can't be broken. Members share their advancements",
      by_code()),

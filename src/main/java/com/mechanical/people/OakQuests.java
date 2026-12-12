@@ -206,6 +206,23 @@ public final class OakQuests extends SavedData {
         set(Line.OAK, player, p);
     }
 
+    /**
+     * Clans#carryQuests: {@code from}'s progress becomes {@code to}'s; {@code joining}: the further of the two, and a line is only
+     * closed if it was for both.
+     */
+    public static void carry(MinecraftServer server, UUID from, UUID to, boolean joining) {
+        for (Line line : Line.values()) {
+            OakQuests data = get(line, server);
+            Progress p = data.progress.get(from);
+            if (p == null) continue;
+            Progress old = data.progress.getOrDefault(to, Progress.START);
+            boolean further = p.stage() != old.stage() ? p.stage() > old.stage() : p.delivered() > old.delivered();
+            Progress best = further ? p : old;
+            data.progress.put(to, joining ? new Progress(best.stage(), best.delivered(), p.closed() && old.closed()) : p);
+            data.setDirty();
+        }
+    }
+
     /** For /rift ready: the player's tribe has the first five trials behind it, so the corrupt stone lets it through.
      * False if it is already that far or further, and then nothing is touched. */
     public static boolean skipToRift(Player player) {

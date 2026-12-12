@@ -52,6 +52,59 @@ public final class ClanTest {
         if (!ok) throw h.assertionException("clans: " + what);
     }
 
+    private static net.minecraft.server.level.ServerPlayer fake(GameTestHelper h, String name) {
+        return net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(), new com.mojang.authlib.GameProfile(UUID.randomUUID(), name));
+    }
+
+    /** A party: started without a Fire Pit, quests go on from the furthest member and stay with who leaves, recipes are pooled, and it becomes a tribe whole. */
+    private static void party(GameTestHelper h, Clans real) {
+        MinecraftServer server = h.getLevel().getServer();
+        var ann = fake(h, "Ann");
+        var bob = fake(h, "Bob");
+        BlockPos pit = h.absolutePos(new BlockPos(8, 2, 8));
+        try {
+            com.mechanical.people.FisherQuests.set(ann, 1, 0);
+            com.mechanical.people.FisherQuests.set(bob, 3, 0);
+            check(h, real.startParty(ann) && !real.startParty(ann), "a party starts once, with no Fire Pit about");
+            Clans.Clan party = real.clanOf(ann.getUUID());
+            check(h, party.party && party.pit.isEmpty() && party.name.equals("Ann's Party"), "named after its leader");
+            check(h, com.mechanical.people.FisherQuests.stage(ann) == 1, "the founder's quests come along");
+            check(h, !real.startVote(ann, Clans.VOTE_DISBAND, null) && !real.claimPit(ann), "no votes, no Fire Pit of its own");
+
+            check(h, real.startParty(bob) && !real.accept(bob, party.id), "no joining uninvited");
+            UUID bobs = real.clanOf(bob.getUUID()).id;
+            real.invites.put(bob.getUUID(), new java.util.HashSet<>(List.of(party.id)));
+            check(h, real.accept(bob, party.id) && Clans.sameTribe(ann, bob) && real.byId(bobs) == null, "an invited player leaves their own party, which is gone when empty");
+            check(h, party.member(bob.getUUID()).rank == Clans.MEMBER && Clans.mayInvite(party, bob.getUUID()), "members, who may invite");
+            check(h, com.mechanical.people.FisherQuests.stage(ann) == 3, "quests go on from whoever came furthest");
+            com.mechanical.people.FisherQuests.set(ann, 4, 0);
+
+            var tools = com.mechanical.Mechanical.UNLOCKED_TOOLS.get();
+            ann.setData(tools, List.of("a"));
+            bob.setData(tools, List.of("b"));
+            check(h, Clans.pool(List.of(ann, bob), party.tools, tools) && ann.getData(tools).contains("b") && bob.getData(tools).contains("a"), "recipes are pooled");
+            check(h, !Clans.pool(List.of(ann, bob), party.tools, tools), "and only once");
+
+            var back = Clans.Clan.CODEC.parse(JsonOps.INSTANCE, Clans.Clan.CODEC.encodeStart(JsonOps.INSTANCE, party).getOrThrow()).getOrThrow();
+            check(h, back.party && back.tools.equals(party.tools), "a party is saved as one");
+
+            check(h, real.leave(ann) && party.leader().id.equals(bob.getUUID()) && party.name.equals("Bob's Party"), "the leader may leave: the next one leads");
+            check(h, com.mechanical.people.FisherQuests.stage(ann) == 4, "who leaves keeps the quests");
+
+            h.getLevel().setBlock(pit, com.mechanical.FirePit.FIRE_PIT.get().defaultBlockState(), 3);
+            bob.setPos(pit.getX() + 0.5, pit.getY() + 1, pit.getZ() + 0.5);
+            check(h, real.found(bob, "Bobfolk") && real.clanOf(bob.getUUID()) == party && !party.party && party.pit.isPresent() && party.name.equals("Bobfolk"),
+                    "the party becomes a tribe at a Fire Pit");
+            check(h, com.mechanical.people.FisherQuests.stage(bob) == 4 && !real.leave(bob), "with its quests, and a tribe's rules");
+        } finally {
+            real.clans.removeIf(c -> c.member(ann.getUUID()) != null || c.member(bob.getUUID()) != null);
+            real.invites.remove(bob.getUUID());
+            real.leftWith.remove(ann.getUUID());
+            real.leftWith.remove(bob.getUUID());
+            h.getLevel().removeBlock(pit, false);
+        }
+    }
+
     /** A tribe of offline players: index 0 leads. */
     private static Clans.Clan tribe(Clans data, UUID[] ids) {
         List<Clans.Member> members = new ArrayList<>();
@@ -264,6 +317,8 @@ public final class ClanTest {
             real.clans.remove(shared);
             real.leftWith.remove(pb.getUUID());
         }
+
+        party(h, real);
 
         // A1: half the tick rate while empty, back when someone logs in; an op's own rate is left alone
         float n = com.mechanical.EmptyServer.NORMAL, half = com.mechanical.EmptyServer.EMPTY;

@@ -8,6 +8,7 @@
 | Fråga | Beslut |
 |---|---|
 | Stam | Bildas vid en **Fire Pit**, som blir stammens centrum. Den som bildar stammen är ledare. En stam har exakt en Fire Pit. Den är oförstörbar och kan inte tas bort så länge stammen finns. |
+| Party | **Byggt (v0.439.0).** En lätt stam utan Fire Pit som startas var som helst med `G`. Delar samma saker som en stam och kan bli en stam senare. Se *Party* nedan. |
 | Flytta eller upplösa | Görs med en **röstning** i stammen: flytta Fire Pit:en eller upplösa stammen. |
 | Ledaren lämnar | Ledaren måste först ge ledarrollen till någon annan. |
 | Stam-GUI | En egen sida som öppnas med `G`: medlemmar, ranker, inbjudningar och röstningar. |
@@ -41,6 +42,20 @@
 
 ## 1. Spelarstammar
 
+- **Party** (byggt v0.439.0): knappen **Start a party** på `G`-sidan, från första dagen och utan Fire Pit. Det heter
+  "<ledarens namn>'s Party". I koden är det en `Clan` med `party = true`, så allt en stam delar delas också här: framsteg
+  (och deras recept), stationsrecept, recept i receptvisaren, NPC-quester, relationer, kartan, Tab-listan, locator bar,
+  ingen friendly fire och att hjälpa upp varandra.
+  - Bara Leader och Member, inga röstningar, ingen mark. **Alla** får bjuda in. Alla får lämna när som helst. Lämnar ledaren
+    tar någon annan (helst online) över, och ett tomt party försvinner.
+  - **Blir en stam:** ledaren ställer sig vid en ledig Fire Pit, skriver ett namn och trycker Found. Alla följer med som
+    Members, med allt de delar.
+  - Den som är i ett party kan bjudas in till en stam eller ett annat party, och lämnar då sitt gamla när hen tackar ja.
+- **Quester när man går med och lämnar** (v0.439.0, gäller party och stam, `Clans.carryQuests`): framstegen hos Oak Folk,
+  Stone Watchers, trollkarlarna, fiskaren och borgmästarna följer med. Vid inträde gäller den som kommit längst, och den
+  som lämnar behåller gruppens framsteg. Riftens öar, fyrar och Stable Waystones följer inte med.
+- **Delade recept** (v0.439.0, `Clans.shareRecipes`): det en medlem låst upp vid stationerna eller hittat i
+  receptvisaren får alla inom 5 sekunder. Den som är offline får det vid nästa inloggning.
 - **Bildas** vid en Fire Pit, t.ex. med sneak + högerklick med tom hand eller med ett kommando medan man står vid den.
   Fire Pit:en blir stammens centrum och den som bildar stammen blir ledare. Mer om stammar kommer senare.
 - **En stam har exakt en Fire Pit.** Den är oförstörbar: tål hackor, explosioner, eld och raider. Inte ens ledaren

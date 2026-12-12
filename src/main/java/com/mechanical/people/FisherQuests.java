@@ -94,6 +94,15 @@ public final class FisherQuests extends SavedData {
         q.setDirty();
     }
 
+    /** Clans#carryQuests: {@code from}'s progress becomes {@code to}'s; {@code joining}: the further of the two. */
+    public static void carry(net.minecraft.server.MinecraftServer server, UUID from, UUID to, boolean joining) {
+        FisherQuests q = get(server.overworld());
+        Progress p = q.progress.get(from);
+        if (p == null) return;
+        q.progress.merge(to, p, (old, in) -> joining && old.stage() >= in.stage() ? old : in);
+        q.setDirty();
+    }
+
     /** The family is angry with {@code player}: no talk and no errands for {@link #ANGER} days. */
     public static void anger(ServerLevel level, ServerPlayer player) {
         FisherQuests q = get(level);

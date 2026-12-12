@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -43,6 +44,7 @@ import net.neoforged.neoforge.common.world.chunk.TicketController;
 import net.neoforged.neoforge.common.world.chunk.TicketHelper;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -62,7 +64,10 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * The leader picks the tribe's colour (a dye colour); the Tab list (client.clan.TribeTabList) groups players by tribe.
  * The locator bar shows only tribe mates (mixin.LivingEntityWaypointMixin). The Fire Pit keeps the chunks round it loaded
  * ({@link #keepPitsLoaded}), and visits and raids only come while a member is in the camp ({@link #someoneHome}). Members share
- * one standing with each NPC tribe (A4, {@link #sharedStandings}): joining folds yours into the average, leaving keeps it. Screen: client.clan.ClanScreen (G), network: {@link ClanNetwork}, lang: scripts/gen_clans.py.
+ * one standing with each NPC tribe (A4, {@link #sharedStandings}): joining folds yours into the average, leaving keeps it.
+ * NPC quest progress goes along the same way ({@link #carryQuests}), and station recipes and known items are pooled ({@link #shareRecipes}).
+ * A party ({@link Clan#party}) is a tribe without a Fire Pit, started anywhere: it shares all the same things, has only a leader
+ * and members, no votes, and anyone invites and leaves freely. Its leader turns it into a tribe by founding one ({@link #found}). Screen: client.clan.ClanScreen (G), network: {@link ClanNetwork}, lang: scripts/gen_clans.py.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class Clans extends SavedData {
@@ -75,6 +80,7 @@ public final class Clans extends SavedData {
     static final int PIT_REACH = 4;
     public static final String[] AGES = com.mechanical.WorldAge.AGES;
     static final Identifier FOUNDED = Identifier.fromNamespaceAndPath(Mechanical.MODID, "stone_age/found_tribe");
+    static final Identifier PARTY = Identifier.fromNamespaceAndPath(Mechanical.MODID, "stone_age/form_party");
     static final Identifier GREW = Identifier.fromNamespaceAndPath(Mechanical.MODID, "stone_age/grow_tribe");
     /** Chunks a tribe's Fire Pit (small or big) keeps loaded and holds as territory each way from its own: 2 is 5x5. */
     public static final int LOAD_RADIUS = 2;
@@ -152,14 +158,22 @@ public final class Clans extends SavedData {
         final Set<UUID> pooled;
         /** The chunks the tribe holds ({@link ChunkPos#pack}) in its pit's dimension ({@link #recomputeTerritory}); empty without a pit. */
         final Set<Long> territory;
+        /** A party, not (yet) a tribe: no Fire Pit, land, votes or Elders. */
+        boolean party;
+        /** What any member has unlocked at the stations and knows in the recipe viewer, for those offline now ({@link Clans#shareRecipes}). */
+        final Set<String> tools, seen;
 
         Clan(UUID id, String name, Optional<GlobalPos> pit, List<Member> members, List<Identifier> advancements, Optional<Vote> vote,
              Optional<Integer> colour) {
-            this(id, name, pit, members, advancements, vote, colour, Map.of(), List.of(), List.of());
+            this(id, name, pit, members, advancements, vote, colour, Map.of(), List.of(), List.of(), false, List.of(), List.of());
         }
 
         Clan(UUID id, String name, Optional<GlobalPos> pit, List<Member> members, List<Identifier> advancements, Optional<Vote> vote,
-             Optional<Integer> colour, Map<String, Integer> reputation, List<UUID> pooled, List<Long> territory) {
+             Optional<Integer> colour, Map<String, Integer> reputation, List<UUID> pooled, List<Long> territory,
+             boolean party, List<String> tools, List<String> seen) {
+            this.party = party;
+            this.tools = new LinkedHashSet<>(tools);
+            this.seen = new LinkedHashSet<>(seen);
             this.territory = new HashSet<>(territory);
             this.reputation = new HashMap<>(reputation);
             this.pooled = new HashSet<>(pooled);
@@ -181,7 +195,10 @@ public final class Clans extends SavedData {
                 Codec.INT.optionalFieldOf("colour").forGetter(c -> Optional.of(c.colour)),
                 Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("reputation", Map.of()).forGetter(c -> c.reputation),
                 UUIDUtil.CODEC.listOf().optionalFieldOf("pooled", List.of()).forGetter(c -> List.copyOf(c.pooled)),
-                Codec.LONG.listOf().optionalFieldOf("territory", List.of()).forGetter(c -> List.copyOf(c.territory))).apply(i, Clan::new));
+                Codec.LONG.listOf().optionalFieldOf("territory", List.of()).forGetter(c -> List.copyOf(c.territory)),
+                Codec.BOOL.optionalFieldOf("party", false).forGetter(c -> c.party),
+                Codec.STRING.listOf().optionalFieldOf("tools", List.of()).forGetter(c -> List.copyOf(c.tools)),
+                Codec.STRING.listOf().optionalFieldOf("seen", List.of()).forGetter(c -> List.copyOf(c.seen))).apply(i, Clan::new));
 
         public String name() {
             return name;
@@ -370,9 +387,30 @@ public final class Clans extends SavedData {
 
     // ---------------------------------------------------------------- actions (server; each returns whether it did anything)
 
+    /** Starts a party, anywhere: the player leads it, and it is named after them. */
+    boolean startParty(ServerPlayer player) {
+        if (clanOf(player.getUUID()) != null || riftHolds(player, player.getUUID())) return false;
+        long today = today(player.level().getServer());
+        Clan clan = new Clan(UUID.randomUUID(), "", Optional.empty(),
+                List.of(new Member(player.getUUID(), player.getGameProfile().name(), LEADER, today, today)), List.of(), Optional.empty(), Optional.empty());
+        clan.party = true;
+        nameParty(clan);
+        clans.add(clan);
+        carryQuests(player.level().getServer(), player.getUUID(), clan.id, false);
+        mergeIn(player, clan);
+        setDirty();
+        return true;
+    }
+
+    private static void nameParty(Clan clan) {
+        if (clan.party) clan.name = clan.leader().name + "'s Party";
+    }
+
+    /** Founds a tribe at the Fire Pit: a new one, or the party the player leads becomes it, with everyone and everything in it. */
     boolean found(ServerPlayer player, String name) {
         name = name.strip();
-        if (clanOf(player.getUUID()) != null || name.isEmpty() || name.length() > NAME_MAX || nameTaken(name)) return false;
+        Clan party = clanOf(player.getUUID());
+        if (party != null && !(party.party && party.member(player.getUUID()).rank == LEADER) || name.isEmpty() || name.length() > NAME_MAX || nameTaken(name)) return false;
         GlobalPos pit = freePitNear(player);
         if (pit == null) return false;
         Clan other = blockingTribe(pit);
@@ -381,13 +419,22 @@ public final class Clans extends SavedData {
             return false;
         }
         long today = today(player.level().getServer());
-        Clan clan = new Clan(UUID.randomUUID(), name, Optional.of(pit),
+        Clan clan = party != null ? party : new Clan(UUID.randomUUID(), name, Optional.of(pit),
                 List.of(new Member(player.getUUID(), player.getGameProfile().name(), LEADER, today, today)), List.of(), Optional.empty(), Optional.empty());
-        clans.add(clan);
+        if (party != null) {
+            clan.party = false;
+            clan.name = name;
+            clan.pit = Optional.of(pit);
+            tell(player.level().getServer(), clan, Component.translatable("message.mechanical.clan.party_founded", player.getName(), name).withStyle(ChatFormatting.GOLD));
+        } else {
+            clans.add(clan);
+            carryQuests(player.level().getServer(), player.getUUID(), clan.id, false);
+        }
         recomputeTerritory(player.level().getServer(), clan);
         invites.remove(player.getUUID());
         mergeIn(player, clan);
         award(player, FOUNDED);
+        if (clan.members.size() >= 2) award(player, GREW);
         setDirty();
         return true;
     }
@@ -399,7 +446,7 @@ public final class Clans extends SavedData {
 
     boolean claimPit(ServerPlayer player) {
         Clan clan = clanOf(player.getUUID());
-        if (clan == null || clan.pit.isPresent() || clan.member(player.getUUID()).rank != LEADER) return false;
+        if (clan == null || clan.party || clan.pit.isPresent() || clan.member(player.getUUID()).rank != LEADER) return false;
         GlobalPos pit = freePitNear(player);
         if (pit == null) return false;
         Clan other = blockingTribe(pit);
@@ -423,12 +470,23 @@ public final class Clans extends SavedData {
         return true;
     }
 
+    /** May {@code clan} ask this player? Anyone without a tribe, also out of another party. */
+    boolean invitable(Clan clan, UUID target) {
+        Clan theirs = clanOf(target);
+        return theirs == null || theirs.party && theirs != clan;
+    }
+
+    /** The leader and Elders of a tribe, anyone in a party. */
+    static boolean mayInvite(Clan clan, UUID member) {
+        return clan.party || clan.member(member).rank <= ELDER;
+    }
+
     boolean invite(ServerPlayer actor, UUID target) {
         Clan clan = clanOf(actor.getUUID());
         ServerPlayer invited = actor.level().getServer().getPlayerList().getPlayer(target);
-        if (clan == null || invited == null || clan.member(actor.getUUID()).rank > ELDER || clanOf(target) != null) return false;
+        if (clan == null || invited == null || !mayInvite(clan, actor.getUUID()) || !invitable(clan, target)) return false;
         invites.computeIfAbsent(target, k -> new HashSet<>()).add(clan.id);
-        invited.sendSystemMessage(Component.translatable("message.mechanical.clan.invited", actor.getName(), clan.name).withStyle(ChatFormatting.GOLD));
+        invited.sendSystemMessage(Component.translatable(clan.party ? "message.mechanical.clan.party_invited" : "message.mechanical.clan.invited", actor.getName(), clan.name).withStyle(ChatFormatting.GOLD));
         tell(actor.level().getServer(), clan, Component.translatable("message.mechanical.clan.invite_sent", actor.getName(), invited.getName()));
         return true;
     }
@@ -442,13 +500,16 @@ public final class Clans extends SavedData {
     boolean accept(ServerPlayer player, UUID clanId) {
         Set<UUID> mine = invites.get(player.getUUID());
         Clan clan = byId(clanId);
-        if (clan == null || mine == null || !mine.contains(clanId) || clanOf(player.getUUID()) != null || riftHolds(player, player.getUUID())) return false;
+        if (clan == null || mine == null || !mine.contains(clanId) || !invitable(clan, player.getUUID()) || riftHolds(player, player.getUUID())) return false;
+        Clan old = clanOf(player.getUUID()); // a party: they leave it for this one
+        if (old != null) remove(player.level().getServer(), old, player.getUUID(), "message.mechanical.clan.left");
         invites.remove(player.getUUID());
         long today = today(player.level().getServer());
-        clan.members.add(new Member(player.getUUID(), player.getGameProfile().name(), NEWCOMER, today, today));
+        clan.members.add(new Member(player.getUUID(), player.getGameProfile().name(), clan.party ? MEMBER : NEWCOMER, today, today));
+        carryQuests(player.level().getServer(), player.getUUID(), clan.id, true);
         tell(player.level().getServer(), clan, Component.translatable("message.mechanical.clan.joined", player.getName(), clan.name));
         mergeIn(player, clan);
-        if (clan.members.size() >= 2) for (ServerPlayer sp : online(player.level().getServer(), clan)) award(sp, GREW);
+        if (clan.members.size() >= 2) for (ServerPlayer sp : online(player.level().getServer(), clan)) award(sp, clan.party ? PARTY : GREW);
         setDirty();
         return true;
     }
@@ -460,7 +521,7 @@ public final class Clans extends SavedData {
 
     boolean leave(ServerPlayer player) {
         Clan clan = clanOf(player.getUUID());
-        if (clan == null || clan.member(player.getUUID()).rank == LEADER || riftHolds(player, player.getUUID())) return false;
+        if (clan == null || clan.member(player.getUUID()).rank == LEADER && !clan.party || riftHolds(player, player.getUUID())) return false;
         remove(player.level().getServer(), clan, player.getUUID(), "message.mechanical.clan.left");
         return true;
     }
@@ -477,16 +538,24 @@ public final class Clans extends SavedData {
         Member m = clan.member(player);
         tell(server, clan, Component.translatable(message, m.name, clan.name));
         keepStandings(server, clan, player);
+        carryQuests(server, clan.id, player, false);
         clan.members.remove(m);
         clan.pooled.remove(player);
         clan.vote.ifPresent(v -> v.ballots.remove(player));
+        if (clan.members.isEmpty()) clans.remove(clan);
+        else if (m.rank == LEADER) { // only a party's leader can go: someone online leads on
+            Member next = clan.members.stream().filter(o -> server.getPlayerList().getPlayer(o.id) != null).findFirst().orElse(clan.members.getFirst());
+            next.rank = LEADER;
+            nameParty(clan);
+            rankChanged(server, clan, next);
+        }
         setDirty();
     }
 
     /** Newcomer -> Member -> Elder (leader only). */
     boolean promote(ServerPlayer actor, UUID target) {
         Member t = byLeader(actor, target);
-        if (t == null || t.rank <= ELDER) return false;
+        if (t == null || t.rank <= ELDER || clanOf(target).party) return false;
         t.rank--;
         rankChanged(actor.level().getServer(), clanOf(target), t);
         return true;
@@ -495,7 +564,7 @@ public final class Clans extends SavedData {
     /** Elder -> Member -> Newcomer (leader only). */
     boolean demote(ServerPlayer actor, UUID target) {
         Member t = byLeader(actor, target);
-        if (t == null || t.rank == LEADER || t.rank == NEWCOMER) return false;
+        if (t == null || t.rank == LEADER || t.rank == NEWCOMER || clanOf(target).party) return false;
         t.rank++;
         rankChanged(actor.level().getServer(), clanOf(target), t);
         return true;
@@ -505,8 +574,9 @@ public final class Clans extends SavedData {
         Member t = byLeader(actor, target);
         if (t == null || t.rank == LEADER) return false;
         Clan clan = clanOf(target);
-        clan.member(actor.getUUID()).rank = ELDER;
+        clan.member(actor.getUUID()).rank = clan.party ? MEMBER : ELDER;
         t.rank = LEADER;
+        nameParty(clan);
         rankChanged(actor.level().getServer(), clan, t);
         return true;
     }
@@ -526,13 +596,13 @@ public final class Clans extends SavedData {
 
     boolean canCallLeaderVote(MinecraftServer server, Clan clan) {
         Member leader = clan.leader();
-        return clan.members.size() > 1 && today(server) - leader.lastSeenDay >= ABSENT_DAYS && server.getPlayerList().getPlayer(leader.id) == null;
+        return !clan.party && clan.members.size() > 1 && today(server) - leader.lastSeenDay >= ABSENT_DAYS && server.getPlayerList().getPlayer(leader.id) == null;
     }
 
     boolean startVote(ServerPlayer player, int kind, UUID candidate) {
         MinecraftServer server = player.level().getServer();
         Clan clan = clanOf(player.getUUID());
-        if (clan == null || clan.vote.isPresent()) return false;
+        if (clan == null || clan.party || clan.vote.isPresent()) return false;
         switch (kind) {
             case VOTE_DISBAND -> candidate = player.getUUID();
             case VOTE_MOVE -> {
@@ -598,7 +668,10 @@ public final class Clans extends SavedData {
         switch (v.kind) {
             case VOTE_DISBAND -> {
                 tell(server, clan, Component.translatable("message.mechanical.clan.disbanded", clan.name));
-                for (Member m : clan.members) keepStandings(server, clan, m.id);
+                for (Member m : clan.members) {
+                    keepStandings(server, clan, m.id);
+                    carryQuests(server, clan.id, m.id, false);
+                }
                 clans.remove(clan);
                 clan.territory.clear();
                 refreshLocator(server);
@@ -795,6 +868,31 @@ public final class Clans extends SavedData {
         for (ServerPlayer sp : online(player.level().getServer(), clan)) catchUp(sp, clan);
     }
 
+    /**
+     * NPC quest lines are kept by {@link #sharerOf}: when a player joins ({@code joining}) the tribe goes on from whoever had come
+     * furthest, and one who founds or leaves takes the progress along, so nobody starts over or earns a reward twice.
+     * shortcut: the Rift's islands, beacons and Stable Waystones are not carried (one island per sharer), carry them if players ask.
+     */
+    static void carryQuests(MinecraftServer server, UUID from, UUID to, boolean joining) {
+        com.mechanical.people.OakQuests.carry(server, from, to, joining);
+        com.mechanical.people.FisherQuests.carry(server, from, to, joining);
+        com.mechanical.village.MayorQuests.carry(server, from, to, joining);
+    }
+
+    /** Station recipes and the recipe viewer's known items: what one member has found out, all know (offline ones when they are back). */
+    void shareRecipes(MinecraftServer server, Clan clan) {
+        List<ServerPlayer> on = online(server, clan);
+        if (pool(on, clan.tools, Mechanical.UNLOCKED_TOOLS.get()) | pool(on, clan.seen, com.mechanical.viewer.SeenItems.SEEN.get())) setDirty();
+    }
+
+    /** Gives every player in {@code on} all that any of them or {@code known} has; true if {@code known} grew. */
+    static boolean pool(List<? extends Player> on, Set<String> known, AttachmentType<List<String>> type) {
+        int before = known.size();
+        for (Player p : on) known.addAll(p.getData(type));
+        for (Player p : on) if (p.getData(type).size() < known.size()) p.setData(type, List.copyOf(known));
+        return known.size() > before;
+    }
+
     /** Award a player every tribe advancement they lack. */
     static void catchUp(ServerPlayer player, Clan clan) {
         var manager = player.level().getServer().getAdvancements();
@@ -840,6 +938,7 @@ public final class Clans extends SavedData {
         if (clan.pool(player.getUUID(), player.getData(com.mechanical.people.Tribe.REPUTATION))) data.setDirty();
         Member m = clan.member(player.getUUID());
         m.name = player.getGameProfile().name();
+        nameParty(clan);
         m.lastSeenDay = today(player.level().getServer());
         data.setDirty();
         catchUp(player, clan);
@@ -861,6 +960,7 @@ public final class Clans extends SavedData {
         data.keepPitsLoaded(server);
         long today = today(server);
         for (Clan clan : List.copyOf(data.clans)) {
+            data.shareRecipes(server, clan);
             for (Member m : clan.members) {
                 boolean on = server.getPlayerList().getPlayer(m.id) != null;
                 if (on && m.lastSeenDay != today) {
@@ -943,8 +1043,13 @@ public final class Clans extends SavedData {
 
     /** Whose standing it is: the player's tribe's, or the player's own (for rate limits, and one reward per tribe). */
     public static UUID sharerOf(Player player) {
-        Clan clan = player.level() instanceof ServerLevel level ? get(level.getServer()).clanOf(player.getUUID()) : null;
-        return clan != null ? clan.id : player.getUUID();
+        return player.level() instanceof ServerLevel level ? sharerOf(level.getServer(), player.getUUID()) : player.getUUID();
+    }
+
+    /** The same for a player who may be offline; any other id (a tribe's) is its own. */
+    public static UUID sharerOf(MinecraftServer server, UUID player) {
+        Clan clan = get(server).clanOf(player);
+        return clan != null ? clan.id : player;
     }
 
     // ---------------------------------------------------------------- helpers

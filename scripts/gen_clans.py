@@ -27,7 +27,7 @@ LANG = {
     "gui.mechanical.relations.faction": "Faction",
     "gui.mechanical.relations.key_hint": "[%s] %s",
     G + "title": "Tribe",
-    G + "none": "You belong to no tribe",
+    G + "none": "You belong to no tribe or party",
     G + "name": "Name your tribe:",
     G + "need_pit": "Stand by a Fire Pit no tribe has to found a tribe",
     G + "found": "Found",
@@ -90,6 +90,18 @@ LANG = {
     "message.mechanical.world_age.entered": "The world has entered the %s",
     "message.mechanical.world_age.is": "The world is in the %s",
 }
+# a party: a tribe without a Fire Pit, started anywhere
+LANG.update({
+    G + "party": "Start a party",
+    G + "party_tip": "Share quests, recipes and the map with friends right away, no Fire Pit needed. A party can become a tribe later",
+    G + "party_leave": "Leave party",
+    G + "party_hand_over": "Make leader",
+    G + "party_name": "Name your tribe, and the whole party is in it:",
+    G + "party_need_pit": "Stand by a free Fire Pit to make the party a tribe",
+    G + "party_member": "Your leader can make the party a tribe at a Fire Pit",
+    M + "party_invited": "%s invites you to %s. Press G to answer",
+    M + "party_founded": "%s has made the party a tribe: %s",
+})
 LANG.update({
     G + "colour": "Tribe colour: %s. Click for the next",
     # the Tab player list (client/clan/TribeTabList.java)
