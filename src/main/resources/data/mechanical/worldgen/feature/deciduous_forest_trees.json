@@ -19,10 +19,6 @@
       "feature": "mechanical:ash_checked"
     },
     {
-      "chance": 0.29,
-      "feature": "mechanical:hazel_checked"
-    },
-    {
       "chance": 0.25,
       "feature": "minecraft:fancy_oak_checked"
     }

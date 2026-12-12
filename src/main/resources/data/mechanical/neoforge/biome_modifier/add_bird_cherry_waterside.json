@@ -3,7 +3,7 @@
   "biomes": [
     "mechanical:willow_fen",
     "mechanical:reed_delta",
-    "minecraft:river"
+    "minecraft:swamp"
   ],
   "features": "mechanical:bird_cherry_waterside",
   "step": "vegetal_decoration"

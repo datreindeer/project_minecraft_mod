@@ -1,19 +1,13 @@
 {
   "type": "neoforge:add_features",
   "biomes": [
-    "mechanical:basalt_coast",
-    "mechanical:glacial_moraine",
-    "mechanical:peat_bog",
-    "mechanical:pine_heath",
-    "mechanical:shingle_beach",
-    "mechanical:slate_highlands",
-    "minecraft:grove",
+    "minecraft:taiga",
     "minecraft:old_growth_pine_taiga",
     "minecraft:old_growth_spruce_taiga",
-    "minecraft:snowy_plains",
-    "minecraft:snowy_slopes",
     "minecraft:snowy_taiga",
-    "minecraft:taiga"
+    "mechanical:pine_heath",
+    "mechanical:slate_highlands",
+    "mechanical:glacial_moraine"
   ],
   "features": "mechanical:lingonberry_bush",
   "step": "vegetal_decoration"

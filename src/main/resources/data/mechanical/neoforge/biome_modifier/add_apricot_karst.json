@@ -1,8 +1,8 @@
 {
   "type": "neoforge:add_features",
   "biomes": [
-    "mechanical:hazel_meadow"
+    "mechanical:limestone_karst"
   ],
-  "features": "mechanical:wild_apple_meadow",
+  "features": "mechanical:apricot_karst",
   "step": "vegetal_decoration"
 }

@@ -636,8 +636,8 @@ public final class AncientOakStructure extends Structure {
             double cp1 = rnd.nextDouble() * 6.3, cp2 = rnd.nextDouble() * 6.3;
             List<BlockState> mushrooms = new ArrayList<>(), bushes = new ArrayList<>();
             for (String m : List.of("chanterelle", "porcini", "morel", "oyster_mushroom", "puffball")) modBlock(m).ifPresent(mushrooms::add);
-            for (String b : List.of("raspberry_bush", "blueberry_bush", "wild_strawberry_bush", "elderberry_bush")) modBlock(b).ifPresent(bushes::add);
-            Optional<BlockState> undergrowth = modBlock("undergrowth"), hazel = modBlock("hazel_shrub"), thicket = modBlock("sapling_thicket");
+            for (String b : List.of("raspberry_bush", "blackberry_bush", "wild_strawberry_bush")) modBlock(b).ifPresent(bushes::add);
+            Optional<BlockState> undergrowth = modBlock("undergrowth"), thicket = modBlock("sapling_thicket");
             BlockState glowcap = AncientOak.GLOWCAP.get().defaultBlockState(), bloom = AncientOak.SPIRIT_BLOOM.get().defaultBlockState();
             BlockState glowMoss = AncientOak.GLOW_MOSS.get().defaultBlockState();
 
@@ -699,8 +699,7 @@ public final class AncientOakStructure extends Structure {
                     else if (k < 62) plant = Blocks.OXEYE_DAISY.defaultBlockState();
                     else if (k < 65) plant = Blocks.WILDFLOWERS.defaultBlockState();
                     else if (k < 67) plant = Blocks.PINK_PETALS.defaultBlockState();
-                    else if (k < 72) plant = undergrowth.orElse(Blocks.FERN.defaultBlockState());
-                    else if (k < 74) plant = hazel.orElse(Blocks.AZALEA.defaultBlockState());
+                    else if (k < 74) plant = undergrowth.orElse(Blocks.FERN.defaultBlockState());
                     else if (k < 75.5) {
                         plant = thicket.orElse(Blocks.LARGE_FERN.defaultBlockState());
                         tall = plant.hasProperty(DoublePlantBlock.HALF);

@@ -3,7 +3,7 @@
   "biomes": [
     "minecraft:forest",
     "minecraft:flower_forest",
-    "minecraft:birch_forest"
+    "minecraft:cherry_grove"
   ],
   "features": "mechanical:sweet_cherry_woods",
   "step": "vegetal_decoration"

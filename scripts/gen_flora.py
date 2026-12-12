@@ -14,6 +14,7 @@ import glob
 import json
 import zipfile
 from pathlib import Path
+from fruit_homes import HOMES
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
@@ -57,6 +58,13 @@ for b in MOD_SURFACE:
 
 def climate(tmin, tmax, dmin=0.0, dmax=1.0, minus=()):
     return sorted(b for b, (t, d) in CLIMATE.items() if tmin <= t <= tmax and dmin <= d <= dmax and b.split(":")[1] not in minus)
+
+
+def homes(name, tmin, tmax, dmin, dmax):
+    """HOMES[name], checked against the plant's climate window."""
+    off = set(HOMES[name]) - set(climate(tmin, tmax, dmin, dmax))
+    assert not off, f"{name}: outside its climate window: {sorted(off)}"
+    return HOMES[name]
 
 
 # ---------------------------------------------------------------- placement
@@ -260,7 +268,6 @@ THICKETS = {
     "cranberry": ("Cranberry", "cranberries", "Cranberries", (0.0, 0.45, 0.8, 1.0), 3),
 }
 LOW = {"crowberry", "bearberry", "caper", "cranberry"}
-THICKET_BIOMES = {"cranberry": [S + "peat_bog"]}  # a bog plant: only the Peat Bog, not every damp cold biome
 LOOKS = ["stage0", "stage1", "stage2", "stage3", "bare", "bare_ripe"]
 LOOK_WHEN = {"stage0": {"leafless": "false", "age": "0"}, "stage1": {"leafless": "false", "age": "1"},
              "stage2": {"leafless": "false", "age": "2"}, "stage3": {"leafless": "false", "age": "3"},
@@ -353,7 +360,7 @@ for name, (en, berries, berries_en, (tmin, tmax, dmin, dmax), rarity) in THICKET
     w(A / f"models/item/{berries}.json", flat)
     w(A / f"items/{berries}.json", {"model": {"type": "minecraft:model", "model": S + f"item/{berries}"}})
     lang[f"item.mechanical.{berries}"] = berries_en
-    biomes = THICKET_BIOMES.get(name) or climate(tmin, tmax, dmin, dmax, minus=("pale_garden", "mangrove_swamp"))
+    biomes = homes(f"{name}_thicket", tmin, tmax, dmin, dmax)
     w(D / f"mechanical/worldgen/feature/{name}_thicket.json", {"type": S + f"{name}_thicket"})
     w(D / f"mechanical/worldgen/placed_feature/{name}_thicket.json", {"feature": S + f"{name}_thicket", "placement": [
         {"type": "minecraft:rarity_filter", "chance": rarity}, {"type": "minecraft:in_square"},
@@ -365,13 +372,13 @@ for name, (en, berries, berries_en, (tmin, tmax, dmin, dmax), rarity) in THICKET
         tag(D / f"mechanical/tags/item/{t}.json", S + berries)
     print(f"{name}_thicket: {', '.join(b.split(':')[1] for b in biomes)}")
 
-# ---------------------------------------------------------------- the old berry bushes: climate windows (phase 2)
-# temp min, max, downfall min, max (plan section 2); ripening seasons are Foraging.RIPE_SEASONS. Replaces gen_data.py's fixed lists.
+# ---------------------------------------------------------------- the old berry bushes: home biomes within their climate window
+# temp min, max, downfall min, max (plan section 2); ripening seasons are Foraging.RIPE_SEASONS
 BUSH_CLIMATE = {"raspberry": (0.5, 0.8, 0.5, 0.9), "blueberry": (0.2, 0.7, 0.6, 1.0), "lingonberry": (-0.5, 0.4, 0.4, 0.9),
                 "wild_strawberry": (0.5, 0.9, 0.3, 0.8), "elderberry": (0.5, 0.9, 0.5, 1.0), "cloudberry": (-0.5, 0.3, 0.6, 1.0),
                 "blackberry": (0.2, 0.9, 0.4, 0.9)}
-for bush, (tmin, tmax, dmin, dmax) in BUSH_CLIMATE.items():
-    biomes = climate(tmin, tmax, dmin, dmax, minus=("pale_garden", "mangrove_swamp", "jungle", "bamboo_jungle", "sparse_jungle"))
+for bush, window in BUSH_CLIMATE.items():
+    biomes = homes(f"{bush}_bush", *window)
     path = D / f"mechanical/neoforge/biome_modifier/add_{bush}_bush.json"
     mod = read(path, None)
     mod["biomes"] = biomes
@@ -448,8 +455,8 @@ tag(TAGS_B / "climbable.json", S + "grape_vine")
 tag(TAGS_B / "replaceable_by_trees.json", S + "grape_vine")
 tag(D / "minecraft/tags/block/mineable/axe.json", S + "grape_vine")
 tag(D / "mechanical/tags/item/compostable.json", S + "grape_vine")
-# wild grapes climb the trunks and rocks of warm woods (GrapeVineBlock.MIN_TEMP..MAX_TEMP)
-vine_biomes = climate(0.6, 1.0, 0.3, 0.9, minus=("pale_garden", "mangrove_swamp", "swamp", "willow_fen", "reed_delta", "cherry_grove"))
+# wild grapes climb the trunks and rocks of warm, fairly dry country (GrapeVineBlock.MIN_TEMP..MAX_TEMP)
+vine_biomes = homes("grape_vine", 0.6, 1.3, 0.0, 0.9)
 w(D / "mechanical/worldgen/feature/grape_vine.json", {"type": S + "grape_vine"})
 w(D / "mechanical/worldgen/placed_feature/grape_vine.json", {"feature": S + "grape_vine", "placement": [
     {"type": "minecraft:rarity_filter", "chance": 6}, {"type": "minecraft:in_square"},

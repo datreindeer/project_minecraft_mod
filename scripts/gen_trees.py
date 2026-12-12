@@ -8,6 +8,7 @@ Generator order: ... gen_soot.py, gen_phantom.py, gen_trees.py, gen_block_items.
 Run: python scripts/gen_trees.py"""
 import json
 from pathlib import Path
+from fruit_homes import HOMES
 from orchard_table import ORCHARD, ORCHARD_FRUIT
 
 ROOT = Path(__file__).resolve().parent.parent / "src/main/resources"
@@ -187,30 +188,10 @@ TREE_PLACEMENTS = {
     "willow_lakeside": ("willow", weighted((0, 1), (2, 1)), FOREST + ["minecraft:plains", "minecraft:meadow", "minecraft:birch_forest"], [NEAR_WATER]),
     "ash_forest": ("ash", weighted((0, 2), (1, 1)), FOREST),
     "ash_plains": ("ash", rarity(14), ["minecraft:plains", "minecraft:meadow"]),
-    "hazel_forest": ("hazel", weighted((0, 1), (1, 1)), FOREST + ["minecraft:birch_forest"]),
-    "hazel_plains": ("hazel", rarity(10), ["minecraft:plains", "minecraft:sunflower_plains"]),
     "pine_taiga": ("pine", weighted((0, 1), (1, 1)), TAIGA),
     "pine_windswept": ("pine", weighted((0, 1), (1, 1)), ["minecraft:windswept_forest", "minecraft:windswept_hills"]),
     "yew_old_growth": ("yew", rarity(4), ["minecraft:old_growth_spruce_taiga", "minecraft:old_growth_pine_taiga", "minecraft:windswept_forest"]),
     "yew_forest": ("yew", rarity(16), ["minecraft:taiga", "minecraft:dark_forest"]),
-    # fruit trees: scattered, never forests of them
-    "rowan_forest": ("rowan", rarity(3), ["mechanical:deciduous_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:forest"]),
-    "rowan_upland": ("rowan", rarity(5), ["mechanical:slate_highlands", "minecraft:taiga", "minecraft:windswept_forest", "minecraft:meadow"]),
-    "bird_cherry_waterside": ("bird_cherry", weighted((0, 2), (1, 1)), ["mechanical:willow_fen", "mechanical:reed_delta", "minecraft:river"]),
-    "bird_cherry_lakeside": ("bird_cherry", weighted((0, 3), (1, 1)), ["mechanical:deciduous_forest", "mechanical:hazel_meadow", "minecraft:forest",
-                                                                     "minecraft:meadow", "minecraft:plains"], [NEAR_WATER]),
-    "wild_apple_meadow": ("wild_apple", rarity(4), ["mechanical:hazel_meadow"]),
-    "wild_apple_forest": ("wild_apple", rarity(12), ["mechanical:deciduous_forest", "minecraft:forest", "minecraft:flower_forest"]),
-    "plum_meadow": ("plum", rarity(4), ["mechanical:hazel_meadow", "mechanical:chalk_downs"]),
-    "plum_plains": ("plum", rarity(14), ["minecraft:plains", "mechanical:limestone_karst"]),
-    # the gorge is mostly bare marble cliff: most tries land on stone and fail, so many tries for the soil ledges (flora3 survey)
-    "olive_gorge": ("olive", weighted((1, 1), (2, 1), (3, 1)), ["mechanical:marble_gorge"]),
-    "olive_plateau": ("olive", rarity(8), ["minecraft:savanna_plateau"]),
-    "date_palm_oasis": ("date_palm", weighted((0, 1), (1, 1)), ["minecraft:desert", "mechanical:gypsum_flats"], [NEAR_WATER]),
-    "date_palm_desert": ("date_palm", rarity(40), ["minecraft:desert", "mechanical:gypsum_flats"]),
-    # rare and warm: the Eastern Caravan sells the saplings (they grow only in a warm biome, Trees.warmEnoughForCitrus)
-    "bitter_orange_gorge": ("bitter_orange", rarity(6), ["mechanical:marble_gorge"]),
-    "bitter_orange_savanna": ("bitter_orange", rarity(24), ["minecraft:savanna", "minecraft:savanna_plateau"], [NEAR_WATER]),
 }
 # moonwood: one tree in thousands of chunks, in every overworld biome, on any firm ground (sand, stone, snow, not only grass);
 # never on ice, and never inside The Old Ward (TreeShapes.MoonwoodTrunkPlacer)
@@ -219,34 +200,34 @@ FIRM_GROUND = {"type": "minecraft:block_predicate_filter", "predicate": {"type":
     {"type": "minecraft:not", "predicate": {"type": "minecraft:matching_block_tag", "offset": [0, -1, 0], "tag": "minecraft:ice"}}]}}
 TREE_PLACEMENTS["moonwood_wild"] = ("moonwood", rarity(2500), "#minecraft:is_overworld", [FIRM_GROUND])
 ANY_GROUND = {"moonwood_wild"}  # no sapling check: FIRM_GROUND instead
-# the orchard: scattered single trees like the other fruit trees; the warm ones in the gorge and by savanna water
-GORGE = ["mechanical:marble_gorge"]
-TREE_PLACEMENTS.update({
-    "pear_meadow": ("pear", rarity(6), ["mechanical:hazel_meadow"]),
-    "pear_plains": ("pear", rarity(18), ["minecraft:plains", "minecraft:forest"]),
-    "sweet_cherry_forest": ("sweet_cherry", rarity(5), ["mechanical:deciduous_forest"]),
-    "sweet_cherry_woods": ("sweet_cherry", rarity(14), ["minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest"]),
-    "walnut_forest": ("walnut", rarity(6), ["mechanical:deciduous_forest"]),
-    "walnut_plains": ("walnut", rarity(20), ["minecraft:plains", "minecraft:meadow", "mechanical:hazel_meadow"]),
-    "chestnut_forest": ("chestnut", rarity(5), ["mechanical:deciduous_forest", "minecraft:dark_forest"]),
-    "chestnut_valley": ("chestnut", rarity(16), ["minecraft:forest", "mechanical:soapstone_valley"]),
-    "quince_downs": ("quince", rarity(10), ["mechanical:chalk_downs", "mechanical:hazel_meadow"]),
-    "medlar_meadow": ("medlar", rarity(12), ["mechanical:hazel_meadow", "mechanical:deciduous_forest"]),
-    "mulberry_gorge": ("mulberry", rarity(8), GORGE),
-    "mulberry_waterside": ("mulberry", rarity(30), ["minecraft:savanna", "minecraft:plains"], [NEAR_WATER]),
-    "lemon_gorge": ("lemon", rarity(7), GORGE),
-    "lemon_savanna": ("lemon", rarity(28), ["minecraft:savanna"], [NEAR_WATER]),
-    "clementine_gorge": ("clementine", rarity(8), GORGE),
-    "clementine_savanna": ("clementine", rarity(28), ["minecraft:savanna_plateau"], [NEAR_WATER]),
-    "pomegranate_gorge": ("pomegranate", rarity(6), GORGE),
-    "pomegranate_badlands": ("pomegranate", rarity(24), ["mechanical:ochre_badlands", "minecraft:savanna_plateau"]),
-    "almond_plateau": ("almond", rarity(8), ["minecraft:savanna_plateau"] + GORGE),
-    "almond_karst": ("almond", rarity(20), ["mechanical:limestone_karst", "minecraft:windswept_savanna"]),
-    "peach_savanna": ("peach", rarity(20), ["minecraft:savanna"], [NEAR_WATER]),
-    "peach_gorge": ("peach", rarity(10), GORGE),
-    "apricot_plateau": ("apricot", rarity(10), ["minecraft:savanna_plateau"]),
-    "apricot_gorge": ("apricot", rarity(10), GORGE),
-})
+# fruit trees: scattered single trees, never forests of them, each in its home biomes only (fruit_homes.py)
+FRUIT_PLACEMENTS = {
+    "rowan_forest": ("rowan", rarity(3)), "rowan_upland": ("rowan", rarity(5)),
+    "bird_cherry_waterside": ("bird_cherry", weighted((0, 2), (1, 1))),
+    "wild_apple_forest": ("wild_apple", rarity(8)),
+    "plum_plains": ("plum", rarity(10)),
+    # the gorge is mostly bare marble cliff: most tries land on stone and fail, so many tries for the soil ledges (flora3 survey)
+    "olive_gorge": ("olive", weighted((1, 1), (2, 1), (3, 1))),
+    "date_palm_oasis": ("date_palm", weighted((0, 1), (1, 1)), [NEAR_WATER]),
+    "date_palm_desert": ("date_palm", rarity(40)),
+    # warm: the Eastern Caravan sells the citrus saplings (they grow only in a warm biome, Trees.warmEnoughForCitrus)
+    "bitter_orange_savanna": ("bitter_orange", rarity(30)),
+    "pear_meadow": ("pear", rarity(6)),
+    "sweet_cherry_woods": ("sweet_cherry", rarity(10)),
+    "walnut_plains": ("walnut", rarity(8)),
+    "chestnut_forest": ("chestnut", rarity(5)),
+    "quince_downs": ("quince", rarity(10)),
+    "medlar_meadow": ("medlar", rarity(12)),
+    "mulberry_waterside": ("mulberry", rarity(8), [NEAR_WATER]),
+    "lemon_gorge": ("lemon", rarity(7)),
+    "clementine_savanna": ("clementine", rarity(30)),
+    "pomegranate_badlands": ("pomegranate", rarity(10), [FIRM_GROUND]),
+    "almond_karst": ("almond", rarity(8)),
+    "apricot_karst": ("apricot", rarity(10)),
+    "peach_savanna": ("peach", rarity(30)),
+}
+TREE_PLACEMENTS.update({name: (x, freq, HOMES[name], *extra) for name, (x, freq, *extra) in FRUIT_PLACEMENTS.items()})
+ANY_GROUND.add("pomegranate_badlands")  # badlands ground is red sand and terracotta: any firm ground
 for name, (x, freq, biomes, *extra) in TREE_PLACEMENTS.items():
     extra = extra[0] if extra else []
     w(D / f"mechanical/worldgen/placed_feature/{name}.json", {"feature": f"mechanical:{x}", "placement": [

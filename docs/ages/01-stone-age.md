@@ -869,8 +869,8 @@ krockar inte med den.
     planks. Forest och Flower Forest, sällsynt på Plains och Meadow.
   - **Beech:** löven ger ibland (6 %) **Beechnuts** (bokollon), inte med Shears/Silk Touch.
   - **Hazel** (hassel, trädet): 3–5 tunna stammar från samma rot, 4–6 block högt och buskigt. Blank kopparbrun bark,
-    rosaljusa planks, runda löv med hängen. Löven ger ibland (6 %) **Hazelnuts**. Forest, Flower Forest, Birch Forest,
-    ibland på Plains. (Den låga Hazel Shrub finns kvar.)
+    rosaljusa planks, runda löv med hängen. Löven ger ibland (6 %) **Hazelnuts**. Bara i Hazel Meadow, liksom den låga
+    Hazel Shrub.
   - **Pine** (tall): hög kal stam (11–15 block) som ibland grenar sig i toppen, platta kronor högst upp. Orange flagnande
     bark, gulaktiga planks, blågröna barr. Taiga, Snowy Taiga, Old Growth Pine Taiga, Windswept Forest och Windswept Hills.
     **Högerklicka en Pine Log med kniv:** barken skärs upp → 1 **Pine Resin**, och loggen blir Stripped Pine Log (en
@@ -903,7 +903,7 @@ Skogarna har fått buskar och sly, i grupper. Inget har kollision (man kan gå i
 
 | Block | Var | Ger |
 |---|---|---|
-| **Hazel Shrub** (hassel, 2 block) | Lövskog, björkskog, blomsterskog | Högerklicka när nötterna syns: 1–2 Hazelnuts (växer tillbaka på ca 23 min i ljus). Bryts: 1–3 Sticks, ibland en nöt |
+| **Hazel Shrub** (hassel, 2 block) | Hazel Meadow | Högerklicka när nötterna syns: 1–2 Hazelnuts (växer tillbaka på ca 23 min i ljus). Bryts: 1–3 Sticks, ibland en nöt |
 | **Juniper** (en) | Taiga, snötaiga, gammal taiga, blåsiga berg | Högerklicka: 1–3 Juniper Berries (tillbaka på ca 14 min, även på vintern). Bryts: 1–2 Sticks |
 | **Bramble** (snår) | Lövskog, mörk skog, ibland slätt | Saktar ner och sticks (1 skada ibland, inte om man smyger). Plant Fibre, ibland en Stick |
 | **Undergrowth** (ris, ormbunkar) | Tätt i alla lövskogar | Halv chans till Plant Fibre |
@@ -923,23 +923,23 @@ värld kan bli tvär.
 | **Pine Heath** (tallhed) | All sval och torr Plains (inte Dappled Forest) | Ganska vanlig i svalt klimat |
 | **Willow Fen** (pilkärr) | Sval Swamp och den fuktigaste delen av tempererad Swamp | Ovanlig, ungefär lika sällsynt som Swamp (bara platt låglänt mark) |
 
-- **Deciduous Forest:** tät lövskog av **Beech** (ca 40 %), Oak (20 %), **Linden** (15 %), **Ash** (15 %), Hazel och
+- **Deciduous Forest:** tät lövskog av **Beech** (ca 40 %), Oak (27 %), **Linden** (15 %), **Ash** (16 %) och
   ibland en omkullfallen bok med svamp på. Tjockt lager löv (Leaf Litter, en del ännu bok-, lind- och ekfärgat), mycket
-  Brown/Red Mushroom, Porcini, Chanterelle, Morel och Oyster Mushroom, Hazel Shrub, Bramble, Undergrowth, Sapling
-  Thicket, Raspberry och Elderberry. Djur: rådjur, kronhjort, vildsvin, hare, fasan (som all skog), Badger, Squirrel,
+  Brown/Red Mushroom, Porcini, Chanterelle, Morel och Oyster Mushroom, Bramble, Undergrowth, Sapling
+  Thicket, Blackberry, Raspberry, Wild Strawberry och vildapel. Djur: rådjur, kronhjort, vildsvin, hare, fasan (som all skog), Badger, Squirrel,
   Hedgehog, Crow, Brown Bear, Giant Deer, vargar. Mörkare grönt gräs och löv. Räknas som skog (`#minecraft:is_forest`),
   så Tribe Camps, Hunting Bands, Bear Dens, Hermit's Hut, Ancient Oak och Tribe Villages kan dyka upp.
 - **Hazel Meadow:** öppen äng med **klungor av Hazel** (2–4 hasselträd tätt ihop), enstaka Ash, Oak och Linden, mycket
   blommor (Oxeye Daisy, Cornflower, Poppy, Dandelion, Azure Bluet, Allium, Lily of the Valley) och Wildflowers. Hazel
-  Shrub, Wild Strawberry, Raspberry, Elderberry, Bramble, vilt Einkorn och Emmer, Wild Pea, Puffball. Djur: rådjur,
+  Shrub, Gooseberry, päron- och mispelträd, Bramble, vilt Einkorn och Emmer, Wild Pea, Puffball. Djur: rådjur,
   hare, fasan, kanin, Aurochs, Wild Horse, Hedgehog, Crow, Giant Deer. Ljust gräs. Plains-byar (vanilla) och Tribe
   Villages, Standing Stones, Burial Mound, Stone Head m.fl.
 - **Willow Fen:** blött låglänt kärr med grunda gölar, tätt med **Willow** (ca 55 %) och **Alder**, som också står i
-  grunt vatten. **Mud** på gölarnas botten och upp på stränderna, Lily Pads, Sugar Cane, Fern, Blue Orchid, Cloudberry,
-  Elderberry och Oyster Mushroom. Grumligt grönbrunt vatten, disig luft (dimma närmare än vanligt) och kort sikt under
+  grunt vatten. **Mud** på gölarnas botten och upp på stränderna, Lily Pads, Sugar Cane, Fern, Blue Orchid, Elderberry,
+  Black Currant, hägg, mullbär och Oyster Mushroom. Grumligt grönbrunt vatten, disig luft (dimma närmare än vanligt) och kort sikt under
   vatten. Swamp-musik. Djur: grodor, vildsvin, Goose, Moose; slimes och Witch Huts som i Swamp.
 - **Pine Heath:** torr, sval hed med glest stående **Pine** och ibland en omkullfallen tall. Fläckar av **Podzol**,
-  **Coarse Dirt** och **Sand** i gräset, mycket **Heather** (ljung), Sweet Berries, Lingonberry, Blueberry, Juniper,
+  **Coarse Dirt** och **Sand** i gräset, mycket **Heather** (ljung), Sweet Berries, Lingonberry, Bearberry, rönn, Juniper,
   Chanterelle, Porcini och Fly Agaric. Gulgrönt torrt gräs. Old Growth Taiga-musik. Djur: hare, kronhjort, kanin, räv,
   varg, Badger, Squirrel, Giant Deer, Brown Bear. Räknas som taiga (`#minecraft:is_taiga`).
 - **Heather** (ljung): lågt rosalila ris på Pine Heath. Ingen kollision, går att gå igenom och ersätts när man bygger.
@@ -2885,15 +2885,17 @@ kvar (biomens temperatur med säsong under 0.2, samma gräns som upptiningen), s
 **Lingonberry** och **Juniper** är vintertåliga och kan plockas hela vintern. Advancement **Winter Larder** (Food &
 Farming): plocka Lingonberries eller Juniper Berries på vintern.
 
+Alla vilda frukter och bär växer bara i sina hembiomer (tabellen i `scripts/fruit_homes.py`, inom sortens klimatfönster).
+
 | Buske | Biomer | Bär (1 hunger) |
 |---|---|---|
-| Raspberry Bush | Forest, Birch Forest, Old Growth Birch, Flower Forest | Raspberries |
-| Blueberry Bush | Forest, Dark Forest, Taiga, Old Growth Pine Taiga | Blueberries |
-| Lingonberry Bush | Taiga, Snowy Taiga, Old Growth Pine/Spruce Taiga | Lingonberries (fryser inte på vintern) |
-| Wild Strawberry Bush | Plains, Sunflower Plains, Meadow, Flower Forest | Wild Strawberries |
-| Elderberry Bush | Forest, Birch Forest, Flower Forest, River | Elderberries (**giftiga råa**: Poison 4 s + Nausea 10 s; koka dem till Cooked Elderberries eller torka dem) |
-| Cloudberry Bush | Swamp, Snowy Plains, Snowy Taiga, Grove | Cloudberries |
-| Blackberry Bush | Snowy Taiga, Snowy Plains, Grove, Taiga, Old Growth Spruce Taiga, Windswept Forest | Blackberries |
+| Raspberry Bush | Deciduous Forest, Birch Forest, Old Growth Birch, Dappled Forest | Raspberries |
+| Blueberry Bush | Birch Forest, Old Growth Birch, Dappled Forest, Taiga, Old Growth Pine/Spruce Taiga | Blueberries |
+| Lingonberry Bush | alla Taiga, Pine Heath, Slate Highlands, Glacial Moraine | Lingonberries (fryser inte på vintern) |
+| Wild Strawberry Bush | Deciduous Forest, Forest, Flower Forest, Cherry Grove | Wild Strawberries |
+| Elderberry Bush | Willow Fen, Reed Delta, Swamp | Elderberries (**giftiga råa**: Poison 4 s + Nausea 10 s; koka dem till Cooked Elderberries eller torka dem) |
+| Cloudberry Bush | Peat Bog, Snowy Slopes, Grove | Cloudberries |
+| Blackberry Bush | Deciduous Forest, Dark Forest | Blackberries |
 
 **Svampar:** högerklicka (eller bryt) för att plocka. Sprider sig långsamt till en plats i närheten i skugga (ljus ≤ 12),
 om det finns färre än 4 av samma sort runt omkring.
@@ -2922,9 +2924,9 @@ Björnar, fåglar och stammar plockar dem som de andra bärbuskarna. Advancement
 
 | Buske | Klimat (biomtemp) | Biomer | Vår / sommar / höst / vinter | Bär |
 |---|---|---|---|---|
-| Blackthorn | 0,5–0,9, fukt 0,3–0,8 | slätter, ängar, Chalk Downs, Hazel Meadow, Limestone Karst, Reed Delta, lövskog och blandskog | vita blommor / omogna / mogna / kala grenar med bär kvar | Sloes (1 hunger) |
-| Sea Buckthorn | 0–0,5, fukt 0–0,6 (även sand, grus, Beach Pebbles) | Mammoth Steppe, Glacial Moraine, Shingle Beach, Basalt Coast, Slate Highlands, Pine Heath, snöslätt, klippstrand, Windswept Hills | blad / omogna / mogna / kala grenar täta av orange bär | Sea Buckthorn Berries (1 hunger) |
-| Jujube | 1,0–2,0, fukt 0–0,5 (även sand) | savann, badlands, Ochre Badlands, Gypsum Flats, Marble Gorge, öken | blad / blommor → omogna / mogna / bären faller | Jujubes (2 hunger) |
+| Blackthorn | 0,5–0,9, fukt 0,3–0,8 | Plains, Sunflower Plains, Meadow | vita blommor / omogna / mogna / kala grenar med bär kvar | Sloes (1 hunger) |
+| Sea Buckthorn | 0–0,5, fukt 0–0,6 (även sand, grus, Beach Pebbles) | Shingle Beach, Basalt Coast, Stony Shore, Soapstone Valley, Mammoth Steppe | blad / omogna / mogna / kala grenar täta av orange bär | Sea Buckthorn Berries (1 hunger) |
+| Jujube | 1,0–2,0, fukt 0–0,5 (även sand) | savann, badlands, Ochre Badlands, öken, Gypsum Flats | blad / blommor → omogna / mogna / bären faller | Jujubes (2 hunger) |
 
 Alla tre bärsorterna kan torkas på Drying Rack, får plats i Bark Basket och håller 2 dagar.
 
@@ -2934,20 +2936,20 @@ Barberry har taggar. Advancement **Hedgerow and Heath** (Food & Farming).
 
 | Buske | Klimat (biomtemp, fukt) | Biomer (bl.a.) | Vår / sommar / höst / vinter | Bär |
 |---|---|---|---|---|
-| Dog Rose (nyponros), taggar | 0,4–0,8, 0,3–0,6 | Chalk Downs, Hazel Meadow, Limestone Karst, Basalt Coast, slätter | blad / rosa blommor / mogna nypon / nypon kvar på kala grenar | Rosehips |
-| Crowberry (kråkris), låg, vintergrön | −0,5–0,4, 0,3–0,9 | Pine Heath, Glacial Moraine, Slate Highlands, taiga, snöslätt | blommor / omogna / mogna / mogna kvar | Crowberries |
-| Bearberry (mjölon), låg, vintergrön (även sand) | 0,15–0,45, 0,1–0,6 | Pine Heath, Mammoth Steppe, Shingle Beach, Slate Highlands | blommor / omogna / mogna / mogna kvar | Bearberries |
-| Barberry (berberis), taggar | 0,6–1,3, 0–0,5 | Limestone Karst, Marble Gorge, Chalk Downs, slätter | gula blomklasar / omogna / mogna / mogna kvar | Barberries |
+| Dog Rose (nyponros), taggar | 0,4–0,8, 0,3–0,6 | Plains, Sunflower Plains, Basalt Coast, Soapstone Valley | blad / rosa blommor / mogna nypon / nypon kvar på kala grenar | Rosehips |
+| Crowberry (kråkris), låg, vintergrön | −0,5–0,4, 0,3–0,9 | snöslätt, Snowy Slopes, Grove, Windswept Hills/Forest | blommor / omogna / mogna / mogna kvar | Crowberries |
+| Bearberry (mjölon), låg, vintergrön (även sand) | 0,15–0,45, 0,1–0,6 | Windswept Hills/Forest, Pine Heath, Slate Highlands, Glacial Moraine, Soapstone Valley, Mammoth Steppe | blommor / omogna / mogna / mogna kvar | Bearberries |
+| Barberry (berberis), taggar | 0,6–1,3, 0–0,5 | Chalk Downs, Limestone Karst | gula blomklasar / omogna / mogna / mogna kvar | Barberries |
 | Caper Bush (kapris), låg (även sand) | 1,0–1,6, 0–0,3 | Marble Gorge | blad / **knoppar att plocka** / vita blommor / blad | Capers |
-| Red Currant (rött vinbär) | 0,6–0,8, 0,8–1,0 | Willow Fen, Reed Delta, fuktig lövskog, träsk | blommor / omogna / mogna klasar / kal | Red Currants |
-| Black Currant (svart vinbär) | 0,25–0,6, 0,8–1,0 | Peat Bog, Willow Fen, taiga, ängar | blommor / omogna / mogna klasar / kal | Black Currants |
-| White Currant (vitt vinbär) | 0,5–0,75, 0,75–1,0 | fuktig lövskog, Willow Fen, Reed Delta, träsk | blommor / omogna / bleka genomskinliga klasar / kal | White Currants |
-| Gooseberry (krusbär), taggar | 0,4–0,8, 0,4–0,8 | lövskog, skogsbryn, ängar, Hazel Meadow, Chalk Downs | röda klockblommor / små hårda / stora ådrade bär / kal | Gooseberries (2 hunger) |
+| Red Currant (rött vinbär) | 0,6–0,8, 0,8–1,0 | Dark Forest | blommor / omogna / mogna klasar / kal | Red Currants |
+| Black Currant (svart vinbär) | 0,25–0,6, 0,8–1,0 | Willow Fen | blommor / omogna / mogna klasar / kal | Black Currants |
+| White Currant (vitt vinbär) | 0,5–0,75, 0,75–1,0 | Forest, Flower Forest, Cherry Grove | blommor / omogna / bleka genomskinliga klasar / kal | White Currants |
+| Gooseberry (krusbär), taggar | 0,4–0,8, 0,4–0,8 | Hazel Meadow, Soapstone Valley | röda klockblommor / små hårda / stora ådrade bär / kal | Gooseberries (2 hunger) |
 | Cranberry (tranbär), låg, vintergrön | Peat Bog | Peat Bog | rosa blommor / rodnande / mörkröda bär / bär kvar, bronsröda blad | Cranberries |
 
 Alla bär: 1 hunger, torkas på Drying Rack, Bark Basket, håller 2 dagar.
 
-**Vildvin och majs (flora 4).** **Grape Vine** klättrar på stammar och klippor i varm skog (biomtemp 0,5–2,0) och sprider sig
+**Vildvin och majs (flora 4).** **Grape Vine** klättrar på stammar och klippor i Chalk Downs och Marble Gorge (växer vid biomtemp 0,5–2,0) och sprider sig
 som vanillas vine men långsamt och bara under växtsäsongen. Vår blad och blommor, sommar gröna klasar, höst mogna blåa klasar
 bland gula och röda löv, vinter kala rankor. Högerklicka mogen: 1–3 **Grapes** (2 hunger, håller 3 dagar). Bryt den med kniv
 eller sax för att få en ranka att sätta på egen vägg; den går att klättra i. **Raisins:** 8 Grapes på Drying Rack (300 s) →
@@ -2959,8 +2961,7 @@ växer till två block hög **Maize** med **Corn Cobs** (2 hunger). Corn Cob ros
 kvar som de är (inga nya vilda sorter).
 
 **De gamla bärbuskarna följer klimatet (fas 2).** Raspberry, Blueberry, Lingonberry, Wild Strawberry, Elderberry,
-Cloudberry och Blackberry växer nu där biomens temperatur och fukt passar (listorna räknas ut av `gen_flora.py`) i stället
-för fasta biomer, och **mognar bara i sin säsong**; efter den faller de mogna bären (busken går tillbaka till blommor):
+Cloudberry och Blackberry växer bara i sina hembiomer (tabellen ovan, kontrollerad mot klimatfönstren i `gen_flora.py`) och **mognar bara i sin säsong**; efter den faller de mogna bären (busken går tillbaka till blommor):
 
 | Buske | Klimat (biomtemp, fukt) | Mognar |
 |---|---|---|
@@ -2981,27 +2982,27 @@ Advancements **Fruit of the Trees** och **A Taste of Every Tree** (Food & Farmin
 
 | Träd | Var | Vår / sommar / höst / vinter | Frukt |
 |---|---|---|---|
-| Rowan (rönn) | Deciduous Forest, Birch Forest, Forest, Slate Highlands, taiga, ängar | vit blom / omogna / röda klasar / kal | Rowan Berries: 1 hunger, **beska och lite giftiga råa** (Poison 3 s, Nausea); **Cooked Rowan Berries** (Campfire 15 s, 2 hunger) eller torkade är ofarliga (advancement **Bitter Made Sweet**) |
-| Bird Cherry (hägg) | vid vatten: Willow Fen, Reed Delta, floder, sjöstränder | hängande vita klasar / omogna / svarta bär / kal | Bird Cherries (1 hunger, torkas) |
-| Wild Apple (vildapel) | Hazel Meadow, sällsynt i lövskog | rosavit blom / omogna / mogna / kal | Crab Apple (2 hunger) |
-| Wild Plum (plommon) | Hazel Meadow, Chalk Downs, ibland slätter och Limestone Karst | vit blom / mogna / mogna / kal | Wild Plums (2 hunger, torkas) |
-| Olive | Marble Gorge, sällsynt på savannplatån | blad / blommor / gröna oliver / svarta, mogna | Olives (1 hunger, bittra) |
-| Date Palm (dadelpalm, plantan tar rot i sand) | ökenoaser och Gypsum Flats vid vatten, mycket sällsynt annars | blom / omogna / mogna / mogna | Dates (3 hunger, torkas) |
-| Bitter Orange (pomerans, vintergrön, flora3) | sällsynt: Marble Gorge, vid vatten på savannen | vit blom / gröna / orange / orange | Bitter Oranges (1 hunger, beska; håller 10 dagar). **Plantan växer bara i varmt land** (biomens temperatur ≥ 0,95: savann, öken, Marble Gorge, djungel); den östra karavanen säljer plantor. Advancement **Oranges in the South** |
+| Rowan (rönn) | Birch Forest, alla Taiga, Pine Heath, Slate Highlands, Glacial Moraine | vit blom / omogna / röda klasar / kal | Rowan Berries: 1 hunger, **beska och lite giftiga råa** (Poison 3 s, Nausea); **Cooked Rowan Berries** (Campfire 15 s, 2 hunger) eller torkade är ofarliga (advancement **Bitter Made Sweet**) |
+| Bird Cherry (hägg) | Willow Fen, Reed Delta, Swamp | hängande vita klasar / omogna / svarta bär / kal | Bird Cherries (1 hunger, torkas) |
+| Wild Apple (vildapel) | Deciduous Forest | rosavit blom / omogna / mogna / kal | Crab Apple (2 hunger) |
+| Wild Plum (plommon) | Plains, Sunflower Plains, Meadow | vit blom / mogna / mogna / kal | Wild Plums (2 hunger, torkas) |
+| Olive | Marble Gorge | blad / blommor / gröna oliver / svarta, mogna | Olives (1 hunger, bittra) |
+| Date Palm (dadelpalm, plantan tar rot i sand) | öken och Gypsum Flats, tätare vid vatten | blom / omogna / mogna / mogna | Dates (3 hunger, torkas) |
+| Bitter Orange (pomerans, vintergrön, flora3) | savann (alla) | vit blom / gröna / orange / orange | Bitter Oranges (1 hunger, beska; håller 10 dagar). **Plantan växer bara i varmt land** (biomens temperatur ≥ 0,95: savann, öken, Marble Gorge, djungel); den östra karavanen säljer plantor. Advancement **Oranges in the South** |
 
-| Pear (päron, fruktträdgården) | Hazel Meadow, sällsynt på slätter och i skog | vit blom med röda ståndare / omogna / gula päron / kal | Pears (3 hunger, håller 3 dagar); Pear Pie |
-| Sweet Cherry (sötkörsbär, inte häggen) | Deciduous Forest, sällsynt i Forest, Flower Forest, Birch Forest | vit blom / röda körsbär / kal / kal | Sweet Cherries (2 hunger, 2 dagar, torkas); Cherry Jam |
-| Walnut (valnöt) | Deciduous Forest, sällsynt på slätter och ängar | hängen / gröna skal / bruna, spruckna / kal | Walnuts (2 hunger, förskäms inte); Walnut Oil |
-| Chestnut (äkta kastanj, grov 2x2-stam) | Deciduous Forest, Dark Forest, sällsynt i Forest och Soapstone Valley | blad / gräddvita hängen / taggiga skal med nötter / kal | Chestnuts (1 hunger rå); **Roasted Chestnuts** på Campfire eller Fire Pit (4 hunger), advancement **Chestnuts Roasting** |
-| Quince (kvitten) | Chalk Downs, Hazel Meadow | ljusrosa blommor / gröngrå / gyllene / kal | Quinces (1 hunger, hårda, 10 dagar); Quince Paste |
-| Medlar (mispel) | Hazel Meadow, Deciduous Forest | vit blom / omogna / rostbruna / kal | Medlars (2 hunger, 3 dagar) |
-| Mulberry (mullbär) | Marble Gorge, sällsynt vid vatten på savann och slätter | gröna ax / röda / kal / kal | Mulberries (2 hunger, 2 dagar, torkas) |
-| Peach (persika) | vid vatten på savannen, Marble Gorge | rosa blom / mogna / mogna / kal | Peaches (3 hunger, 2 dagar); Peach Pie |
-| Apricot (aprikos) | savannplatån, Marble Gorge | vitrosa blom / mogna / kal / kal | Apricots (2 hunger, 2 dagar, torkas) |
-| Almond (mandel) | savannplatån, Marble Gorge, sällsynt Limestone Karst | ljusrosa blom / gröna skal / spruckna skal / kal | Almonds (2 hunger, förskäms inte); Almond Oil |
-| Lemon (citron, vintergrön) | Marble Gorge, vid vatten på savannen | lila-vit blom / gröna / gula / gula | Lemons (1 hunger, sura, 10 dagar); Pickled Lemons. **Plantan växer bara i varmt land** |
-| Clementine (klementin, vintergrön) | Marble Gorge, vid vatten på savannplatån | vit blom / gröna / gröna / orange | Clementines (3 hunger, mogna på vintern, 10 dagar). **Plantan växer bara i varmt land** |
-| Pomegranate (granatäpple) | Marble Gorge, sällsynt Ochre Badlands och savannplatån | blad / scharlakansröda blommor / röda / kal | Pomegranates (3 hunger, 10 dagar). **Plantan växer bara i varmt land** |
+| Pear (päron, fruktträdgården) | Hazel Meadow | vit blom med röda ståndare / omogna / gula päron / kal | Pears (3 hunger, håller 3 dagar); Pear Pie |
+| Sweet Cherry (sötkörsbär, inte häggen) | Forest, Flower Forest, Cherry Grove | vit blom / röda körsbär / kal / kal | Sweet Cherries (2 hunger, 2 dagar, torkas); Cherry Jam |
+| Walnut (valnöt) | Chalk Downs | hängen / gröna skal / bruna, spruckna / kal | Walnuts (2 hunger, förskäms inte); Walnut Oil |
+| Chestnut (äkta kastanj, grov 2x2-stam) | Dark Forest | blad / gräddvita hängen / taggiga skal med nötter / kal | Chestnuts (1 hunger rå); **Roasted Chestnuts** på Campfire eller Fire Pit (4 hunger), advancement **Chestnuts Roasting** |
+| Quince (kvitten) | Chalk Downs | ljusrosa blommor / gröngrå / gyllene / kal | Quinces (1 hunger, hårda, 10 dagar); Quince Paste |
+| Medlar (mispel) | Hazel Meadow | vit blom / omogna / rostbruna / kal | Medlars (2 hunger, 3 dagar) |
+| Mulberry (mullbär) | vid vatten: Willow Fen, Reed Delta, Swamp | gröna ax / röda / kal / kal | Mulberries (2 hunger, 2 dagar, torkas) |
+| Peach (persika) | savann (alla) | rosa blom / mogna / mogna / kal | Peaches (3 hunger, 2 dagar); Peach Pie |
+| Apricot (aprikos) | Limestone Karst | vitrosa blom / mogna / kal / kal | Apricots (2 hunger, 2 dagar, torkas) |
+| Almond (mandel) | Limestone Karst | ljusrosa blom / gröna skal / spruckna skal / kal | Almonds (2 hunger, förskäms inte); Almond Oil |
+| Lemon (citron, vintergrön) | Marble Gorge | lila-vit blom / gröna / gula / gula | Lemons (1 hunger, sura, 10 dagar); Pickled Lemons. **Plantan växer bara i varmt land** |
+| Clementine (klementin, vintergrön) | savann (alla) | vit blom / gröna / gröna / orange | Clementines (3 hunger, mogna på vintern, 10 dagar). **Plantan växer bara i varmt land** |
+| Pomegranate (granatäpple) | badlands (alla) och Ochre Badlands | blad / scharlakansröda blommor / röda / kal | Pomegranates (3 hunger, 10 dagar). **Plantan växer bara i varmt land** |
 
 **Fruktträdgården (v0.211.0):** tretton nya frukt- och nötträd, byggda precis som träden ovan: helt träslag (plankor, dörr,
 lucka, staket, stubbe, Fallen Log, Rough Log, Firewood, Bark, Bark Roof, lövströ), löv som följer säsongen och plockas mogna.
