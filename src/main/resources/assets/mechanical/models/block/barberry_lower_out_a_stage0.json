@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_out_a",
+  "textures": {
+    "particle": "mechanical:block/barberry_stage0",
+    "leaves": "mechanical:block/barberry_stage0",
+    "inner": "mechanical:block/barberry_inner",
+    "stems": "mechanical:block/barberry_stems",
+    "sprig": "mechanical:block/barberry_sprig"
+  }
+}

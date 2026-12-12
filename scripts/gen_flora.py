@@ -288,60 +288,215 @@ def stems(x0, x1, top):
             for a in (45, -45)]
 
 
-def sprigs(y0, y1, reach=1.5):
-    """Two upright planes of leafy shoots (#sprig: a few shoots on clear ground) through the middle, wider than the bush:
-    their ends stick out of the sides as shoots, so the outline is ragged, not a box."""
-    v = [16 - y1, 16 - y0]
-    return [{"from": [-reach, y0, 8], "to": [16 + reach, y1, 8], "shade": False,
-             "faces": {d: {"uv": [0, v[0], 16, v[1]], "texture": "#sprig", "tintindex": 0} for d in ("north", "south")}},
-            {"from": [8, y0, -reach], "to": [8, y1, 16 + reach], "shade": False,
-             "faces": {d: {"uv": [0, v[0], 16, v[1]], "texture": "#sprig", "tintindex": 0} for d in ("east", "west")}}]
-
-
-SHAPES = {  # part: core elements (a darker heart, a narrow foot, a bulging middle, a rounded top, sprigs and twigs poking out), north side lobe
-    "lower": ([leaf_box((3, 0.5, 3), (13, 12, 13), tex="#inner"), leaf_box((2.5, 0, 2.5), (13.5, 3, 13.5)),
-               leaf_box((0.5, 3, 0.5), (15.5, 11, 15.5)), leaf_box((2, 11, 2), (14, 14, 14)), leaf_box((4, 14, 4), (12, 16, 12))]
-              + sprigs(2, 13) + stems(0, 16, 20),
-              [leaf_box((1.5, 2, 0), (14.5, 12, 0.5), ("up", "down", "east", "west"))]),
-    "upper": ([leaf_box((3.5, 0, 3.5), (12.5, 8, 12.5), tex="#inner"), leaf_box((1, 0, 1), (15, 6, 15)),
-               leaf_box((2.5, 6, 2.5), (13.5, 10, 13.5)), leaf_box((4.5, 10, 4.5), (11.5, 12.5, 11.5))]
-              + sprigs(0, 9, 1.0) + stems(1, 15, 16),
-              [leaf_box((2, 0, 0), (14, 7, 1), ("up", "east", "west"))]),
-    "young": ([leaf_box((4.5, 0, 4.5), (11.5, 6, 11.5)), leaf_box((5.5, 6, 5.5), (10.5, 8.5, 10.5))] + stems(3, 13, 11), None),
+# A grown bush is put together from parts (multipart), so joined bushes are one mass of leaves out to the block edge.
+# Seen from above the block is a centre square, four edge strips and four corners, G px wide. A joined side is only the top
+# going on to the block edge (no face there: the neighbour carries on); a free side is the bush's outline in bands
+# (inset from the edge, from y, to y): a narrow foot, a full body, a rounded shoulder. A second shell of dark leaves deeper
+# in (#inner) keeps the gaps from showing daylight. No face has a uv: the game takes it from the position, and the
+# blockstate's uvlock keeps it there when a part is turned, so the leaves run on over the block seam.
+PROFILES = {  # shell bands, inner shell bands, G
+    "lower": ([(3.0, 0, 3), (1.25, 3, 11.5), (3.0, 11.5, 14)], [(4.5, 0, 11)], 5.0),
+    "upper": ([(2.5, -2, 4), (3.25, 4, 8), (5.0, 8, 10.5)], [(5.75, -2, 7.5)], 6.5),  # reaches down onto the lower half's top
+    "low": ([(1.0, 0, 4), (2.75, 4, 6)], [(3.75, 0, 3.5)], 4.5),
 }
 
-LOW_SHAPES = {  # a mat / mound about 6 px high: a darker heart, a wide foot, a rounded top, leafy sprigs breaking the outline
-    "lower": ([leaf_box((3, 0.5, 3), (13, 5, 13), tex="#inner"), leaf_box((0.5, 0, 0.5), (15.5, 4, 15.5)),
-               leaf_box((2.5, 4, 2.5), (13.5, 6, 13.5)), leaf_box((5, 6, 5), (11, 7, 11))] + sprigs(0, 5, 1.0),
-              [leaf_box((1.5, 0, 0), (14.5, 3.5, 0.5), ("up", "east", "west"))]),
-    "upper": SHAPES["upper"],  # never grown (ThicketBushBlock: low kinds grow no top), kept so the blockstate resolves
-    "young": ([leaf_box((4.5, 0, 4.5), (11.5, 3, 11.5)), leaf_box((6, 3, 6), (10, 4, 10))], None),
+
+def quad(face, f, t, tex="#leaves", **more):
+    """One face of a box; uv only where the game's own would leave the texture (below y 0, the lower half's top rows)."""
+    out = {"texture": tex, "tintindex": 0}
+    if f[1] < 0 and face not in ("up", "down"):
+        u = {"north": (16 - t[0], 16 - f[0]), "south": (f[0], t[0]), "west": (f[2], t[2]), "east": (16 - t[2], 16 - f[2])}[face]
+        out["uv"] = [u[0], -t[1], u[1], -f[1]]
+    return {"from": list(f), "to": list(t), "faces": {face: out}, **more}
+
+
+def split0(y0, y1):
+    return [(y0, 0), (0, y1)] if y0 < 0 < y1 else [(y0, y1)]
+
+
+def edge(bands, x0, x1, tex):
+    """The free north side from x0 to x1: the faces of the outline and its ledges."""
+    els = []
+    for i, (z, y0, y1) in enumerate(bands):
+        for a, b in split0(y0, y1):
+            els.append(quad("north", (x0, a, z), (x1, b, z), tex))
+        if i + 1 < len(bands) and bands[i + 1][0] > z:  # stepping in: the ledge's top
+            els.append(quad("up", (x0, y1, z), (x1, y1, bands[i + 1][0]), tex))
+    return els
+
+
+def shell(profile, part):
+    """Both shells of one part, drawn for the north side (join, out, out ends) or the north-east corner."""
+    outer, inner, g = PROFILES[profile]
+    els = []
+    for bands, tex in ((outer, "#leaves"), (inner, "#inner")):
+        top, ztop = bands[-1][2], bands[-1][0]
+        cap = lambda x0, z0, x1, z1: quad("up", (x0, top, z0), (x1, top, z1), tex)
+        if part == "center":
+            els.append(cap(g, g, 16 - g, 16 - g))
+        elif part == "join":
+            els.append(cap(g, 0, 16 - g, g))
+        elif part == "corner_join":
+            els.append(cap(16 - g, 0, 16, g))
+        elif part in ("out", "end_l", "end_r"):
+            x0, x1 = {"out": (g, 16 - g), "end_l": (0, g), "end_r": (16 - g, 16)}[part]
+            els += edge(bands, x0, x1, tex) + [cap(x0, ztop, x1, g)]
+        else:  # corner_out: the corner cut slantwise between the two free sides
+            for z, y0, y1 in bands:
+                d = g - z
+                cx, cz, half = 16 - g + d / 2, z + d / 2, round(d * 0.7071, 3)
+                for a, b in split0(y0, y1):
+                    els.append(quad("north", (cx - half, a, cz), (cx + half, b, cz), tex,
+                                    rotation={"origin": [cx, 8, cz], "axis": "y", "angle": -45}))
+            cut = round(ztop + (g - ztop) * 0.3, 2)
+            els.append(cap(16 - g, cut, 16 - cut, g))
+    return els
+
+
+def turn_element(el, quarters):
+    """An element turned clockwise (seen from above) in quarter turns, for the one-model item."""
+    f, t, faces, rot = el["from"], el["to"], el["faces"], el.get("rotation")
+    names = ("north", "east", "south", "west")
+    for _ in range(quarters):
+        f, t = [16 - t[2], f[1], f[0]], [16 - f[2], t[1], t[0]]
+        faces = {(names[(names.index(k) + 1) % 4] if k in names else k): v for k, v in faces.items()}
+        if rot:
+            o = rot["origin"]
+            rot = {**rot, "origin": [16 - o[2], o[1], o[0]]}
+    return {**el, "from": f, "to": t, "faces": faces, **({"rotation": rot} if rot else {})}
+
+
+def tuft(x, y, z, width, height, along):
+    """An upright leafy sprig (#sprig) standing on y, its plane along x or z."""
+    h = width / 2
+    e = 0.031 + int(x * 4 + z * 12 + width * 28) % 7 * 0.004  # off the shell's planes, so nothing z-fights
+    x, z = (x, round(z + e, 3)) if along == "x" else (round(x + e, 3), z)
+    f, t, faces = (((x - h, y, z), (x + h, y + height, z), ("north", "south")) if along == "x"
+                   else ((x, y, z - h), (x, y + height, z + h), ("east", "west")))
+    return {"from": list(f), "to": list(t), "shade": False,
+            "faces": {d: {"uv": [1, 1, 15, 16], "texture": "#sprig", "tintindex": 0} for d in faces}}
+
+
+def knot(x0, y0, z0, x1, y1, z1):
+    """A small knot of leaves sticking out of the outline or the top."""
+    el = leaf_box((x0, y0, z0), (x1, y1, z1), ("north", "south", "east", "west", "up", "down"))
+    e = 0.012 + int(x0 * 4 + y0 * 12 + z0 * 28 + x1 * 36) % 31 * 0.003  # a hair bigger, each its own: no two faces z-fight
+    el["from"], el["to"] = [round(v - e, 3) for v in el["from"]], [round(v + e, 3) for v in el["to"]]
+    return el
+
+
+DECOR = {  # part -> variants of loose leaves, so no two bushes look alike; "out" hangs over the free north side
+    "lower": {
+        "center": [[knot(5, 13, 6, 10, 15.5, 11), tuft(10, 12.5, 6, 8, 6, "z"), tuft(6, 12.5, 11, 7, 5, "x")],
+                   [knot(8, 13, 4, 12, 15, 8), tuft(6, 12.5, 7, 9, 6.5, "x"), tuft(11, 12.5, 10, 7, 4.5, "z")],
+                   [knot(4, 13, 8, 8, 15, 12), knot(9, 13, 5, 12.5, 16, 9), tuft(8, 13, 9, 7, 5, "z")]],
+        "out": [[knot(5, 5.5, 0, 9.5, 9.5, 1.25), knot(9, 11, 1.5, 13, 15, 5), knot(3.5, 0, 1.75, 8, 3.5, 3),
+                 tuft(10.5, 7, 0.5, 8, 8, "x"), tuft(6, 11, 2.5, 7, 7, "x"), tuft(6.5, 2, 1.5, 6, 6, "z")],
+                [knot(8, 2, 0.25, 12.5, 6.5, 1.25), knot(3.5, 9, 0, 8, 13, 2.5), knot(6, 12.5, 2, 9, 15.5, 5),
+                 tuft(10, 0, 1.25, 7, 7, "x"), tuft(6, 8, 0.25, 8, 8.5, "x"), tuft(11, 10, 3, 6, 7, "z")],
+                [knot(6, 8, 0.5, 11.5, 12, 1.5), knot(10, 3, 0.5, 13, 6, 1.5), knot(3, 11.5, 2, 6.5, 14.75, 5.5),
+                 tuft(5, 1, 1, 7, 8, "x"), tuft(11, 9, 1.25, 8, 8, "x"), tuft(8, 5, 2, 5, 7, "z")]],
+        "end_l": [[knot(1, 11.5, 2, 4.5, 14.75, 5), tuft(3, 5, 0.75, 6, 7, "x")], [knot(0.75, 4, 0.5, 4, 7.5, 1.5)],
+                  [tuft(3, 10.5, 2.5, 6, 7, "x")]],
+        "end_r": [[knot(12, 7, 0.25, 15, 11, 1.5)], [knot(11, 12, 2, 14.5, 15.25, 5.5), tuft(13, 1, 1, 6, 7, "x")],
+                  [tuft(12.5, 8, 0.5, 7, 8, "x")]],
+        "corner_out": [[tuft(13, 6, 3, 6, 8, "x"), tuft(13, 3, 3, 6, 7, "z")]],
+    },
+    "upper": {
+        "center": [[knot(6, 9, 6, 10, 12, 10), tuft(8, 8.5, 8, 9, 7, "x"), tuft(9, 8.5, 7, 7, 5.5, "z")],
+                   [knot(5, 9, 7, 9, 11.5, 11), tuft(9, 8.5, 8, 8, 6.5, "z"), tuft(7, 8.5, 6, 7, 5, "x")],
+                   [knot(7, 9, 5, 11, 11, 9), tuft(7, 8.5, 9, 9, 7.5, "x")]],
+        "out": [[knot(6, 1.5, 1.25, 10.5, 5.5, 3), knot(8, 8, 3, 11, 11.5, 6), tuft(9, 4, 2.25, 8, 8, "x")],
+                [knot(6, 0, 1.5, 11, 2.5, 3), knot(5, 6, 2.25, 8.5, 9, 4), tuft(7, 3, 2.5, 7, 9, "x"),
+                 tuft(10, 1, 3.5, 6, 7, "z")],
+                [knot(8, 3.5, 1.5, 11.5, 7.5, 3), tuft(7.5, 6, 3.5, 8, 8, "x"), tuft(8, 0, 2, 6, 7, "x")]],
+        "end_l": [[knot(1.5, 3, 1.5, 5, 6.5, 3)], [tuft(4, 4, 3, 6, 8, "x")]],
+        "end_r": [[tuft(12, 2, 2.5, 6, 8, "x")], [knot(11, 6.5, 2.25, 14.5, 10, 4)]],
+        "corner_out": [[tuft(12, 1, 4, 6, 8, "x"), tuft(12, 1, 4, 5, 6, "z")]],
+    },
+    "low": {
+        "center": [[knot(4, 6, 5, 10, 8, 11), knot(9, 6, 9, 12.5, 7, 13), tuft(10, 4.5, 6, 7, 4.5, "z")],
+                   [knot(8, 5, 4, 12, 7.5, 8), tuft(6, 4.5, 10, 7, 4, "x")],
+                   [knot(4, 5, 4, 8, 6.5, 8), knot(9, 5, 8, 12, 7, 12)]],
+        "out": [[knot(6, 1, 0.25, 10, 3.5, 1), tuft(9, 0, 0.5, 7, 5, "x")],
+                [knot(8, 0, 0.25, 12, 2.5, 1), tuft(6, 1, 1.5, 6, 5.5, "z")],
+                [knot(5, 3, 1.5, 9, 6.75, 4), tuft(10, 0, 0.25, 6, 5, "x")]],
+        "end_l": [[knot(1, 3.5, 1.5, 4, 6.5, 4)], [tuft(3, 0, 0.5, 5, 4.5, "x")]],
+        "end_r": [[tuft(13, 0, 0.75, 5, 5, "x")], [knot(11, 3, 1, 14.5, 6.25, 3.5)]],
+        "corner_out": [[tuft(13.5, 0, 2.5, 5, 5, "x")]],
+    },
 }
+# part -> its variants (picked by position); the _b ones wear the second fruit layout of the leaves
+SHAPE_PARTS = {"center": ["center_a", "center_b", "center_c"], "join": ["join"], "out": ["out_a", "out_b", "out_c"],
+               "corner_out": ["corner_out"], "corner_join": ["corner_join"], "end_l": ["end_l_a", "end_l_b"], "end_r": ["end_r_a", "end_r_b"]}
+B_LOOK = {"center_b", "out_b"}
+SIDE_Y = (("north", "east", 0), ("east", "south", 90), ("south", "west", 180), ("west", "north", 270))
+
+
+def templates():
+    """models/block/thicket/<profile>_<variant>: the geometry, shared by all kinds and looks."""
+    for profile in PROFILES:
+        for part, variants in SHAPE_PARTS.items():
+            for i, v in enumerate(variants):
+                els = shell(profile, part)
+                if part in DECOR[profile]:
+                    els += DECOR[profile][part][i]
+                if part == "center" and profile != "low":
+                    els += stems(3, 13, 11 if profile == "lower" else 7)
+                w(A / f"models/block/thicket/{profile}_{v}.json", {"ambientocclusion": False, "elements": els})
+
+
+def lone_bush(profile):
+    """All sides free, as one model (the item)."""
+    round_ = shell(profile, "out") + shell(profile, "corner_out") + DECOR[profile]["out"][0] + DECOR[profile]["corner_out"][0]
+    return (shell(profile, "center") + DECOR[profile]["center"][0] + (stems(3, 13, 11) if profile != "low" else [])
+            + [turn_element(e, i) for i in range(4) for e in round_])
+
+
+def turned(name, profile, look, part, y):
+    return [{"model": S + f"block/{name}_{profile}_{v}_{look}", "y": (y + extra) % 360, "uvlock": True}
+            for v in SHAPE_PARTS[part] for extra in ((0, 90, 180, 270) if part == "center" else (0,))]
+
+
+YOUNG = [leaf_box((4.5, 0, 4.5), (11.5, 6, 11.5)), leaf_box((5.5, 6, 5.5), (10.5, 8.5, 10.5))] + stems(3, 13, 11)
+LOW_YOUNG = [leaf_box((4.5, 0, 4.5), (11.5, 3, 11.5)), leaf_box((6, 3, 6), (10, 4, 10))]
+
+templates()
 
 for name, (en, berries, berries_en, (tmin, tmax, dmin, dmax), rarity) in THICKETS.items():
-    shapes = LOW_SHAPES if name in LOW else SHAPES
-    def tex(look):
-        bare = look.startswith("bare")  # winter: the heart and the branch tips are bare twigs too
-        return {"particle": S + f"block/{name}_{look}", "leaves": S + f"block/{name}_{look}",
-                "inner": S + f"block/{name}_{'bare' if bare else 'inner'}", "stems": S + f"block/{name}_stems{'_bare' if bare else ''}",
-                "sprig": S + f"block/{name}_sprig{'_bare' if bare else ''}"}
-    for part, (core, lobe) in shapes.items():
-        for look in (["stage0", "bare"] if part == "young" else LOOKS):
-            suffix = "" if look == "stage0" and part == "young" else f"_{look}"
-            w(A / f"models/block/{name}_{part}{suffix}.json", {"parent": M + "block/block", "ambientocclusion": False,
-                                                               "textures": tex(look), "elements": core})
-            if lobe:
-                w(A / f"models/block/{name}_{part}_side_{look}.json", {"ambientocclusion": False, "textures": tex(look), "elements": lobe})
+    low = name in LOW
+    def tex(look, b=False):
+        bare = look.startswith("bare")  # winter: the heart is bare twigs too
+        leaves = S + f"block/{name}_{look}" + ("_b" if b and look not in ("stage0", "bare") else "")
+        return {"particle": leaves, "leaves": leaves, "inner": S + f"block/{name}_{'bare' if bare else 'inner'}",
+                "stems": S + f"block/{name}_stems", "sprig": S + f"block/{name}_sprig{'_bare' if bare or (name, look) == ('blackthorn', 'stage1') else ''}"}
+    for look in ("stage0", "bare"):
+        suffix = "" if look == "stage0" else f"_{look}"
+        w(A / f"models/block/{name}_young{suffix}.json", {"parent": M + "block/block", "ambientocclusion": False,
+                                                          "textures": tex(look), "elements": LOW_YOUNG if low else YOUNG})
     parts = [{"when": {"young": "true", "leafless": "false"}, "apply": {"model": S + f"block/{name}_young"}},
              {"when": {"young": "true", "leafless": "true"}, "apply": {"model": S + f"block/{name}_young_bare"}}]
-    for half in ("lower", "upper"):
+    for profile in (["low"] if low else ["lower", "upper"]):
         for look in LOOKS:
-            when = {"young": "false", "half": half, **LOOK_WHEN[look]}
-            parts.append({"when": when, "apply": {"model": S + f"block/{name}_{half}_{look}"}})
-            for side, rot in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-                parts.append({"when": {**when, side: "true"}, "apply": {"model": S + f"block/{name}_{half}_side_{look}", "y": rot}})
+            for variants in SHAPE_PARTS.values():
+                for v in variants:
+                    w(A / f"models/block/{name}_{profile}_{v}_{look}.json",
+                      {"parent": S + f"block/thicket/{profile}_{v}", "textures": tex(look, v in B_LOOK)})
+            # low kinds never grow a top block (ThicketBushBlock), so they need no half
+            when = {"young": "false", **({} if low else {"half": profile}), **LOOK_WHEN[look]}
+            parts.append({"when": when, "apply": turned(name, profile, look, "center", 0)})
+            for side, next_side, y in SIDE_Y:  # each side, and the corner clockwise from it
+                for on, part in (("true", "join"), ("false", "out")):
+                    parts.append({"when": {**when, side: on}, "apply": turned(name, profile, look, part, y)})
+                # end_l turned a quarter is the north side's outline carried down the east corner, end_r runs it on east
+                for a_on, b_on, part, turn in (("true", "true", "corner_join", 0), ("false", "false", "corner_out", 0),
+                                               ("true", "false", "end_l", 90), ("false", "true", "end_r", 0)):
+                    parts.append({"when": {**when, side: a_on, next_side: b_on},
+                                  "apply": turned(name, profile, look, part, y + turn)})
     w(A / f"blockstates/{name}.json", {"multipart": parts})
-    w(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": S + f"block/{name}_lower_stage3"}})
+    w(A / f"models/block/{name}_item.json", {"parent": M + "block/block", "ambientocclusion": False,
+                                             "textures": tex("stage3"), "elements": lone_bush("low" if low else "lower")})
+    w(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": S + f"block/{name}_item"}})
     w(D / f"mechanical/loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": M + "stick",
             "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]}]},

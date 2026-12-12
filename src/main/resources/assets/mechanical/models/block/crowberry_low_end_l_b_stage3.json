@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/low_end_l_b",
+  "textures": {
+    "particle": "mechanical:block/crowberry_stage3",
+    "leaves": "mechanical:block/crowberry_stage3",
+    "inner": "mechanical:block/crowberry_inner",
+    "stems": "mechanical:block/crowberry_stems",
+    "sprig": "mechanical:block/crowberry_sprig"
+  }
+}

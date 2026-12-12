@@ -1,0 +1,148 @@
+{
+  "ambientocclusion": false,
+  "elements": [
+    {
+      "from": [
+        11.5,
+        0,
+        1.0
+      ],
+      "to": [
+        16,
+        4,
+        1.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#leaves",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        4,
+        1.0
+      ],
+      "to": [
+        16,
+        4,
+        2.75
+      ],
+      "faces": {
+        "up": {
+          "texture": "#leaves",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        4,
+        2.75
+      ],
+      "to": [
+        16,
+        6,
+        2.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#leaves",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        6,
+        2.75
+      ],
+      "to": [
+        16,
+        6,
+        4.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#leaves",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        0,
+        3.75
+      ],
+      "to": [
+        16,
+        3.5,
+        3.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#inner",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        3.5,
+        3.75
+      ],
+      "to": [
+        16,
+        3.5,
+        4.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#inner",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        0,
+        0.801
+      ],
+      "to": [
+        15.5,
+        5,
+        0.801
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            1,
+            15,
+            16
+          ],
+          "texture": "#sprig",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            1,
+            1,
+            15,
+            16
+          ],
+          "texture": "#sprig",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

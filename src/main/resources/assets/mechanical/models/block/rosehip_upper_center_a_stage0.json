@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/upper_center_a",
+  "textures": {
+    "particle": "mechanical:block/rosehip_stage0",
+    "leaves": "mechanical:block/rosehip_stage0",
+    "inner": "mechanical:block/rosehip_inner",
+    "stems": "mechanical:block/rosehip_stems",
+    "sprig": "mechanical:block/rosehip_sprig"
+  }
+}

@@ -5,7 +5,7 @@
     "particle": "mechanical:block/gooseberry_bare",
     "leaves": "mechanical:block/gooseberry_bare",
     "inner": "mechanical:block/gooseberry_bare",
-    "stems": "mechanical:block/gooseberry_stems_bare",
+    "stems": "mechanical:block/gooseberry_stems",
     "sprig": "mechanical:block/gooseberry_sprig_bare"
   },
   "elements": [

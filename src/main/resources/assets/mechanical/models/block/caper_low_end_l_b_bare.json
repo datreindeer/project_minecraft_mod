@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/low_end_l_b",
+  "textures": {
+    "particle": "mechanical:block/caper_bare",
+    "leaves": "mechanical:block/caper_bare",
+    "inner": "mechanical:block/caper_bare",
+    "stems": "mechanical:block/caper_stems",
+    "sprig": "mechanical:block/caper_sprig_bare"
+  }
+}

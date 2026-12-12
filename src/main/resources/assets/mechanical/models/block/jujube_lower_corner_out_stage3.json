@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_corner_out",
+  "textures": {
+    "particle": "mechanical:block/jujube_stage3",
+    "leaves": "mechanical:block/jujube_stage3",
+    "inner": "mechanical:block/jujube_inner",
+    "stems": "mechanical:block/jujube_stems",
+    "sprig": "mechanical:block/jujube_sprig"
+  }
+}

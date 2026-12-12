@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/upper_center_b",
+  "textures": {
+    "particle": "mechanical:block/blackthorn_bare_ripe_b",
+    "leaves": "mechanical:block/blackthorn_bare_ripe_b",
+    "inner": "mechanical:block/blackthorn_bare",
+    "stems": "mechanical:block/blackthorn_stems",
+    "sprig": "mechanical:block/blackthorn_sprig_bare"
+  }
+}

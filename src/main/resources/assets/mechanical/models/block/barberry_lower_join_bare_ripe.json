@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_join",
+  "textures": {
+    "particle": "mechanical:block/barberry_bare_ripe",
+    "leaves": "mechanical:block/barberry_bare_ripe",
+    "inner": "mechanical:block/barberry_bare",
+    "stems": "mechanical:block/barberry_stems",
+    "sprig": "mechanical:block/barberry_sprig_bare"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_join",
+  "textures": {
+    "particle": "mechanical:block/gooseberry_stage2",
+    "leaves": "mechanical:block/gooseberry_stage2",
+    "inner": "mechanical:block/gooseberry_inner",
+    "stems": "mechanical:block/gooseberry_stems",
+    "sprig": "mechanical:block/gooseberry_sprig"
+  }
+}

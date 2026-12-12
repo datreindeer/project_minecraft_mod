@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/low_out_c",
+  "textures": {
+    "particle": "mechanical:block/crowberry_bare",
+    "leaves": "mechanical:block/crowberry_bare",
+    "inner": "mechanical:block/crowberry_bare",
+    "stems": "mechanical:block/crowberry_stems",
+    "sprig": "mechanical:block/crowberry_sprig_bare"
+  }
+}
