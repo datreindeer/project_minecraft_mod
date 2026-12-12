@@ -5,6 +5,7 @@
 # usage: python gen_wood_textures.py <vanilla block texture dir> [preview png]
 import math, os, random, sys
 from PIL import Image
+import fruit_leaves
 
 src = sys.argv[1]
 prev = sys.argv[2] if len(sys.argv) > 2 else None
@@ -596,139 +597,6 @@ def fibres(img, seed, vertical):
         for x in range(16):
             put(img, x, y, shade(img.getpixel((x, y)), 0.9 + 0.16 * n[y][x]))
 
-# fruit-tree leaves: a vanilla leaf structure remapped like the others
-LEAF_BASE.update({"rowan": "acacia_leaves", "bird_cherry": "oak_leaves", "wild_apple": "azalea_leaves",
-                  "plum": "oak_leaves", "olive": "pale_oak_leaves", "bitter_orange": "azalea_leaves", "apple": "azalea_leaves"})
-
-# per tree: one small fruit sprite (same letters in every stage) and the stage palettes (1 blossom, 2 unripe, 3 ripe).
-# Each stage comes in three variants (<w>_leaves_ripe, _ripe_2, _ripe_3; the blockstate picks one per block and turns
-# it) with only one or two small clusters, so a crown shows scattered fruit among plenty of leaf instead of a grid.
-# A variant keeps its spots in every stage, so the fruit grows where the flowers were. Apple and plum bloom with their
-# own blossom sprite (bloom). s = stalk, always twig brown. Every stamped sprite gets a dark leaf shadow under its
-# right/bottom edge so it stands off the foliage.
-FRUIT = {
-    # a small flat-topped corymb: single-pixel berries (H lit, A plain) in a dome, darker gaps d, thin stalks
-    "rowan": dict(sprite=[
-        "..s..",
-        ".s.s.",
-        "HdAdH",
-        ".AdH."],
-        stages={1: dict(H=(248, 242, 216), A=(232, 226, 194), d=(196, 190, 150)),
-                2: dict(H=(214, 204, 92), A=(206, 150, 56), d=(124, 120, 40)),
-                3: dict(H=(255, 150, 70), A=(230, 72, 28), d=(140, 34, 20))}),
-    # one drooping raceme of small flowers / cherries, a glossy highlight h near the top
-    "bird_cherry": dict(sprite=[
-        "s.",
-        "hB",
-        "aA",
-        "Ba",
-        ".A"],
-        stages={1: dict(h=(255, 255, 248), A=(240, 242, 230), B=(222, 226, 208), a=(180, 188, 168)),
-                2: dict(h=(208, 98, 64), A=(172, 198, 80), B=(146, 176, 62), a=(100, 128, 42)),
-                3: dict(h=(180, 160, 190), A=(70, 46, 68), B=(48, 30, 46), a=(22, 12, 20))}),
-    # one small apple on its stalk: highlight h, blush A, yellow-green Y, shade a
-    "wild_apple": dict(sprite=[
-        "s.",
-        "hA",
-        "Ya"],
-        bloom=[".W.", "WyP", ".P."],
-        stages={1: dict(W=(252, 244, 246), P=(238, 186, 204), y=(216, 196, 88)),
-                2: dict(h=(210, 234, 132), A=(160, 202, 74), Y=(142, 188, 64), a=(96, 136, 44)),
-                3: dict(h=(252, 242, 150), A=(208, 66, 44), Y=(206, 200, 76), a=(150, 74, 36))}),
-    # one plum: waxy bloom b, body P/p, shade d
-    "plum": dict(sprite=[
-        "s.",
-        "bP",
-        "pd"],
-        bloom=[".W.", "WyP", ".P."],
-        stages={1: dict(W=(252, 252, 246), P=(220, 226, 212), y=(206, 204, 100)),
-                2: dict(b=(234, 242, 172), P=(204, 224, 98), p=(166, 198, 72), d=(78, 110, 36)),
-                3: dict(b=(170, 162, 210), P=(100, 74, 150), p=(68, 46, 110), d=(40, 26, 66))}),
-    # two small oval olives on stalks
-    "olive": dict(sprite=[
-        "s.s",
-        "h.s",
-        "O.h",
-        "..O"],
-        stages={1: dict(h=(250, 244, 206), O=(226, 216, 164)),
-                2: dict(h=(196, 210, 116), O=(126, 146, 52)),
-                3: dict(h=(150, 118, 162), O=(52, 30, 58))}),
-}
-# bitter orange: a round orange with a dimpled lit shoulder (h) and a shadowed underside; blossom: waxy white stars
-FRUIT["bitter_orange"] = dict(sprite=[
-    ".s.",
-    "hOO",
-    "OOd",
-    ".d."],
-    bloom=[".W.", "WyP", ".P."],
-    stages={1: dict(W=(255, 255, 250), P=(226, 228, 214), y=(240, 206, 90)),
-            2: dict(h=(140, 190, 76), O=(76, 132, 40), d=(44, 88, 28)),
-            3: dict(h=(255, 210, 100), O=(240, 128, 18), d=(176, 70, 8))})
-# the grafted apple: bigger, redder apples than the wild crab, the same pink-white blossom
-FRUIT["apple"] = dict(sprite=[
-    ".s.",
-    "hAA",
-    "AAa",
-    ".a."],
-    bloom=[".W.", "WyP", ".P."],
-    stages={1: dict(W=(252, 244, 246), P=(238, 186, 204), y=(216, 196, 88)),
-            2: dict(h=(206, 232, 130), A=(150, 196, 70), a=(92, 132, 42)),
-            3: dict(h=(255, 170, 140), A=(212, 40, 32), a=(128, 20, 18))})
-TWIG = (86, 62, 44)
-# per variant: clusters (x, y, sprites in the cluster); a cluster's second sprite sits beside and a bit below the first
-FRUIT_VARIANTS = [[(2, 2, 2), (10, 9, 1)], [(9, 3, 1), (3, 11, 2)], [(6, 7, 1)]]
-
-def stamp_shadowed(img, sprite, x0, y0, cols, shadow):
-    stamp(img, sprite, x0, y0, cols)
-    mask = {((x0 + i) % 16, (y0 + j) % 16) for j, row in enumerate(sprite) for i, ch in enumerate(row) if ch not in ". "}
-    for x, y in mask:
-        for q in (((x + 1) % 16, y), (x, (y + 1) % 16)):
-            if q not in mask and img.getpixel(q)[3]: put(img, q[0], q[1], shadow)
-
-def rowan_leaves(p, seed="rowan_pinnate"):
-    """pinnate leaves: a rachis with paired leaflets (lit above, shaded below) laid over a dark under-crown"""
-    c = p["leaf"]; img = remap(van("oak_leaves"), [c["D"], c["D"], c["S"], c["S"], c["M"]], 0.0, 1.0)
-    r = random.Random(seed); pts = []
-    for _ in range(4000):
-        q = (r.randrange(16), r.randrange(16))
-        if all(min((q[0] - o[0]) % 16, (o[0] - q[0]) % 16) ** 2 + min((q[1] - o[1]) % 16, (o[1] - q[1]) % 16) ** 2 >= 26 for o in pts):
-            pts.append(q)
-        if len(pts) == 9: break
-    for x0, y0 in pts:
-        dx, dy = r.choice(((1, 1), (-1, 1), (1, 0), (-1, 0), (1, 1), (-1, 1)))
-        px, py = (-dy, dx) if dx > 0 else (dy, -dx)        # perpendicular pointing up/left (the lit side)
-        if py > 0 or (py == 0 and px > 0): px, py = -px, -py
-        n = r.randint(4, 6)
-        for i in range(n):
-            x, y = x0 + dx * i, y0 + dy * i
-            put(img, x, y, c["M"])
-            put(img, x + px, y + py, c["H"] if i % 2 else c["L"])
-            put(img, x - px, y - py, c["S"] if i % 2 else c["M"])
-        put(img, x0 + dx * n, y0 + dy * n, c["L"])          # terminal leaflet
-    return img
-
-def olive_leaves(p):
-    """open silvery crown: the pale oak structure in sage/silver with its darkest fifth cut away as holes"""
-    img = leaves("olive", p)
-    px = sorted((lum(img.getpixel((x, y))), x, y) for y in range(16) for x in range(16) if img.getpixel((x, y))[3])
-    for _, x, y in px[:len(px) // 5]: img.putpixel((x, y), (0, 0, 0, 0))
-    return img
-
-def fruit_leaves(name, p):
-    """plain leaves plus three variants of each fruit stage"""
-    base = {"rowan": rowan_leaves, "olive": olive_leaves, **FRUIT_LEAVES_FN}.get(name, lambda p: leaves(name, p))(p)
-    f = FRUIT[name]; out = {"": base}; dark = p["leaf"]["S" if name == "olive" else "D"]  # olive: soft shadow on the silver
-    for st, key in ((1, "_blossom"), (2, "_unripe"), (3, "_ripe")):
-        cols = dict(f["stages"][st], s=(112, 116, 96) if name == "olive" else TWIG)
-        sprite = f["bloom"] if st == 1 and "bloom" in f else f["sprite"]
-        w = len(sprite[0])
-        for v, clusters in enumerate(FRUIT_VARIANTS):
-            img = base.copy()
-            for x, y, n in clusters:
-                for k in range(n): stamp_shadowed(img, sprite, x + k * w, y + k * 2, cols, dark)
-            out[key + ("" if v == 0 else f"_{v + 1}")] = img
-    return out
-
 # ------------------------------------------------------------------ date palm crown (frond model, not leaf cubes)
 # _top: a frond seen from above on the flat plane at the top of the block; _hang: drooping leaflet tips on the crossed
 # planes under it (only rows 4-15 show); _blossom/_unripe/_ripe: the same with flower strands / a date bunch.
@@ -753,30 +621,43 @@ def palm_hang(p, seed="hang"):
         for i in range(n): put(img, x0 + (lean if i > n * 0.6 else 0), 4 + i, tones[i])
     return img
 
-BUNCH = [3, 5, 7, 8, 8, 7, 6, 4, 2]   # widths of the date bunch, row by row from y=6
-def palm_bunch(img, st):
-    stalk = {1: (206, 190, 120), 2: (200, 150, 54), 3: (170, 110, 46)}[st]
-    for y in range(4, 7): put(img, 8, y, stalk)
-    if st == 1:  # cream flower strands hanging from a short cross stalk
-        for x in range(5, 12): put(img, x, 5, stalk)
-        for x0, n in ((5, 6), (7, 9), (9, 8), (11, 5)):
-            for i in range(n): put(img, x0, 6 + i, (244, 234, 178) if (i + x0) % 2 else (214, 200, 132))
-        return img
-    lit, mid, dark, hi = {2: ((246, 196, 70), (226, 158, 40), (160, 98, 24), (255, 236, 150)),
-                          3: ((164, 70, 40), (126, 46, 28), (64, 20, 14), (224, 150, 116))}[st]
-    for j, w in enumerate(BUNCH):
-        y = 6 + j; x0 = 8 - w // 2
-        for x in range(x0, x0 + w):
-            edge = x in (x0, x0 + w - 1)
-            put(img, x, y, dark if (x + y) % 2 else (mid if edge or j > 5 else lit))
-    for x, y in ((6, 8), (9, 7), (7, 10), (10, 10), (8, 12)): put(img, x, y, hi)   # glossy highlights on single dates
+# widths of a date bunch row by row: one heavy bunch, or a slimmer one for hanging in pairs
+BUNCH = [3, 5, 7, 8, 8, 8, 7, 5, 3]
+BUNCH_SMALL = [2, 4, 5, 6, 5, 4, 2]
+# per variant: bunches (centre x, top y, shape)
+PALM_VARIANTS = [[(8, 6, BUNCH)], [(4, 6, BUNCH_SMALL), (11, 8, BUNCH_SMALL)], [(6, 7, BUNCH), (13, 5, BUNCH_SMALL)],
+                 [(10, 6, BUNCH), (3, 8, BUNCH_SMALL)]]
+
+def palm_bunch(img, st, bunches):
+    stalk = {1: (196, 180, 116), 2: (188, 146, 66), 3: (150, 102, 50)}[st]
+    lit, mid, dark, hi = {1: ((238, 230, 184), (222, 210, 150), (176, 166, 110), (250, 246, 214)),
+                          2: ((222, 186, 84), (200, 150, 56), (142, 100, 36), (244, 224, 140)),
+                          3: ((160, 76, 42), (122, 50, 30), (70, 26, 18), (214, 146, 108))}[st]
+    for cx, top, shape in bunches:
+        for y in range(3, top): put(img, cx, y, stalk)
+        if st == 1:  # cream flower strands hanging from a short cross stalk
+            half = len(shape) // 3 + 1
+            for x in range(cx - half, cx + half + 1): put(img, x, top - 1, stalk)
+            for k, x0 in enumerate(range(cx - half, cx + half + 1, 2)):
+                for i in range(len(shape) - (k % 2) * 2): put(img, x0, top + i, lit if (i + x0) % 2 else mid)
+            continue
+        for j, w in enumerate(shape):
+            x0 = cx - w // 2
+            for x in range(x0, x0 + w):
+                edge = x in (x0, x0 + w - 1)
+                put(img, x, top + j, dark if (x + j) % 2 and (edge or j % 2) else (mid if edge or j > len(shape) // 2 else lit))
+        for dx, dy in ((-1, 1), (1, 3), (-2, 4)):
+            put(img, cx + dx, top + dy, hi)   # shine on single dates
     return img
 
 def palm_crown(p):
     hang = palm_hang(p)
     out = {"_top": palm_frond_top(p), "_hang": hang}
-    for st, key in ((1, "_blossom"), (2, "_unripe"), (3, "_ripe")): out[key] = palm_bunch(hang.copy(), st)
+    for st, key in ((1, "_blossom"), (2, "_unripe"), (3, "_ripe")):
+        for v, bunches in enumerate(PALM_VARIANTS):
+            out[key + (f"_{v + 1}" if v else "")] = palm_bunch(palm_hang(p, f"hang{v}"), st, bunches)
     return out
+
 
 def palm_frond(p):
     """three arching fronds across the tile: a midrib with long drooping leaflets, alternately left and right"""
@@ -1102,80 +983,6 @@ BARK.update({"pear": bark_pear, "sweet_cherry": bark_sweet_cherry, "lemon": lamb
              "mulberry": lambda p: remap(van("oak_log"), p["bark"], 0.05, 0.95, 0.9),
              "medlar": lambda p: dashes(remap(van("spruce_log"), p["bark"], 0.05, 0.95, 0.8), "medlar_l", 3, {1: (150, 136, 118), 2: p["bark"][0]}, 7)})
 
-LEAF_BASE.update({"pear": "oak_leaves", "sweet_cherry": "oak_leaves", "lemon": "azalea_leaves", "clementine": "azalea_leaves",
-                  "walnut": "oak_leaves", "chestnut": "jungle_leaves", "quince": "azalea_leaves", "mulberry": "jungle_leaves",
-                  "medlar": "oak_leaves", "peach": "birch_leaves", "apricot": "oak_leaves", "almond": "birch_leaves",
-                  "pomegranate": "azalea_leaves"})
-
-# fruit sprites: same letters through the stages (1 blossom, 2 unripe, 3 ripe); bloom = the blossom's own sprite
-FRUIT.update({
-    # a pear: narrow neck, round belly; blossom white with dark red anthers (as pear blossom has)
-    "pear": dict(sprite=[".s.", ".hP", "hPP", "PPd"], bloom=[".W.", "WrW", ".W."],
-                 stages={1: dict(W=(252, 252, 246), r=(150, 30, 50)),
-                         2: dict(h=(196, 224, 120), P=(130, 172, 62), d=(80, 120, 38)),
-                         3: dict(h=(250, 240, 150), P=(214, 196, 72), d=(164, 116, 44))}),
-    # a pair of cherries hanging from one stalk
-    "sweet_cherry": dict(sprite=["..s..", ".s.s.", "hC.hC", "CD.CD"], bloom=[".W.", "WyW", ".W."],
-                         stages={1: dict(W=(255, 255, 250), y=(220, 210, 110)),
-                                 2: dict(h=(232, 236, 150), C=(196, 200, 90), D=(130, 150, 50)),
-                                 3: dict(h=(255, 150, 150), C=(200, 22, 38), D=(108, 8, 22))}),
-    # a lemon: an oval with a little nipple at the tip; blossom white, flushed purple outside
-    "lemon": dict(sprite=[".s.", "hYY", "YYd", "YYd", ".d."], bloom=[".W.", "WyP", ".P."],
-                  stages={1: dict(W=(255, 252, 252), P=(214, 178, 214), y=(240, 214, 90)),
-                          2: dict(h=(170, 212, 96), Y=(96, 150, 48), d=(56, 100, 30)),
-                          3: dict(h=(255, 252, 176), Y=(246, 222, 44), d=(190, 156, 18))}),
-    # a clementine: small, flattened, deep orange-red; waxy white star blossom
-    "clementine": dict(sprite=[".s.", "hOO", "OOd"], bloom=[".W.", "WyP", ".P."],
-                       stages={1: dict(W=(255, 255, 250), P=(228, 230, 216), y=(244, 206, 80)),
-                               2: dict(h=(140, 192, 78), O=(74, 130, 40), d=(42, 86, 26)),
-                               3: dict(h=(255, 196, 96), O=(244, 112, 12), d=(186, 62, 6))}),
-    # a walnut in its green husk (browning and splitting when ripe); flowers: a hanging catkin
-    "walnut": dict(sprite=[".s.", "hGG", "GGd"], bloom=["s", "c", "C", "c", "C"],
-                   stages={1: dict(c=(196, 186, 96), C=(146, 136, 64)),
-                           2: dict(h=(176, 214, 104), G=(96, 146, 54), d=(54, 94, 32)),
-                           3: dict(h=(186, 156, 100), G=(116, 86, 48), d=(62, 42, 24))}),
-    # a spiny burr, splitting to show the glossy nut; flowers: long cream catkins
-    "chestnut": dict(sprite=["g.g", "hGd", "gdg"], bloom=["c.c", "C.C", "c.c", ".C."],
-                     stages={1: dict(c=(246, 236, 176), C=(214, 200, 128)),
-                             2: dict(g=(156, 204, 84), h=(186, 224, 116), G=(110, 160, 52), d=(66, 108, 30)),
-                             3: dict(g=(176, 150, 78), h=(176, 112, 60), G=(118, 64, 30), d=(60, 34, 16))}),
-    # a quince: big, golden, lumpy; large single pale pink flowers
-    "quince": dict(sprite=[".s.", "hQQ", "QQQ", "dQd"], bloom=[".P.", "PWP", ".P."],
-                   stages={1: dict(P=(246, 200, 206), W=(255, 244, 240)),
-                           2: dict(h=(196, 208, 150), Q=(150, 170, 96), d=(100, 116, 60)),
-                           3: dict(h=(255, 244, 150), Q=(232, 196, 44), d=(166, 128, 22))}),
-    # a mulberry: a little elongated cluster of drupelets, white -> red -> black; flowers tiny green spikes
-    "mulberry": dict(sprite=["s.", "hM", "Mm", "mM"], bloom=["s", "g", "G"],
-                     stages={1: dict(g=(176, 206, 110), G=(130, 166, 70)),
-                             2: dict(h=(250, 150, 140), M=(206, 46, 56), m=(142, 22, 34)),
-                             3: dict(h=(156, 116, 176), M=(62, 20, 52), m=(30, 8, 26))}),
-    # a medlar: russet with the open crown of sepals at its end; big single white flowers
-    "medlar": dict(sprite=[".s.", "hRR", "RRR", "c.c"], bloom=[".W.", "WyW", ".W."],
-                   stages={1: dict(W=(255, 254, 248), y=(214, 190, 96)),
-                           2: dict(h=(178, 188, 112), R=(124, 136, 66), c=(78, 92, 40)),
-                           3: dict(h=(184, 128, 80), R=(124, 76, 42), c=(70, 48, 28))}),
-    # a peach: round, fuzzy, a red blush on gold; pink blossom with a deep pink heart
-    "peach": dict(sprite=[".s.", "hBY", "BYd"], bloom=[".P.", "PpP", ".P."],
-                  stages={1: dict(P=(248, 168, 196), p=(200, 70, 120)),
-                          2: dict(h=(206, 222, 150), B=(150, 180, 90), Y=(136, 170, 80), d=(92, 120, 50)),
-                          3: dict(h=(255, 214, 160), B=(230, 84, 66), Y=(250, 182, 84), d=(184, 86, 48))}),
-    # an apricot: small and round, orange with a faint blush; blossom white touched with pink
-    "apricot": dict(sprite=["s.", "hA", "Ad"], bloom=[".W.", "WpW", ".W."],
-                    stages={1: dict(W=(255, 244, 244), p=(220, 120, 140)),
-                            2: dict(h=(206, 226, 130), A=(150, 186, 70), d=(96, 132, 42)),
-                            3: dict(h=(255, 222, 130), A=(244, 150, 40), d=(198, 96, 30))}),
-    # an almond in its velvety hull, split and grey-brown when ripe; the first blossom of spring, pale pink
-    "almond": dict(sprite=[".s", "hG", "Gd"], bloom=[".W.", "WpW", ".W."],
-                   stages={1: dict(W=(252, 234, 240), p=(208, 88, 128)),
-                           2: dict(h=(196, 216, 156), G=(132, 164, 98), d=(84, 112, 60)),
-                           3: dict(h=(222, 202, 156), G=(150, 130, 90), d=(96, 80, 52))}),
-    # a pomegranate: round and red with its little crown below; scarlet trumpet flowers
-    "pomegranate": dict(sprite=[".s.", "hRR", "RRd", "c.c"], bloom=[".F.", "FfF", ".o."],
-                        stages={1: dict(F=(246, 70, 36), f=(204, 34, 22), o=(150, 44, 30)),
-                                2: dict(h=(226, 220, 130), R=(196, 176, 70), d=(150, 104, 44), c=(140, 90, 40)),
-                                3: dict(h=(255, 150, 120), R=(196, 30, 40), d=(118, 10, 24), c=(150, 46, 34))}),
-})
-
 LEAF_SPRITES.update({
     "pear": [[".L.", "LHM", "LMS", ".S."], ["LL.", "LMS", ".S."]],                     # glossy ovals
     "sweet_cherry": [[".L.", "LHM", "LHM", "MMS", ".S."], ["LM.", "LMS", ".SS"]],     # long, drooping, toothed
@@ -1309,7 +1116,6 @@ ITEM_DOORS.update({
     "almond": _item_door(["pdpdpd", "pd..pd", "p....d", "pd..pd", "pdpdpd", "pdpdpd"], ["pdpdpd"] * 5),
     "pomegranate": _item_door(["pp..pp", "p.kk.p", "pkkkkp", "p.kk.p", "p4444p", "pkpkpk"], ["pdpdpd", "pdpdpd", "pkpkpk", "pdpdpd", "pdpdpd"]),
 })
-FRUIT_LEAVES_FN = {"walnut": lambda p: rowan_leaves(p, "walnut_pinnate")}   # walnut: big pinnate leaves like the rowan's
 
 
 # ---- orchard fruit items: painted at 16x16, lit from the upper left like the berry and orange items ----
@@ -1729,8 +1535,8 @@ for name, p in SPECIES.items():
     if name == "olive": figure(planks, p, "olivep", (2, 6, 13))
     if name == "date_palm": fibres(planks, "palmp", False)
     save(planks, f"block/{name}_planks.png")
-    if name in FRUIT:
-        for key, img in fruit_leaves(name, p).items(): save(img, f"block/{name}_leaves{key}.png")
+    if name in fruit_leaves.SPECIES:   # fruit trees: scripts/fruit_leaves.py
+        for key, img in fruit_leaves.textures(name).items(): save(img, f"block/{name}_leaves{key}.png")
     elif name == "date_palm":
         save(palm_frond(p), f"block/{name}_leaves.png")
         for key, img in palm_crown(p).items(): save(img, f"block/{name}_leaves{key}.png")
@@ -1744,7 +1550,7 @@ for name, p in SPECIES.items():
     save(item_door(name, p, planks), f"item/{name}_door.png")
 # the grafted apple (Trees.APPLE_LEAVES / APPLE_SAPLING): wild apple wood, fresher leaves, red apples, a raffia graft tie on the sapling
 apple = dict(SPECIES["wild_apple"], leaf=dict(D=(34, 66, 26), S=(50, 90, 34), M=(70, 118, 46), L=(96, 146, 60), H=(140, 180, 90)))
-for key, img in fruit_leaves("apple", apple).items(): save(img, f"block/apple_leaves{key}.png")
+for key, img in fruit_leaves.textures("apple").items(): save(img, f"block/apple_leaves{key}.png")
 img = sapling("apple", apple)
 for x, y, c in ((7, 11, (222, 196, 120)), (8, 11, (176, 150, 92)), (7, 12, (196, 170, 104))): put(img, x, y, c)
 save(img, "block/apple_sapling.png")

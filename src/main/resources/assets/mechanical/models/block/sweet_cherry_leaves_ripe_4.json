@@ -1,0 +1,70 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mechanical:block/sweet_cherry_leaves_ripe",
+    "north": "mechanical:block/sweet_cherry_leaves_ripe",
+    "east": "mechanical:block/sweet_cherry_leaves_ripe_2",
+    "south": "mechanical:block/sweet_cherry_leaves_ripe_4",
+    "west": "mechanical:block/sweet_cherry_leaves_ripe_3",
+    "up": "mechanical:block/sweet_cherry_leaves_ripe_2",
+    "down": "mechanical:block/sweet_cherry_leaves_ripe_3"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

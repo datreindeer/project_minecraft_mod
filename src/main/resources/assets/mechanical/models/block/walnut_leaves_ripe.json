@@ -1,6 +1,70 @@
 {
-  "parent": "minecraft:block/leaves",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "mechanical:block/walnut_leaves_ripe"
-  }
+    "particle": "mechanical:block/walnut_leaves_ripe",
+    "north": "mechanical:block/walnut_leaves_ripe_2",
+    "east": "mechanical:block/walnut_leaves_ripe_2",
+    "south": "mechanical:block/walnut_leaves_ripe_3",
+    "west": "mechanical:block/walnut_leaves_ripe_4",
+    "up": "mechanical:block/walnut_leaves_ripe_4",
+    "down": "mechanical:block/walnut_leaves_ripe"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    }
+  ]
 }

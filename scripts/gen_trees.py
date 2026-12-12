@@ -7,6 +7,7 @@ Textures: scripts/gen_wood_textures.py (then gen_firewood.py, gen_rough_log_text
 Generator order: ... gen_soot.py, gen_phantom.py, gen_trees.py, gen_block_items.py, gen_registry.py.
 Run: python scripts/gen_trees.py"""
 import json
+import random
 from pathlib import Path
 from orchard_table import ORCHARD, ORCHARD_FRUIT
 
@@ -312,20 +313,41 @@ merge(A / "lang/en_us.json", {"block.mechanical.apple_leaves": "Apple Leaves", "
 w(A / "models/item/apple_scion.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "mechanical:item/apple_scion"}})
 w(A / "items/apple_scion.json", {"model": {"type": "minecraft:model", "model": "mechanical:item/apple_scion"}})
 
+SIDES = ("north", "east", "south", "west", "up", "down")
+MIXES = 6  # models per stage
+
+
+def mixed_leaves(name, texs):
+    """A leaf cube with its own texture on every face (some mirrored): a y turn then changes what each side shows, which it
+    does not on a cube_all, and a crown shows no grid. Every texture appears at least once per model."""
+    r = random.Random(name)
+    picks = texs + [r.choice(texs) for _ in range(len(SIDES) - len(texs))]
+    r.shuffle(picks)
+    faces = {side: {"texture": f"#{side}", "cullface": side, **({"uv": [16, 0, 0, 16]} if r.random() < 0.5 else {})} for side in SIDES}
+    w(A / f"models/block/{name}.json", {"parent": "minecraft:block/block",
+        "textures": {"particle": f"mechanical:block/{texs[0]}", **{side: f"mechanical:block/{t}" for side, t in zip(SIDES, picks)}},
+        "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]})
+
+
 for tree, fruit in FRUIT.items():
     variants = {}
     for i, look in enumerate(LOOKS):
-        # 2-3 painted variants of each stage (where they exist), each turned four ways, so a crown shows no repeating pattern
-        texs = [f"{tree}_leaves{look}"] + [f"{tree}_leaves{look}_{k}" for k in (2, 3) if (TEX / f"{tree}_leaves{look}_{k}.png").exists()]
-        models = []
-        for t in texs:
-            if tree == "date_palm":
+        # painted variants of each stage (where they exist), mixed over the faces and turned four ways
+        texs = [f"{tree}_leaves{look}"] + [f"{tree}_leaves{look}_{k}" for k in (2, 3, 4) if (TEX / f"{tree}_leaves{look}_{k}.png").exists()]
+        if tree == "date_palm":
+            for t in texs:
                 frond(t, t if look else "date_palm_leaves_hang")
-            elif t != f"{tree}_leaves":
-                w(A / f"models/block/{t}.json", {"parent": "minecraft:block/leaves", "textures": {"all": f"mechanical:block/{t}"}})
-            models += [{"model": f"mechanical:block/{t}", **({"y": r} if r else {})} for r in (0, 90, 180, 270)]
-        if tree == "date_palm" and look:  # only every fourth frond carries a flower strand or date bunch; the rest plain leaflets
-            models = [dict(m, weight=1) for m in models] + [{"model": "mechanical:block/date_palm_leaves", **({"y": r} if r else {}), "weight": 3}
+            names = texs
+        else:
+            names = [f"{tree}_leaves{look}"] + [f"{tree}_leaves{look}_{k}" for k in range(2, MIXES + 1)]
+            for name in names:
+                if name == f"{tree}_leaves":
+                    w(A / f"models/block/{name}.json", {"parent": "minecraft:block/leaves", "textures": {"all": f"mechanical:block/{name}"}})  # also the item
+                else:
+                    mixed_leaves(name, texs)
+        models = [{"model": f"mechanical:block/{n}", **({"y": r} if r else {})} for n in names for r in (0, 90, 180, 270)]
+        if tree == "date_palm" and look:  # only every third frond carries a flower strand or date bunch; the rest plain leaflets
+            models = [dict(m, weight=1) for m in models] + [{"model": "mechanical:block/date_palm_leaves", **({"y": r} if r else {}), "weight": 2 * len(names)}
                                                             for r in (0, 90, 180, 270)]
         variants[f"age={i}"] = models
     w(A / f"blockstates/{tree}_leaves.json", {"variants": variants})

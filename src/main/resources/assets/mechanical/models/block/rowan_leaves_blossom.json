@@ -1,6 +1,64 @@
 {
-  "parent": "minecraft:block/leaves",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "mechanical:block/rowan_leaves_blossom"
-  }
+    "particle": "mechanical:block/rowan_leaves_blossom",
+    "north": "mechanical:block/rowan_leaves_blossom",
+    "east": "mechanical:block/rowan_leaves_blossom_2",
+    "south": "mechanical:block/rowan_leaves_blossom_4",
+    "west": "mechanical:block/rowan_leaves_blossom_3",
+    "up": "mechanical:block/rowan_leaves_blossom_3",
+    "down": "mechanical:block/rowan_leaves_blossom"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
 }

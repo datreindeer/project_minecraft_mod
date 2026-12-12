@@ -1,0 +1,64 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mechanical:block/pomegranate_leaves_ripe",
+    "north": "mechanical:block/pomegranate_leaves_ripe_4",
+    "east": "mechanical:block/pomegranate_leaves_ripe_2",
+    "south": "mechanical:block/pomegranate_leaves_ripe_3",
+    "west": "mechanical:block/pomegranate_leaves_ripe_3",
+    "up": "mechanical:block/pomegranate_leaves_ripe_4",
+    "down": "mechanical:block/pomegranate_leaves_ripe"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

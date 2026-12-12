@@ -1,6 +1,70 @@
 {
-  "parent": "minecraft:block/leaves",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "mechanical:block/wild_apple_leaves_ripe_2"
-  }
+    "particle": "mechanical:block/wild_apple_leaves_ripe",
+    "north": "mechanical:block/wild_apple_leaves_ripe_3",
+    "east": "mechanical:block/wild_apple_leaves_ripe_3",
+    "south": "mechanical:block/wild_apple_leaves_ripe_4",
+    "west": "mechanical:block/wild_apple_leaves_ripe_2",
+    "up": "mechanical:block/wild_apple_leaves_ripe_2",
+    "down": "mechanical:block/wild_apple_leaves_ripe"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
 }

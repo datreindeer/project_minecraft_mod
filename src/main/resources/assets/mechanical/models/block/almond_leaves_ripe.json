@@ -1,6 +1,64 @@
 {
-  "parent": "minecraft:block/leaves",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "mechanical:block/almond_leaves_ripe"
-  }
+    "particle": "mechanical:block/almond_leaves_ripe",
+    "north": "mechanical:block/almond_leaves_ripe",
+    "east": "mechanical:block/almond_leaves_ripe_2",
+    "south": "mechanical:block/almond_leaves_ripe",
+    "west": "mechanical:block/almond_leaves_ripe_4",
+    "up": "mechanical:block/almond_leaves_ripe",
+    "down": "mechanical:block/almond_leaves_ripe_3"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
 }

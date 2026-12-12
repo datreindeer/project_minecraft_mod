@@ -1,6 +1,64 @@
 {
-  "parent": "minecraft:block/leaves",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "mechanical:block/pear_leaves_blossom_2"
-  }
+    "particle": "mechanical:block/pear_leaves_blossom",
+    "north": "mechanical:block/pear_leaves_blossom",
+    "east": "mechanical:block/pear_leaves_blossom_4",
+    "south": "mechanical:block/pear_leaves_blossom_4",
+    "west": "mechanical:block/pear_leaves_blossom_3",
+    "up": "mechanical:block/pear_leaves_blossom_2",
+    "down": "mechanical:block/pear_leaves_blossom"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    }
+  ]
 }

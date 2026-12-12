@@ -1,0 +1,70 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mechanical:block/bird_cherry_leaves_ripe",
+    "north": "mechanical:block/bird_cherry_leaves_ripe_3",
+    "east": "mechanical:block/bird_cherry_leaves_ripe",
+    "south": "mechanical:block/bird_cherry_leaves_ripe_2",
+    "west": "mechanical:block/bird_cherry_leaves_ripe_4",
+    "up": "mechanical:block/bird_cherry_leaves_ripe_2",
+    "down": "mechanical:block/bird_cherry_leaves_ripe_4"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,58 @@
 {
-  "parent": "minecraft:block/leaves",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "mechanical:block/rowan_leaves_unripe_3"
-  }
+    "particle": "mechanical:block/rowan_leaves_unripe",
+    "north": "mechanical:block/rowan_leaves_unripe_3",
+    "east": "mechanical:block/rowan_leaves_unripe_2",
+    "south": "mechanical:block/rowan_leaves_unripe_4",
+    "west": "mechanical:block/rowan_leaves_unripe",
+    "up": "mechanical:block/rowan_leaves_unripe_3",
+    "down": "mechanical:block/rowan_leaves_unripe"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
 }
