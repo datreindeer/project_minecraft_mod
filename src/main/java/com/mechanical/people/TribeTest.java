@@ -76,6 +76,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class TribeTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
     private static final ResourceKey<Consumer<GameTestHelper>> CHOP = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_chop"));
+    private static final ResourceKey<Consumer<GameTestHelper>> CLEAR = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_clear"));
     private static final ResourceKey<Consumer<GameTestHelper>> GATE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_gate"));
     private static final ResourceKey<Consumer<GameTestHelper>> CLIMATE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_climate"));
     private static final ResourceKey<Consumer<GameTestHelper>> CARAVAN = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_caravan"));
@@ -94,6 +95,7 @@ public final class TribeTest {
     static {
         TEST_FUNCTIONS.register("tribe_chop", () -> TribeTest::chop);
         TEST_FUNCTIONS.register("tribe_gate", () -> TribeTest::gate);
+        TEST_FUNCTIONS.register("tribe_clear", () -> TribeTest::clearCamp);
         TEST_FUNCTIONS.register("tribe_climate", () -> TribeTest::climate);
         TEST_FUNCTIONS.register("tribe_caravan", () -> TribeTest::caravan);
         TEST_FUNCTIONS.register("tribe_rebuild", () -> TribeTest::rebuild);
@@ -118,6 +120,8 @@ public final class TribeTest {
         // padded so the 41x41 test area stays clear of the other tests
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_chop"), new FunctionGameTestInstance(CHOP,
                 new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 40, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_clear"), new FunctionGameTestInstance(CLEAR,
+                new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 2400, 0, true, Rotation.NONE, false, 1, 1, false, 32)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_gate"), new FunctionGameTestInstance(GATE,
                 new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 2400, 0, true, Rotation.NONE, false, 1, 1, false, 48)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_climate"), new FunctionGameTestInstance(CLIMATE,
@@ -207,6 +211,20 @@ public final class TribeTest {
             BlockState flat = roof.setValue(BarkRoofBlock.FLAT, true);
             h.assertTrue(flat.getShape(level, a).max(Direction.Axis.Y) <= 0.125, "a flat bark roof is a thin layer");
             h.succeed();
+        });
+    }
+
+    private static void clearCamp(GameTestHelper h) {
+        floor(h, 8, 5);
+        BlockPos home = new BlockPos(4, 1, 4), grass = new BlockPos(6, 1, 4), leaf = new BlockPos(2, 1, 4), hedge = new BlockPos(4, 1, 6);
+        h.setBlock(grass, Blocks.SHORT_GRASS.defaultBlockState());
+        h.setBlock(leaf, Blocks.OAK_LEAVES.defaultBlockState());
+        h.setBlock(hedge, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+        person(h, TribeRole.ELDER, home, home);
+        h.succeedWhen(() -> {
+            h.assertBlockPresent(Blocks.AIR, grass);
+            h.assertBlockPresent(Blocks.AIR, leaf);
+            h.assertBlockPresent(Blocks.OAK_LEAVES, hedge);
         });
     }
 

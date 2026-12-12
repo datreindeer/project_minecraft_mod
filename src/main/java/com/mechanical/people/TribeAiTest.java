@@ -257,7 +257,8 @@ public final class TribeAiTest {
         h.assertTrue(!alone.isAlive(), "no mate: dies at once");
         hurt.hurtServer(h.getLevel(), h.getLevel().damageSources().generic(), 1000F);
         h.assertTrue(hurt.isAlive() && hurt.isDowned() && hurt.getPose() == net.minecraft.world.entity.Pose.SLEEPING, "lies down instead of dying");
-        h.succeedWhen(() -> h.assertTrue(hurt.isAlive() && !hurt.isDowned() && hurt.getHealth() == com.mechanical.clan.Downed.REVIVE_HEALTH, "a mate helps them up (alive " + hurt.isAlive() + ", down " + hurt.isDowned() + ", hp " + hurt.getHealth() + ", mate at " + mate.position() + " goals " + running(mate) + ")"));
+        var threat = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.HUSK, new BlockPos(4, 1, 7));
+        h.succeedWhen(() -> h.assertTrue(!threat.isAlive() && hurt.isAlive() && !hurt.isDowned() && hurt.getHealth() == com.mechanical.clan.Downed.REVIVE_HEALTH, "a mate helps them up (alive " + hurt.isAlive() + ", down " + hurt.isDowned() + ", hp " + hurt.getHealth() + ", mate at " + mate.position() + " goals " + running(mate) + ", husk " + threat.getHealth() + " at " + threat.position() + ", hurt at " + hurt.position() + ", target " + mate.getTarget() + ", mate hp " + mate.getHealth() + ")"));
     }
 
     private static void isElder(GameTestHelper h, Tribesperson t, String when) {

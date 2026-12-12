@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
  * bushes that suit the climate. Never right by the fire, and spaced out so the camp doesn't turn into a thicket.
  */
 public class PlantGoal extends Goal {
-    private static final int RANGE = 14, MIN_FROM_FIRE = 5, SPACING = 4;
+    private static final int RANGE = 14, MIN_FROM_FIRE = ClearCampGoal.RADIUS + 2, SPACING = 4;
     private static final int ENOUGH_TREES = 4, ENOUGH_BUSHES = 3;
     private final Tribesperson mob;
     private BlockPos spot;

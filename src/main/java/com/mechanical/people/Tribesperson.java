@@ -486,6 +486,7 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
         goalSelector.addGoal(4, new SetUpCampGoal(this));
         goalSelector.addGoal(4, new StoreGoal(this));
         goalSelector.addGoal(5, new ChildGoal(this));
+        goalSelector.addGoal(5, new ClearCampGoal(this));
         goalSelector.addGoal(4, new ReturnHomeGoal(this));
         goalSelector.addGoal(5, new GatherGoal(this));
         goalSelector.addGoal(5, new FishGoal(this));
@@ -526,6 +527,10 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
      */
     boolean defends(LivingEntity t) {
         if (!isArmed() || t instanceof com.mechanical.wildlife.night.MushroomMan && !isHolding(s -> s.getItem() instanceof BowItem)) return false;
+        // a threat standing by a downed mate is dealt with before anyone helps them up (ReviveMateGoal)
+        if ((t instanceof net.minecraft.world.entity.monster.Enemy || t instanceof Tribesperson r && r.isRaider() && !inGroup(r))
+                && !level().getEntitiesOfClass(Tribesperson.class, t.getBoundingBox().inflate(com.mechanical.clan.Downed.SAFE_RADIUS),
+                        m -> m != this && m.isDowned() && inGroup(m)).isEmpty()) return true;
         BlockPos fire = visitFire();
         boolean guarding = fire != null && t.distanceToSqr(Vec3.atCenterOf(fire)) < com.mechanical.CampAge.RADIUS * com.mechanical.CampAge.RADIUS;
         if (!guarding && t.distanceToSqr(this) >= 12 * 12) return false;

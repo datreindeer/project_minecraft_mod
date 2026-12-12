@@ -9,7 +9,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 /**
- * Tribe members walk over to a downed mate and help them up, with the players' rules (clan.Downed): they must reach them,
+ * Threats come first: they fight them before anyone is helped. Tribe members walk over to a downed mate and help them up, with the players' rules (clan.Downed): they must reach them,
  * the surroundings must be safe (no hostile or raider within {@link Downed#SAFE_RADIUS}, the helper not hurt lately) and
  * there must be room to stand; it takes {@link Downed#REVIVE_TICKS}.
  */
@@ -36,9 +36,9 @@ class ReviveMateGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (mob.isDowned() || mob.isBaby() || mob.isRaider() || (mob.tickCount + mob.getId()) % 10 != 0) return false;
+        if (mob.isDowned() || mob.isBaby() || mob.isRaider() || mob.getTarget() != null || (mob.tickCount + mob.getId()) % 10 != 0) return false;
         target = mob.level().getEntitiesOfClass(Tribesperson.class, mob.getBoundingBox().inflate(24),
-                t -> t != mob && t.isDowned() && t.isAlive() && mob.inGroup(t)).stream()
+                t -> t != mob && t.isDowned() && t.isAlive() && mob.inGroup(t) && safe(t)).stream()
                 .min(java.util.Comparator.comparingDouble(mob::distanceToSqr)).orElse(null);
         return target != null;
     }
@@ -56,7 +56,7 @@ class ReviveMateGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return target.isAlive() && target.isDowned() && !mob.isDowned() && mob.distanceToSqr(target) < 40 * 40;
+        return target.isAlive() && target.isDowned() && !mob.isDowned() && mob.getTarget() == null && safe(target) && mob.distanceToSqr(target) < 40 * 40;
     }
 
     @Override
@@ -74,7 +74,7 @@ class ReviveMateGoal extends Goal {
             return;
         }
         mob.getNavigation().stop();
-        if (!safe(target) || !room(target)) {
+        if (!room(target)) {
             held = 0;
             return;
         }

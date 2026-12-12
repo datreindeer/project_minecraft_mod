@@ -117,15 +117,25 @@ final class TribeCamp extends StoneAgeFeature {
     /** Clears trees (whole columns of logs and leaves) and plants from the camp, and levels it to the fire's height. */
     private static void clear(WorldGenLevel level, BlockPos c) {
         BlockState floor = level.getBlockState(c.below());
-        for (int dx = -CLEAR_R; dx <= CLEAR_R; dx++) {
-            for (int dz = -CLEAR_R; dz <= CLEAR_R; dz++) {
-                if (dx * dx + dz * dz > CLEAR_R * CLEAR_R + 2) continue;
+        int far = com.mechanical.people.ClearCampGoal.RADIUS;
+        for (int dx = -far; dx <= far; dx++) {
+            for (int dz = -far; dz <= far; dz++) {
+                if (dx * dx + dz * dz > far * far) continue;
                 BlockPos p = c.offset(dx, 0, dz);
+                if (dx * dx + dz * dz > CLEAR_R * CLEAR_R + 2) { // further out: growth and litter go, the ground stays as it is
+                    for (int y = -2; y < 28; y++) {
+                        BlockPos q = p.above(y);
+                        BlockState s = level.getBlockState(q);
+                        if (s.is(BlockTags.LOGS) || com.mechanical.people.ClearCampGoal.clutter(s, level.getBlockState(q.below()))) set(level, q, AIR);
+                    }
+                    continue;
+                }
                 for (int y = 0; y < 28; y++) {
                     BlockPos q = p.above(y);
                     BlockState s = level.getBlockState(q);
                     if (s.isAir() || !s.getFluidState().isEmpty()) continue;
-                    if (s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.canBeReplaced() || y < 4) set(level, q, AIR);
+                    if (s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.canBeReplaced() || y < 4
+                            || com.mechanical.people.ClearCampGoal.clutter(s, level.getBlockState(q.below()))) set(level, q, AIR);
                 }
                 if (dx * dx + dz * dz <= (FLAT_R + 1) * (FLAT_R + 1)) foundation(level, p.below(), floor);
             }
