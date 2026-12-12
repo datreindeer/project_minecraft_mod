@@ -14,6 +14,9 @@ import java.util.Locale;
 
 import com.mechanical.Mechanical;
 import com.mechanical.client.ui.HideUi;
+import com.mechanical.magic.Element;
+import com.mechanical.magic.GemCutting;
+import com.mechanical.magic.Runes;
 import com.mechanical.skills.Skill;
 import com.mechanical.skills.Skills;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -44,6 +47,8 @@ public class SkillsScreen extends Screen {
     private static final Skill[] SKILLS = Skill.values();
     private static final int PAD = 8, HEAD = 28, COL_W = 130, COL_GAP = 4, LIST_W = 2 * COL_W + COL_GAP,
             ROWS = (SKILLS.length + 1) / 2, GAP = 6, LOCKED = 0xFF7E6E58;
+    /** What MAGIC opens beside its perks (gui.mechanical.skills.magic.LEVEL): these ask for the skill's own level, not the jewelry's. */
+    private static final int[] MAGIC_UNLOCKS = {Runes.INSCRIBE_LEVEL, GemCutting.MAGIC_CUT_LEVEL, Element.HIGH_END_LEVEL, Runes.CORE_LEVEL};
     private static final Identifier CHECK = Identifier.fromNamespaceAndPath(Mechanical.MODID, "quest/check"),
             LOCK = Identifier.fromNamespaceAndPath(Mechanical.MODID, "quest/lock");
 
@@ -240,7 +245,17 @@ public class SkillsScreen extends Screen {
                 g.text(font, note, x + 13, y, DIM, false);
                 y += 10;
             }
-            y += 5;
+            y += paneW < 140 ? 2 : 5; // a narrow pane wraps more: closer together
+        }
+
+        if (s == Skill.MAGIC) for (int unlock : MAGIC_UNLOCKS) {
+            boolean on = level >= unlock;
+            String n = String.valueOf(unlock);
+            g.text(font, n, x + 11 - font.width(n), y, on ? GOLD : LOCKED, on);
+            for (FormattedCharSequence line : font.split(Component.translatable("gui.mechanical.skills.magic." + unlock), iw - 16)) {
+                g.text(font, line, x + 16, y, on ? TEXT : LOCKED, on);
+                y += 10;
+            }
         }
 
         // how the skill is trained, at the foot of the pane when there is room

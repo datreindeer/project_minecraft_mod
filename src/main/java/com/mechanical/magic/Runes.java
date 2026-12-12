@@ -2,6 +2,7 @@ package com.mechanical.magic;
 
 import static com.mechanical.Mechanical.MODID;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -13,7 +14,9 @@ import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Casting;
 import com.mechanical.equipment.RunePouch;
+import com.mechanical.people.MagicGoods;
 import com.mechanical.skills.Skill;
+import com.mechanical.skills.SkillPerks;
 import com.mechanical.skills.Skills;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -41,10 +44,11 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * inscription a staff carries ({@link #STAFF_RUNES}, its own component, so a staff without one is just a staff) and shift +
  * right-click ({@link #use}). A rune inscribed at the Novice bench is ammunition: each cast uses up a rune of the same kind,
  * from the worn Rune Pouch first, then the inventory. One inscribed at the Order's Arcane bench is permanent. The special
- * spell's cooldown is the rune item's own, so it runs beside the staff's and shows on the runes you carry.
+ * spell's cooldown is the rune item's own, so it runs beside the staff's and shows on the runes you carry. A Runed Core (Arcane
+ * bench, {@link #CORE_LEVEL}) opens a second slot ({@link #ACTIVE_RUNE}): the player switches which of the two casts.
  */
 public final class Runes {
-    public static final int INSCRIBE_LEVEL = 10, INSCRIBE_XP = 30;
+    public static final int INSCRIBE_LEVEL = 10, INSCRIBE_XP = 30, CORE_LEVEL = 75;
     /** MAGIC XP of a special spell that reached something (or did its effect on the caster). */
     public static final int CAST_XP = 15;
     /** A rune whose elements hold the staff's: stronger and cheaper; any other one costs more. */
@@ -62,9 +66,13 @@ public final class Runes {
                 ByteBufCodecs.registry(Registries.ITEM), Inscription::rune, ByteBufCodecs.BOOL, Inscription::permanent, Inscription::new);
     }
 
-    /** The runes on a staff. A list of one today: the Runed Core (MAGIC 75) will give a second. */
+    /** The runes on a staff: one, or two once a Runed Core has opened the second slot. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<Inscription>>> STAFF_RUNES = Casting.COMPONENTS.registerComponentType(
             "staff_runes", b -> b.persistent(Inscription.CODEC.listOf()).networkSynchronized(Inscription.STREAM.apply(ByteBufCodecs.list())));
+
+    /** On a staff whose second slot is open: which of its runes casts (0 or 1). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ACTIVE_RUNE = Casting.COMPONENTS.registerComponentType(
+            "active_rune", b -> b.persistent(Codec.intRange(0, 1)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     /** By rune item id path. */
     private static final Map<String, Rune> RUNES = new LinkedHashMap<>();
@@ -100,17 +108,84 @@ public final class Runes {
         return !stack.isEmpty() && of(stack.getItem()) != null;
     }
 
-    /** The rune inscribed on this staff, or null. */
-    public static @Nullable Inscription on(ItemStack staff) {
-        List<Inscription> runes = staff.get(STAFF_RUNES.get());
-        return runes == null || runes.isEmpty() ? null : runes.getFirst();
+    /** Every rune on this staff, at most two. */
+    public static List<Inscription> runes(ItemStack staff) {
+        return staff.getOrDefault(STAFF_RUNES.get(), List.of());
     }
 
-    /** A copy of {@code staff} with the rune on it; everything else it carries (wear, name, enchantments) stays. */
+    /** The rune that casts, or null: none on this staff. */
+    public static @Nullable Inscription on(ItemStack staff) {
+        List<Inscription> runes = runes(staff);
+        return runes.isEmpty() ? null : runes.get(active(staff));
+    }
+
+    /** The index of the rune that casts. */
+    static int active(ItemStack staff) {
+        return Math.clamp(staff.getOrDefault(ACTIVE_RUNE.get(), 0), 0, Math.max(0, runes(staff).size() - 1));
+    }
+
+    /** Has a Runed Core opened this staff's second slot? */
+    public static boolean twoSlots(ItemStack staff) {
+        return staff.has(ACTIVE_RUNE.get());
+    }
+
+    /** Is there a free slot for this rune? The same rune twice would share one cooldown, so it is refused. */
+    static boolean takes(ItemStack staff, Item rune) {
+        List<Inscription> runes = runes(staff);
+        return runes.size() < (twoSlots(staff) ? 2 : 1) && runes.stream().noneMatch(r -> r.rune() == rune);
+    }
+
+    /** A copy of {@code staff} with the rune on it, ready to cast; everything else it carries (wear, name, enchantments) stays. */
     public static ItemStack inscribe(ItemStack staff, Item rune, boolean permanent) {
         ItemStack out = staff.copy();
-        out.set(STAFF_RUNES.get(), List.of(new Inscription(rune, permanent)));
+        List<Inscription> runes = new ArrayList<>(twoSlots(staff) ? runes(staff) : List.of());
+        runes.add(new Inscription(rune, permanent));
+        out.set(STAFF_RUNES.get(), List.copyOf(runes));
+        if (twoSlots(staff)) out.set(ACTIVE_RUNE.get(), runes.size() - 1);
         return out;
+    }
+
+    /** A copy of {@code staff} with its second slot open (a Runed Core's work). */
+    public static ItemStack open(ItemStack staff) {
+        ItemStack out = staff.copy();
+        out.set(ACTIVE_RUNE.get(), 0);
+        return out;
+    }
+
+    /** Takes the active rune off this staff; an opened slot stays open. */
+    static void scrape(ItemStack staff) {
+        List<Inscription> left = new ArrayList<>(runes(staff));
+        left.remove(active(staff));
+        if (left.isEmpty()) staff.remove(STAFF_RUNES.get());
+        else staff.set(STAFF_RUNES.get(), List.copyOf(left));
+        if (twoSlots(staff)) staff.set(ACTIVE_RUNE.get(), 0);
+    }
+
+    public static boolean isCore(ItemStack stack) {
+        return stack.is(MagicGoods.RUNED_CORE.get());
+    }
+
+    /** May this player set a Runed Core in a staff (at the Arcane bench)? */
+    public static boolean canOpen(Player player) {
+        return Skills.level(player, Skill.MAGIC) >= CORE_LEVEL;
+    }
+
+    /** A staff with two runes to switch between. */
+    public static boolean canSwitch(ItemStack staff) {
+        return twoSlots(staff) && runes(staff).size() == 2;
+    }
+
+    /** The other rune of the held staff casts from now on (sneak + scroll, or the key: SwitchRunePayload). False if there is nothing to switch. */
+    public static boolean switchRune(ServerPlayer player) {
+        ItemStack staff = canSwitch(player.getMainHandItem()) ? player.getMainHandItem() : player.getOffhandItem();
+        if (!canSwitch(staff) || !player.isAlive() || player.isSpectator() || player.isUsingItem()) return false; // not mid-channel: the changed stack would break it off
+        staff.set(ACTIVE_RUNE.get(), 1 - active(staff));
+        Inscription on = on(staff);
+        Rune rune = of(on.rune());
+        if (rune != null) player.sendOverlayMessage(Component.translatable("message.mechanical.rune.active", on.rune().getDefaultInstance().getHoverName(),
+                Component.translatable("spell.mechanical." + rune.spell().id()).withColor(rune.spell().element().colour())));
+        Spells.play(player, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.5F, active(staff) == 0 ? 1.2F : 1.5F);
+        return true;
     }
 
     public static boolean canInscribe(Player player) {
@@ -133,7 +208,7 @@ public final class Runes {
         return Spells.multiplier(stats, rune.spell().element()) * (fits(staff, rune) ? MATCH_POWER : 1);
     }
 
-    /** The inscribed rune's look, the value of the item model property mechanical:staff_part "rune": its id path, or "none". */
+    /** The active rune's look, the value of the item model property mechanical:staff_part "rune": its id path, or "none". */
     public static String look(ItemStack staff) {
         Inscription on = on(staff);
         return on == null ? "none" : BuiltInRegistries.ITEM.getKey(on.rune()).getPath();
@@ -182,9 +257,9 @@ public final class Runes {
         if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
         if (blood) sp.setHealth(sp.getHealth() - mana); // paid like the base Blood spells: no hurt, nothing to block it
         else if (!Mana.trySpend(sp, mana)) return InteractionResult.FAIL;
-        if (ammo) useAmmo(sp, on.rune());
+        if (ammo && !SkillPerks.MAGIC_THRIFT.roll(sp)) useAmmo(sp, on.rune());
         StaffStats.Stats stats = Spells.stats(sp, staff);
-        if (rune.spell().effect().run(new Spell.Cast(server, sp, staff, rune.spell(), power(staff, rune, stats), 0))) reward(sp);
+        if (rune.spell().effect().run(new Spell.Cast(server, sp, staff, rune.spell(), power(staff, rune, stats) * Spells.spellPower(sp), 0))) reward(sp);
         sp.getCooldowns().addCooldown(stone, Spells.cooldownTicks(rune.spell(), stats));
         staff.hurtAndBreak(1, sp, hand);
         Spells.award(sp, "bronze_age/special_spell");

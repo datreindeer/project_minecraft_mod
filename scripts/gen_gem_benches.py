@@ -190,17 +190,20 @@ lang.update({
     "block.mechanical.novice_gem_bench": "Novice Gem Cutter's Bench",
     "gui.mechanical.gem_cutter.gem": "Cut gem to improve, or a rough magic gem (Arcane bench)",
     "gui.mechanical.gem_cutter.dust": "Arcane Dust or Superior Arcane Dust",
-    "gui.mechanical.gem_cutter.rune": "Runes: coming",
+    "gui.mechanical.gem_cutter.rune": "A rune: gives a cut gem its element (the rune is used up)",
     "gui.mechanical.gem_cutter.hint": "A cut gem of tier 1-2 and Arcane Dust. Chance of a Flawless cut shown here. A failed cut loses the dust only.",
-    "gui.mechanical.gem_cutter.hint_arcane": "A cut gem and dust: a chance of Flawless. A rough magic gem and dust: cut for certain (Magic 25).",
+    "gui.mechanical.gem_cutter.hint_arcane": "Gem and dust: cut it finer. Cut gem and rune: it takes the rune's element.",
     "gui.mechanical.gem_cutter.need_dust": "Add Arcane Dust.",
     "gui.mechanical.gem_cutter.nothing": "Nothing to improve here. The Novice bench works tier 1-2 gems that have a Flawless form.",
     "gui.mechanical.gem_cutter.chance": "Flawless: %s",
     "gui.mechanical.gem_cutter.always": "Cut: sure",
+    "gui.mechanical.gem_cutter.attune": "Attune: %s",
+    "gui.mechanical.gem_cutter.attune_click": "The gem takes the rune's element. Click it.",
+    "gui.mechanical.gem_cutter.no_attune": "A rune turns only cut gems of tier 1-4, of another element.",
     "gui.mechanical.gem_cutter.click": "Click the gem to cut.",
     "gui.mechanical.gem_cutter.magic_cut": "The magic chisel. Click to cut.",
     "gui.mechanical.gem_cutter.needs_line": "Needs Magic %s (you: %s)",
-    "gui.mechanical.gem_cutter.needs": "You need Magic %s to cut this stone.",
+    "gui.mechanical.gem_cutter.needs": "You need Magic %s to work this stone.",
     "gui.mechanical.gem_cutter.failed": "The cut failed. The dust is lost, the gem is whole."})
 lang_path.write_text(json.dumps(lang, indent=2) + "\n", encoding="utf-8")
 print("gem benches written")

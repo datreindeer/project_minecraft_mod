@@ -51,7 +51,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Runes. "runes": the bench's rune pockets (level gate, a finished staff keeps all it has, scrape), old staffs without one,
+ * Runes. "rune_second": Rune Thrift, the Runed Core's second slot (gates, switching, scraping, whose ammunition). "runes": the bench's rune pockets (level gate, a finished staff keeps all it has, scrape), old staffs without one,
  * the match numbers, ammunition (pouch before inventory, none left, permanent, creative), the Rune Pouch. "rune_spells": the
  * first four special spells and what they leave behind, and the zone's pulses, end and lost caster. "rune_spells_more": the
  * other eight, each zone's end, Blood Rite's price, and no block, caster or wolf harmed. "rune_drops": who carries runes.
@@ -62,6 +62,7 @@ public final class RunesTest {
 
     static {
         TEST_FUNCTIONS.register("runes", () -> h -> guard(h, RunesTest::runes));
+        TEST_FUNCTIONS.register("rune_second", () -> h -> guard(h, RunesTest::second));
         TEST_FUNCTIONS.register("rune_spells", () -> h -> guard(h, RunesTest::spells));
         TEST_FUNCTIONS.register("rune_spells_more", () -> h -> guard(h, RunesTest::moreSpells));
         TEST_FUNCTIONS.register("rune_drops", () -> h -> guard(h, RunesTest::drops));
@@ -84,7 +85,7 @@ public final class RunesTest {
 
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
-        for (String name : List.of("runes", "rune_spells", "rune_spells_more", "rune_drops")) {
+        for (String name : List.of("runes", "rune_second", "rune_spells", "rune_spells_more", "rune_drops")) {
             Identifier id = Identifier.fromNamespaceAndPath(MODID, name);
             var env = event.registerEnvironment(id, new TestEnvironmentDefinition.AllOf(List.of()));
             event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), TestArea.of(env, 40, true)));
@@ -252,6 +253,108 @@ public final class RunesTest {
         h.assertTrue(s.use(level, p, InteractionHand.MAIN_HAND) == InteractionResult.FAIL && Mana.get(p) == 5 && p.getInventory().getItem(20).getCount() == 1, "too little mana: the rune is kept");
         p.setShiftKeyDown(false);
         h.succeed();
+    }
+
+    private static void second(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Item flame = MagicGoods.RUNE_OF_FLAME.get(), frost = MagicGoods.RUNE_OF_FROST.get(), ward = MagicGoods.RUNE_OF_WARD.get();
+        ItemStack core = new ItemStack(MagicGoods.RUNED_CORE.get());
+
+        // ---- Rune Thrift: 10, 20, 30 % at 30, 60, 90; Novice ammunition only
+        var thrift = com.mechanical.skills.SkillPerks.MAGIC_THRIFT;
+        h.assertTrue(thrift.valueAt(29) == 0 && thrift.valueAt(30) == 0.10 && thrift.valueAt(60) == 0.20 && thrift.valueAt(90) == 0.30, "thrift's steps");
+        for (int lvl : new int[] {29, 90}) {
+            ServerPlayer q = caster(h, lvl);
+            int used = 0;
+            for (int n = 0; n < 300; n++) {
+                q.setData(Skills.XP.get(), new HashMap<>(Map.of(Skill.MAGIC.key(), Skills.xpForLevel(lvl)))); // the casts pay XP: stay at the level
+                q.getInventory().setItem(20, new ItemStack(ward));
+                cast(q, Runes.inscribe(staff(mod("ruby")), ward, false));
+                if (q.getInventory().getItem(20).isEmpty()) used++;
+            }
+            h.assertTrue(lvl == 29 ? used == 300 : used > 150 && used < 270, "Magic " + lvl + ": " + used + " of 300 runes used");
+        }
+
+        // ---- the gate: Magic 75, the Arcane bench, an unopened staff
+        ServerPlayer low = caster(h, 74), p = caster(h, 75);
+        StaffBenchMenu lowMenu = new StaffBenchMenu(1, low.getInventory(), ContainerLevelAccess.NULL, StaffStats.ARCANE_BENCH, null);
+        StaffBenchMenu novice = new StaffBenchMenu(1, p.getInventory(), ContainerLevelAccess.NULL, StaffStats.NOVICE_BENCH, null);
+        StaffBenchMenu menu = new StaffBenchMenu(1, p.getInventory(), ContainerLevelAccess.NULL, StaffStats.ARCANE_BENCH, null);
+        ItemStack one = Runes.inscribe(staff(mod("ruby")), flame, false);
+        for (StaffBenchMenu m : List.of(lowMenu, novice)) {
+            h.assertTrue(!m.getSlot(StaffBenchMenu.RUNE).mayPlace(core), "no core at Magic 74, nor at the Novice bench");
+            m.getSlot(StaffBenchMenu.STAFF).set(one.copy());
+            m.getSlot(StaffBenchMenu.RUNE).set(core.copy()); // past the pocket
+            h.assertTrue(!m.getSlot(StaffBenchMenu.RESULT).hasItem(), "and nothing to take");
+            m.getSlot(StaffBenchMenu.STAFF).set(ItemStack.EMPTY);
+        }
+        // a new staff with a core that cannot go on it: the staff is made, the core stays
+        Item log = Mechanical.ROUGH_LOGS.get("oak").get();
+        int slot = 0;
+        for (Item part : List.of(mod("ruby"), MagicGoods.ARCANE_DUST.get(), log, log)) novice.getSlot(slot++).set(new ItemStack(part));
+        h.assertTrue(!novice.quickMoveStack(p, StaffBenchMenu.RESULT).isEmpty() && Runes.isCore(novice.getSlot(StaffBenchMenu.RUNE).getItem()), "an unused core is not consumed");
+        p.getInventory().clearContent();
+
+        // ---- opening it, then the second rune (permanent here, the first one stays a Novice bench's)
+        h.assertTrue(menu.getSlot(StaffBenchMenu.RUNE).mayPlace(core), "Magic 75: the Arcane bench takes a core");
+        ItemStack two = work(h, menu, p, one, core.copy());
+        h.assertTrue(Runes.twoSlots(two) && !Runes.canSwitch(two) && Runes.on(two).rune() == flame && !menu.getSlot(StaffBenchMenu.RUNE).hasItem(), "a second slot, the core consumed");
+        menu.getSlot(StaffBenchMenu.STAFF).set(two.copy());
+        for (ItemStack no : List.of(core, new ItemStack(flame))) {
+            menu.getSlot(StaffBenchMenu.RUNE).set(no.copy());
+            h.assertTrue(!menu.getSlot(StaffBenchMenu.RESULT).hasItem(), "no second core, nor the same rune twice");
+        }
+        two = work(h, menu, p, two, new ItemStack(frost));
+        h.assertTrue(Runes.canSwitch(two) && Runes.on(two).rune() == frost && Runes.on(two).permanent() && Runes.runes(two).getFirst().rune() == flame && !Runes.runes(two).getFirst().permanent(),
+                "two runes, the new one active: " + Runes.runes(two));
+        menu.getSlot(StaffBenchMenu.STAFF).set(two.copy());
+        menu.getSlot(StaffBenchMenu.RUNE).set(new ItemStack(ward));
+        h.assertTrue(!menu.getSlot(StaffBenchMenu.RESULT).hasItem(), "no third rune");
+        menu.getSlot(StaffBenchMenu.RUNE).set(ItemStack.EMPTY);
+        menu.getSlot(StaffBenchMenu.STAFF).set(ItemStack.EMPTY);
+
+        // it saves and loads
+        var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        h.assertTrue(ItemStack.isSameItemSameComponents(ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, two).getOrThrow()).getOrThrow(), two), "it loads as it was");
+
+        // ---- switching: the held staff only, and it must have two runes
+        p.setItemInHand(InteractionHand.MAIN_HAND, one.copy());
+        h.assertTrue(!Runes.switchRune(p), "one rune: nothing to switch");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.STICK));
+        p.getInventory().setItem(9, two.copy());
+        h.assertTrue(!Runes.switchRune(p) && Runes.on(p.getInventory().getItem(9)).rune() == frost, "not a staff lying in the pack");
+        p.getInventory().clearContent();
+        p.setItemInHand(InteractionHand.MAIN_HAND, two);
+        h.assertTrue(Runes.look(two).equals("rune_of_frost") && Runes.switchRune(p) && Runes.on(two).rune() == flame && Runes.look(two).equals("rune_of_flame"), "switched, the glyph with it");
+        String lines = Staffs.lines(two, 75).stream().map(Component::getString).reduce("", (a, b) -> a + "|" + b);
+        h.assertTrue(lines.indexOf("Flame Burst") > 0 && lines.indexOf("Flame Burst") < lines.indexOf("Resting: ") && lines.indexOf("Resting: ") < lines.indexOf("Frost Nova"), "the active rune first: " + lines);
+
+        // the active rune casts, with its own ammunition and cooldown
+        p.getInventory().setItem(20, new ItemStack(frost));
+        h.assertTrue(cast(p, two) == InteractionResult.FAIL && p.getInventory().getItem(20).getCount() == 1, "Flame needs a Rune of Flame, whatever else is there");
+        h.assertTrue(Runes.switchRune(p) && cast(p, two) == InteractionResult.SUCCESS && p.getInventory().getItem(20).getCount() == 1, "Frost is permanent");
+        h.assertTrue(p.getCooldowns().isOnCooldown(new ItemStack(frost)) && !p.getCooldowns().isOnCooldown(new ItemStack(flame)), "each has its own cooldown");
+
+        // ---- scraping takes the active one; the slot stays open
+        menu.getSlot(StaffBenchMenu.STAFF).set(two.copy());
+        h.assertTrue(menu.clickMenuButton(p, StaffBenchMenu.SCRAPE), "scraped");
+        ItemStack left = menu.getSlot(StaffBenchMenu.STAFF).getItem();
+        h.assertTrue(Runes.runes(left).size() == 1 && Runes.on(left).rune() == flame && Runes.twoSlots(left), "Frost is gone, Flame and the slot are left: " + Runes.runes(left));
+        h.assertTrue(menu.clickMenuButton(p, StaffBenchMenu.SCRAPE) && Runes.on(left) == null && Runes.twoSlots(left) && !menu.clickMenuButton(p, StaffBenchMenu.SCRAPE), "then Flame, then nothing");
+        menu.getSlot(StaffBenchMenu.RUNE).set(new ItemStack(ward));
+        h.assertTrue(Runes.on(menu.getSlot(StaffBenchMenu.RESULT).getItem()).rune() == ward, "and it can be inscribed again");
+        h.succeed();
+    }
+
+    /** Puts the staff and the rune (or core) in the bench and takes what it makes. */
+    private static ItemStack work(GameTestHelper h, StaffBenchMenu menu, ServerPlayer p, ItemStack staff, ItemStack rune) {
+        menu.getSlot(StaffBenchMenu.STAFF).set(staff.copy());
+        menu.getSlot(StaffBenchMenu.RUNE).set(rune);
+        ItemStack out = menu.getSlot(StaffBenchMenu.RESULT).getItem().copy();
+        int xp = magicXp(p);
+        h.assertTrue(!menu.quickMoveStack(p, StaffBenchMenu.RESULT).isEmpty() && magicXp(p) - xp == Runes.INSCRIBE_XP && !menu.getSlot(StaffBenchMenu.STAFF).hasItem(), "the bench works it, for XP");
+        p.getInventory().clearContent();
+        return out;
     }
 
     private static void spells(GameTestHelper h) {

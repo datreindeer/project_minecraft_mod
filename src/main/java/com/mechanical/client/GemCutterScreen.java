@@ -16,6 +16,7 @@ import com.mechanical.Mechanical;
 import com.mechanical.client.ui.HideUi;
 import com.mechanical.magic.GemCutterMenu;
 import com.mechanical.magic.GemCutting;
+import com.mechanical.magic.Runes;
 import com.mechanical.people.MagicGoods;
 import com.mechanical.skills.Skill;
 import com.mechanical.skills.Skills;
@@ -37,7 +38,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class GemCutterScreen extends AbstractContainerScreen<GemCutterMenu> {
     private static final int W = 176, H = INVENTORY_Y + 82, BOX_X = 56, BOX_Y = 76, BOX_W = W - BOX_X - 8, BOX_H = 52;
-    private static final int BOX_FILL = 0xFF3B2C1E, GHOST = (0xA8 << 24) | (SLOT_FILL & 0xFFFFFF), SHUT = (0xD0 << 24) | 0x20160C;
+    private static final int BOX_FILL = 0xFF3B2C1E, GHOST = (0xA8 << 24) | (SLOT_FILL & 0xFFFFFF);
     private static final String[] POCKETS = {"gem", "dust", "rune"};
 
     public GemCutterScreen(GemCutterMenu menu, Inventory inventory, Component title) {
@@ -66,12 +67,16 @@ public class GemCutterScreen extends AbstractContainerScreen<GemCutterMenu> {
             Slot s = menu.getSlot(i);
             if (s.hasItem()) continue;
             g.item(ghosts[i], leftPos + s.x, topPos + s.y);
-            g.fill(leftPos + s.x, topPos + s.y, leftPos + s.x + 16, topPos + s.y + 16, i == RUNE ? SHUT : GHOST);
+            g.fill(leftPos + s.x, topPos + s.y, leftPos + s.x + 16, topPos + s.y + 16, GHOST);
         }
         boolean made = menu.getSlot(RESULT).hasItem();
-        int gx = leftPos + GEM_X + 8, top = topPos + SLOT_Y + 20, c = made ? GOLD : HideUi.SLOT_LIGHT; // both pockets run into one line, down to the result
-        g.fill(gx, top, leftPos + DUST_X + 9, top + 1, c);
-        g.fill(leftPos + DUST_X + 8, top - 3, leftPos + DUST_X + 9, top, c);
+        int gx = leftPos + GEM_X + 8, top = topPos + SLOT_Y + 20, c = made ? GOLD : HideUi.SLOT_LIGHT; // the pockets run into one line, down to the result
+        int used = menu.getSlot(RUNE).hasItem() ? RUNE : DUST;
+        for (int i = pockets - 1; i >= DUST; i--) { // the rune's first, so the dust's share of the line is drawn over it
+            int x = leftPos + menu.getSlot(i).x + 8, line = i <= used ? c : HideUi.SLOT_LIGHT;
+            g.fill(gx, top, x + 1, top + 1, line);
+            g.fill(x, top - 3, x + 1, top, i == used ? c : HideUi.SLOT_LIGHT);
+        }
         g.fill(gx, top, gx + 1, top + 20, c);
         g.fill(gx - 3, top + 17, gx + 4, top + 18, c);
         g.fill(gx - 2, top + 18, gx + 3, top + 19, c);
@@ -88,7 +93,7 @@ public class GemCutterScreen extends AbstractContainerScreen<GemCutterMenu> {
         GemCutting.Job job = job();
         int level = Skills.level(minecraft.player, Skill.MAGIC), y = by + 7;
         if (job == null) {
-            Component hint = Component.translatable(menu.getSlot(GEM).hasItem() ? menu.getSlot(DUST).hasItem() ? "gui.mechanical.gem_cutter.nothing"
+            Component hint = Component.translatable(menu.getSlot(GEM).hasItem() ? menu.getSlot(RUNE).hasItem() ? "gui.mechanical.gem_cutter.no_attune" : menu.getSlot(DUST).hasItem() ? "gui.mechanical.gem_cutter.nothing"
                     : "gui.mechanical.gem_cutter.need_dust" : menu.arcane() ? "gui.mechanical.gem_cutter.hint_arcane" : "gui.mechanical.gem_cutter.hint");
             for (FormattedCharSequence line : font.split(hint, BOX_W - 14)) {
                 g.text(font, line, bx + 7, y, DIM, false);
@@ -97,12 +102,14 @@ public class GemCutterScreen extends AbstractContainerScreen<GemCutterMenu> {
             return;
         }
         boolean low = level < job.needs();
-        Component head = job.kind() == GemCutting.Kind.MAGIC_CUT ? Component.translatable("gui.mechanical.gem_cutter.always")
+        boolean attune = job.kind() == GemCutting.Kind.ATTUNE;
+        Component head = attune ? Component.translatable("gui.mechanical.gem_cutter.attune", Component.translatable("element.mechanical."
+                + Runes.of(menu.getSlot(RUNE).getItem().getItem()).spell().element().key())) : job.kind() == GemCutting.Kind.MAGIC_CUT ? Component.translatable("gui.mechanical.gem_cutter.always")
                 : Component.translatable("gui.mechanical.gem_cutter.chance", String.format(Locale.ROOT, "%.0f%%", job.chance()));
         g.text(font, head.copy().withStyle(ChatFormatting.BOLD), bx + 7, y, low ? DIM : NAME, true);
         y += 13;
         Component line = low ? Component.translatable("gui.mechanical.gem_cutter.needs_line", job.needs(), level)
-                : Component.translatable(job.kind() == GemCutting.Kind.MAGIC_CUT ? "gui.mechanical.gem_cutter.magic_cut" : "gui.mechanical.gem_cutter.click");
+                : Component.translatable(attune ? "gui.mechanical.gem_cutter.attune_click" : job.kind() == GemCutting.Kind.MAGIC_CUT ? "gui.mechanical.gem_cutter.magic_cut" : "gui.mechanical.gem_cutter.click");
         for (FormattedCharSequence part : font.split(line, BOX_W - 14)) {
             g.text(font, part, bx + 7, y, low ? 0xFFE07070 : TEXT, false);
             y += 10;

@@ -9,6 +9,7 @@ import java.util.function.ToDoubleFunction;
 
 import com.mechanical.Mechanical;
 import com.mechanical.skills.Skill;
+import com.mechanical.skills.SkillPerks;
 import com.mechanical.skills.Skills;
 import com.mojang.serialization.Codec;
 
@@ -28,8 +29,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * Mana (docs/staff-crafting-plan.md, "Mana och HUD"). A player wakes to magic the first time an item tagged
  * {@code mechanical:magical} (Arcane Dust, Moonwood) is in their inventory: {@link #AWAKENED}, the advancement
  * folklore/spark_within, a chime, and the HUD orb (client.ManaOrb) fades in. Max Mana is {@link #BASE_MAX} plus the MAGIC
- * milestones ({@link #milestoneMax}) plus {@link #MAX_SOURCES}; it regenerates {@link #BASE_REGEN}/s (+0.5 % per MAGIC
- * level) plus {@link #REGEN_SOURCES}. Both attachments are kept through death; mana is not refilled by dying.
+ * milestones ({@link #milestoneMax}) plus {@link #MAX_SOURCES}; it regenerates {@link #BASE_REGEN}/s (more with the perk
+ * SkillPerks.MAGIC_REGEN) plus {@link #REGEN_SOURCES}. Both attachments are kept through death; mana is not refilled by dying.
  */
 @EventBusSubscriber(modid = MODID)
 public final class Mana {
@@ -89,7 +90,7 @@ public final class Mana {
     public static float regen(Player player) {
         double extra = 0;
         for (var source : REGEN_SOURCES) extra += source.applyAsDouble(player);
-        return (float) (BASE_REGEN * (1 + 0.005 * Skills.effectiveLevel(player, Skill.MAGIC)) + extra);
+        return (float) (BASE_REGEN * (1 + SkillPerks.MAGIC_REGEN.value(player)) + extra);
     }
 
     public static void set(Player player, float value) {

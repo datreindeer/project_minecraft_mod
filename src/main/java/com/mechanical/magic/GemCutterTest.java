@@ -202,6 +202,75 @@ public final class GemCutterTest {
         arcaneStaff.getSlot(StaffBenchMenu.LOG2).set(new ItemStack(oak));
         ItemStack staff = arcaneStaff.getSlot(StaffBenchMenu.RESULT).getItem();
         h.assertTrue(staff.is(Staffs.MAGE_STAFF.get()) && StaffStats.element(staff.get(Staffs.STAFF_PARTS.get())) == Element.SHADOW, "a Duskglass staff is a Shadow staff");
+
+        // attuning: a cut gem and a rune, Magic 25, at the Arcane bench
+        Item frost = MagicGoods.RUNE_OF_FROST.get(), mind = MagicGoods.RUNE_OF_MIND.get(), flame = MagicGoods.RUNE_OF_FLAME.get();
+        h.assertTrue(order.getSlot(GemCutterMenu.RUNE).mayPlace(new ItemStack(frost)) && !order.getSlot(GemCutterMenu.RUNE).mayPlace(new ItemStack(arcane)), "the Arcane bench's rune pocket takes runes only");
+        for (String no : List.of("bleedstone", "flawless_bleedstone", "duskglass", "seers_eye", "emberheart", "rough_duskglass"))
+            h.assertTrue(GemCutting.attune(new ItemStack(item(no)), frost) == null, no + " cannot be attuned");
+        h.assertTrue(GemCutting.attune(new ItemStack(item("ruby")), flame) == null && GemCutting.attune(new ItemStack(item("ruby")), arcane) == null && GemCutting.attune(ItemStack.EMPTY, frost) == null,
+                "nor a Fire gem to Fire, nor without a rune, nor without a gem");
+        for (var slot : List.of(GemCutterMenu.GEM, GemCutterMenu.DUST, GemCutterMenu.RUNE)) order.getSlot(slot).set(ItemStack.EMPTY);
+        inv.clearContent();
+        setLevel(sp, 24);
+        order.getSlot(GemCutterMenu.GEM).set(new ItemStack(item("flawless_ruby"), 2));
+        order.getSlot(GemCutterMenu.DUST).set(new ItemStack(arcane));
+        order.getSlot(GemCutterMenu.RUNE).set(new ItemStack(frost, 2));
+        order.cut(sp, 0);
+        h.assertTrue(!order.getSlot(GemCutterMenu.RESULT).hasItem() && order.getSlot(GemCutterMenu.RUNE).getItem().getCount() == 2 && inv.isEmpty(), "Magic 24 attunes nothing");
+        setLevel(sp, 25);
+        order.slotsChanged(order.getSlot(GemCutterMenu.GEM).container);
+        ItemStack shown = order.getSlot(GemCutterMenu.RESULT).getItem();
+        h.assertTrue(shown.is(item("flawless_ruby")) && shown.get(Staffs.GEM_ATTUNEMENT.get()) == Element.ICE, "the result shows the Ice ruby: " + shown.getComponentsPatch());
+        xp = Skills.xp(sp, Skill.MAGIC);
+        order.clicked(GemCutterMenu.RESULT, 0, ContainerInput.PICKUP, sp);
+        ItemStack attuned = inv.getItem(0).copy();
+        h.assertTrue(attuned.getCount() == 1 && attuned.get(Staffs.GEM_ATTUNEMENT.get()) == Element.ICE && order.getSlot(GemCutterMenu.GEM).getItem().getCount() == 1
+                && order.getSlot(GemCutterMenu.RUNE).getItem().getCount() == 1 && order.getSlot(GemCutterMenu.DUST).getItem().getCount() == 1, "one gem, one rune, no dust");
+        h.assertTrue(Skills.xp(sp, Skill.MAGIC) - xp == GemCutting.XP_ATTUNE, "attuning pays " + GemCutting.XP_ATTUNE + " XP");
+        h.assertTrue(GemCutting.attune(attuned, frost) == null && GemCutting.attune(attuned, flame) != null, "attuned to Ice, only another element takes");
+        h.assertTrue(StaffTooltips.lines(attuned).size() == StaffTooltips.lines(new ItemStack(item("flawless_ruby"))).size() + 1, "its tooltip says so");
+
+        // a staff of it: Ice in all it does, the rest of the ruby and its second element (Blood) as before
+        setLevel(sp, 50);
+        var deep = new StaffBenchMenu(6, inv, ContainerLevelAccess.NULL, StaffStats.ARCANE_BENCH, null);
+        ItemStack[] staffs = new ItemStack[2];
+        for (int i = 0; i < 2; i++) {
+            deep.getSlot(StaffBenchMenu.GEM).set(i == 0 ? new ItemStack(item("flawless_ruby")) : attuned.copy());
+            deep.getSlot(StaffBenchMenu.DUST).set(new ItemStack(arcane));
+            deep.getSlot(StaffBenchMenu.LOG1).set(new ItemStack(oak));
+            deep.getSlot(StaffBenchMenu.LOG2).set(new ItemStack(oak));
+            staffs[i] = deep.getSlot(StaffBenchMenu.RESULT).getItem().copy();
+        }
+        StaffStats.Parts plain = staffs[0].get(Staffs.STAFF_PARTS.get()), ice = staffs[1].get(Staffs.STAFF_PARTS.get());
+        h.assertTrue(StaffStats.element(plain) == Element.FIRE && StaffStats.element(ice) == Element.ICE && Spells.base(staffs[1]) == BaseSpells.ICE_SHARD && Staffs.look(ice, "element").equals("ice")
+                && Staffs.look(ice, "gem").equals(Staffs.look(plain, "gem")) && staffs[1].getHoverName().getString().contains("Ice"), "an Ice staff with a ruby in it: " + staffs[1].getHoverName().getString());
+        StaffStats.Stats a = StaffStats.of(plain, 50), b = StaffStats.of(ice, 50);
+        h.assertTrue(a.power() == b.power() && a.maxMana() == b.maxMana() && a.cooldown() == b.cooldown() && a.affinities().get(Element.BLOOD).equals(b.affinities().get(Element.BLOOD))
+                && a.affinities().get(Element.FIRE).equals(b.affinities().get(Element.ICE)) && !b.affinities().containsKey(Element.FIRE), "only the primary element moved: " + a + " " + b);
+        h.assertTrue(GemCutting.attune(attuned, mind) != null && StaffStats.of(new StaffStats.Parts(oak, oak, item("ruby"), arcane, StaffStats.NOVICE_BENCH, 1, 0, Element.MIND), 49).locked().get(Element.MIND) == 50,
+                "a Rune of Mind gives Mind, which still waits for Magic 50");
+
+        // saved: attuned ones come back, an old gem and an old staff load as they were and save nothing new
+        var ops = h.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        for (ItemStack stack : List.of(attuned, staffs[1], staffs[0], new ItemStack(item("ruby")))) {
+            var saved = ItemStack.CODEC.encodeStart(ops, stack).getOrThrow();
+            h.assertTrue(saved.toString().contains("attunement") == (stack == attuned || stack == staffs[1]), "only attuned ones say so: " + saved);
+            h.assertTrue(ItemStack.isSameItemSameComponents(ItemStack.CODEC.parse(ops, saved).getOrThrow(), stack), "it loads as it was");
+        }
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), h.getLevel().registryAccess(), net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
+        ItemStack.STREAM_CODEC.encode(buf, staffs[1]);
+        h.assertTrue(ItemStack.isSameItemSameComponents(ItemStack.STREAM_CODEC.decode(buf), staffs[1]), "and reaches the client");
+
+        // cut to Flawless afterwards, the gem keeps its attunement
+        order.getSlot(GemCutterMenu.RUNE).set(ItemStack.EMPTY);
+        ItemStack icy = new ItemStack(item("topaz"));
+        icy.set(Staffs.GEM_ATTUNEMENT.get(), Element.ICE);
+        order.getSlot(GemCutterMenu.GEM).set(icy);
+        inv.clearContent();
+        order.cut(sp, 0);
+        h.assertTrue(inv.getItem(0).is(item("flawless_topaz")) && inv.getItem(0).get(Staffs.GEM_ATTUNEMENT.get()) == Element.ICE, "a Flawless cut keeps it");
+        inv.clearContent();
         h.succeed();
     }
 

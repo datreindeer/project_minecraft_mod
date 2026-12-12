@@ -279,9 +279,9 @@ GUI: **Gem**, **Dust**, **Rune** (valfri) → **Output**. Bänken gör tre saker
 ### Byggt (fas 5): bänkarna
 
 - **Novice Gem Cutter's Bench** (`novice_gem_bench`, Bronze Age): gem + dust → Flawless, bara tier 1–2, halva chansen, Magic-nivån räknas inte.
-- **Castle Arcane Gem Bench**: bara för Order-medlemmar. Gem, dust och en **stängd runa-ruta** ("Runes: coming", runor ristas i fas 4). Cut → Flawless
+- **Castle Arcane Gem Bench**: bara för Order-medlemmar. Gem, dust och en runa-ruta (öppnad i fas 4d). Cut → Flawless
   för alla tier (chans = tier × dust + Magic/4, max 90 %), magic chisel (Magic 25, alltid lyckat) och cut magisk gem → flawless där en flawless-form finns
-  (Bleedstone, Duskglass, Grave Onyx, Eyestone). **Ladda om element** (`gem_attunement`) är inte byggt: det hör till runorna.
+  (Bleedstone, Duskglass, Grave Onyx, Eyestone). **Ladda om element** (`gem_attunement`) byggdes i fas 4d.
 - Chansen visas i GUI:t före snittet. Rullningen görs på servern när man klickar på resultatet (`GemCutterMenu.clicked`): resultatrutan lånar aldrig ut sin stack,
   så varken ett misslyckat snitt eller shift-klick kan duplicera något. Misslyckat: bara dusten förbrukas. XP: flawless 40, misslyckat 10, magiskt snitt 60.
 - Chansen: Novice `tier × dust / 2`, Arcane `min(90, tier × dust + Magic/4)`; tier 1/2/3/4 = 50/35/20/10 %; dust ×0.8 / ×1.2.
@@ -692,4 +692,26 @@ lämnar ett kadaver och rullar ingen loot table.
 
 **Ljud.** 46 ElevenLabs-klipp (två varianter av varje) för alla tolv spells, inristning och skrapning. 486 credits.
 
-**Kvar:** 4d.
+### Byggt (fas 4d)
+
+**Perks på Magic-sidan** (`SkillPerks`): Spell Power +0,5 % per nivå (på alla spells och special spells, fanns inte förut),
+Mana Regen +0,5 % per nivå (fanns redan i `Mana`, visas nu som perk) och Rune Thrift 10/20/30 % vid 30/60/90 (bara
+Novice-ammunition). Sidan listar också vad nivå 10, 25, 50 och 75 låser upp.
+
+**Andra runan.** I Castle Arcane Staff Bench, Magic 75: staff + Runed Core öppnar en andra plats. Kärnan förbrukas, 30 XP.
+Nästa inristade runa hamnar där och blir aktiv. Samma runa två gånger vägras. Byt aktiv runa med **smyg + scroll** eller
+tangenten "Switch Staff Rune" (V, kan bindas om). Servern kontrollerar bytet, och det går inte mitt i en channel.
+Tooltipen, texten ovanför hotbaren och glyfen på staven visar den aktiva. Novice-stavens ammunition följer den aktiva runan.
+Skrapning tar den aktiva runan; den öppnade platsen finns kvar. Data: `active_rune` (finns den är platsen öppnad).
+
+**Ladda om element.** I Castle Arcane Gem Bench, Magic 25: cut eller flawless gem (tier 1–4) + runa, utan dust, 30 XP.
+Gemens första element blir runans (`gem_attunement`) och följer med in i `staff_parts`, så stavens element, spell, huvud, namn
+och tooltip följer det. En flawless gems andra element och verktygsbonusen är orörda. Magiska gems, Wizards stenar och en runa
+med gemens eget element vägras. En gem kan laddas om igen, och Cut → Flawless behåller laddningen. Gamla gems och staffs laddas som förut.
+
+**Utseende.** Mind Snares trådar och Quakes sprickor är sammanhängande. Stavbänken krymper till fönstrets bredd: rutan till
+höger visas bara om den får plats, annars visas de rader som ryms. Inuti en Updraft ser man bra, ingen ändring behövdes.
+
+**Advancements.** Another Nature (laddad gem) och Two Voices (två runor).
+
+Fas 4 är klar.

@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 /**
- * The Gem Cutter's benches (Novice and Castle Arcane): gem, dust and (Arcane, not yet) a rune make a result, see {@link GemCutting}.
+ * The Gem Cutter's benches (Novice and Castle Arcane): gem and dust, or (Arcane) gem and rune, make a result, see {@link GemCutting}.
  * The result pocket shows what a success gives; the roll happens on the server when you click it, and the click never moves the
  * stack by itself, so a failed cut or a shift-click cannot duplicate anything. Slot positions: client/GemCutterScreen.
  */
@@ -66,10 +66,10 @@ public class GemCutterMenu extends AbstractContainerMenu {
                 return StaffStats.dust(stack.getItem()) > 0;
             }
         });
-        addSlot(new Slot(inputs, RUNE, RUNE_X, SLOT_Y) { // runes are not built yet: the pocket stays shut
+        addSlot(new Slot(inputs, RUNE, RUNE_X, SLOT_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return false;
+                return arcane() && Runes.isRune(stack);
             }
 
             @Override
@@ -95,9 +95,24 @@ public class GemCutterMenu extends AbstractContainerMenu {
         return arcane.get() == 1;
     }
 
-    /** What the bench would do now for this player (null: nothing). Also used by the screen, with the client's own MAGIC level. */
+    /** What the bench would do now for this player (null: nothing): with a rune in its pocket it attunes, and leaves the dust. Also used by the screen, with the client's own MAGIC level. */
     public GemCutting.@Nullable Job job(int level) {
+        ItemStack rune = inputs.getItem(RUNE);
+        if (!rune.isEmpty()) return arcane() ? GemCutting.attune(inputs.getItem(GEM), rune.getItem()) : null;
         return GemCutting.job(arcane(), inputs.getItem(GEM).getItem(), inputs.getItem(DUST).getItem(), level);
+    }
+
+    /** What a success gives: the gem with its new element, or the job's item, still attuned if the gem was. */
+    private ItemStack made(GemCutting.Job job) {
+        ItemStack gem = inputs.getItem(GEM);
+        if (job.kind() == GemCutting.Kind.ATTUNE) {
+            ItemStack out = gem.copyWithCount(1);
+            out.set(Staffs.GEM_ATTUNEMENT.get(), Runes.of(inputs.getItem(RUNE).getItem()).spell().element());
+            return out;
+        }
+        ItemStack out = new ItemStack(job.out());
+        out.set(Staffs.GEM_ATTUNEMENT.get(), gem.get(Staffs.GEM_ATTUNEMENT.get()));
+        return out;
     }
 
     private int level() {
@@ -107,7 +122,7 @@ public class GemCutterMenu extends AbstractContainerMenu {
     @Override
     public void slotsChanged(Container container) {
         GemCutting.Job job = inputs.getItem(GEM).isEmpty() ? null : job(level());
-        result.setItem(0, job != null && level() >= job.needs() ? new ItemStack(job.out()) : ItemStack.EMPTY);
+        result.setItem(0, job != null && level() >= job.needs() ? made(job) : ItemStack.EMPTY);
         broadcastChanges();
     }
 
@@ -133,11 +148,18 @@ public class GemCutterMenu extends AbstractContainerMenu {
             sp.sendOverlayMessage(Component.translatable("gui.mechanical.gem_cutter.needs", job.needs()));
             return;
         }
-        boolean success = roll < job.chance();
-        inputs.removeItem(DUST, 1);
+        boolean success = roll < job.chance(), attune = job.kind() == GemCutting.Kind.ATTUNE;
+        ItemStack out = made(job); // before the gem and rune go
+        inputs.removeItem(attune ? RUNE : DUST, 1);
         if (success) {
             inputs.removeItem(GEM, 1);
-            sp.getInventory().placeItemBackInInventory(new ItemStack(job.out()), net.minecraft.util.Prediction.SERVER_ONLY);
+            sp.getInventory().placeItemBackInInventory(out, net.minecraft.util.Prediction.SERVER_ONLY);
+        }
+        if (attune) {
+            Skills.addXp(sp, Skill.MAGIC, GemCutting.XP_ATTUNE);
+            Skills.award(sp, "folklore/attuned_gem");
+            Spells.play(sp, Spells.sound("rune.inscribe"), 1, 1.2F);
+            return;
         }
         if (job.kind() == GemCutting.Kind.MAGIC_CUT) {
             Skills.addXp(sp, Skill.MAGIC, GemCutting.XP_MAGIC_CUT);
@@ -161,7 +183,7 @@ public class GemCutterMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, INV, INV + 36, false)) return ItemStack.EMPTY;
         } else {
             boolean moved = false;
-            for (int to = GEM; to <= DUST && !moved; to++)
+            for (int to = GEM; to <= RUNE && !moved; to++)
                 if (slots.get(to).mayPlace(stack)) moved = moveItemStackTo(stack, to, to + 1, false);
             if (!moved) return ItemStack.EMPTY;
         }

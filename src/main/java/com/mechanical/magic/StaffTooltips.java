@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * What a staff ingredient gives to magic, for its tooltip: rough logs, cut/flawless gems, magic gems and the dusts. Every number
@@ -24,8 +25,17 @@ public final class StaffTooltips {
         return player != null && Mana.awakened(player);
     }
 
+    /** The lines for this stack: its item's, with an attuned gem's new element. */
+    public static List<Component> lines(ItemStack stack) {
+        return lines(stack.getItem(), stack.get(Staffs.GEM_ATTUNEMENT.get()));
+    }
+
     /** The lines for this item (empty if it is no staff ingredient). */
     public static List<Component> lines(Item item) {
+        return lines(item, null);
+    }
+
+    private static List<Component> lines(Item item, @Nullable Element attuned) {
         List<Component> out = new ArrayList<>();
         StaffStats.Wood wood = StaffStats.wood(item);
         if (wood != null) {
@@ -42,7 +52,9 @@ public final class StaffTooltips {
         }
         StaffStats.Gem gem = StaffStats.gem(item);
         if (gem != null) {
-            MutableComponent head = Component.translatable(K + "gem", gem.element().title()).withStyle(ChatFormatting.GRAY);
+            Element element = attuned != null ? attuned : gem.element();
+            if (attuned != null) out.add(Component.translatable("tooltip.mechanical.staff.attuned", attuned.title()).withStyle(ChatFormatting.GRAY));
+            MutableComponent head = Component.translatable(K + "gem", element.title()).withStyle(ChatFormatting.GRAY);
             if (StaffStats.flawless(item)) {
                 String special = StaffStats.special(item);
                 Component extra = "clear_quartz".equals(special) ? Component.translatable(K + "more_mana")
@@ -54,7 +66,7 @@ public final class StaffTooltips {
             double[] base = StaffStats.base(gem);
             List<Component> stats = new ArrayList<>(List.of(stat("power", "+" + num(base[0])), stat("mana", "+" + num(base[1]))));
             if (base[2] > 0) stats.add(stat("regen", "+" + num(base[2])));
-            stats.add(affinity(gem.element(), base[3]));
+            stats.add(affinity(element, base[3]));
             if (gem.cooldown() > 0) stats.add(stat("cooldown", "-" + num(gem.cooldown()) + "%"));
             out.add(join(stats));
             List<Component> third = new ArrayList<>();
@@ -79,6 +91,10 @@ public final class StaffTooltips {
             out.add(Component.translatable(K + "rune", Component.translatable("spell.mechanical." + rune.spell().id()).withColor(rune.spell().element().colour()), Runes.INSCRIBE_LEVEL)
                     .withStyle(ChatFormatting.GRAY));
             out.add(Component.translatable(K + "rune_fits", fits).withStyle(ChatFormatting.GRAY));
+            return out;
+        }
+        if (item == com.mechanical.people.MagicGoods.RUNED_CORE.get()) {
+            out.add(Component.translatable(K + "core", Runes.CORE_LEVEL).withStyle(ChatFormatting.GRAY));
             return out;
         }
         double dust = StaffStats.dust(item);

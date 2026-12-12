@@ -7,6 +7,7 @@ import static com.mechanical.Mechanical.MODID;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
@@ -62,7 +63,11 @@ public final class Staffs {
                     ByteBufCodecs.registry(Registries.ITEM), StaffStats.Parts::log1, ByteBufCodecs.registry(Registries.ITEM), StaffStats.Parts::log2,
                     ByteBufCodecs.registry(Registries.ITEM), StaffStats.Parts::gem, ByteBufCodecs.registry(Registries.ITEM), StaffStats.Parts::dust,
                     ByteBufCodecs.STRING_UTF8, StaffStats.Parts::bench, ByteBufCodecs.VAR_INT, StaffStats.Parts::crafterLevel,
-                    ByteBufCodecs.INT, StaffStats.Parts::seed, StaffStats.Parts::new)));
+                    ByteBufCodecs.INT, StaffStats.Parts::seed, ByteBufCodecs.optional(Element.STREAM), p -> Optional.ofNullable(p.attunement()),
+                    (log1, log2, gem, dust, bench, level, seed, attuned) -> new StaffStats.Parts(log1, log2, gem, dust, bench, level, seed, attuned.orElse(null)))));
+    /** On a cut gem: the element a rune turned it to at the Castle Arcane Gem Bench (GemCutting). A staff takes it along in its parts. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Element>> GEM_ATTUNEMENT = Casting.COMPONENTS.registerComponentType(
+            "gem_attunement", b -> b.persistent(Element.CODEC).networkSynchronized(Element.STREAM));
 
     private static Codec<StaffStats.Parts> partsCodec() {
         return RecordCodecBuilder.create(i -> i.group(
@@ -72,7 +77,9 @@ public final class Staffs {
                 BuiltInRegistries.ITEM.byNameCodec().fieldOf("dust").forGetter(StaffStats.Parts::dust),
                 Codec.STRING.fieldOf("bench").forGetter(StaffStats.Parts::bench),
                 Codec.INT.fieldOf("crafter_level").forGetter(StaffStats.Parts::crafterLevel),
-                Codec.INT.optionalFieldOf("seed", 0).forGetter(StaffStats.Parts::seed)).apply(i, StaffStats.Parts::new));
+                Codec.INT.optionalFieldOf("seed", 0).forGetter(StaffStats.Parts::seed),
+                Element.CODEC.optionalFieldOf("attunement").forGetter(p -> Optional.ofNullable(p.attunement())))
+                .apply(i, (log1, log2, gem, dust, bench, level, seed, attuned) -> new StaffStats.Parts(log1, log2, gem, dust, bench, level, seed, attuned.orElse(null))));
     }
 
     /** "Staff"; named by wood and element ("Moonwood Fire Staff"). Its durability is set when made (StaffStats). */
@@ -230,13 +237,18 @@ public final class Staffs {
         Runes.Inscription on = Runes.on(staff);
         Runes.Rune rune = on == null ? null : Runes.of(on.rune());
         if (rune != null) {
-            int colour = rune.spell().element().colour();
-            out.add(Component.translatable(Spells.costsHealth(rune.spell()) ? "tooltip.mechanical.staff.rune_health" : "tooltip.mechanical.staff.rune", on.rune().getDefaultInstance().getHoverName().copy().withColor(colour),
-                    Component.translatable("spell.mechanical." + rune.spell().id()).withColor(colour), StaffTooltips.num(Runes.mana(staff, rune)),
-                    String.format(Locale.ROOT, "%.1f", Spells.cooldownTicks(rune.spell(), s) / 20F)).withStyle(ChatFormatting.GRAY));
+            out.add(runeLine(staff, on, rune, s).withStyle(ChatFormatting.GRAY));
             MutableComponent how = Component.translatable(on.permanent() ? "tooltip.mechanical.staff.rune_permanent" : "tooltip.mechanical.staff.rune_ammo");
             if (Runes.fits(staff, rune)) how.append(Component.translatable("tooltip.mechanical.staff.rune_fits"));
             out.add(how.withStyle(ChatFormatting.GRAY));
+        }
+        if (Runes.canSwitch(staff)) {
+            Runes.Inscription other = Runes.runes(staff).get(1 - Runes.active(staff));
+            Runes.Rune resting = Runes.of(other.rune());
+            if (resting != null) out.add(Component.translatable("tooltip.mechanical.staff.rune_other", runeLine(staff, other, resting, s)).withStyle(ChatFormatting.DARK_GRAY));
+            out.add(Component.translatable("tooltip.mechanical.staff.rune_switch", Component.keybind("key.mechanical.switch_rune")).withStyle(ChatFormatting.DARK_GRAY));
+        } else if (Runes.twoSlots(staff)) {
+            out.add(Component.translatable(rune == null ? "tooltip.mechanical.staff.rune_slots" : "tooltip.mechanical.staff.rune_slot").withStyle(ChatFormatting.DARK_GRAY));
         }
         s.affinities().forEach((e, v) -> out.add(Component.translatable("tooltip.mechanical.staff.affinity", e.title(),
                 String.format(Locale.ROOT, "+%.0f%%", v))));
@@ -246,9 +258,18 @@ public final class Staffs {
             out.add(Component.translatable("tooltip.mechanical.staff.flawless_locked", s.flawlessNeeds()).withStyle(ChatFormatting.DARK_GRAY));
         out.add(Component.translatable("tooltip.mechanical.staff.parts", woodTitle(parts.log1()), woodTitle(parts.log2()),
                 parts.gem().getDefaultInstance().getHoverName(), parts.dust().getDefaultInstance().getHoverName()).withStyle(ChatFormatting.GRAY));
+        if (parts.attunement() != null) out.add(Component.translatable("tooltip.mechanical.staff.attuned", parts.attunement().title()).withStyle(ChatFormatting.GRAY));
         out.add(Component.translatable(parts.arcane() ? "tooltip.mechanical.staff.crafted_arcane" : "tooltip.mechanical.staff.crafted_novice",
                 parts.crafterLevel()).withStyle(ChatFormatting.GRAY));
         return out;
+    }
+
+    /** "Rune of Flame: Flame Burst (9 mana, 6.0 s cooldown)". */
+    private static MutableComponent runeLine(ItemStack staff, Runes.Inscription on, Runes.Rune rune, StaffStats.Stats s) {
+        int colour = rune.spell().element().colour();
+        return Component.translatable(Spells.costsHealth(rune.spell()) ? "tooltip.mechanical.staff.rune_health" : "tooltip.mechanical.staff.rune", on.rune().getDefaultInstance().getHoverName().copy().withColor(colour),
+                Component.translatable("spell.mechanical." + rune.spell().id()).withColor(colour), StaffTooltips.num(Runes.mana(staff, rune)),
+                String.format(Locale.ROOT, "%.1f", Spells.cooldownTicks(rune.spell(), s) / 20F));
     }
 
     private static MutableComponent stat(String key, String value) {

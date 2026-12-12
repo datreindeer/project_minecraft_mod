@@ -260,7 +260,7 @@ public final class SkillsTest {
         h.assertTrue(Math.abs(SkillPerks.MINING_ORE.valueAt(49) - 0.15) < 1e-9 && Math.abs(SkillPerks.MINING_ORE.valueAt(50) - 0.30) < 1e-9, "milestone steps are fixed");
         h.assertTrue(SkillPerks.FARM_HARVEST.unlockLevel() == 1 && Math.abs(SkillPerks.FARM_HARVEST.valueAt(100) - 0.5) < 1e-9, "a passive works from level 1");
         h.assertTrue(SkillPerks.MINING_ORE.nextLevel(10) == 50 && SkillPerks.MINING_ORE.nextLevel(50) == 0, "next milestone");
-        for (Skill s : Skill.values()) h.assertTrue(Skills.perks(s).isEmpty() == (s == Skill.MAGIC), "perks for every skill but Magic: " + s);
+        for (Skill s : Skill.values()) h.assertTrue(!Skills.perks(s).isEmpty(), "perks for every skill: " + s);
     }
 
     private static void combatXp(GameTestHelper h) {

@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:folklore/first_magic_cut",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:rune_of_frost"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.attuned_gem.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.attuned_gem.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

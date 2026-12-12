@@ -14,6 +14,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
 import com.mechanical.skills.Skill;
+import com.mechanical.skills.SkillPerks;
 import com.mechanical.skills.Skills;
 
 import net.minecraft.core.particles.ParticleTypes;
@@ -59,7 +60,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * ({@link #register}); right-click casts a CAST spell (mana, cooldown less the staff's Cooldown %), and holding right-click
  * keeps a CHANNEL spell going (mana per second drained per tick, slows like a drawn bow, stops when the mana runs out, on
  * release or on a hit of {@link #INTERRUPT_DAMAGE} or more). Each cast and each second of channel costs one durability.
- * Damage = base x (1 + power / 10) x (1 + affinity % / 100). MAGIC XP: the mana spent / 5 when the spell reaches something
+ * Damage = base x (1 + power / 10) x (1 + affinity % / 100) x {@link #spellPower}. MAGIC XP: the mana spent / 5 when the spell reaches something
  * alive; a spell kill pays max health / 2, doubled for {@link #MAGICAL_CREATURES}. Server authoritative: the client only
  * starts the use and draws (client.SpellVisuals). Shift + right-click casts the inscribed rune's special spell ({@link Runes}).
  */
@@ -142,6 +143,11 @@ public final class Spells {
     /** Damage multiplier of a staff for a spell of {@code element}: (1 + power / 10) x (1 + affinity / 100). */
     public static float multiplier(StaffStats.Stats stats, Element element) {
         return (float) ((1 + stats.power() / 10) * (1 + stats.affinities().getOrDefault(element, 0.0) / 100));
+    }
+
+    /** The caster's own share of every spell's strength: the Spell Power perk. */
+    public static float spellPower(Player caster) {
+        return (float) (1 + SkillPerks.MAGIC_POWER.value(caster));
     }
 
     /** A CAST spell's cooldown with this staff: base x (1 - cooldown %), at least one tick. */
@@ -251,7 +257,7 @@ public final class Spells {
             return InteractionResult.FAIL;
         }
         StaffStats.Stats stats = stats(sp, staff);
-        if (spell.effect().run(new Spell.Cast(server, sp, staff, spell, multiplier(stats, spell.element()), 0))) reward(sp, xpMana(spell));
+        if (spell.effect().run(new Spell.Cast(server, sp, staff, spell, multiplier(stats, spell.element()) * spellPower(sp), 0))) reward(sp, xpMana(spell));
         sp.getCooldowns().addCooldown(staff, cooldownTicks(spell, stats));
         award(sp, "bronze_age/first_spell");
         staff.hurtAndBreak(1, sp, hand);
@@ -276,7 +282,7 @@ public final class Spells {
             return;
         }
         StaffStats.Stats stats = stats(sp, staff);
-        if (spell.effect().run(new Spell.Cast(server, sp, staff, spell, multiplier(stats, spell.element()), tick))) reward(sp, perTick);
+        if (spell.effect().run(new Spell.Cast(server, sp, staff, spell, multiplier(stats, spell.element()) * spellPower(sp), tick))) reward(sp, perTick);
         if (tick % 20 == 19) {
             staff.hurtAndBreak(1, sp, sp.getUsedItemHand());
             if (staff.isEmpty()) {

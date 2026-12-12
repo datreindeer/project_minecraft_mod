@@ -2904,6 +2904,11 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
     ("high_end_staff", "first_magic_cut", "mage_staff", C, "Beyond the Elements",
      "Make a staff of a high-end element (Rift, Soul, Mind, Celestial, Moon, Dawn or Ember) at the Castle Arcane Staff Bench. "
      "Its element wakes from Magic 50", by_code()),
+    ("attuned_gem", "first_magic_cut", "rune_of_frost", G, "Another Nature",
+     "Attune a cut gem at the Castle Arcane Gem Cutter's Bench: a rune gives it the rune's element (Magic 25). A staff made of it follows", by_code()),
+    ("second_rune", "mage_guild", "runed_core", C, "Two Voices",
+     "Open a second rune slot on a staff with a Runed Core at the Castle Arcane Staff Bench (Magic 75) and inscribe a second rune. "
+     "Sneak + scroll with the staff in hand switches between them", by_code()),
     ("archery_guild", "atlas_charm", "horn_bow", C, "On the Roll",
      "Reach Archery level 50 and join the Archery Guild: speak to its Guildmaster", by_code()),
     ("magic_gem", "arcane_dust", "seers_eye", G, "Eye of the Seer",

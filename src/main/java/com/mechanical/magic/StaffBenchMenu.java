@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.Block;
  * column, the staff on the right. All four must be filled; taking the staff uses one of each, records the crafter's MAGIC level
  * and pays MAGIC XP (Novice 25, Arcane 50). Slot positions are drawn by client/StaffBenchScreen.
  * Below them two pockets for runes ({@link Runes}, from {@link Runes#INSCRIBE_LEVEL}): a rune alone goes onto the staff being
- * made; with a finished staff beside it the result is that same staff, inscribed. A staff takes one rune: {@link #SCRAPE}
- * removes (and destroys) the one it has.
+ * made; with a finished staff beside it the result is that same staff, inscribed. {@link #SCRAPE} removes
+ * (and destroys) the active one. A staff takes one rune; at the Arcane bench a Runed Core in the rune pocket opens a second slot.
  */
 public class StaffBenchMenu extends AbstractContainerMenu {
     public static final int GEM = 0, DUST = 1, LOG1 = 2, LOG2 = 3, STAFF = 4, RUNE = 5, RESULT = 6, INV = 7;
@@ -44,6 +44,8 @@ public class StaffBenchMenu extends AbstractContainerMenu {
     /** Drawn once per opening: a Flawless Opal's second element. */
     private final int seed;
     private final ResultContainer result = new ResultContainer();
+    /** Does what lies in the rune pocket go into the result shown? */
+    private boolean runeUsed;
     private final SimpleContainer inputs = new SimpleContainer(6) {
         @Override
         public void setChanged() {
@@ -70,7 +72,7 @@ public class StaffBenchMenu extends AbstractContainerMenu {
         input(LOG1, LOG_X, LOG1_Y, s -> StaffStats.wood(s.getItem()) != null);
         input(LOG2, LOG_X, LOG2_Y, s -> StaffStats.wood(s.getItem()) != null);
         input(STAFF, STAFF_X, RUNE_Y, s -> s.has(Staffs.STAFF_PARTS.get()));
-        input(RUNE, RUNE_X, RUNE_Y, s -> Runes.isRune(s) && Runes.canInscribe(player));
+        input(RUNE, RUNE_X, RUNE_Y, s -> Runes.isRune(s) && Runes.canInscribe(player) || Runes.isCore(s) && arcane() && Runes.canOpen(player));
         addSlot(new Slot(result, 0, RESULT_X, RESULT_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -79,14 +81,15 @@ public class StaffBenchMenu extends AbstractContainerMenu {
 
             @Override
             public void onTake(Player player, ItemStack carried) {
-                boolean finished = inputs.getItem(STAFF).isEmpty(), rune = !inputs.getItem(RUNE).isEmpty(); // finished: a new staff
+                // read first, taking the inputs changes them; finished: a new staff
+                boolean finished = inputs.getItem(STAFF).isEmpty(), rune = runeUsed, core = Runes.isCore(inputs.getItem(RUNE));
                 if (player instanceof ServerPlayer sp) {
                     if (finished) made(sp, carried);
-                    if (rune) inscribed(sp);
+                    if (rune) inscribed(sp, carried, core);
                 }
                 if (finished) for (int i = GEM; i <= LOG2; i++) inputs.removeItem(i, 1);
                 else inputs.removeItem(STAFF, 1);
-                inputs.removeItem(RUNE, 1);
+                if (rune) inputs.removeItem(RUNE, 1);
                 super.onTake(player, carried);
             }
         });
@@ -114,40 +117,52 @@ public class StaffBenchMenu extends AbstractContainerMenu {
         var moonwood = com.mechanical.Mechanical.ROUGH_LOGS.get("moonwood").get();
         if (parts.log1() == moonwood || parts.log2() == moonwood) Skills.award(sp, "bronze_age/moonwood_staff");
         if (StaffStats.flawless(parts.gem())) Skills.award(sp, "bronze_age/flawless_staff");
-        if (StaffStats.element(parts).highEnd()) Skills.award(sp, "folklore/high_end_staff");
+        if (arcane() && StaffStats.element(parts).highEnd()) Skills.award(sp, "folklore/high_end_staff");
     }
 
-    private static void inscribed(ServerPlayer sp) {
+    private static void inscribed(ServerPlayer sp, ItemStack staff, boolean core) {
         Skills.addXp(sp, Skill.MAGIC, Runes.INSCRIBE_XP);
-        Skills.award(sp, "bronze_age/inscribed_staff");
+        if (!core) Skills.award(sp, "bronze_age/inscribed_staff");
+        if (Runes.canSwitch(staff)) Skills.award(sp, "folklore/second_rune");
         Spells.play(sp, Spells.sound("rune.inscribe"), 1, 1);
+    }
+
+    /** {@code staff} with what lies in the rune pocket on it, or empty: nothing there, or it cannot go on. */
+    private ItemStack withRune(ItemStack staff) {
+        ItemStack rune = inputs.getItem(RUNE);
+        if (Runes.isCore(rune)) return arcane() && Runes.canOpen(player) && !Runes.twoSlots(staff) ? Runes.open(staff) : ItemStack.EMPTY;
+        return Runes.isRune(rune) && Runes.canInscribe(player) && Runes.takes(staff, rune.getItem()) ? Runes.inscribe(staff, rune.getItem(), arcane()) : ItemStack.EMPTY;
     }
 
     /** With a staff in its pocket the result is that staff with the rune on it; else a new one of the four parts, the rune on it if there is one. */
     @Override
     public void slotsChanged(Container container) {
-        ItemStack old = inputs.getItem(STAFF), rune = inputs.getItem(RUNE);
-        boolean inscribe = Runes.isRune(rune) && Runes.canInscribe(player);
+        ItemStack old = inputs.getItem(STAFF);
         if (!old.isEmpty()) {
-            result.setItem(0, inscribe && Runes.on(old) == null ? Runes.inscribe(old, rune.getItem(), arcane()) : ItemStack.EMPTY);
+            ItemStack changed = withRune(old);
+            runeUsed = !changed.isEmpty();
+            result.setItem(0, changed);
             broadcastChanges();
             return;
         }
         ItemStack gem = inputs.getItem(GEM), dust = inputs.getItem(DUST), log1 = inputs.getItem(LOG1), log2 = inputs.getItem(LOG2);
         ItemStack made = StaffStats.fits(arcane(), log1.getItem(), log2.getItem(), gem.getItem(), dust.getItem())
-                ? Staffs.make(new StaffStats.Parts(log1.getItem(), log2.getItem(), gem.getItem(), dust.getItem(), bench, Skills.level(player, Skill.MAGIC), seed))
+                ? Staffs.make(new StaffStats.Parts(log1.getItem(), log2.getItem(), gem.getItem(), dust.getItem(), bench, Skills.level(player, Skill.MAGIC), seed,
+                        StaffStats.gem(gem.getItem()) == null ? null : gem.get(Staffs.GEM_ATTUNEMENT.get())))
                 : ItemStack.EMPTY;
-        result.setItem(0, inscribe && !made.isEmpty() ? Runes.inscribe(made, rune.getItem(), arcane()) : made);
+        ItemStack runed = made.isEmpty() ? made : withRune(made);
+        runeUsed = !runed.isEmpty();
+        result.setItem(0, runeUsed ? runed : made);
         broadcastChanges();
     }
 
-    /** {@link #SCRAPE}: the rune is destroyed, the staff is as it was before it. */
+    /** {@link #SCRAPE}: the active rune is destroyed, the staff is as it was before it. */
     @Override
     public boolean clickMenuButton(Player player, int id) {
         ItemStack staff = inputs.getItem(STAFF);
         if (id != SCRAPE || Runes.on(staff) == null) return false;
         if (player instanceof ServerPlayer sp) {
-            staff.remove(Runes.STAFF_RUNES.get());
+            Runes.scrape(staff);
             inputs.setChanged();
             Spells.play(sp, Spells.sound("rune.scrape"), 1, 1);
         }

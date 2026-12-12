@@ -218,12 +218,14 @@ final class RuneVisuals {
         BlockState soil = under.isAir() || !under.getFluidState().isEmpty() ? Blocks.STONE.defaultBlockState() : under;
         for (int k = 0; k < 6; k++) { // fissures from the middle, crooked, lit from below
             double a = k * Math.PI / 3 + (fixed.nextDouble() - 0.5) * 0.5, bend = (fixed.nextDouble() - 0.5) * 0.9, zig = fixed.nextDouble() * 6;
-            for (double u = 0.06; u < life; u += 0.045) {
-                Vec3 p = on(level, c, a + bend * u + 0.16 * Math.sin(u * 17 + zig) / (0.5 + u), u * radius, 0.05);
-                float beat = 0.8F + 0.2F * (float) Math.sin(t * 0.8 + u * 5);
-                glow(level, EARTH_DARK, (2.2F - (float) u) * life, p);
-                glow(level, u < 0.5 ? EARTH_HOT : EARTH_GLOW, (1.3F - 0.7F * (float) u) * beat * life, p.add(0, 0.02, 0));
-            }
+            int n = (int) (radius * life / 0.055); // so close, and blended, that no dots show: first the dark, then the light in it
+            for (int core = 0; core < 2; core++)
+                for (int i = 1; i <= n; i += 2 - core) {
+                    double u = i * 0.055 / radius;
+                    Vec3 p = on(level, c, a + bend * u + 0.16 * Math.sin(u * 17 + zig) / (0.5 + u), u * radius, 0.05 + 0.02 * core);
+                    if (core == 0) soft(EARTH_DARK, (3.2F - (float) u) * life, p);
+                    else soft(u < 0.5 ? EARTH_HOT : EARTH_GLOW, (1.9F - 0.5F * (float) u) * (0.85F + 0.15F * (float) Math.sin(t * 0.8 + u * 5)) * life, p);
+                }
         }
         if (t % 3 == 1 && left > 12) { // slabs of rock heave up, stand and sink
             SpikeChip.spike(Minecraft.getInstance(), level, r.nextInt(3) == 0 ? soil : Blocks.COBBLED_DEEPSLATE.defaultBlockState(),
@@ -305,14 +307,16 @@ final class RuneVisuals {
         for (int arm = 0; arm < 2; arm++)
             for (double u = 0.04; u <= 1; u += 0.028 / (1 + 3 * u)) { // a two-armed spiral that never stops turning
                 Vec3 p = on(level, c, arm * Math.PI + u * 8.5 - t * 0.16, radius * u * life, 0.07);
-                if (arm == 1) glow(level, MIND_DEEP, 2.2F, p);
-                glow(level, arm == 0 ? MIND_CORE : MIND, 1.0F + (float) u, p);
+                if (arm == 1) soft(MIND_DEEP, 2.2F, p);
+                soft(arm == 0 ? MIND_CORE : MIND, 1.3F + (float) u, p);
             }
         double top = 2.5 * life;
-        for (int k = 0; k < 8; k++) // the snare: swaying threads from the rim up to a knot above
-            for (double u = 0; u <= 1; u += 0.045) {
-                double a = k * Math.PI / 4 + t * 0.02 + 0.35 * Math.sin(u * 4 + t * 0.12 + k), d = radius * life * Math.pow(1 - u, 0.7) + Math.sin(u * Math.PI) * 0.28 * (1 - u);
-                glow(level, (int) (u * 22 + t) % 7 == 0 ? MIND_CORE : MIND, 0.95F, on(level, c, a, d, 0.1 + u * top));
+        for (int k = 0; k < 7; k++) for (int core = 0; core < 2; core++) // the snare: swaying threads from the rim up to a knot above, each a light in a dim sheath
+            for (int i = 0; i <= 60; i += 2 - core) {
+                double u = i / 60.0, a = k * Math.PI * 2 / 7 + t * 0.02 + 0.35 * Math.sin(u * 4 + t * 0.12 + k), d = radius * life * Math.pow(1 - u, 0.7) + Math.sin(u * Math.PI) * 0.28 * (1 - u);
+                Vec3 p = on(level, c, a, d, 0.1 + u * top);
+                if (core == 0) soft(MIND_DEEP, 2.6F, p);
+                else soft((int) (u * 22 + t) % 7 == 0 ? MIND_CORE : MIND, 1.5F, p);
             }
         Vec3 knot = c.add(0, top + 0.1 + 0.08 * Math.sin(t * 0.2), 0);
         glow(level, MIND_DEEP, 4.2F * life, knot);

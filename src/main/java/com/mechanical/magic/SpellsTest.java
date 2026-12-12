@@ -145,9 +145,9 @@ public final class SpellsTest {
         h.assertTrue(fireStaff.getDamageValue() == 1, "one durability per cast: " + fireStaff.getDamageValue());
         List<SpellBolt> bolts = level.getEntitiesOfClass(SpellBolt.class, p.getBoundingBox().inflate(4));
         h.assertTrue(!bolts.isEmpty(), "a bolt flies");
-        float want = BaseSpells.FIREBALL.damage() * Spells.multiplier(StaffStats.held(p), Element.FIRE);
+        float want = BaseSpells.FIREBALL.damage() * Spells.multiplier(StaffStats.held(p), Element.FIRE) * Spells.spellPower(p);
         h.assertTrue(Math.abs(bolts.getFirst().damage - want) < 1e-3 && want > BaseSpells.FIREBALL.damage(),
-                "the bolt carries base x staff multiplier: " + bolts.getFirst().damage + " expected " + want);
+                "the bolt carries base x staff multiplier x Spell Power: " + bolts.getFirst().damage + " expected " + want);
         h.assertTrue(fireStaff.use(level, p, InteractionHand.MAIN_HAND) == InteractionResult.PASS, "no second cast during the cooldown");
         for (int i = 0; i < cd - 1; i++) p.getCooldowns().tick();
         h.assertTrue(p.getCooldowns().isOnCooldown(fireStaff), "still cooling one tick before the end");

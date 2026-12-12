@@ -2,7 +2,14 @@ package com.mechanical.magic;
 
 import java.util.Locale;
 
+import org.jspecify.annotations.Nullable;
+
+import com.mojang.serialization.Codec;
+
+import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 /**
  * The kinds of magic (docs/staff-crafting-plan.md, "Element"): 12 base elements from common gems and woods, and 7 high-end
@@ -17,6 +24,9 @@ public enum Element {
 
     /** MAGIC level a high-end element starts to count at. */
     public static final int HIGH_END_LEVEL = 50;
+
+    public static final Codec<Element> CODEC = Codec.stringResolver(Element::key, Element::byKey);
+    public static final StreamCodec<ByteBuf, Element> STREAM = ByteBufCodecs.VAR_INT.map(i -> values()[i], Element::ordinal);
 
     private final int colour;
     private final boolean highEnd;
@@ -37,6 +47,11 @@ public enum Element {
     /** Saved under this key (staff tooltips, later spells), so never rename. */
     public String key() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    private static @Nullable Element byKey(String key) {
+        for (Element e : values()) if (e.key().equals(key)) return e;
+        return null;
     }
 
     public Component title() {

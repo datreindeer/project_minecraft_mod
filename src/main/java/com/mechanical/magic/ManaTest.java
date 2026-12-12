@@ -66,6 +66,8 @@ public final class ManaTest {
                 magicLevel(p, row[0]);
                 h.assertTrue(Mana.max(p) == row[1], "max at MAGIC " + row[0] + " = " + Mana.max(p));
             }
+            // the perks: regen is the base + 0.5 % a level, counted once; Spell Power the same share of every spell
+            h.assertTrue(Math.abs(Mana.regen(p) - Mana.BASE_REGEN * 1.5) < 1e-5 && Math.abs(Spells.spellPower(p) - 1.5) < 1e-5, "MAGIC 100: regen and power x1.5: " + Mana.regen(p) + " " + Spells.spellPower(p));
             magicLevel(p, 1);
 
             // awakening: an oak log does nothing, a moonwood log wakes the player with full mana

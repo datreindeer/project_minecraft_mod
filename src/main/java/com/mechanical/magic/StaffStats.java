@@ -43,9 +43,13 @@ public final class StaffStats {
 
     /**
      * What a staff was made of: two rough logs, a cut or flawless gem, a dust, the bench ("novice" or "arcane"), the crafter's
-     * MAGIC level and a seed drawn at crafting (a Flawless Opal's second element).
+     * MAGIC level, a seed drawn at crafting (a Flawless Opal's second element) and the element a rune gave the gem (null: its own).
      */
-    public record Parts(Item log1, Item log2, Item gem, Item dust, String bench, int crafterLevel, int seed) {
+    public record Parts(Item log1, Item log2, Item gem, Item dust, String bench, int crafterLevel, int seed, @Nullable Element attunement) {
+        public Parts(Item log1, Item log2, Item gem, Item dust, String bench, int crafterLevel, int seed) {
+            this(log1, log2, gem, dust, bench, crafterLevel, seed, null);
+        }
+
         public boolean arcane() {
             return ARCANE_BENCH.equals(bench);
         }
@@ -59,8 +63,9 @@ public final class StaffStats {
     public record Stats(double power, double maxMana, double regen, double cooldown, int durability, Map<Element, Double> affinities,
             Map<Element, Integer> locked, int flawlessNeeds) {}
 
-    /** The staff's element: its gem's primary one, a magic gem's or Wizard stone's own (its base spell will follow it). */
+    /** The staff's element: the one its gem is attuned to, else the gem's primary one, a magic gem's or Wizard stone's own. Its base spell follows it. */
     public static Element element(Parts parts) {
+        if (parts.attunement() != null) return parts.attunement();
         Gem g = row(parts.gem());
         return g != null ? g.element() : ARCANE;
     }
@@ -315,7 +320,7 @@ public final class StaffStats {
             mana += gm;
             regen += gr;
             cooldown += gc;
-            affinity.merge(g.element(), ga, Double::sum);
+            affinity.merge(element(parts), ga, Double::sum);
         }
         for (var it = affinity.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();

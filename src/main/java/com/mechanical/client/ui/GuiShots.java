@@ -575,6 +575,7 @@ public final class GuiShots {
     /**
      * Runes (names rune_): the bench's rune corner, inscribed staffs as icons and held, the Rune Pouch worn and opened, the first
      * four special spells. Names rune2_: all twelve runes as icons, the bench's box with the longest staff, the other eight spells.
+     * Names rune3_: the skills screen's Magic page, a staff with two runes, attuning, the benches in a narrow window, inside an Updraft.
      */
     private static void runeShots() {
         Minecraft mc = Minecraft.getInstance();
@@ -652,6 +653,74 @@ public final class GuiShots {
             p.containerMenu.getSlot(com.mechanical.magic.StaffBenchMenu.STAFF).set(longest);
             p.containerMenu.broadcastChanges();
         }, big, null);
+        Consumer<ServerPlayer> adept = p -> {
+            away.accept(p);
+            p.setData(Skills.XP.get(), java.util.Map.of(Skill.MAGIC.key(), Skills.xpForLevel(60)));
+            p.setData(com.mechanical.magic.Mana.AWAKENED, true);
+        };
+        Item[] sapphireWoods = {Mechanical.ROUGH_LOGS.get("moonwood").get(), Mechanical.ROUGH_LOGS.get("yew").get()};
+        ItemStack iceSapphire = com.mechanical.magic.Staffs.make(new com.mechanical.magic.StaffStats.Parts(sapphireWoods[0], sapphireWoods[1], modItem("flawless_sapphire"),
+                com.mechanical.people.MagicGoods.SUPERIOR_ARCANE_DUST.get(), com.mechanical.magic.StaffStats.ARCANE_BENCH, 75, 0, com.mechanical.magic.Element.FIRE));
+        ItemStack two = rune(rune(com.mechanical.magic.Runes.open(iceSapphire), "frost", true), "blood", false);
+        for (int[] size : new int[][] {{1920, 1080, 3}, {854, 480, 2}})
+            inWorld("rune3_skills" + (size[2] == 2 ? "_small" : ""), adept, () -> {
+                mc.getWindow().setWindowed(size[0], size[1]);
+                mc.options.guiScale().set(size[2]);
+                mc.resizeGui();
+                show(new com.mechanical.client.skills.SkillsScreen(Skill.MAGIC));
+            }, null);
+        for (boolean gem : new boolean[] {false, true})
+            inWorld(gem ? "rune3_tip_gem" : "rune3_tip_staff", p -> {
+                adept.accept(p);
+                ItemStack attuned = new ItemStack(modItem("flawless_sapphire"));
+                attuned.set(com.mechanical.magic.Staffs.GEM_ATTUNEMENT.get(), com.mechanical.magic.Element.FIRE);
+                ItemStack[] shown = {gem ? attuned : two.copy(), gem ? two.copy() : attuned, iceSapphire.copy(), staff("moonwood", "yew", "flawless_sapphire", true, true, 0), new ItemStack(modItem("runed_core"))};
+                for (int i = 0; i < shown.length; i++) p.getInventory().setItem(27 + i, shown[i]);
+            }, () -> {
+                big.run();
+                show(new InventoryScreen(mc.player));
+            }, () -> mc.gui.screen() instanceof InventoryScreen s ? new int[] {s.getLeftPos() + 16, s.getTopPos() + 148} : null);
+        for (String kind : List.of("", "_refuse"))
+            inWorld("rune3_gem" + kind, p -> {
+                adept.accept(p);
+                p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, who) -> new com.mechanical.magic.GemCutterMenu(id, inv,
+                        net.minecraft.world.inventory.ContainerLevelAccess.NULL, true, null), Component.translatable("block.mechanical.castle_arcane_gem_bench")));
+                p.containerMenu.getSlot(com.mechanical.magic.GemCutterMenu.GEM).set(new ItemStack(modItem(kind.isEmpty() ? "ruby" : "duskglass"), 2));
+                p.containerMenu.getSlot(com.mechanical.magic.GemCutterMenu.RUNE).set(new ItemStack(modItem("rune_of_frost"), 3));
+                p.containerMenu.broadcastChanges();
+            }, big, null);
+        for (String kind : List.of("wide", "narrow", "narrow_novice"))
+            inWorld("rune3_bench_" + kind, p -> {
+                adept.accept(p);
+                boolean novice = kind.equals("narrow_novice");
+                open(p, com.mechanical.magic.Staffs.NOVICE_STAFF_BENCH.get());
+                if (!novice) p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, player) -> new com.mechanical.magic.StaffBenchMenu(id, inventory,
+                        net.minecraft.world.inventory.ContainerLevelAccess.create(p.level(), spot), com.mechanical.magic.StaffStats.ARCANE_BENCH, p.level().getBlockState(spot).getBlock()),
+                        Component.translatable("block.mechanical.castle_arcane_staff_bench")));
+                if (novice) for (int i = 0; i < parts.length; i++) p.containerMenu.getSlot(i).set(parts[i].copy());
+                else p.containerMenu.getSlot(com.mechanical.magic.StaffBenchMenu.STAFF).set(two.copy());
+                p.containerMenu.broadcastChanges();
+            }, kind.equals("wide") ? big : () -> {
+                big.run();
+                mc.getWindow().setWindowed(960, 720); // 320 x 240: the least the game gives a screen
+                mc.options.guiScale().set(3);
+                mc.resizeGui();
+            }, null);
+        inWorld("rune3_switch", p -> {
+            adept.accept(p);
+            p.setItemInHand(InteractionHand.MAIN_HAND, two.copy());
+        }, () -> runeCamera(mc, true), null);
+        LATE.put("rune3_switch", List.<Object[]>of(new Object[] {35, (Consumer<ServerPlayer>) com.mechanical.magic.Runes::switchRune, null}));
+        inWorld("rune3_updraft_in", p -> {
+            adept.accept(p);
+            p.level().setBlock(spot, Blocks.AIR.defaultBlockState(), 3);
+            dummy = EntityTypes.VINDICATOR.create(p.level(), EntitySpawnReason.COMMAND);
+            dummy.snapTo(stand.x + 1, stand.y, stand.z + 8, 180, 0);
+            dummy.setNoAi(true);
+            p.level().addFreshEntity(dummy);
+        }, () -> runeCamera(mc, true), null);
+        LATE.put("rune3_updraft_in", List.<Object[]>of(new Object[] {35, (Consumer<ServerPlayer>) p ->
+                com.mechanical.magic.SpellZone.place(p.level(), p, "updraft", 1, p.position()), null}));
         inWorld("rune_pack", p -> {
             away.accept(p);
             ItemStack pouch = new ItemStack(Mechanical.RUNE_POUCH.get());
@@ -700,7 +769,7 @@ public final class GuiShots {
                 {"rune2_veil", arcane, "shade", "wide", 52, 3}, {"rune2_veil_fp", arcane, "shade", "fp", 52, 4}, {"rune2_rite", fire, "blood", "wide", 53, 3},
                 {"rune2_rite_fp", fire, "blood", "fp", 55, 4}, {"rune2_updraft", light, "gale", "wide", 30, 5}, {"rune2_quake", light, "stone", "wide", 30, 5},
                 {"rune2_bramble", light, "growth", "wide", 25, 5}, {"rune2_bramble_fp", light, "growth", "fp", 25, 5}, {"rune2_grave", arcane, "grave", "wide", 20, 5},
-                {"rune2_snare", arcane, "mind", "wide", 25, 5}};
+                {"rune2_snare", arcane, "mind", "wide", 25, 5}, {"rune3_snare", arcane, "mind", "close", 25, 5}, {"rune3_quake", light, "stone", "close", 25, 5}};
         for (Object[] shot : spells) {
             String name = (String) shot[0], cam = (String) shot[3];
             int distance = (int) shot[5];
@@ -727,6 +796,7 @@ public final class GuiShots {
                 if (cam.equals("fp")) return;
                 eye = EntityTypes.ARMOR_STAND.create(p.level(), EntitySpawnReason.COMMAND);
                 if (cam.equals("near")) eye.snapTo(stand.x + 3.4, stand.y + 0.2, stand.z + 2.2, 122, 14);
+                else if (cam.equals("close")) eye.snapTo(stand.x + 2.8, stand.y, stand.z + distance - 2.4, 49, 24);
                 else if (cam.equals("wide")) eye.snapTo(stand.x + 8, stand.y + 3.2, stand.z + distance * 0.5, 90, 26);
                 else eye.snapTo(stand.x + 6.5, stand.y - 0.1, stand.z + distance * 0.5, 90, 6);
                 eye.setYHeadRot(eye.getYRot());
