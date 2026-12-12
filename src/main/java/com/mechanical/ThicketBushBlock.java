@@ -206,6 +206,12 @@ public class ThicketBushBlock extends WildBerryBushBlock {
             Vec3 move = entity.isClientAuthoritative() ? entity.getKnownMovement() : entity.oldPosition().subtract(entity.position());
             if (move.horizontalDistanceSqr() > 1.0E-5) entity.hurtServer(server, level.damageSources().sweetBerryBush(), 1.0F);
         }
-        ForestUndergrowth.leaveBush(state, level, entity);
+        ForestUndergrowth.leaveBush(level, entity);
+    }
+
+    /** Mobs path around thorns (as Bramble). */
+    @Override
+    public net.minecraft.world.level.pathfinder.PathType getBlockPathType(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos, net.minecraft.world.entity.Mob mob) {
+        return thorns && !state.getValue(YOUNG) ? net.minecraft.world.level.pathfinder.PathType.DAMAGING : null;
     }
 }

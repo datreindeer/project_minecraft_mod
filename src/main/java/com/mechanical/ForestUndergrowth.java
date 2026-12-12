@@ -14,6 +14,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
@@ -32,6 +34,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -111,17 +115,34 @@ public final class ForestUndergrowth {
                 Vec3 move = entity.isClientAuthoritative() ? entity.getKnownMovement() : entity.oldPosition().subtract(entity.position());
                 if (move.horizontalDistanceSqr() > 1.0E-5) entity.hurtServer(server, level.damageSources().sweetBerryBush(), 1.0F);
             }
-            leaveBush(state, level, entity);
+            leaveBush(level, entity);
+        }
+
+        /** Without this a bush has no collision and reads as open ground: mobs would path straight into it. */
+        @Override
+        public PathType getBlockPathType(BlockState state, BlockGetter level, BlockPos pos, Mob mob) {
+            return PathType.DAMAGING;
         }
     }
 
-    /** A mob standing in thorns walks out of them (NPCs otherwise stand there until they die). */
-    public static void leaveBush(BlockState state, Level level, Entity entity) {
-        if (!(entity instanceof net.minecraft.world.entity.PathfinderMob mob) || level.isClientSide() || !mob.getNavigation().isDone()) return;
-        for (int i = 0; i < 8; i++) {
-            Vec3 to = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPos(mob, 5, 2);
-            if (to != null && !level.getBlockState(BlockPos.containing(to)).is(state.getBlock())) {
-                mob.getNavigation().moveTo(to.x, to.y, to.z, 1.2);
+    /**
+     * A mob standing in thorns walks straight to the nearest open ground. No pathfinding: inside a patch every neighbour
+     * is blocked for it, so there is never a path out.
+     */
+    public static void leaveBush(Level level, Entity entity) {
+        if (!(entity instanceof PathfinderMob mob) || level.isClientSide()) return;
+        BlockPos at = mob.blockPosition();
+        for (int r = 1; r <= 6; r++) {
+            BlockPos best = null;
+            for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, -1, -r), at.offset(r, 1, r))) {
+                if (Math.max(Math.abs(p.getX() - at.getX()), Math.abs(p.getZ() - at.getZ())) != r) continue;
+                PathType type = WalkNodeEvaluator.getPathTypeStatic(mob, p);
+                if ((type == PathType.WALKABLE || type == PathType.DAMAGING_IN_NEIGHBOR)
+                        && (best == null || p.distSqr(at) < best.distSqr(at))) best = p.immutable();
+            }
+            if (best != null) {
+                mob.getNavigation().stop();
+                mob.getMoveControl().setWantedPosition(best.getX() + 0.5, best.getY(), best.getZ() + 0.5, 1.2);
                 return;
             }
         }
