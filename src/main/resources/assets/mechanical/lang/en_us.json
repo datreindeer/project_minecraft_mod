@@ -7724,7 +7724,7 @@
   "gui.mechanical.skills.magic.75": "A second rune",
   "gui.mechanical.gem_cutter.attune": "Attune: %s",
   "gui.mechanical.gem_cutter.attune_click": "The gem takes the rune's element. Click it.",
-  "gui.mechanical.gem_cutter.no_attune": "A rune turns only cut gems of tier 1-4, of another element.",
+  "gui.mechanical.gem_cutter.no_attune": "Runes turn cut gems of tier 1-4 to a new element. Mind needs Eyestone.",
   "advancements.mechanical.main_quest.root.title": "The Called",
   "advancements.mechanical.main_quest.root.description": "The Spawn Spirit called you. Find Eldrin, an old man whose house stands within 500 blocks of where the world began (talk to the spirit for the way)",
   "advancements.mechanical.main_quest.eldrin.title": "The Old Man's Tale",

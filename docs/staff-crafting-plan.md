@@ -707,7 +707,7 @@ Skrapning tar den aktiva runan; den öppnade platsen finns kvar. Data: `active_r
 **Ladda om element.** I Castle Arcane Gem Bench, Magic 25: cut eller flawless gem (tier 1–4) + runa, utan dust, 30 XP.
 Gemens första element blir runans (`gem_attunement`) och följer med in i `staff_parts`, så stavens element, spell, huvud, namn
 och tooltip följer det. En flawless gems andra element och verktygsbonusen är orörda. Magiska gems, Wizards stenar och en runa
-med gemens eget element vägras. En gem kan laddas om igen, och Cut → Flawless behåller laddningen. Gamla gems och staffs laddas som förut.
+med gemens eget element vägras. Rune of Mind vägras också: Mind-staffs kräver Eyestone. En gem kan laddas om igen, och Cut → Flawless behåller laddningen. Gamla gems och staffs laddas som förut.
 
 **Utseende.** Mind Snares trådar och Quakes sprickor är sammanhängande. Stavbänken krymper till fönstrets bredd: rutan till
 höger visas bara om den får plats, annars visas de rader som ryms. Inuti en Updraft ser man bra, ingen ändring behövdes.

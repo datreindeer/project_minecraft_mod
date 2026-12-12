@@ -59,12 +59,12 @@ public final class GemCutting {
 
     /**
      * A cut or flawless gem of tier 1-4 and a rune: the gem's primary element becomes that of the rune's spell, for certain. Null for
-     * anything else, for a gem that has that element already, and for magic gems and Wizard stones (theirs is rarer than a rune's).
+     * anything else, for a gem that has that element already, for magic gems and Wizard stones (theirs is rarer than a rune's), and for a Rune of Mind (Mind staffs need an Eyestone).
      */
     public static @Nullable Job attune(ItemStack gem, Item rune) {
         StaffStats.Gem row = StaffStats.gem(gem.getItem());
         Runes.Rune r = Runes.of(rune);
-        if (row == null || r == null || r.spell().element() == gem.getOrDefault(Staffs.GEM_ATTUNEMENT.get(), row.element())) return null;
+        if (row == null || r == null || r.spell().element() == Element.MIND || r.spell().element() == gem.getOrDefault(Staffs.GEM_ATTUNEMENT.get(), row.element())) return null;
         return new Job(Kind.ATTUNE, gem.getItem(), 100, ATTUNE_LEVEL);
     }
 

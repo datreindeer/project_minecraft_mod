@@ -248,8 +248,8 @@ public final class GemCutterTest {
         StaffStats.Stats a = StaffStats.of(plain, 50), b = StaffStats.of(ice, 50);
         h.assertTrue(a.power() == b.power() && a.maxMana() == b.maxMana() && a.cooldown() == b.cooldown() && a.affinities().get(Element.BLOOD).equals(b.affinities().get(Element.BLOOD))
                 && a.affinities().get(Element.FIRE).equals(b.affinities().get(Element.ICE)) && !b.affinities().containsKey(Element.FIRE), "only the primary element moved: " + a + " " + b);
-        h.assertTrue(GemCutting.attune(attuned, mind) != null && StaffStats.of(new StaffStats.Parts(oak, oak, item("ruby"), arcane, StaffStats.NOVICE_BENCH, 1, 0, Element.MIND), 49).locked().get(Element.MIND) == 50,
-                "a Rune of Mind gives Mind, which still waits for Magic 50");
+        h.assertTrue(GemCutting.attune(attuned, mind) == null && GemCutting.attune(new ItemStack(item("ruby")), mind) == null,
+                "a Rune of Mind attunes no gem: Mind staffs need an Eyestone");
 
         // saved: attuned ones come back, an old gem and an old staff load as they were and save nothing new
         var ops = h.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
