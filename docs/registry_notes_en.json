@@ -11318,16 +11318,40 @@
     "text": "Nightglass: a faceted violet-black shard with star glints in it. Found in [[fulgurite]]: each block broken without Silk Touch has a 10 % chance (Fortune raises it to 14/18/25 %). Wizards buy it but do not sell it. No use yet (the magic chisel is to come)."
   },
   "rune_of_flame": {
-    "text": "Rune of Flame: a rounded stone slab with a glowing flame carved into it. Sold by Wizards; its magic is still to be learned."
+    "text": "Rune of Flame: a rounded stone slab with a flame carved into it. Inscribed on a staff at a staff bench it gives Flame Burst, a cone of fire (shift + right-click). Sold by Wizards."
   },
   "rune_of_frost": {
-    "text": "Rune of Frost: a rounded stone slab with a glowing snowflake carved into it. Sold by Wizards; its magic is still to be learned."
+    "text": "Rune of Frost: a rounded stone slab with an ice crystal carved into it. Inscribed on a staff at a staff bench it gives Frost Nova, a ring of cold that slows and freezes water (shift + right-click). Sold by Wizards."
   },
   "rune_of_light": {
-    "text": "Rune of Light: a rounded stone slab with a glowing sun carved into it. Sold by Wizards; its magic is still to be learned."
+    "text": "Rune of Light: a rounded stone slab with a glowing sun carved into it. Inscribed on a staff at a staff bench it gives Dawnflare, a hanging light that sears the undead (shift + right-click). Sold by Wizards."
   },
   "rune_of_ward": {
-    "text": "Rune of Ward: a rounded stone slab with a glowing shield carved into it. Sold by Wizards; its magic is still to be learned."
+    "text": "Rune of Ward: a rounded stone slab with a glowing shield carved into it. Inscribed on a staff at a staff bench it gives Warding, a shield that takes damage (shift + right-click). Sold by Wizards."
+  },
+  "rune_of_storm": {
+    "text": "Rune of Storm: a rounded stone slab with a lightning bolt carved into it. Inscribed on a staff at a staff bench it gives Thunderclap, which throws back and stuns all round (shift + right-click). Sold by Wizards, rarely dropped by Creepers, Drowned and Frost Giants."
+  },
+  "rune_of_gale": {
+    "text": "Rune of Gale: a rounded stone slab with streaks of wind carved into it. Inscribed on a staff at a staff bench it gives Updraft, a whirl that lifts both you and foes (shift + right-click). Sold by Wizards, rarely dropped by Phantoms, Breezes and Dune Wraiths."
+  },
+  "rune_of_stone": {
+    "text": "Rune of Stone: a rounded stone slab with a mountain carved into it. Inscribed on a staff at a staff bench it gives Quake, shaking ground that harms and slows (shift + right-click). Sold by Wizards, rarely dropped by Silverfish, Cave Spiders and Trolls."
+  },
+  "rune_of_growth": {
+    "text": "Rune of Growth: a rounded stone slab with a sprout carved into it. Inscribed on a staff at a staff bench it gives Bramble Field, thorns that hold and poison (shift + right-click). Sold by Wizards, rarely dropped by Spiders, Bogged and Jungle Spirit Masks."
+  },
+  "rune_of_shade": {
+    "text": "Rune of Shade: a rounded stone slab with a crescent moon carved into it. Inscribed on a staff at a staff bench it gives Veil, a darkness that blinds (shift + right-click). Sold by Wizards, rarely dropped by Endermen and Chain Wraiths."
+  },
+  "rune_of_grave": {
+    "text": "Rune of Grave: a rounded stone slab with a skull carved into it. Inscribed on a staff at a staff bench it gives Withering Ground, ground that saps life (shift + right-click). Sold by Wizards, rarely dropped by Skeletons, Wither Skeletons and Bog Bodies."
+  },
+  "rune_of_blood": {
+    "text": "Rune of Blood: a rounded stone slab with a drop of blood carved into it. Inscribed on a staff at a staff bench it gives Blood Rite, which costs health instead of mana and cuts all round (shift + right-click). Sold by Wizards, rarely dropped by Vindicators, Ravagers and Bloodbound Knights."
+  },
+  "rune_of_mind": {
+    "text": "Rune of Mind: a rounded stone slab with a spiral carved into it. Inscribed on a staff at a staff bench it gives Mind Snare, a trap that confuses (shift + right-click). Sold by Wizards, rarely dropped by Witches, Evokers and Eye Acolytes."
   },
   "capling_spawn_egg": {
     "text": "Creative: spawns a [[entity:capling]]."

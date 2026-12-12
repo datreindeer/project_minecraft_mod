@@ -37,7 +37,12 @@ public final class WizardGoods {
     /** Only the runes: everything a task asks for is found in the world (docs/wizard-quest-plan.md). */
     static final List<Sell> SELL = List.of(
             new Sell(MagicGoods.RUNE_OF_FLAME, 1, 5, 3), new Sell(MagicGoods.RUNE_OF_FROST, 1, 5, 3),
-            new Sell(MagicGoods.RUNE_OF_LIGHT, 1, 5, 3), new Sell(MagicGoods.RUNE_OF_WARD, 1, 5, 3));
+            new Sell(MagicGoods.RUNE_OF_LIGHT, 1, 5, 3), new Sell(MagicGoods.RUNE_OF_WARD, 1, 5, 3),
+            // the rarer ones, which creatures of their kind also drop (magic.RuneDrops)
+            new Sell(MagicGoods.RUNE_OF_STORM, 1, 8, 2), new Sell(MagicGoods.RUNE_OF_GALE, 1, 8, 2),
+            new Sell(MagicGoods.RUNE_OF_STONE, 1, 8, 2), new Sell(MagicGoods.RUNE_OF_GROWTH, 1, 8, 2),
+            new Sell(MagicGoods.RUNE_OF_SHADE, 1, 8, 2), new Sell(MagicGoods.RUNE_OF_GRAVE, 1, 8, 2),
+            new Sell(MagicGoods.RUNE_OF_BLOOD, 1, 8, 2), new Sell(MagicGoods.RUNE_OF_MIND, 1, 8, 2));
 
     /** About a third of the selling price for magic goods; rare finds are paid by how hard they are to come by. */
     static final List<Buy> BUY = List.of(
@@ -50,6 +55,10 @@ public final class WizardGoods {
             new Buy(MagicGoods.DAWNSTONE, 1, Coins.GOLD_COIN, 1, 4), new Buy(MagicGoods.NIGHTGLASS, 1, Coins.GOLD_COIN, 1, 4),
             new Buy(MagicGoods.RUNE_OF_FLAME, 1, Coins.GOLD_COIN, 2, 3), new Buy(MagicGoods.RUNE_OF_FROST, 1, Coins.GOLD_COIN, 2, 3),
             new Buy(MagicGoods.RUNE_OF_LIGHT, 1, Coins.GOLD_COIN, 2, 3), new Buy(MagicGoods.RUNE_OF_WARD, 1, Coins.GOLD_COIN, 2, 3),
+            new Buy(MagicGoods.RUNE_OF_STORM, 1, Coins.GOLD_COIN, 3, 2), new Buy(MagicGoods.RUNE_OF_GALE, 1, Coins.GOLD_COIN, 3, 2),
+            new Buy(MagicGoods.RUNE_OF_STONE, 1, Coins.GOLD_COIN, 3, 2), new Buy(MagicGoods.RUNE_OF_GROWTH, 1, Coins.GOLD_COIN, 3, 2),
+            new Buy(MagicGoods.RUNE_OF_SHADE, 1, Coins.GOLD_COIN, 3, 2), new Buy(MagicGoods.RUNE_OF_GRAVE, 1, Coins.GOLD_COIN, 3, 2),
+            new Buy(MagicGoods.RUNE_OF_BLOOD, 1, Coins.GOLD_COIN, 3, 2), new Buy(MagicGoods.RUNE_OF_MIND, 1, Coins.GOLD_COIN, 3, 2),
             // the fallen star itself, dug out whole with Silk Touch (MeteorCrater)
             new Buy(() -> com.mechanical.worldgen.MeteorCrater.METEORITE.get().asItem(), 1, Coins.GOLD_COIN, 1, 2),
             // gemstones (Gemstones): flawless cuts

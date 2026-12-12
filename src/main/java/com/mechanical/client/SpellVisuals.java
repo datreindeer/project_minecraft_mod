@@ -50,7 +50,7 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 public final class SpellVisuals {
     /** One playing shape: drawn once a tick with its age, done when it returns false. */
     @FunctionalInterface
-    private interface Fx {
+    interface Fx {
         boolean draw(ClientLevel level, RandomSource r, int age);
     }
 
@@ -60,6 +60,7 @@ public final class SpellVisuals {
     @SubscribeEvent
     static void registerHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(SpellFx.TYPE, (payload, context) -> start(payload));
+        com.mechanical.magic.SpellZone.clientDraw = RuneVisuals::zone;
     }
 
     private static void start(SpellFx fx) {
@@ -77,6 +78,9 @@ public final class SpellVisuals {
             case "frost_nova" -> pts.size() < 2 ? null : frostNova(mc.level, pts.get(0), pts.get(1).x);
             case "dawnflare" -> dawnflare(pts.get(0));
             case "warding" -> warding(pts.get(0));
+            case "thunderclap" -> pts.size() < 2 ? null : RuneVisuals.thunderclap(pts.get(0), pts.get(1).x);
+            case "veil" -> pts.size() < 2 ? null : RuneVisuals.veil(pts.get(0), pts.get(1).x);
+            case "blood_rite" -> pts.size() < 2 ? null : RuneVisuals.bloodRite(mc.level, pts.get(0), pts.get(1).x);
             default -> null;
         };
         if (shape == null) return;
@@ -566,12 +570,12 @@ public final class SpellVisuals {
     // ---- the instant spells ----
 
     /** Particles close to the camera would fill the view (the caster's own spell in first person): shrink them there. */
-    private static float near(Vec3 at) {
+    static float near(Vec3 at) {
         Minecraft mc = Minecraft.getInstance();
         return (float) Math.clamp(mc.gameRenderer.mainCamera().position().distanceTo(at) / 2.5, 0.25, 1.0);
     }
 
-    private static void glow(ClientLevel level, int rgb, float size, Vec3 at) {
+    static void glow(ClientLevel level, int rgb, float size, Vec3 at) {
         add(level, SpellParticles.glow(rgb, size * near(at)), at);
     }
 
@@ -664,7 +668,7 @@ public final class SpellVisuals {
     }
 
     /** Nodes from {@code a} to {@code b} about every 0.55 blocks, the inner ones thrown sideways. */
-    private static List<Vec3> jag(RandomSource r, Vec3 a, Vec3 b, double spread) {
+    static List<Vec3> jag(RandomSource r, Vec3 a, Vec3 b, double spread) {
         int n = Math.max(2, (int) (a.distanceTo(b) / 0.55));
         List<Vec3> nodes = new ArrayList<>(n + 1);
         for (int i = 0; i <= n; i++) {
@@ -807,12 +811,14 @@ public final class SpellVisuals {
 
     /**
      * Flame Burst: for a few ticks the staff roars out a wide cone of fire, white-yellow at its heart and deep red at its edge,
-     * its front thrown out first; then single flames and smoke hang where it was.
+     * its front thrown out first; then single flames and smoke hang where it was. To the caster's own eyes it starts well ahead
+     * of the staff: fire at arm's length would fill the view.
      */
     private static Fx flameBurst(Vec3 tip, Vec3 dir) {
         Vec3[] f = frame(dir);
         Vec3 side = f[0], up = f[1];
         double reach = RuneSpells.FLAME_RANGE;
+        double ahead = Minecraft.getInstance().gameRenderer.mainCamera().position().distanceTo(tip) < 1.5 ? 2.4 : 0;
         return (level, r, age) -> {
             if (age > 10) return false;
             if (age < 6) {
@@ -821,12 +827,14 @@ public final class SpellVisuals {
                     Vec3 v = dir.add(side.scale(Math.cos(a) * out * 0.72)).add(up.scale(Math.sin(a) * out * 0.5)).normalize()
                             .scale(reach * (1 - 0.86) * (0.75 + r.nextDouble() * 0.4)); // a glow's drift slows by 0.86 a tick
                     int colour = out < 0.35 ? EMBER_CORE : out < 0.8 ? EMBER : EMBER_DEEP;
-                    Vec3 at = tip.add(v.scale(r.nextDouble() * 1.5));
+                    if (ahead > 0) v = v.scale(0.7); // the same reach, from further out
+                    Vec3 at = tip.add(v.normalize().scale(ahead)).add(v.scale(r.nextDouble() * 1.5));
                     level.addParticle(SpellParticles.glow(colour, (float) (2.0 + out * 1.6 + r.nextFloat()) * near(at)), at.x, at.y, at.z, v.x, v.y + 0.012, v.z);
                 }
                 for (int i = 0; i < 9; i++) {
                     Vec3 v = dir.add(side.scale(jitter(r, 0.6))).add(up.scale(jitter(r, 0.4))).normalize().scale(reach * (1 - 0.96) * (0.9 + r.nextDouble() * 0.5));
-                    level.addParticle(ParticleTypes.FLAME, tip.x, tip.y, tip.z, v.x, v.y, v.z);
+                    Vec3 at = tip.add(v.normalize().scale(ahead));
+                    level.addParticle(ParticleTypes.FLAME, at.x, at.y, at.z, v.x, v.y, v.z);
                 }
                 glow(level, EMBER, 4.5F, tip);
                 glow(level, EMBER_CORE, 2.6F, tip);
@@ -845,7 +853,7 @@ public final class SpellVisuals {
     }
 
     /** The top of the ground within 2 blocks of {@code y} (also under a roof), or {@code y}. */
-    private static double ground(ClientLevel level, double x, double y, double z) {
+    static double ground(ClientLevel level, double x, double y, double z) {
         for (int i = 1; i >= -2; i--) {
             BlockPos pos = BlockPos.containing(x, y + i - 0.01, z);
             BlockState state = level.getBlockState(pos);
@@ -980,7 +988,7 @@ public final class SpellVisuals {
         level.addParticle(particle, at.x, at.y, at.z, 0, 0, 0);
     }
 
-    private static double jitter(RandomSource r, double spread) {
+    static double jitter(RandomSource r, double spread) {
         return (r.nextDouble() - 0.5) * 2 * spread;
     }
 

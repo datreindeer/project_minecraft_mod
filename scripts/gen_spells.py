@@ -135,7 +135,7 @@ SOUNDS = {
     "dawnlight.loop": [snd("block.beacon.ambient", 1.1, 0.7), snd("block.amethyst_cluster.step", 1.4, 0.5)],
     "ember_stream.start": [snd("item.firecharge.use", 0.8, 1.0), snd("entity.blaze.shoot", 0.7, 0.7)],
     "ember_stream.loop": [snd("block.fire.ambient", 0.8, 1.0), snd("entity.blaze.burn", 0.7, 0.8)],
-    # runes (magic/Runes, RuneSpells): vanilla placeholders, no clips ordered yet
+    # runes (magic/Runes, RuneSpells)
     "rune.inscribe": [snd("block.enchantment_table.use", 1.2, 0.8), snd("block.amethyst_block.resonate", 1.2, 1.0)],
     "rune.scrape": [snd("block.grindstone.use", 1.4, 0.6)],
     "flame_burst.cast": [snd("entity.blaze.shoot", 0.7, 1.0), snd("item.firecharge.use", 0.6, 1.0)],
@@ -146,6 +146,19 @@ SOUNDS = {
     "warding.cast": [snd("block.beacon.activate", 1.4, 0.8)],
     "warding.absorb": [snd("item.shield.block", 1.4, 0.7), snd("block.amethyst_block.hit", 0.8, 1.0)],
     "warding.end": [snd("block.amethyst_block.break", 0.8, 0.9)],
+    "thunderclap.cast": [snd("entity.lightning_bolt.impact")],
+    "updraft.cast": [snd("entity.breeze.wind_burst")],
+    "updraft.loop": [snd("entity.breeze.idle_ground")],
+    "quake.cast": [snd("item.mace.smash_ground_heavy")],
+    "quake.loop": [snd("block.rooted_dirt.break")],
+    "bramble_field.cast": [snd("block.vine.break")],
+    "bramble_field.loop": [snd("block.sweet_berry_bush.break")],
+    "veil.cast": [snd("entity.illusioner.mirror_move")],
+    "withering_ground.cast": [snd("entity.evoker.prepare_attack")],
+    "withering_ground.loop": [snd("particle.soul_escape")],
+    "blood_rite.cast": [snd("block.honey_block.break")],
+    "mind_snare.cast": [snd("entity.illusioner.prepare_mirror")],
+    "mind_snare.loop": [snd("block.amethyst_block.resonate")],
 }
 
 
@@ -191,7 +204,20 @@ SUBTITLES = {"mana_empty": "Magic runs dry", "interrupt": "Spell broken", "awake
              "ember_stream.start": "Ember Stream roars", "ember_stream.loop": "Ember Stream burns", "rune.inscribe": "Rune burns into a staff", "rune.scrape": "Rune scraped off",
              "flame_burst.cast": "Flame Burst roars", "frost_nova.cast": "Frost Nova cracks", "dawnflare.cast": "Dawnflare flies",
              "dawnflare.impact": "Dawnflare opens", "dawnflare.end": "Dawnflare fades", "warding.cast": "Warding rises",
-             "warding.absorb": "Ward takes a blow", "warding.end": "Ward fades"}
+             "warding.absorb": "Ward takes a blow", "warding.end": "Ward fades",
+             "thunderclap.cast": "Thunder claps",
+             "updraft.cast": "Updraft rises",
+             "updraft.loop": "Updraft whirls",
+             "quake.cast": "Ground breaks open",
+             "quake.loop": "Ground quakes",
+             "bramble_field.cast": "Brambles burst up",
+             "bramble_field.loop": "Brambles creep",
+             "veil.cast": "Darkness rolls out",
+             "withering_ground.cast": "Ground withers",
+             "withering_ground.loop": "Withering Ground groans",
+             "blood_rite.cast": "Blood Rite bursts",
+             "mind_snare.cast": "Mind Snare opens",
+             "mind_snare.loop": "Mind Snare warbles"}
 # Frost Nova's ice on water (magic/SpellFrostBlock): looks like vanilla's frosted ice
 w(A / "blockstates/spell_frost.json", {"variants": {f"age={i}": {"model": f"minecraft:block/frosted_ice_{i}"} for i in range(4)}})
 merge(A / "lang/en_us.json", {
@@ -204,6 +230,9 @@ merge(A / "lang/en_us.json", {
     "spell.mechanical.soul_wisp": "Soul Wisp", "spell.mechanical.daze": "Daze",
     "spell.mechanical.unmaking_beam": "Unmaking Beam", "spell.mechanical.starfall": "Starfall", "spell.mechanical.moonbeam": "Moonbeam",
     "spell.mechanical.flame_burst": "Flame Burst", "spell.mechanical.frost_nova": "Frost Nova", "spell.mechanical.dawnflare": "Dawnflare",
+    "spell.mechanical.thunderclap": "Thunderclap", "spell.mechanical.updraft": "Updraft", "spell.mechanical.quake": "Quake",
+    "spell.mechanical.bramble_field": "Bramble Field", "spell.mechanical.veil": "Veil", "spell.mechanical.withering_ground": "Withering Ground",
+    "spell.mechanical.blood_rite": "Blood Rite", "spell.mechanical.mind_snare": "Mind Snare",
     "spell.mechanical.warding": "Warding", "entity.mechanical.spell_zone": "Spell", "block.mechanical.spell_frost": "Spell Frost",
     "spell.mechanical.dawnlight": "Dawnlight", "spell.mechanical.ember_stream": "Ember Stream",
     "tooltip.mechanical.staff.spell_health": "Spell: %s (%s health, %s s cooldown)",

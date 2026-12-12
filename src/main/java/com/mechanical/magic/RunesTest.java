@@ -53,7 +53,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Runes. "runes": the bench's rune pockets (level gate, a finished staff keeps all it has, scrape), old staffs without one,
  * the match numbers, ammunition (pouch before inventory, none left, permanent, creative), the Rune Pouch. "rune_spells": the
- * four special spells and what they leave behind, and the zone's pulses, end and lost caster.
+ * first four special spells and what they leave behind, and the zone's pulses, end and lost caster. "rune_spells_more": the
+ * other eight, each zone's end, Blood Rite's price, and no block, caster or wolf harmed. "rune_drops": who carries runes.
  */
 @EventBusSubscriber(modid = MODID)
 public final class RunesTest {
@@ -62,6 +63,8 @@ public final class RunesTest {
     static {
         TEST_FUNCTIONS.register("runes", () -> h -> guard(h, RunesTest::runes));
         TEST_FUNCTIONS.register("rune_spells", () -> h -> guard(h, RunesTest::spells));
+        TEST_FUNCTIONS.register("rune_spells_more", () -> h -> guard(h, RunesTest::moreSpells));
+        TEST_FUNCTIONS.register("rune_drops", () -> h -> guard(h, RunesTest::drops));
     }
 
     /** An exception without a message would crash the test server's own report. */
@@ -81,7 +84,7 @@ public final class RunesTest {
 
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
-        for (String name : List.of("runes", "rune_spells")) {
+        for (String name : List.of("runes", "rune_spells", "rune_spells_more", "rune_drops")) {
             Identifier id = Identifier.fromNamespaceAndPath(MODID, name);
             var env = event.registerEnvironment(id, new TestEnvironmentDefinition.AllOf(List.of()));
             event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), TestArea.of(env, 40, true)));
@@ -345,6 +348,162 @@ public final class RunesTest {
         zone.tick();
         h.assertTrue(zone.isRemoved() && !SpellZone.TYPE.get().canSerialize(), "gone with its caster, and never saved");
         SpellZone.KINDS.remove("test_zone");
+        h.succeed();
+    }
+
+    /** Casts the rune's zone at a fresh zombie 4 blocks ahead, hand-ticks it through {@code ticks} and checks that it goes. */
+    private static Mob zone(GameTestHelper h, ServerPlayer p, Mob wolf, Item rune, String id, int ticks) {
+        ServerLevel level = h.getLevel();
+        Mob foe = mob(h, EntityTypes.ZOMBIE, 8.5, 8.5);
+        foe.setOnGround(true);
+        wolf.snapTo(foe.getX() + 1, foe.getY(), foe.getZ());
+        wolf.setOnGround(true);
+        ServerPlayer leaver = caster(h, 10);
+        SpellZone left = SpellZone.place(level, leaver, id, 0, foe.position().add(0, 20, 0)); // up where nobody is
+        left.tick();
+        h.assertTrue(!left.isRemoved(), id + " stands while its caster is there");
+        leaver.discard();
+        left.tick();
+        h.assertTrue(left.isRemoved(), id + " goes with its caster");
+
+        int xp = magicXp(p);
+        h.assertTrue(cast(p, Runes.inscribe(staff(mod("ruby")), rune, true)) == InteractionResult.SUCCESS, id + " casts");
+        SpellZone zone = level.getEntitiesOfClass(SpellZone.class, foe.getBoundingBox().inflate(4)).stream().filter(z -> z.kindId().equals(id)).findFirst()
+                .orElseThrow(() -> h.assertionException(id + " opens no zone"));
+        h.assertTrue(zone.position().distanceTo(foe.position()) < 0.2, id + " lies under the one looked at");
+        zone.tick();
+        h.assertTrue(foe.getHealth() < foe.getMaxHealth() && magicXp(p) - xp == Runes.CAST_XP, id + " harms and pays: " + foe.getHealth() + ", " + (magicXp(p) - xp));
+        for (int n = 1; n < ticks; n++) zone.tick();
+        h.assertTrue(!zone.isRemoved(), id + " stands its time");
+        zone.tick();
+        h.assertTrue(zone.isRemoved() && magicXp(p) - xp == Runes.CAST_XP, id + " ends, paid once");
+        h.assertTrue(wolf.getHealth() == wolf.getMaxHealth() && wolf.getActiveEffects().isEmpty(), id + " spares the wolf: " + wolf.getActiveEffects());
+        return foe;
+    }
+
+    private static void moreSpells(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = caster(h, 10);
+        p.getAbilities().instabuild = true;
+        var wolf = mob(h, EntityTypes.WOLF, 9.5, 5.5);
+        wolf.tame(p);
+        BlockPos from = h.absolutePos(new BlockPos(0, 0, 0)), to = h.absolutePos(new BlockPos(16, 8, 16));
+        List<net.minecraft.world.level.block.state.BlockState> blocks = BlockPos.betweenClosedStream(from, to).map(level::getBlockState).toList();
+        ItemStack ruby = staff(mod("ruby"));
+        Vec3 stand = p.position();
+
+        // ---- Thunderclap: thrown back and stunned, all round
+        Mob ahead = mob(h, EntityTypes.ZOMBIE, 8.5, 7.5), behind = mob(h, EntityTypes.ZOMBIE, 8.5, 1.5), far = mob(h, EntityTypes.ZOMBIE, 8.5, 12);
+        int xp = magicXp(p);
+        cast(p, Runes.inscribe(ruby, MagicGoods.RUNE_OF_STORM.get(), true));
+        for (Mob m : List.of(ahead, behind))
+            h.assertTrue(m.getHealth() < m.getMaxHealth() && m.hasEffect(MobEffects.SLOWNESS) && m.getEffect(MobEffects.SLOWNESS).getAmplifier() == 9 && m.hasEffect(MobEffects.WEAKNESS), "Thunderclap stuns");
+        h.assertTrue(ahead.getDeltaMovement().z > 0.5 && behind.getDeltaMovement().z < -0.5 && ahead.getDeltaMovement().y > 0, "and throws back: " + ahead.getDeltaMovement() + " " + behind.getDeltaMovement());
+        h.assertTrue(far.getHealth() == far.getMaxHealth() && wolf.getHealth() == wolf.getMaxHealth() && wolf.getActiveEffects().isEmpty() && wolf.getDeltaMovement().horizontalDistance() < 0.01, "not out of reach, nor the wolf");
+        h.assertTrue(magicXp(p) - xp == Runes.CAST_XP, "a nova pays once: " + (magicXp(p) - xp));
+
+        // ---- Veil: blind, the target lost and not found again from afar
+        ahead.discard();
+        behind.discard();
+        ahead = mob(h, EntityTypes.ZOMBIE, 8.5, 8.5);
+        Mob cow = mob(h, EntityTypes.COW, 8.5, 12.5), near = mob(h, EntityTypes.COW, 8.5, 9.8);
+        ahead.setTarget(cow);
+        h.assertTrue(ahead.getTarget() == cow, "it has a target");
+        cast(p, Runes.inscribe(ruby, MagicGoods.RUNE_OF_SHADE.get(), true));
+        h.assertTrue(ahead.hasEffect(MobEffects.BLINDNESS) && ahead.getHealth() < ahead.getMaxHealth() && ahead.getTarget() == null, "Veil blinds, and the target is lost");
+        ahead.setTarget(cow);
+        h.assertTrue(ahead.getTarget() == null, "a blind mob finds nobody 4 blocks off");
+        ahead.setTarget(near);
+        h.assertTrue(ahead.getTarget() == near, "but whoever is beside it");
+        h.assertTrue(!wolf.hasEffect(MobEffects.BLINDNESS) && !p.hasEffect(MobEffects.BLINDNESS), "neither wolf nor caster is blinded");
+        for (Mob m : List.of(ahead, far, cow, near)) m.discard();
+
+        // ---- Blood Rite: paid in health (4 x1.25, the ruby staff is no Blood staff), no mana; refused when it would kill
+        ahead = mob(h, EntityTypes.ZOMBIE, 8.5, 7.5);
+        ItemStack blood = Runes.inscribe(ruby, MagicGoods.RUNE_OF_BLOOD.get(), true);
+        p.setHealth(20);
+        h.assertTrue(cast(p, blood) == InteractionResult.SUCCESS && p.getHealth() == 15 && Mana.get(p) == Mana.max(p), "it costs 5 health: " + p.getHealth());
+        h.assertTrue(ahead.getHealth() < ahead.getMaxHealth() - 5 && ahead.hasEffect(MobEffects.WITHER) && wolf.getHealth() == wolf.getMaxHealth(), "it cuts those round: " + ahead.getHealth());
+        p.setHealth(5.9F);
+        int wear = blood.getDamageValue();
+        h.assertTrue(cast(p, blood) == InteractionResult.FAIL && p.getHealth() == 5.9F && blood.getDamageValue() == wear, "refused rather than leave less than " + Spells.BLOOD_HEALTH_LEFT);
+        p.setHealth(6);
+        h.assertTrue(cast(p, blood) == InteractionResult.SUCCESS && p.getHealth() == 1, "at 6 it leaves 1: " + p.getHealth());
+        p.setHealth(20);
+        ahead.discard();
+
+        // ---- the zones; what each leaves on the one in it
+        Mob foe = zone(h, p, wolf, MagicGoods.RUNE_OF_GALE.get(), "updraft", RuneSpells.UPDRAFT_LIFE);
+        h.assertTrue(foe.hasEffect(MobEffects.LEVITATION), "Updraft lifts");
+        h.assertTrue(!p.hasEffect(MobEffects.LEVITATION), "not a caster outside it");
+        p.snapTo(foe.getX(), foe.getY(), foe.getZ());
+        SpellZone draft = SpellZone.place(level, p, "updraft", 1, foe.position());
+        p.setShiftKeyDown(true);
+        draft.tick();
+        h.assertTrue(!p.hasEffect(MobEffects.LEVITATION), "a sneaking caster stays down");
+        p.setShiftKeyDown(false);
+        for (int n = 0; n < 5; n++) draft.tick();
+        h.assertTrue(p.hasEffect(MobEffects.LEVITATION) && p.hasEffect(MobEffects.SLOW_FALLING) && p.getHealth() == p.getMaxHealth(), "the caster rides it, lands softly, unharmed");
+        draft.discard();
+        p.removeAllEffects();
+        p.snapTo(stand.x, stand.y, stand.z, 0, 0);
+        p.setYHeadRot(0);
+        foe.discard();
+
+        foe = zone(h, p, wolf, MagicGoods.RUNE_OF_STONE.get(), "quake", RuneSpells.QUAKE_LIFE);
+        h.assertTrue(foe.hasEffect(MobEffects.SLOWNESS), "Quake slows");
+        foe.discard();
+        foe = mob(h, EntityTypes.ZOMBIE, 8.5, 8.5);
+        foe.setOnGround(false);
+        SpellZone quake = SpellZone.place(level, p, "quake", 1, foe.position());
+        quake.tick();
+        h.assertTrue(foe.getHealth() == foe.getMaxHealth(), "who is in the air is not shaken");
+        quake.discard();
+        foe.discard();
+
+        foe = zone(h, p, wolf, MagicGoods.RUNE_OF_GROWTH.get(), "bramble_field", RuneSpells.BRAMBLE_LIFE);
+        h.assertTrue(foe.hasEffect(MobEffects.SLOWNESS) && foe.getEffect(MobEffects.SLOWNESS).getAmplifier() == 6, "Bramble Field roots");
+        foe.discard();
+        Mob cowInThorns = mob(h, EntityTypes.COW, 8.5, 8.5); // poison does not bite the undead
+        SpellZone thorns = SpellZone.place(level, p, "bramble_field", 1, cowInThorns.position());
+        thorns.tick();
+        h.assertTrue(cowInThorns.hasEffect(MobEffects.POISON), "and poisons");
+        thorns.discard();
+        cowInThorns.discard();
+
+        foe = zone(h, p, wolf, MagicGoods.RUNE_OF_GRAVE.get(), "withering_ground", RuneSpells.WITHER_LIFE);
+        foe.discard();
+
+        foe = zone(h, p, wolf, MagicGoods.RUNE_OF_MIND.get(), "mind_snare", RuneSpells.SNARE_LIFE);
+        h.assertTrue(foe.hasEffect(MobEffects.NAUSEA), "Mind Snare dazes");
+        foe.setTarget(p);
+        h.assertTrue(foe.getTarget() == null, "the dazed find no target");
+        foe.discard();
+
+        h.assertTrue(p.getHealth() == p.getMaxHealth(), "nothing harmed the caster");
+        h.assertTrue(BlockPos.betweenClosedStream(from, to).map(level::getBlockState).toList().equals(blocks), "no block was changed");
+        h.succeed();
+    }
+
+    private static void drops(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = caster(h, 10);
+        for (RuneDrops.Drop d : RuneDrops.DROPS)
+            h.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(Identifier.parse(d.mob())) && d.chance() > 0 && d.chance() <= 0.15F, "a creature that exists: " + d);
+        for (var rune : MagicGoods.RUNES.subList(4, 12)) h.assertTrue(RuneDrops.DROPS.stream().anyMatch(d -> d.rune().get() == rune.get()), "someone carries " + rune.getId());
+        AABB area = new AABB(p.blockPosition()).inflate(12);
+        Item mind = MagicGoods.RUNE_OF_MIND.get();
+        for (boolean player : new boolean[] {false, true}) {
+            int found = 0;
+            for (int n = 0; n < 200 && found == 0 && (player || n < 40); n++) { // 15 %: 200 without one is 1 in 10^14
+                Mob evoker = mob(h, EntityTypes.EVOKER, 8.5, 8.5);
+                evoker.hurtServer(level, player ? level.damageSources().playerAttack(p) : level.damageSources().generic(), 1000);
+                found = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area, i -> i.getItem().is(mind)).size();
+                evoker.discard();
+            }
+            h.assertTrue(found == (player ? 1 : 0), player ? "an evoker a player kills may drop a Rune of Mind" : "one that dies alone drops none");
+        }
+        level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, area, e -> !(e instanceof ServerPlayer)).forEach(net.minecraft.world.entity.Entity::discard);
         h.succeed();
     }
 

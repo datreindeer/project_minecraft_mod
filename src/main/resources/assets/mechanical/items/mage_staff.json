@@ -1351,6 +1351,62 @@
                   }
                 },
                 {
+                  "when": "rune_of_storm",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_storm"
+                  }
+                },
+                {
+                  "when": "rune_of_gale",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_gale"
+                  }
+                },
+                {
+                  "when": "rune_of_stone",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_stone"
+                  }
+                },
+                {
+                  "when": "rune_of_growth",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_growth"
+                  }
+                },
+                {
+                  "when": "rune_of_shade",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_shade"
+                  }
+                },
+                {
+                  "when": "rune_of_grave",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_grave"
+                  }
+                },
+                {
+                  "when": "rune_of_blood",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_blood"
+                  }
+                },
+                {
+                  "when": "rune_of_mind",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_mind"
+                  }
+                },
+                {
                   "when": "rune_of_ward",
                   "model": {
                     "type": "minecraft:model",
@@ -2704,6 +2760,62 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "mechanical:item/staff/held/rune_rune_of_light"
+              }
+            },
+            {
+              "when": "rune_of_storm",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_storm"
+              }
+            },
+            {
+              "when": "rune_of_gale",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_gale"
+              }
+            },
+            {
+              "when": "rune_of_stone",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_stone"
+              }
+            },
+            {
+              "when": "rune_of_growth",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_growth"
+              }
+            },
+            {
+              "when": "rune_of_shade",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_shade"
+              }
+            },
+            {
+              "when": "rune_of_grave",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_grave"
+              }
+            },
+            {
+              "when": "rune_of_blood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_blood"
+              }
+            },
+            {
+              "when": "rune_of_mind",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_mind"
               }
             },
             {

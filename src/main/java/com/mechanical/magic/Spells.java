@@ -71,6 +71,8 @@ public final class Spells {
     /** A spell kill of one of these pays double MAGIC XP. */
     public static final TagKey<EntityType<?>> MAGICAL_CREATURES = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(MODID, "magical_creatures"));
     public static final int FIZZLE_COOLDOWN = 10, INTERRUPT_COOLDOWN = 20;
+    /** A blinded mob takes no target further off than this. */
+    public static final double BLIND_SIGHT = 2.5;
     /** A hit this big (health lost) breaks a channel. */
     public static final float INTERRUPT_DAMAGE = 4;
     /** A channel needs this many seconds of mana to start. */
@@ -100,7 +102,9 @@ public final class Spells {
                 "blood_lance.cast", "blood_lance.impact", "soul_wisp.cast", "soul_wisp.impact", "daze.cast", "daze.impact", "unmaking_beam.start",
                 "unmaking_beam.loop", "starfall.cast", "starfall.impact", "moonbeam.start", "moonbeam.loop", "dawnlight.start", "dawnlight.loop",
                 "ember_stream.start", "ember_stream.loop", "rune.inscribe", "rune.scrape", "flame_burst.cast", "frost_nova.cast", "dawnflare.cast",
-                "dawnflare.impact", "dawnflare.end", "warding.cast", "warding.absorb", "warding.end"))
+                "dawnflare.impact", "dawnflare.end", "warding.cast", "warding.absorb", "warding.end", "thunderclap.cast", "updraft.cast", "updraft.loop",
+                "quake.cast", "quake.loop", "bramble_field.cast", "bramble_field.loop", "veil.cast", "withering_ground.cast", "withering_ground.loop",
+                "blood_rite.cast", "mind_snare.cast", "mind_snare.loop"))
             SOUNDS.put(name, SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MODID, "spell." + name)));
         BaseSpells.init();
     }
@@ -320,7 +324,13 @@ public final class Spells {
         if (end != null) play(at, end, 0.8F, 1);
     }
 
-    private static void award(ServerPlayer player, String path) {
+    /** Once a second while a lasting spell of kind {@code id} stands: its one-second loop ("<id>.loop"), if it has one. */
+    static void playLoop(Entity at, String id) {
+        SoundEvent loop = SOUNDS.get(id + ".loop");
+        if (loop != null) play(at, loop, 0.7F, 1);
+    }
+
+    static void award(ServerPlayer player, String path) {
         if (!(player instanceof FakePlayer)) Skills.award(player, path);
     }
 
@@ -354,10 +364,14 @@ public final class Spells {
         }
     }
 
-    /** Dazed (Daze leaves a mob with Nausea, which mobs get from nothing else): it cannot pick a target until it wears off. */
+    /**
+     * Dazed (Daze and Mind Snare leave a mob with Nausea, which mobs get from nothing else): it cannot pick a target until it
+     * wears off. A blinded mob (Veil, Shade Bolt) finds only what is right beside it.
+     */
     @SubscribeEvent
     static void onTarget(LivingChangeTargetEvent event) {
-        if (event.getNewAboutToBeSetTarget() != null && event.getEntity() instanceof Mob && event.getEntity().hasEffect(MobEffects.NAUSEA))
+        LivingEntity target = event.getNewAboutToBeSetTarget();
+        if (target != null && event.getEntity() instanceof Mob mob && (mob.hasEffect(MobEffects.NAUSEA) || mob.hasEffect(MobEffects.BLINDNESS) && mob.distanceToSqr(target) > BLIND_SIGHT * BLIND_SIGHT))
             event.setCanceled(true);
     }
 

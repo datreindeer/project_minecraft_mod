@@ -11312,16 +11312,40 @@
     "text": "Nightglass: en slipad violettsvart skärva med stjärnblänk i. Hittas i [[fulgurite]]: varje block som bryts utan Silk Touch ger 10 % chans (Fortune höjer till 14/18/25 %). Trollkarlar köper den men säljer den inte. Ingen användning än (magisk mejsel kommer)."
   },
   "rune_of_flame": {
-    "text": "Rune of Flame: en rundad stenplatta med en lysande låga inristad. Säljs av trollkarlar; dess magi är ännu inte lärd."
+    "text": "Rune of Flame: en rundad stenplatta med en flamma inristad. Ristas på en staff i en stavbänk och ger Flame Burst, en kon av eld (shift + högerklick). Säljs av trollkarlar."
   },
   "rune_of_frost": {
-    "text": "Rune of Frost: en rundad stenplatta med en lysande snöflinga inristad. Säljs av trollkarlar; dess magi är ännu inte lärd."
+    "text": "Rune of Frost: en rundad stenplatta med en iskristall inristad. Ristas på en staff i en stavbänk och ger Frost Nova, en ring av köld som bromsar och fryser vatten (shift + högerklick). Säljs av trollkarlar."
   },
   "rune_of_light": {
-    "text": "Rune of Light: en rundad stenplatta med en lysande sol inristad. Säljs av trollkarlar; dess magi är ännu inte lärd."
+    "text": "Rune of Light: en rundad stenplatta med en lysande sol inristad. Ristas på en staff i en stavbänk och ger Dawnflare, ett svävande ljus som bränner odöda (shift + högerklick). Säljs av trollkarlar."
   },
   "rune_of_ward": {
-    "text": "Rune of Ward: en rundad stenplatta med en lysande sköld inristad. Säljs av trollkarlar; dess magi är ännu inte lärd."
+    "text": "Rune of Ward: en rundad stenplatta med en lysande sköld inristad. Ristas på en staff i en stavbänk och ger Warding, en sköld som tar skada (shift + högerklick). Säljs av trollkarlar."
+  },
+  "rune_of_storm": {
+    "text": "Rune of Storm: en rundad stenplatta med en blixt inristad. Ristas på en staff i en stavbänk och ger Thunderclap, kastar bakåt och bedövar alla runt om (shift + högerklick). Säljs av trollkarlar, tappas sällan av Creeper, Drowned och Frost Giant."
+  },
+  "rune_of_gale": {
+    "text": "Rune of Gale: en rundad stenplatta med vindstråk inristad. Ristas på en staff i en stavbänk och ger Updraft, en virvel som lyfter både dig och fiender (shift + högerklick). Säljs av trollkarlar, tappas sällan av Phantom, Breeze och Dune Wraith."
+  },
+  "rune_of_stone": {
+    "text": "Rune of Stone: en rundad stenplatta med ett berg inristad. Ristas på en staff i en stavbänk och ger Quake, skakande mark som skadar och bromsar (shift + högerklick). Säljs av trollkarlar, tappas sällan av Silverfish, Cave Spider och Troll."
+  },
+  "rune_of_growth": {
+    "text": "Rune of Growth: en rundad stenplatta med en grodd inristad. Ristas på en staff i en stavbänk och ger Bramble Field, törnen som håller fast och förgiftar (shift + högerklick). Säljs av trollkarlar, tappas sällan av Spider, Bogged och Jungle Spirit Mask."
+  },
+  "rune_of_shade": {
+    "text": "Rune of Shade: en rundad stenplatta med en månskära inristad. Ristas på en staff i en stavbänk och ger Veil, ett mörker som blindar (shift + högerklick). Säljs av trollkarlar, tappas sällan av Enderman och Chain Wraith."
+  },
+  "rune_of_grave": {
+    "text": "Rune of Grave: en rundad stenplatta med en dödskalle inristad. Ristas på en staff i en stavbänk och ger Withering Ground, mark som suger liv (shift + högerklick). Säljs av trollkarlar, tappas sällan av Skeleton, Wither Skeleton och Bog Body."
+  },
+  "rune_of_blood": {
+    "text": "Rune of Blood: en rundad stenplatta med en bloddroppe inristad. Ristas på en staff i en stavbänk och ger Blood Rite, kostar hälsa i stället för mana och skär alla runt om (shift + högerklick). Säljs av trollkarlar, tappas sällan av Vindicator, Ravager och Bloodbound Knight."
+  },
+  "rune_of_mind": {
+    "text": "Rune of Mind: en rundad stenplatta med en spiral inristad. Ristas på en staff i en stavbänk och ger Mind Snare, en fälla som förvirrar (shift + högerklick). Säljs av trollkarlar, tappas sällan av Witch, Evoker och Eye Acolyte."
   },
   "capling_spawn_egg": {
     "text": "Creative: spawnar en [[entity:capling]]."

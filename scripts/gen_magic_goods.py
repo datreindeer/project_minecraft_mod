@@ -1,4 +1,4 @@
-"""The magic goods (people/MagicGoods.java): arcane dust (and its ember Superior kind), starfall shard, four gems, four runes,
+"""The magic goods (people/MagicGoods.java): arcane dust (and its ember Superior kind), starfall shard, four gems, twelve runes,
 the Runed Core, the Atlas Charm. Writes the 16x16
 textures (hand-drawn pixel grids below), item models and item definitions, and lang. Any time before gen_block_items / gen_advancements.
 Run: python scripts/gen_magic_goods.py
@@ -16,6 +16,8 @@ M = "mechanical:"
 NAMES = {"arcane_dust": "Arcane Dust", "starfall_shard": "Starfall Shard", "seers_eye": "Seer's Eye", "emberheart": "Emberheart",
          "dawnstone": "Dawnstone", "nightglass": "Nightglass", "rune_of_flame": "Rune of Flame", "rune_of_frost": "Rune of Frost",
          "rune_of_light": "Rune of Light", "rune_of_ward": "Rune of Ward",
+         "rune_of_storm": "Rune of Storm", "rune_of_gale": "Rune of Gale", "rune_of_stone": "Rune of Stone", "rune_of_growth": "Rune of Growth",
+         "rune_of_shade": "Rune of Shade", "rune_of_grave": "Rune of Grave", "rune_of_blood": "Rune of Blood", "rune_of_mind": "Rune of Mind",
          "superior_arcane_dust": "Superior Arcane Dust", "runed_core": "Runed Core", "uncut_seers_eye": "Uncut Seer's Eye",
          "atlas_charm": "Atlas Charm"}
 TOOLTIPS = {"tooltip.mechanical.atlas_charm.reach": "Worn as a charm: your map and minimap fill in twice as far round you"}
@@ -303,6 +305,30 @@ SPRITES["rune_of_ward"] = ({**STONE, "g": (50, 88, 52), "G": (110, 224, 100), "c
     "................",
     "................",
     "................"])
+
+
+def stone(glow, sign):
+    """A rune stone: the same worn slab as the four above, the 7x7 sign given row by row (g the cut, G the glow, c its heart)."""
+    return ({**STONE, **glow}, ["." * 16, "." * 16, "....OOOOOOO.....", "...Ohllllllo....", *(f"..Oh{row}no..." for row in sign.split()),
+                                "...onnnnnnno....", "....ooooooo.....", "." * 16, "." * 16, "." * 16])
+
+
+SPRITES["rune_of_storm"] = stone({"g": (74, 70, 96), "G": (244, 226, 92), "c": (255, 253, 220)},
+                                  "mmmgGGg mmgGGgm mgGcgmm gGccGGg mggcGgm mmgGgmm mmGgmmm")
+SPRITES["rune_of_gale"] = stone({"g": (72, 100, 96), "G": (176, 232, 214), "c": (246, 255, 251)},
+                                  "mmgGGgm mmmggGg cGGGGgm ggggggg cGGGGGg ggggggG mmmgGGg")
+SPRITES["rune_of_stone"] = stone({"g": (84, 58, 34), "G": (206, 138, 66), "c": (255, 214, 150)},
+                                  "mmmgmmm mmgGgmm mgGcGgm mgGcGgm gGccGGg gGcGGGg ggggggg")
+SPRITES["rune_of_growth"] = stone({"g": (44, 70, 28), "G": (146, 206, 48), "c": (230, 250, 140)},
+                                  "mggmggm gGGgGGg gGcGcGg mgGcGgm mmgGgmm mmgGgmm mgGGGgm")
+SPRITES["rune_of_shade"] = stone({"g": (44, 34, 62), "G": (134, 78, 196), "c": (218, 184, 255)},
+                                  "mgGGGgm gGcGggm GcGgmmm GcGgmgG GcGggGg gGGGGgm mgggggm")
+SPRITES["rune_of_grave"] = stone({"g": (46, 54, 44), "G": (158, 184, 124), "c": (232, 242, 206), "k": (24, 30, 22)},
+                                  "mgGGGgm gGcccGg GkkckkG GkkckkG gGckcGg mgGkGgm mgGkGgm")
+SPRITES["rune_of_blood"] = stone({"g": (78, 22, 26), "G": (206, 30, 46), "c": (255, 150, 142), "r": (140, 14, 30)},
+                                  "mmmgmmm mmgGgmm mgGGGgm gGcGGrg gGcGGrg gGGGrrg mgrrrgm")
+SPRITES["rune_of_mind"] = stone({"g": (88, 48, 92), "G": (226, 134, 232), "c": (255, 230, 255)},
+                                  "mGGGGGm ggggggG gGGGGgG GgggGgG GgccGgG GgggggG mGGGGGm")
 
 
 def draw(palette, rows):

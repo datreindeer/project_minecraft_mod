@@ -213,6 +213,7 @@ lang.update({
     "gui.mechanical.staff_bench.rune_locked": "Runes need Magic %s", "gui.mechanical.staff_bench.rune_hint": "Add a rune to a new or finished staff",
     "gui.mechanical.staff_bench.rune_scrape": "Scrape off its rune to put on another",
     "tooltip.mechanical.staff.rune": "%s: %s (%s mana, %s s cooldown)",
+    "tooltip.mechanical.staff.rune_health": "%s: %s (%s health, %s s cooldown)",
     "tooltip.mechanical.staff.rune_permanent": "Shift + right-click, permanent", "tooltip.mechanical.staff.rune_ammo": "Shift + right-click, uses 1 rune",
     "tooltip.mechanical.staff.rune_fits": ", fits the staff",
     "tooltip.mechanical.staff_part.rune": "Special spell: %s (inscribe at Magic %s)", "tooltip.mechanical.staff_part.rune_fits": "Fits staffs of: %s",

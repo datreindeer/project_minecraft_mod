@@ -510,6 +510,14 @@ RUNES = {
     "rune_of_flame": dict(pal="4a1608 ff9628 ffe68c", icon=["DcGD", "DGcD", "DcGD"], sign=[".#.", "##.", "#.#", "#.#", ".#."]),
     "rune_of_frost": dict(pal="16324e 7ed4ff ecfaff", icon=["DcGD", "DccD", "DGcD"], sign=["#.#", ".#.", "###", ".#.", "#.#"]),
     "rune_of_light": dict(pal="4e3606 ffd454 fff0aa", icon=["DGcD", "DccD", "DcGD"], sign=[".#.", "###", "#.#", "###", ".#."]),
+    "rune_of_storm": dict(pal="3a3658 f4e25c fffddc", icon=["DcGD", "DGcD", "DcGD"], sign=[".##", "##.", ".##", "##.", "#.."]),
+    "rune_of_gale": dict(pal="2c4a48 b0e8d6 f6fffb", icon=["DGcD", "DcGD", "DGcD"], sign=["###", "..#", "###", "#..", "###"]),
+    "rune_of_stone": dict(pal="3e2610 ce8a42 ffd696", icon=["DccD", "DGGD", "DccD"], sign=[".#.", "###", "#.#", "#.#", "###"]),
+    "rune_of_growth": dict(pal="22380e 92ce30 e6fa8c", icon=["DcGD", "DccD", "DGGD"], sign=["#.#", "###", ".#.", "###", ".#."]),
+    "rune_of_shade": dict(pal="1c1030 864ec4 dab8ff", icon=["DGcD", "DGGD", "DcGD"], sign=["###", "#..", "##.", "#..", "###"]),
+    "rune_of_grave": dict(pal="20281c 9eb87c e8f2ce", icon=["DccD", "DccD", "DGcD"], sign=[".#.", "###", ".#.", ".#.", "###"]),
+    "rune_of_blood": dict(pal="3c060c ce1e2e ff968e", icon=["DGcD", "DcGD", "DccD"], sign=[".#.", ".#.", "#.#", "#.#", ".#."]),
+    "rune_of_mind": dict(pal="3a1640 e286e8 ffe6ff", icon=["DcGD", "DGGD", "DGcD"], sign=["##.", "..#", ".##", "#..", ".##"]),
     "rune_of_ward": dict(pal="12381c 6ee064 ccffb8", icon=["DccD", "DGcD", "DGGD"], sign=[".#.", "###", ".#.", ".#.", ".#."]),
 }
 RUNE_TOP = 8

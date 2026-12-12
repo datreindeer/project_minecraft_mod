@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:bronze_age/inscribed_staff",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:rune_of_frost"
+    },
+    "title": {
+      "translate": "advancements.mechanical.bronze_age.special_spell.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.bronze_age.special_spell.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

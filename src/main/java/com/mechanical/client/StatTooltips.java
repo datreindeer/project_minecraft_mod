@@ -49,8 +49,8 @@ public final class StatTooltips {
         ItemStack stack = event.getItemStack();
         List<Component> lines = new ArrayList<>();
 
-        // hot metal's bar is its heat, not wear
-        if (stack.isDamageableItem() && !com.mechanical.Ironworking.hotItem(stack)) {
+        // hot metal's bar is its heat, not wear; a staff has it among its own lines (Staffs.lines)
+        if (stack.isDamageableItem() && !stack.has(com.mechanical.magic.Staffs.STAFF_PARTS.get()) && !com.mechanical.Ironworking.hotItem(stack)) {
             int max = stack.getMaxDamage(), left = max - stack.getDamageValue();
             float frac = (float) left / max;
             lines.add(stat("Durability", Component.literal(left + " / " + max)

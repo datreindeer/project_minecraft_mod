@@ -231,7 +231,7 @@ public final class Staffs {
         Runes.Rune rune = on == null ? null : Runes.of(on.rune());
         if (rune != null) {
             int colour = rune.spell().element().colour();
-            out.add(Component.translatable("tooltip.mechanical.staff.rune", on.rune().getDefaultInstance().getHoverName().copy().withColor(colour),
+            out.add(Component.translatable(Spells.costsHealth(rune.spell()) ? "tooltip.mechanical.staff.rune_health" : "tooltip.mechanical.staff.rune", on.rune().getDefaultInstance().getHoverName().copy().withColor(colour),
                     Component.translatable("spell.mechanical." + rune.spell().id()).withColor(colour), StaffTooltips.num(Runes.mana(staff, rune)),
                     String.format(Locale.ROOT, "%.1f", Spells.cooldownTicks(rune.spell(), s) / 20F)).withStyle(ChatFormatting.GRAY));
             MutableComponent how = Component.translatable(on.permanent() ? "tooltip.mechanical.staff.rune_permanent" : "tooltip.mechanical.staff.rune_ammo");

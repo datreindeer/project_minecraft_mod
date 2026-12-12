@@ -655,4 +655,41 @@ typer för 4c (`Spells.nova`, `SpellZone`). Zonen sparas inte och försvinner om
 
 **Rune Pouch.** 4 x 16 runor, HIP eller HIP_2, läder + string + 1 Arcane Dust. Högst en åt gången.
 
-**Kvar:** 4c och 4d, samt egna ljud. Ljudnamnen finns men pekar på befintliga ljud.
+### Byggt (fas 4c)
+
+Åtta nya runor, Rarity Rare. Samma regler som ovan. Zonerna läggs på marken där du siktar, högst 14 block bort.
+
+| Runa | Spell | Mana | Cooldown | Verkan | Passar |
+|---|---|---|---|---|---|
+| Storm | Thunderclap (Nova) | 18 | 12 s | 4 skada, radie 5,5, kastar bakåt, 1,5 s stun (Slowness X, Weakness V) | Lightning, Wind |
+| Gale | Updraft (Zone) | 14 | 12 s | Radie 2,5, 7 block hög, 5 s. Lyfter fiender och dig, 0,75 skada per puls. Smyg för att stå kvar; du får Slow Falling | Wind, Water |
+| Stone | Quake (Zone) | 16 | 12 s | Radie 3,5, 4 s, 1,25 skada var halv sekund och Slowness II, bara den som står på marken | Earth |
+| Growth | Bramble Field (Zone) | 16 | 15 s | Radie 3, 6 s, rotar (Slowness VII), Poison I, 0,75 skada per puls | Nature |
+| Shade | Veil (Nova) | 14 | 15 s | 2 skada, radie 6, Blindness 5 s, mobs tappar sitt mål och ser bara 2,5 block | Shadow |
+| Grave | Withering Ground (Zone) | 16 | 15 s | Radie 3, 8 s, 0,75 skada var halv sekund | Death, Soul |
+| Blood | Blood Rite (Nova) | 4 HP | 12 s | 8 skada, radie 4,5, Wither I 3 s | Blood |
+| Mind | Mind Snare (Zone) | 16 | 15 s | Radie 3, 5 s, förvirrar som Daze, 0,5 skada per sekund | Mind |
+
+Blood Rite kostar HP i stället för mana: 3 HP på en Blood-staff, 5 på andra. Den vägrar om mindre än 1 HP skulle bli kvar.
+Inga block, tämjda djur eller castaren skadas. En zon försvinner när tiden är ute eller castaren är borta.
+
+**Källor.** Wizards säljer de nya för 8 guld (max 2 per påfyllning) och köper för 3. De fyra första kostar 5 guld. Dessutom
+kan mobs tappa en runa när en spelare dödar dem. Det görs i `RuneDrops.java` och inte i loot tables, för vanilla-monster
+lämnar ett kadaver och rullar ingen loot table.
+
+| Runa | Tappas av |
+|---|---|
+| Storm | Creeper 1 %, Drowned 1 %, Frost Giant 15 % |
+| Gale | Phantom 4 %, Breeze 10 %, Dune Wraith 5 % |
+| Stone | Silverfish 1 %, Cave Spider 1 %, Troll 10 % |
+| Growth | Spider 1 %, Bogged 3 %, Jungle Spirit Mask 10 % |
+| Shade | Enderman 2 %, Chain Wraith 5 % |
+| Grave | Skeleton 1 %, Wither Skeleton 3 %, Bog Body 10 % |
+| Blood | Vindicator 4 %, Ravager 10 %, Bloodbound Knight 8 % |
+| Mind | Witch 3 %, Evoker 15 %, Eye Acolyte 5 % |
+
+**Advancements.** En för första special spell och en för alla tolv runor.
+
+**Ljud.** 46 ElevenLabs-klipp (två varianter av varje) för alla tolv spells, inristning och skrapning. 486 credits.
+
+**Kvar:** 4d.

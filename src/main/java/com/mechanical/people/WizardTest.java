@@ -120,7 +120,7 @@ public final class WizardTest {
         h.assertTrue(offers.stream().anyMatch(o -> o.getCostA().is(MagicGoods.ARCANE_DUST.get()) && o.getResult().is(Coins.SILVER_COIN.get())), "he buys dust for coins");
         h.assertTrue(offers.stream().anyMatch(o -> o.getCostA().is(StoneWatchers.item("flawless_diamond"))), "he buys a flawless diamond");
         h.assertTrue(offers.stream().limit(WizardGoods.SELL.size()).allMatch(o -> MagicGoods.RUNES.stream().anyMatch(r -> o.getResult().is(r.get())))
-                && WizardGoods.SELL.size() == MagicGoods.RUNES.size(), "he sells the four runes and nothing else");
+                && WizardGoods.SELL.size() == MagicGoods.RUNES.size(), "he sells every rune and nothing else");
         for (var magic : List.of(MagicGoods.ARCANE_DUST, MagicGoods.SUPERIOR_ARCANE_DUST, MagicGoods.STARFALL_SHARD, MagicGoods.UNCUT_SEERS_EYE,
                 MagicGoods.SEERS_EYE, MagicGoods.RUNED_CORE, MagicGoods.ATLAS_CHARM))
             h.assertTrue(offers.stream().anyMatch(o -> o.getCostA().is(magic.get())), "he buys " + magic.getId());

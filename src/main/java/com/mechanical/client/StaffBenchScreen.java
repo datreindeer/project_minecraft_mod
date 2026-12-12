@@ -10,7 +10,6 @@ import static com.mechanical.client.ui.HideUi.SLOT_LIGHT;
 import static com.mechanical.client.ui.HideUi.TEXT;
 import static com.mechanical.magic.StaffBenchMenu.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.mechanical.Mechanical;
@@ -45,7 +44,8 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
  * Slot positions are StaffBenchMenu's.
  */
 public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
-    private static final int W = 334, H = INVENTORY_Y + 82, BOX_X = 140, BOX_Y = 26, BOX_W = W - BOX_X - 7, BOX_H = 128;
+    private static final int W = 400, H = INVENTORY_Y + 82, BOX_X = 140, BOX_Y = 26, BOX_W = W - BOX_X - 7, BOX_H = 128,
+            LINE = 9, MORE_X = INVENTORY_X + 9 * 18 + 5;
     /** The stats box's leather (darker than the panel, lighter than the near-black inset) and the engraved staff's groove. */
     private static final int BOX_FILL = 0xFF3B2C1E, GROOVE = 0xFF2E2216, INLAY = 0xFF8A5CD0, INLAY_LIT = 0xFFD8C0FF, INLAY_DARK = 0xFF4A2A80;
     private static final int GHOST = (0xA8 << 24) | (SLOT_FILL & 0xFFFFFF);
@@ -173,20 +173,34 @@ public class StaffBenchScreen extends AbstractContainerScreen<StaffBenchMenu> {
             }
             return;
         }
-        List<Component> lines = new ArrayList<>();
-        lines.add(staff.getHoverName().copy().withStyle(ChatFormatting.BOLD));
-        lines.addAll(Staffs.lines(staff, Skills.level(minecraft.player, Skill.MAGIC)));
-        int y = by + 7, bottom = by + BOX_H - 4;
-        boolean first = true;
-        for (Component line : lines) { // the staff itself shows in its pocket, so the box is all words
-            int x = bx + 8, w = BOX_W - 16;
-            for (FormattedCharSequence part : font.split(line, w)) {
-                if (y + 9 > bottom) return;
-                g.text(font, part, x, y, first ? NAME : TEXT, first);
-                y += 10;
+        // the staff itself shows in its pocket, so the box is all words: short lines two in a row, and what does not fit
+        // goes on in a second box in the corner right of the inventory
+        g.text(font, staff.getHoverName().copy().withStyle(ChatFormatting.BOLD), bx + 8, by + 7, NAME, true);
+        int x = bx + 8, y = by + 20, w = BOX_W - 16, bottom = by + BOX_H - 3, free = 0;
+        boolean more = false;
+        for (Component line : Staffs.lines(staff, Skills.level(minecraft.player, Skill.MAGIC))) {
+            int width = font.width(line), column = more ? free : Math.max(free, w / 2);
+            if (free > 0 && column + width <= w) {
+                g.text(font, line, x + column, y - LINE, TEXT, false);
+                free = 0;
+                continue;
             }
-            if (first) y += 3;
-            first = false;
+            List<FormattedCharSequence> parts = font.split(line, w);
+            if (!more && y + parts.size() * LINE > bottom) {
+                more = true;
+                int top = by + BOX_H + 4;
+                HideUi.pocket(g, leftPos + MORE_X, top, W - 7 - MORE_X, topPos + H - 7 - top);
+                g.fill(leftPos + MORE_X + 2, top + 2, leftPos + W - 8, topPos + H - 8, BOX_FILL);
+                x = leftPos + MORE_X + 6;
+                y = top + 5;
+                w = W - 7 - MORE_X - 10;
+                parts = font.split(line, w);
+            }
+            for (FormattedCharSequence part : parts) {
+                g.text(font, part, x, y, TEXT, false);
+                y += LINE;
+            }
+            free = parts.size() == 1 ? width + 10 : 0;
         }
     }
 

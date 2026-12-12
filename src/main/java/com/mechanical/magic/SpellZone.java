@@ -38,9 +38,17 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 public class SpellZone extends Entity {
     /**
      * How a kind of zone is: a cylinder {@code radius} wide and {@code height} up and down, {@code life} ticks long, the light
-     * it sheds (0-15; client.DynamicLights, no block is placed).
+     * it sheds (0-15; client.DynamicLights, no block is placed). {@code self}: what it does for the caster standing in it, or
+     * null. A kind with a sound "&lt;id&gt;.loop" plays it every second.
      */
-    public record Kind(float radius, float height, int life, int period, int light, Pulse pulse, Draw draw) {}
+    public record Kind(float radius, float height, int life, int period, int light, Pulse pulse, @Nullable Pulse self, Draw draw) {
+        public Kind(float radius, float height, int life, int period, int light, Pulse pulse, Draw draw) {
+            this(radius, height, life, period, light, pulse, null, draw);
+        }
+    }
+
+    /** Draws the kinds whose look needs client classes; set by client.RuneVisuals. */
+    public static Draw clientDraw = zone -> {};
 
     /** Server: one in the zone, once a period. True if it was reached (the first time pays the cast's XP). */
     @FunctionalInterface
@@ -118,7 +126,11 @@ public class SpellZone extends Entity {
     }
 
     public boolean hurt(ServerLevel level, LivingEntity target, float amount) {
-        return caster != null && target.hurtServer(level, Spells.source(level, this, caster), amount);
+        if (caster == null) return false;
+        Vec3 motion = target.getDeltaMovement(); // the hit's knockback would push them out of the zone
+        boolean hurt = target.hurtServer(level, Spells.source(level, this, caster), amount);
+        target.setDeltaMovement(motion);
+        return hurt;
     }
 
     @Override
@@ -143,7 +155,10 @@ public class SpellZone extends Entity {
             discard();
             return;
         }
+        if (age % 20 == 0) Spells.playLoop(this, kindId());
         if (age++ % kind.period() != 0) return;
+        if (kind.self() != null && Math.hypot(caster.getX() - getX(), caster.getZ() - getZ()) <= kind.radius() && caster.getY() > getY() - 1 && caster.getY() < getY() + kind.height())
+            kind.self().hit(this, server, caster);
         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(kind.radius() + 1, kind.height(), kind.radius() + 1),
                 e -> Spells.mayHarm(caster, e))) {
             double reach = kind.radius() + e.getBbWidth() / 2;

@@ -20,6 +20,12 @@ import net.minecraft.core.particles.ColorParticleOption;
 public class SpellParticle extends SingleQuadParticle {
     private enum Kind { GLOW, SPARK, SHARD }
 
+    /** The translucent particles' layer, but hiding nothing behind it (the weather's pipeline draws particles so). Clouds and rain drawn later cover it. */
+    private static final Layer BLENDING = new Layer(true, net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_PARTICLES,
+            net.minecraft.client.renderer.RenderPipelines.WEATHER, net.minecraft.client.renderer.RenderPipelines.OIT_PARTICLE);
+
+    /** For a dense wall of glows low over the ground: the faint edge of one must not cut a hole in those behind it. */
+    boolean blends;
     private final SpriteSet sprites;
     private final Kind kind;
     private final float size;
@@ -98,7 +104,7 @@ public class SpellParticle extends SingleQuadParticle {
 
     @Override
     public Layer getLayer() {
-        return Layer.TRANSLUCENT;
+        return blends ? BLENDING : Layer.TRANSLUCENT;
     }
 
     @Override

@@ -572,7 +572,10 @@ public final class GuiShots {
         return com.mechanical.magic.Runes.inscribe(staff, modItem("rune_of_" + rune), permanent);
     }
 
-    /** Runes (names rune_): the bench's rune corner, inscribed staffs as icons and held, the Rune Pouch worn and opened, the four special spells. */
+    /**
+     * Runes (names rune_): the bench's rune corner, inscribed staffs as icons and held, the Rune Pouch worn and opened, the first
+     * four special spells. Names rune2_: all twelve runes as icons, the bench's box with the longest staff, the other eight spells.
+     */
     private static void runeShots() {
         Minecraft mc = Minecraft.getInstance();
         Consumer<ServerPlayer> away = p -> { // from the spawn monument
@@ -586,6 +589,8 @@ public final class GuiShots {
             if (eye != null) eye.discard();
             dummy = null;
             eye = null;
+            p.level().getEntitiesOfClass(com.mechanical.magic.SpellZone.class, p.getBoundingBox().inflate(200)).forEach(net.minecraft.world.entity.Entity::discard);
+            p.setHealth(p.getMaxHealth());
             p.setData(Skills.XP.get(), java.util.Map.of(Skill.MAGIC.key(), Skills.xpForLevel(20)));
             p.teleportTo(p.level(), stand.x, stand.y, stand.z, java.util.Set.of(), 0, 8, true);
         };
@@ -624,6 +629,29 @@ public final class GuiShots {
             mc.resizeGui();
             show(new InventoryScreen(mc.player));
         }, () -> mc.gui.screen() instanceof InventoryScreen s ? new int[] {s.getLeftPos() + 16, s.getTopPos() + 110} : null);
+        inWorld("rune2_icons", p -> {
+            away.accept(p);
+            for (int i = 0; i < 12; i++) p.getInventory().setItem(9 + i, new ItemStack(com.mechanical.people.MagicGoods.RUNES.get(i).get()));
+            String[] kinds = {"storm", "gale", "stone", "growth", "shade", "grave", "blood", "mind"};
+            for (int i = 0; i < kinds.length; i++) p.getInventory().setItem(27 + i, rune(staff("birch", "birch", "moonstone", true, false, 0), kinds[i], false));
+        }, () -> {
+            big.run();
+            mc.options.guiScale().set(5);
+            mc.resizeGui();
+            show(new InventoryScreen(mc.player));
+        }, () -> mc.gui.screen() instanceof InventoryScreen s ? new int[] {s.getLeftPos() + 124, s.getTopPos() + 148} : null); // hover the Blood staff
+        inWorld("rune2_box", p -> {
+            away.accept(p);
+            open(p, BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(Mechanical.MODID, com.mechanical.magic.Staffs.STAFF_BENCH)));
+            // a castle bench opens for guild members only: its menu straight away
+            p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, player) -> new com.mechanical.magic.StaffBenchMenu(id, inventory,
+                    net.minecraft.world.inventory.ContainerLevelAccess.create(p.level(), spot), com.mechanical.magic.StaffStats.ARCANE_BENCH, p.level().getBlockState(spot).getBlock()),
+                    net.minecraft.network.chat.Component.translatable("block.mechanical.castle_arcane_staff_bench")));
+            ItemStack longest = rune(staff("moonwood", "yew", "flawless_sapphire", true, true, 0), "blood", true);
+            longest.setDamageValue(60);
+            p.containerMenu.getSlot(com.mechanical.magic.StaffBenchMenu.STAFF).set(longest);
+            p.containerMenu.broadcastChanges();
+        }, big, null);
         inWorld("rune_pack", p -> {
             away.accept(p);
             ItemStack pouch = new ItemStack(Mechanical.RUNE_POUCH.get());
@@ -667,7 +695,12 @@ public final class GuiShots {
         // the spells: name, staff, rune, camera, cast tick (the picture is at 60), target distance
         Object[][] spells = {{"rune_flame_side", fire, "flame", "side", 54, 5}, {"rune_flame_fp", fire, "flame", "fp", 55, 5}, {"rune_frost_ring", ice, "frost", "wide", 55, 3},
                 {"rune_frost_spikes", ice, "frost", "wide", 47, 3}, {"rune_frost_fp", ice, "frost", "fp", 53, 4}, {"rune_flare_open", light, "light", "side", 47, 7},
-                {"rune_flare_hang", light, "light", "wide", 20, 7}, {"rune_ward_rise", arcane, "ward", "near", 55, 6}, {"rune_ward", arcane, "ward", "near", 40, 6}, {"rune_ward_fp", arcane, "ward", "fp", 40, 5}};
+                {"rune_flare_hang", light, "light", "wide", 20, 7}, {"rune_ward_rise", arcane, "ward", "near", 55, 6}, {"rune_ward", arcane, "ward", "near", 40, 6}, {"rune_ward_fp", arcane, "ward", "fp", 40, 5},
+                {"rune2_flame_fp", fire, "flame", "fp", 55, 5}, {"rune2_storm", ice, "storm", "wide", 56, 3}, {"rune2_storm_fp", ice, "storm", "fp", 56, 4},
+                {"rune2_veil", arcane, "shade", "wide", 52, 3}, {"rune2_veil_fp", arcane, "shade", "fp", 52, 4}, {"rune2_rite", fire, "blood", "wide", 53, 3},
+                {"rune2_rite_fp", fire, "blood", "fp", 55, 4}, {"rune2_updraft", light, "gale", "wide", 30, 5}, {"rune2_quake", light, "stone", "wide", 30, 5},
+                {"rune2_bramble", light, "growth", "wide", 25, 5}, {"rune2_bramble_fp", light, "growth", "fp", 25, 5}, {"rune2_grave", arcane, "grave", "wide", 20, 5},
+                {"rune2_snare", arcane, "mind", "wide", 25, 5}};
         for (Object[] shot : spells) {
             String name = (String) shot[0], cam = (String) shot[3];
             int distance = (int) shot[5];
@@ -681,6 +714,7 @@ public final class GuiShots {
                 p.setData(com.mechanical.magic.Mana.AWAKENED, true);
                 com.mechanical.magic.Mana.set(p, com.mechanical.magic.Mana.max(p));
                 BlockPos feet = BlockPos.containing(stand);
+                p.level().setBlock(spot, Blocks.AIR.defaultBlockState(), 3); // a bench from an earlier picture
                 for (BlockPos pond : BlockPos.betweenClosed(feet.offset(-4, -1, 1), feet.offset(-2, -1, 3))) // a pond for the frost
                     p.level().setBlock(pond, (name.startsWith("rune_frost") ? Blocks.WATER : Blocks.GRASS_BLOCK).defaultBlockState(), 3);
                 dummy = (name.startsWith("rune_flare") ? EntityTypes.HUSK : EntityTypes.VINDICATOR).create(p.level(), EntitySpawnReason.COMMAND);

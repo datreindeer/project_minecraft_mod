@@ -9,7 +9,7 @@ Kinds: cast/impact/start/shared are one-shots (silence trimmed, soft fade out). 
 (BaseSpells: tick % 20 == 10), so it is cut to exactly 1.0 s and its tail is crossfaded into its head: one clip's end
 runs straight into the next one's start. All clips: mono 44.1 kHz ogg vorbis, about -18 LUFS.
 """
-import json, subprocess, sys, tempfile, urllib.error, urllib.request
+import json, re, subprocess, sys, tempfile, urllib.error, urllib.request
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "src/main/resources/assets/mechanical/sounds/spell"
@@ -62,6 +62,30 @@ S = {
     "moonbeam.loop": ("Continuous moonlight: a soft ethereal humming with faint twinkling, calm and mystical, seamless loop", 2.0),
     "dawnlight.loop": ("Continuous golden light: a warm gentle rising shimmer of soft bells, hopeful, seamless loop", 2.0),
     "ember_stream.loop": ("A continuous stream of fire: a steady crackling roaring flame, seamless loop", 2.0),
+    # runes (magic/Runes, RuneSpells); the zones' loops play again every 20 ticks (SpellZone)
+    "rune.inscribe": ("A magic rune being burned into wood: a sizzling hiss with a glowing resonant chime settling, fantasy crafting", 1.2),
+    "rune.scrape": ("Scraping a carved rune off a wooden staff with a blade: dry wood scraping and a small magic spark dying, short", 0.8),
+    "flame_burst.cast": ("A dragon breath burst of fire: a short roaring cone of flame blasting out, fierce and hot, fantasy spell", 1.2),
+    "frost_nova.cast": ("A frost nova: a sharp burst of cold air and ice cracking outward in a ring, crystals forming, fantasy spell", 1.1),
+    "dawnflare.cast": ("A small ball of sunlight launched: a bright warm shimmering whoosh, holy magic", 0.8),
+    "dawnflare.impact": ("A magical light bursting open and staying: a soft radiant bloom with a bright choir-like chime", 1.2),
+    "dawnflare.end": ("A magic light going out: a gentle descending chime fading into a soft puff", 0.9),
+    "warding.cast": ("A magic shield rising: a deep warm resonant hum with a glassy shimmer closing around, protective spell", 1.2),
+    "warding.absorb": ("A blow striking a magic shield: a dull glassy thud with a resonant ring, short", 0.7),
+    "warding.end": ("A magic shield dissolving: a soft glassy crumble and a fading shimmer", 0.9),
+    "thunderclap.cast": ("A thunderclap right beside you: a huge sharp crack of thunder with a short rolling boom and electric sizzle", 1.4),
+    "quake.cast": ("The ground splitting open: a heavy deep rock crack with stones tumbling and a rumble", 1.3),
+    "updraft.cast": ("A whirlwind rising from the ground: a swelling rush of air spiralling upward, fantasy wind spell", 1.2),
+    "bramble_field.cast": ("Thorny vines bursting out of the soil: creaking stretching wood, snapping twigs and rustling leaves, nature magic", 1.2),
+    "veil.cast": ("A wave of magical darkness rolling out: a deep breathy dark whoosh with faint whispers, sinister", 1.4),
+    "withering_ground.cast": ("Cursed ground spreading: a hollow groan from below with rattling bones and a dark hiss, necromancy", 1.3),
+    "blood_rite.cast": ("A blood ritual: a heavy heartbeat thump, then a wet burst of liquid magic outward, dark fantasy", 1.3),
+    "mind_snare.cast": ("A hypnotic spell opening: a strange warbling swell with reversed chimes, dizzying, psychic magic", 1.2),
+    "updraft.loop": ("Continuous whirlwind: steady rushing spiralling wind, seamless loop", 2.0),
+    "quake.loop": ("Continuous earthquake: a steady deep rumble with grinding and rattling stones, seamless loop", 2.0),
+    "bramble_field.loop": ("Continuous creeping thorny vines: steady creaking wood and rustling leaves, seamless loop", 2.0),
+    "withering_ground.loop": ("Continuous cursed ground: a low hollow groaning drone with a faint rattle and hiss, seamless loop", 2.0),
+    "mind_snare.loop": ("Continuous hypnotic spell: a steady wobbling warbling hum, dreamy and dizzy, seamless loop", 2.0),
 }
 # vanilla-less test hook: python gen_spell_sfx.py name [name...] only makes those
 
@@ -120,6 +144,19 @@ def convert(mp3, ogg, loop, tmp):
     ff("-i", mp3, "-af", f"{SIL},areverse,{SIL},areverse", "-ac", 1, "-ar", 44100, trimmed)
     d = length(trimmed)
     ff("-i", trimmed, "-af", f"afade=t=out:st={max(d - 0.1, 0):.3f}:d=0.1,{FINAL[0]}", *FINAL[1:], ogg)
+    lift(ogg, tmp)
+
+
+def lift(ogg, tmp):
+    """loudnorm stops at the peak, so a sharp crack with a soft body ends up too quiet: raise it and hold the peaks down."""
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(ogg), "-af", "apad=pad_dur=1,ebur128", "-f", "null", "-"],
+                         capture_output=True, text=True, check=True).stderr
+    loudest = max(float(m) for m in re.findall(r"M:\s*(-?[\d.]+)", log))
+    if loudest > -19:
+        return
+    wav = Path(tmp) / "lift.wav"
+    ff("-i", ogg, wav)
+    ff("-i", wav, "-af", f"volume={-17 - loudest:.1f}dB,alimiter=limit=0.8:level=0:latency=1", *FINAL[1:], ogg)
 
 
 def main():

@@ -65,6 +65,9 @@ def has_all(*items):
                   for n, i in enumerate(items)})
 
 
+RUNE_STONES = ["rune_of_" + r for r in "flame frost light ward storm gale stone growth shade grave blood mind".split()]
+
+
 def has(*items):
     """Any one of the items (or #tags) in the inventory."""
     return {f"has_{n}": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": check_item(i)}]}}
@@ -974,6 +977,8 @@ TABS = {
         ("flawless_staff", "first_staff", "mechanical:flawless_ruby", G, "Without a Flaw",
          "Make a staff with a Flawless gem. Its full power and second element wake as your Magic grows (25, then 50)",
          by_code()),
+        ("special_spell", "inscribed_staff", "rune_of_frost", G, "The Second Spell",
+         "Cast the special spell of the rune on your staff with Shift + right-click", by_code()),
         # magic/Spells.java: the staff's base spell (docs/staff-crafting-plan.md, "Spell-typer")
         ("first_spell", "first_staff", "minecraft:fire_charge", T, "First Spell",
          "Right-click with a staff to cast its spell: a Fire staff throws a Fireball, an Ice staff an Ice Shard. Each cast costs mana "
@@ -2908,7 +2913,9 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
      "Find Nightglass in a Fulgurite: sand fused to black glass where lightning struck it at night (a lightning rod on sand works too). "
      "Old ones lie in deserts, badlands and beaches. Each block you break has a small chance", has("nightglass")),
     ("magic_rune", "arcane_dust", "rune_of_flame", G, "Written in Stone",
-     "Hold a rune: Flame, Frost, Light or Ward. Their magic is still to be learned", has("rune_of_flame", "rune_of_frost", "rune_of_light", "rune_of_ward")),
+     "Hold a rune. Wizards sell all twelve, and creatures of their kind sometimes carry one. A staff bench inscribes it on a staff", has(*RUNE_STONES)),
+    ("all_runes", "magic_rune", "rune_of_storm", C, "The Whole Alphabet",
+     "Hold each of the twelve runes: Flame, Frost, Light, Ward, Storm, Gale, Stone, Growth, Shade, Grave, Blood and Mind", has_all(*RUNE_STONES)),
     # the folklore beings (folklore.Beings, docs/fauna/folklore.md); "seen" rows are granted from Java (Spirit, Faith.seen)
     ("huldra", "root", "huldra_spawn_egg", T, "Fair Is the Forest",
      "See a Huldra at the forest edge at night. Only believers see her, and her back is hollow like a rotten tree", by_code()),

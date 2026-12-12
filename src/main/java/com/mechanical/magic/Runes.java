@@ -74,6 +74,14 @@ public final class Runes {
         RUNES.put("rune_of_frost", new Rune(RuneSpells.FROST_NOVA, EnumSet.of(Element.ICE, Element.WATER)));
         RUNES.put("rune_of_light", new Rune(RuneSpells.DAWNFLARE, EnumSet.of(Element.LIGHT, Element.DAWN, Element.NATURE)));
         RUNES.put("rune_of_ward", new Rune(RuneSpells.WARDING, EnumSet.of(Element.EARTH, Element.ARCANE)));
+        RUNES.put("rune_of_storm", new Rune(RuneSpells.THUNDERCLAP, EnumSet.of(Element.LIGHTNING, Element.WIND)));
+        RUNES.put("rune_of_gale", new Rune(RuneSpells.UPDRAFT, EnumSet.of(Element.WIND, Element.WATER)));
+        RUNES.put("rune_of_stone", new Rune(RuneSpells.QUAKE, EnumSet.of(Element.EARTH)));
+        RUNES.put("rune_of_growth", new Rune(RuneSpells.BRAMBLE_FIELD, EnumSet.of(Element.NATURE)));
+        RUNES.put("rune_of_shade", new Rune(RuneSpells.VEIL, EnumSet.of(Element.SHADOW)));
+        RUNES.put("rune_of_grave", new Rune(RuneSpells.WITHERING_GROUND, EnumSet.of(Element.DEATH, Element.SOUL)));
+        RUNES.put("rune_of_blood", new Rune(RuneSpells.BLOOD_RITE, EnumSet.of(Element.BLOOD)));
+        RUNES.put("rune_of_mind", new Rune(RuneSpells.MIND_SNARE, EnumSet.of(Element.MIND)));
     }
 
     static void init() {}
@@ -115,6 +123,7 @@ public final class Runes {
         return parts != null && rune.fits().contains(StaffStats.element(parts));
     }
 
+    /** What a cast costs with this staff: mana, or health for a Blood spell (Spells.costsHealth). */
     public static float mana(ItemStack staff, Rune rune) {
         return rune.spell().mana() * (fits(staff, rune) ? MATCH_MANA : OTHER_MANA);
     }
@@ -165,17 +174,20 @@ public final class Runes {
             return InteractionResult.FAIL;
         }
         float mana = mana(staff, rune);
-        if (Mana.get(player) < mana) {
+        boolean blood = Spells.costsHealth(rune.spell());
+        if (blood ? player.getHealth() < mana + Spells.BLOOD_HEALTH_LEFT : Mana.get(player) < mana) {
             if (player instanceof ServerPlayer sp) Spells.fizzle(sp, stone);
             return InteractionResult.FAIL;
         }
         if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
-        if (!Mana.trySpend(sp, mana)) return InteractionResult.FAIL;
+        if (blood) sp.setHealth(sp.getHealth() - mana); // paid like the base Blood spells: no hurt, nothing to block it
+        else if (!Mana.trySpend(sp, mana)) return InteractionResult.FAIL;
         if (ammo) useAmmo(sp, on.rune());
         StaffStats.Stats stats = Spells.stats(sp, staff);
         if (rune.spell().effect().run(new Spell.Cast(server, sp, staff, rune.spell(), power(staff, rune, stats), 0))) reward(sp);
         sp.getCooldowns().addCooldown(stone, Spells.cooldownTicks(rune.spell(), stats));
         staff.hurtAndBreak(1, sp, hand);
+        Spells.award(sp, "bronze_age/special_spell");
         return InteractionResult.SUCCESS;
     }
 

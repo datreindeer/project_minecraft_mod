@@ -5224,18 +5224,12 @@
     "subtitle": "subtitles.mechanical.spell.rune.inscribe",
     "sounds": [
       {
-        "name": "block.enchantment_table.use",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 0.8,
-        "weight": 1
+        "name": "mechanical:spell/rune.inscribe_1",
+        "volume": 1.0
       },
       {
-        "name": "block.amethyst_block.resonate",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/rune.inscribe_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5243,11 +5237,12 @@
     "subtitle": "subtitles.mechanical.spell.rune.scrape",
     "sounds": [
       {
-        "name": "block.grindstone.use",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.6,
-        "weight": 1
+        "name": "mechanical:spell/rune.scrape_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/rune.scrape_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5255,18 +5250,12 @@
     "subtitle": "subtitles.mechanical.spell.flame_burst.cast",
     "sounds": [
       {
-        "name": "entity.blaze.shoot",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/flame_burst.cast_1",
+        "volume": 1.0
       },
       {
-        "name": "item.firecharge.use",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/flame_burst.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5274,18 +5263,12 @@
     "subtitle": "subtitles.mechanical.spell.frost_nova.cast",
     "sounds": [
       {
-        "name": "block.glass.break",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/frost_nova.cast_1",
+        "volume": 1.0
       },
       {
-        "name": "entity.player.hurt_freeze",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/frost_nova.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5293,11 +5276,12 @@
     "subtitle": "subtitles.mechanical.spell.dawnflare.cast",
     "sounds": [
       {
-        "name": "block.beacon.power_select",
-        "type": "event",
-        "pitch": 1.7,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/dawnflare.cast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/dawnflare.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5305,18 +5289,12 @@
     "subtitle": "subtitles.mechanical.spell.dawnflare.impact",
     "sounds": [
       {
-        "name": "entity.firework_rocket.blast",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 0.8,
-        "weight": 1
+        "name": "mechanical:spell/dawnflare.impact_1",
+        "volume": 1.0
       },
       {
-        "name": "block.amethyst_block.chime",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/dawnflare.impact_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5324,11 +5302,12 @@
     "subtitle": "subtitles.mechanical.spell.dawnflare.end",
     "sounds": [
       {
-        "name": "block.candle.extinguish",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/dawnflare.end_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/dawnflare.end_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5336,11 +5315,12 @@
     "subtitle": "subtitles.mechanical.spell.warding.cast",
     "sounds": [
       {
-        "name": "block.beacon.activate",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.8,
-        "weight": 1
+        "name": "mechanical:spell/warding.cast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/warding.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5348,18 +5328,12 @@
     "subtitle": "subtitles.mechanical.spell.warding.absorb",
     "sounds": [
       {
-        "name": "item.shield.block",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/warding.absorb_1",
+        "volume": 1.0
       },
       {
-        "name": "block.amethyst_block.hit",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/warding.absorb_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5367,11 +5341,181 @@
     "subtitle": "subtitles.mechanical.spell.warding.end",
     "sounds": [
       {
-        "name": "block.amethyst_block.break",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/warding.end_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/warding.end_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.thunderclap.cast": {
+    "subtitle": "subtitles.mechanical.spell.thunderclap.cast",
+    "sounds": [
+      {
+        "name": "mechanical:spell/thunderclap.cast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/thunderclap.cast_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.updraft.cast": {
+    "subtitle": "subtitles.mechanical.spell.updraft.cast",
+    "sounds": [
+      {
+        "name": "mechanical:spell/updraft.cast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/updraft.cast_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.updraft.loop": {
+    "subtitle": "subtitles.mechanical.spell.updraft.loop",
+    "sounds": [
+      {
+        "name": "mechanical:spell/updraft.loop_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/updraft.loop_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.quake.cast": {
+    "subtitle": "subtitles.mechanical.spell.quake.cast",
+    "sounds": [
+      {
+        "name": "mechanical:spell/quake.cast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/quake.cast_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.quake.loop": {
+    "subtitle": "subtitles.mechanical.spell.quake.loop",
+    "sounds": [
+      {
+        "name": "mechanical:spell/quake.loop_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/quake.loop_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.bramble_field.cast": {
+    "subtitle": "subtitles.mechanical.spell.bramble_field.cast",
+    "sounds": [
+      {
+        "name": "mechanical:spell/bramble_field.cast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/bramble_field.cast_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.bramble_field.loop": {
+    "subtitle": "subtitles.mechanical.spell.bramble_field.loop",
+    "sounds": [
+      {
+        "name": "mechanical:spell/bramble_field.loop_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/bramble_field.loop_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.veil.cast": {
+    "subtitle": "subtitles.mechanical.spell.veil.cast",
+    "sounds": [
+      {
+        "name": "mechanical:spell/veil.cast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/veil.cast_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.withering_ground.cast": {
+    "subtitle": "subtitles.mechanical.spell.withering_ground.cast",
+    "sounds": [
+      {
+        "name": "mechanical:spell/withering_ground.cast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/withering_ground.cast_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.withering_ground.loop": {
+    "subtitle": "subtitles.mechanical.spell.withering_ground.loop",
+    "sounds": [
+      {
+        "name": "mechanical:spell/withering_ground.loop_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/withering_ground.loop_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.blood_rite.cast": {
+    "subtitle": "subtitles.mechanical.spell.blood_rite.cast",
+    "sounds": [
+      {
+        "name": "mechanical:spell/blood_rite.cast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/blood_rite.cast_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.mind_snare.cast": {
+    "subtitle": "subtitles.mechanical.spell.mind_snare.cast",
+    "sounds": [
+      {
+        "name": "mechanical:spell/mind_snare.cast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/mind_snare.cast_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.mind_snare.loop": {
+    "subtitle": "subtitles.mechanical.spell.mind_snare.loop",
+    "sounds": [
+      {
+        "name": "mechanical:spell/mind_snare.loop_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/mind_snare.loop_2",
+        "volume": 1.0
       }
     ]
   }

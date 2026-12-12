@@ -592,17 +592,26 @@ public final class BaseSpells {
         }
         SpellFx.send(level, "daze", c.tip(), target.getEyePosition(), new Vec3(target.getId(), DAZE_TICKS, 0));
         c.hurt(target, c.damage()); // the daze takes hold even when a fresh hit is refused
-        target.addEffect(new MobEffectInstance(MobEffects.NAUSEA, DAZE_TICKS, 0), c.caster());
-        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DAZE_TICKS, 2), c.caster());
-        if (target instanceof Mob mob) { // Nausea keeps it from taking a new one (Spells.onTarget)
-            mob.setTarget(null);
-            mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
-            RandomSource r = level.getRandom();
-            mob.getNavigation().moveTo(mob.getX() + jitter(r, 4), mob.getY(), mob.getZ() + jitter(r, 4), 0.8);
-        }
+        confuse(target, c.caster(), DAZE_TICKS);
         Vec3 at = target.getEyePosition();
         level.playSound(null, at.x, at.y, at.z, Spells.sound("daze.impact"), SoundSource.PLAYERS, 0.8F, 1.1F + level.getRandom().nextFloat() * 0.2F);
         return true;
+    }
+
+    /** Nausea and Slowness III; a mob forgets its target and wanders off (Nausea keeps it from taking a new one: Spells.onTarget). */
+    static void confuse(LivingEntity target, @Nullable Entity by, int ticks) {
+        target.addEffect(new MobEffectInstance(MobEffects.NAUSEA, ticks, 0), by);
+        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 2), by);
+        if (!(target instanceof Mob mob)) return;
+        forget(mob);
+        RandomSource r = mob.getRandom();
+        mob.getNavigation().moveTo(mob.getX() + jitter(r, 4), mob.getY(), mob.getZ() + jitter(r, 4), 0.8);
+    }
+
+    /** The mob loses the one it was after. */
+    static void forget(Mob mob) {
+        mob.setTarget(null);
+        mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
     }
 
     // ---- Unmaking Beam ----
