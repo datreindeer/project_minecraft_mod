@@ -2,6 +2,7 @@
 worldgen patches) and hazelnuts / roasted hazelnuts / juniper berries. Java: ForestUndergrowth.java.
 Textures: gen_undergrowth_textures.py. usage: python scripts/gen_undergrowth.py"""
 import json
+from fruit_homes import HOMES
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "src/main/resources"
@@ -138,7 +139,7 @@ TAIGA = M("taiga", "snowy_taiga", "old_growth_pine_taiga", "old_growth_spruce_ta
 # name, state, biomes, 1-in-N chunks, attempts, spread
 patch("undergrowth", {"id": "mechanical:undergrowth"}, FORESTS, 1, 24, 7)
 patch("hazel_shrub", {"id": "mechanical:hazel_shrub", "properties": {"half": "lower", "nuts": "true"}},
-      M("forest", "birch_forest", "flower_forest", "old_growth_birch_forest", "dappled_forest"), 5, 8, 4)
+      HOMES["hazel_shrub"], 5, 8, 4)
 patch("juniper", {"id": "mechanical:juniper", "properties": {"berries": "true"}}, TAIGA, 4, 10, 5)
 patch("juniper_in_hills", {"id": "mechanical:juniper", "properties": {"berries": "true"}},
       M("windswept_hills", "windswept_forest", "windswept_gravelly_hills"), 6, 8, 4)

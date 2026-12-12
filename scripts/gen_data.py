@@ -1,6 +1,7 @@
 # Generates the mod's JSON resources (recipes, models, loot, tags, lang). usage: python scripts/gen_data.py src/main/resources
 import json, sys
 from pathlib import Path
+from fruit_homes import HOMES
 from orchard_table import ORCHARD
 
 R = Path(sys.argv[1])
@@ -325,16 +326,6 @@ def forage_feature(name, state, biomes, rarity, count, spread):
             {"type": "minecraft:matching_block_tag", "tag": "minecraft:substrate_overworld", "offset": [0, -1, 0]}]}}]})
     w(D / f"mechanical/neoforge/biome_modifier/add_{name}.json", {"type": "neoforge:add_features", "biomes": biomes,
         "features": f"mechanical:{name}", "step": "vegetal_decoration"})
-BUSH_BIOMES = {
-    "raspberry": ["minecraft:forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:flower_forest"],
-    "blueberry": ["minecraft:forest", "minecraft:dark_forest", "minecraft:taiga", "minecraft:old_growth_pine_taiga"],
-    "lingonberry": ["minecraft:taiga", "minecraft:snowy_taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga"],
-    "wild_strawberry": ["minecraft:plains", "minecraft:meadow", "minecraft:flower_forest", "minecraft:sunflower_plains"],
-    "elderberry": ["minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:river"],
-    "cloudberry": ["minecraft:swamp", "minecraft:snowy_plains", "minecraft:snowy_taiga", "minecraft:grove"],
-    "blackberry": ["minecraft:snowy_taiga", "minecraft:snowy_plains", "minecraft:grove", "minecraft:taiga",
-                   "minecraft:old_growth_spruce_taiga", "minecraft:windswept_forest"],
-}
 for bush, berries in BUSHES.items():
     block = f"{bush}_bush"
     # frozen in winter (WildBerryBushBlock.FROZEN): a frosted look of the same stage; winter-hardy bushes never freeze
@@ -355,7 +346,7 @@ for bush, berries in BUSHES.items():
     w(A / f"items/{berries}.json", {"model": {"type": "minecraft:model", "model": f"mechanical:item/{berries}"}})
     lang[f"item.mechanical.{berries}"] = title(berries)
     forage_feature(block, {"id": f"mechanical:{block}", "properties": {"age": "3"}},
-                   BUSH_BIOMES[bush], 8, 7, 4)  # a patch of a few bushes
+                   HOMES[f"{bush}_bush"], 8, 7, 4)  # a patch of a few bushes
 w(D / "mechanical/tags/block/wild_berry_bushes.json", {"values": [f"mechanical:{b}_bush" for b in BUSHES]})
 def mushroom_loot(item, seq):
     """Cut cleanly with a knife: always. Plucked by hand: half the time it falls apart."""

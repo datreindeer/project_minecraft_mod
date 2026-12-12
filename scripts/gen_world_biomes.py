@@ -20,6 +20,7 @@ import json
 import random
 import zipfile
 from pathlib import Path
+from fruit_homes import HOMES
 
 from gen_caves import biome_features
 
@@ -318,14 +319,14 @@ EXTRA = {
         creatures=[spawn(S("hare"), 8, 1, 2)],
         attributes={"minecraft:visual/sky_color": "#82acff"},
         join=["loose_chalk"],
-        skip=["aurochs", "saiga_2", "steppe_bison", "onager_3", "wild_horse", "ash_plains", "linden_plains", "hazel_plains", "willow_lakeside"]),
+        skip=["aurochs", "saiga_2", "steppe_bison", "onager_3", "wild_horse", "ash_plains", "linden_plains", "willow_lakeside"]),
     "peat_bog": dict(
         features={LAKES: [pools("peat_bog_pools", M + "water", S("peat"), 3)],
                   VEG: [trees("peat_bog_pines", [], S("pine_checked"), [(0, 3), (1, 2), (2, 1)], water_depth=1),
                         scatter("peat_bog_tussocks", {"state": weighted((M + "short_grass", 4), (M + "fern", 3), (M + "tall_grass", 1))}, 3, 12, 5)]},
         attributes={**music(M + "music.overworld.swamp"), "minecraft:visual/sky_color": "#8aa2c8", "minecraft:visual/fog_color": "#c2c8bc",
                     "minecraft:visual/fog_end_distance": {"argument": 0.75, "modifier": "multiply"}, "minecraft:visual/water_fog_color": "#2a2416"},
-        join=["cloudberry_bush", "common_crane", "moose", "goose"],
+        join=["common_crane", "moose", "goose"],
         has=["peat", "reed", "bog_iron"]),
     "slate_highlands": dict(
         features={VEG: [scatter("slate_highlands_heather", {"state": {"id": S("heather")}}, 4, 32, 6),
@@ -390,7 +391,6 @@ EXTRA = {
         attributes={"minecraft:visual/sky_color": "#9ab4e0", "minecraft:visual/fog_color": "#d8dccc"},
         no_creatures=[M + "polar_bear"],  # no sea ice to hunt from
         join=["wild_horse"],
-        skip=["blackberry_bush", "cloudberry_bush"],  # too dry for the berries of the wet snowy plains
         has=["loess", "cave_lions", "grey_wolves"],
         skip_tags=["has_structure/igloo", "has_structure/village_snowy", "spawns_snow_foxes", "spawns_white_rabbits"]),  # no snow cover
     # inherit=False: none of the template's tags (but is_overworld), mod biome modifiers or creatures; only ravens join
@@ -511,6 +511,8 @@ for name, (base, title, drop, fields) in BIOMES.items():
     join, skip = set(x.get("join", [])), set(x.get("skip", []))
     for p in sorted((D / "mechanical/neoforge/biome_modifier").glob("*.json")):
         m, stem = read(p, {}), p.stem.removeprefix("add_")
+        if stem in HOMES:  # fruit and berries keep to their home biomes (fruit_homes.py)
+            continue
         if not isinstance(m.get("biomes"), list):
             assert stem not in join, f"{p.name}: biomes is a tag, join it through the tag"
             continue

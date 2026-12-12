@@ -2,8 +2,8 @@
   "type": "neoforge:add_features",
   "biomes": [
     "minecraft:plains",
-    "mechanical:limestone_karst",
-    "mechanical:chalk_downs"
+    "minecraft:sunflower_plains",
+    "minecraft:meadow"
   ],
   "features": "mechanical:plum_plains",
   "step": "vegetal_decoration"

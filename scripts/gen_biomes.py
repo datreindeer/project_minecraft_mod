@@ -145,10 +145,10 @@ biome("deciduous_forest", "forest", temperature=0.7, downfall=0.8,
       effects={"grass_color": "#65a23a", "foliage_color": "#4e9428", "dry_foliage_color": "#7b5334", "water_color": "#3f76e4"},
       attributes={"minecraft:visual/sky_color": "#79a6ff"},
       drop=[M + "trees_birch_and_oak_leaf_litter"], veg_after=M + "forest_flowers",
-      # random_selector tries entries in order, so these chances give about: beech 40 %, oak 20 %, linden 15 %, ash 15 %,
-      # hazel 8 %, a fallen beech 2 %
+      # random_selector tries entries in order, so these chances give about: beech 40 %, oak 27 %, linden 15 %, ash 16 %,
+      # a fallen beech 2 %
       veg=[trees("deciduous_forest_trees", [(DF_FALLEN, 0.02), ("mechanical:beech_checked", 0.41), ("mechanical:linden_checked", 0.26),
-                                            ("mechanical:ash_checked", 0.35), ("mechanical:hazel_checked", 0.29), (M + "fancy_oak_checked", 0.25)],
+                                            ("mechanical:ash_checked", 0.35), (M + "fancy_oak_checked", 0.25)],
                  M + "oak_checked", weighted((11, 9), (13, 1))),
            # thick leaf litter: mostly old brown litter, some still beech/linden/oak coloured
            feature("deciduous_leaf_litter", {"type": "minecraft:simple_block", "to_place": {"type": "minecraft:weighted", "entries":
@@ -219,8 +219,7 @@ biome("pine_heath", "old_growth_pine_taiga", temperature=0.35, downfall=0.4,
       drop=[M + "trees_old_growth_pine_taiga", M + "patch_large_fern", M + "brown_mushroom_old_growth", M + "red_mushroom_old_growth"],
       veg=[trees("pine_heath_trees", [(fallen_tree("fallen_pine_tree", "mechanical:pine_log", "mechanical:pine_sapling"), 0.04)],
                  "mechanical:pine_checked", weighted((0, 2), (1, 3), (2, 2), (3, 1))), "mechanical:heather",
-           patch("pine_heath_lingonberry", {"id": "mechanical:lingonberry_bush", "properties": {"age": "3"}}, 1, 8, 4, rarity=2),
-           patch("pine_heath_blueberry", {"id": "mechanical:blueberry_bush", "properties": {"age": "3"}}, 1, 6, 4, rarity=4)],
+           patch("pine_heath_lingonberry", {"id": "mechanical:lingonberry_bush", "properties": {"age": "3"}}, 1, 8, 4, rarity=2)],
       ores=[disk("pine_heath_podzol", M + "podzol", (2, 5), 3, [M + "grass_block"]),
             disk("pine_heath_coarse_dirt", M + "coarse_dirt", (2, 4), 2, [M + "grass_block"]),
             disk("pine_heath_sand", M + "sand", (1, 3), 1, [M + "grass_block"])],
@@ -276,15 +275,15 @@ for path, values in TAGS.items():
 
 # ---------------------------------------------------------------- join the mod's existing biome modifiers
 JOIN = {
-    DF: ["animal_carving", "badger", "bramble", "chanterelle", "crow", "elderberry_bush", "giant_deer", "hazel_shrub", "hedgehog",
-         "hermits_hut", "morel", "oyster_mushroom", "porcini", "raspberry_bush", "rune_stone", "sapling_thicket", "shrine_statue",
+    DF: ["animal_carving", "badger", "bramble", "chanterelle", "crow", "giant_deer", "hedgehog",
+         "hermits_hut", "morel", "oyster_mushroom", "porcini", "rune_stone", "sapling_thicket", "shrine_statue",
          "squirrel", "undergrowth", "wild_emmer_forest", "wild_pea", "willow_lakeside"],
-    HM: ["animal_carving", "aurochs", "bramble_in_plains", "burial_mound", "crow", "elderberry_bush", "flint_quarry", "giant_deer",
-         "glacial_erratic", "hazel_shrub", "hedgehog_open", "puffball", "raspberry_bush", "rune_stone", "shrine_statue",
-         "standing_stones", "stone_head", "wild_einkorn", "wild_emmer", "wild_horse", "wild_pea", "wild_strawberry_bush", "willow_lakeside"],
-    WF: ["cloudberry_bush", "elderberry_bush", "goose", "moose", "oyster_mushroom"],
-    PH: ["badger", "blueberry_bush", "burial_mound", "cairn", "chanterelle", "fly_agaric", "giant_deer", "glacial_erratic", "juniper",
-         "lingonberry_bush", "porcini", "rune_stone", "squirrel", "standing_stones"],
+    HM: ["animal_carving", "aurochs", "bramble_in_plains", "burial_mound", "crow", "flint_quarry", "giant_deer",
+         "glacial_erratic", "hedgehog_open", "puffball", "rune_stone", "shrine_statue",
+         "standing_stones", "stone_head", "wild_einkorn", "wild_emmer", "wild_horse", "wild_pea", "willow_lakeside"],
+    WF: ["goose", "moose", "oyster_mushroom"],
+    PH: ["badger", "burial_mound", "cairn", "chanterelle", "fly_agaric", "giant_deer", "glacial_erratic", "juniper",
+         "porcini", "rune_stone", "squirrel", "standing_stones"],
 }
 MOD = D / "mechanical/neoforge/biome_modifier"
 for b, names in JOIN.items():
