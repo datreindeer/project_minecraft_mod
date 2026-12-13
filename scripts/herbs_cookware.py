@@ -41,7 +41,10 @@ DISHES = ["nettle_soup", "root_pottage", "berry_mash", "pea_soup", "onion_garlic
           # flora3: oils, frying, marmalade, pickled olives, Frost Lily Tea
           "olive_oil", "rapeseed_oil", "fried_fish", "fried_roots", "pickled_olives", "bitter_orange_marmalade", "frost_lily_tea",
           # the orchard
-          "walnut_oil", "almond_oil", "quince_paste", "cherry_jam", "pickled_lemons"]
+          "walnut_oil", "almond_oil", "quince_paste", "cherry_jam", "pickled_lemons",
+          # the far orchard, the newer berries and the tropics
+          "pemmican", "fruit_salad", "hedgerow_jam", "carob_cake", "fig_bread", "fruit_pudding", "coconut_rice", "fruit_wine",
+          "avocado_flatbread"]
 DISHES += [f"{raw}{f}_pie" for f in ("apple", "plum", "rowan", "bird_cherry", "pear", "peach") for raw in ("raw_", "")]
 FLAT = ["unfired_clay_cooking_pot", "iron_cauldron"] + DISHES
 

@@ -187,7 +187,8 @@ köksörter → 2, den enda utan karavanen). Alla räknas som kryddor i stuvning
 
 **Rätter:** **Spiced Pilaf** i Iron Cauldron (2 Rice + Kitchen Pepper + rått kött + lök → 5 skålar à 11), **Pickled Vegetables** i
 Fermenting Barrel (3 grönsaker + Pickling Spice + Salt → 5, håller 30 dagar), **Gingerbread** (2 Fine Flour + honung + Sweet Spice +
-ägg → 4 Raw Gingerbread, bakas i Clay Kiln). Advancements (Steel Age-fliken): *Ground Fine*, *Sifted*, *Spice Road*, *Pilaf*,
+ägg → 4 Raw Gingerbread, bakas i Clay Kiln), **Avocado Flatbread** (morteln: Flatbread + 2 Avocados + Lime eller Lemon → 2 à 8,
+1 dag; *Green Bread*). Advancements (Steel Age-fliken): *Ground Fine*, *Sifted*, *Spice Road*, *Pilaf*,
 *Gingerbread*, *In Brine*, *A Cut Above*.
 
 

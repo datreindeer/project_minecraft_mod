@@ -11,9 +11,18 @@
       "mechanical:walnut_oil",
       "mechanical:almond_oil"
     ],
-    "mechanical:wild_plums",
-    "mechanical:wild_plums",
-    "mechanical:wild_plums"
+    [
+      "mechanical:wild_plums",
+      "mechanical:damsons"
+    ],
+    [
+      "mechanical:wild_plums",
+      "mechanical:damsons"
+    ],
+    [
+      "mechanical:wild_plums",
+      "mechanical:damsons"
+    ]
   ],
   "result": {
     "id": "mechanical:raw_plum_pie"

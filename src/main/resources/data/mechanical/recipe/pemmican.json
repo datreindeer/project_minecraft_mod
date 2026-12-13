@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#mechanical:dried_meat",
+    [
+      "mechanical:saskatoon_berries",
+      "mechanical:aronia_berries",
+      "mechanical:cornelian_cherries",
+      "mechanical:dried_berries"
+    ],
+    [
+      "mechanical:saskatoon_berries",
+      "mechanical:aronia_berries",
+      "mechanical:cornelian_cherries",
+      "mechanical:dried_berries"
+    ],
+    [
+      "mechanical:lard",
+      "mechanical:tallow"
+    ]
+  ],
+  "result": {
+    "id": "mechanical:pemmican",
+    "count": 3
+  }
+}

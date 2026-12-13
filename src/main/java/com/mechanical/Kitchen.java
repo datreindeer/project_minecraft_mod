@@ -179,6 +179,17 @@ public final class Kitchen {
     public static final DeferredItem<Item> CHERRY_JAM = dish("cherry_jam", 4);
     public static final DeferredItem<Item> PICKLED_LEMONS = dish("pickled_lemons", 2);
 
+    // uses for the far orchard, the newer berries and the tropics (docs/fruit-visuals-plan.md, phase 4)
+    public static final DeferredItem<Item> PEMMICAN = dish("pemmican", 6);
+    public static final DeferredItem<Item> FRUIT_SALAD = bowl("fruit_salad", 9);
+    public static final DeferredItem<Item> HEDGEROW_JAM = dish("hedgerow_jam", 4);
+    public static final DeferredItem<Item> CAROB_CAKE = dish("carob_cake", 5);
+    public static final DeferredItem<Item> FIG_BREAD = dish("fig_bread", 6);
+    public static final DeferredItem<Item> FRUIT_PUDDING = bowl("fruit_pudding", 8);
+    public static final DeferredItem<Item> COCONUT_RICE = bowl("coconut_rice", 9);
+    public static final DeferredItem<Item> FRUIT_WINE = drink("fruit_wine", 3);
+    public static final DeferredItem<Item> AVOCADO_FLATBREAD = dish("avocado_flatbread", 8);
+
     // ---- effects: Tipsy (ale and cider) and Frost Ward (Frost Lily Tea) ----
     static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
     /** A drink or two: a warm belly (Temperature, {@link #TIPSY_WARMTH}); from the third in a row the view sways a little (client TipsyClient). */
@@ -200,7 +211,7 @@ public final class Kitchen {
 
     @SubscribeEvent
     static void onDrink(LivingEntityUseItemEvent.Finish event) {
-        if (!event.getEntity().level().isClientSide() && (event.getItem().is(CIDER.get()) || event.getItem().is(ALE.get()) || event.getItem().is(Vineyard.WINE.get()))) drinkAlcohol(event.getEntity());
+        if (!event.getEntity().level().isClientSide() && (event.getItem().is(CIDER.get()) || event.getItem().is(ALE.get()) || event.getItem().is(Vineyard.WINE.get()) || event.getItem().is(FRUIT_WINE.get()))) drinkAlcohol(event.getEntity());
     }
 
     // ---- recipes ----
@@ -243,6 +254,19 @@ public final class Kitchen {
     private static final Ing PICKLING_VEG = of("mechanical:onion", "mechanical:wild_onion", "mechanical:turnip", "mechanical:parsnip", "minecraft:carrot",
             "minecraft:beetroot", "mechanical:cabbage", "mechanical:celery");
 
+    /** The hedge and bush berries of a mixed jam. Never the poisonous ones (nightshade, snowberry). */
+    private static final Ing HEDGE_FRUIT = of("mechanical:haws", "mechanical:saskatoon_berries", "mechanical:aronia_berries",
+            "mechanical:honeyberries", "mechanical:salmonberries", "mechanical:dewberries", "mechanical:goji_berries",
+            "mechanical:mahonia_berries", "mechanical:prickly_pears", "mechanical:cornelian_cherries");
+    private static final Ing WINE_FRUIT = of("mechanical:damsons", "mechanical:sour_cherries", "mechanical:cornelian_cherries",
+            "mechanical:saskatoon_berries", "mechanical:pineapple", "mechanical:passion_fruit");
+    private static final Ing FIG = of("mechanical:figs", "mechanical:dried_figs");
+    private static final Ing NUT = of("mechanical:pistachios", "mechanical:almonds", "mechanical:walnuts", "mechanical:hazelnuts");
+    private static final Ing CAROB = of("mechanical:carobs");
+    private static final Ing RICE = of("mechanical:rice");
+    private static final Ing PUDDING_FRUIT = of("mechanical:persimmons", "mechanical:pawpaws", "mechanical:bananas");
+    private static final Ing RICE_FRUIT = of("mechanical:mangoes", "mechanical:papaya", "mechanical:pineapple");
+
     public static final List<Dish> DISHES = List.of(
             // Stone Age: the clay pot
             new Dish("nettle_soup", Tool.POT, 0, List.of(of("mechanical:nettle_stalks"), of("mechanical:nettle_stalks"), ALLIUM), NETTLE_SOUP, 3),
@@ -251,7 +275,7 @@ public final class Kitchen {
                     of("mechanical:hazelnuts", "mechanical:beechnuts", "mechanical:walnuts", "mechanical:almonds", "mechanical:chestnuts",
                     "mechanical:pistachios")), BERRY_MASH, 2),
             new Dish("herbal_tea", Tool.POT, 0, List.of(of("mechanical:chamomile_flowers", "mechanical:mint_leaves", "mechanical:yarrow_leaves",
-                    "mechanical:meadowsweet_flowers")), HERBAL_TEA, 2),
+                    "mechanical:meadowsweet_flowers", "mechanical:haws", "mechanical:goji_berries")), HERBAL_TEA, 2),
             new Dish("frost_lily_tea", Tool.POT, 0, List.of(of("mechanical:frost_lily")), FROST_LILY_TEA, 2),
             // Bronze Age: the kettle and the griddle
             new Dish("pea_soup", Tool.POT, 1, List.of(of("mechanical:peas"), of("mechanical:peas"), of("mechanical:peas"), ALLIUM), PEA_SOUP, 4),
@@ -270,6 +294,9 @@ public final class Kitchen {
             new Dish("flatbread", Tool.PAN, 1, List.of(of("mechanical:dough")), FLATBREAD, 2),
             new Dish("oatcakes", Tool.PAN, 1, List.of(of("mechanical:oat_grain"), of("mechanical:oat_grain"), HONEY), OATCAKES, 3),
             new Dish("honey_cake", Tool.PAN, 1, List.of(of("mechanical:raw_honey_cake")), HONEY_CAKE, 1),
+            new Dish("hedgerow_jam", Tool.POT, 1, List.of(HEDGE_FRUIT, HEDGE_FRUIT, HEDGE_FRUIT, HONEY), HEDGEROW_JAM, 2),
+            new Dish("carob_cake", Tool.PAN, 1, List.of(of("mechanical:flour"), CAROB, CAROB, HONEY), CAROB_CAKE, 2),
+            new Dish("fig_bread", Tool.PAN, 1, List.of(of("mechanical:dough"), FIG, FIG, NUT), FIG_BREAD, 2),
             // Iron Age: the cauldron, the skillet, the barrel and the press
             new Dish("cabbage_soup", Tool.POT, 2, List.of(of("mechanical:cabbage"), of("mechanical:leek"), of("mechanical:celery"), MEAT), CABBAGE_SOUP, 6),
             new Dish("vegetable_pottage", Tool.POT, 2, List.of(of("mechanical:turnip"), of("mechanical:parsnip"), of("mechanical:onion"), of("mechanical:celery")),
@@ -302,6 +329,11 @@ public final class Kitchen {
             // ale: barley bittered with hops, or with bog myrtle as the old gale ale was
             new Dish("ale", Tool.BARREL, 2, List.of(of("mechanical:barley_grain"), of("mechanical:barley_grain"), of("mechanical:barley_grain"),
                     of("mechanical:hop_cones", "mechanical:bog_myrtle_leaves")), ALE, 3),
+            new Dish("fruit_pudding", Tool.POT, 2, List.of(PUDDING_FRUIT, PUDDING_FRUIT, of("mechanical:flour"), EGG), FRUIT_PUDDING, 4),
+            new Dish("coconut_rice", Tool.POT, 2, List.of(RICE, RICE, of("mechanical:coconut"), RICE_FRUIT), COCONUT_RICE, 3),
+            new Dish("fruit_wine", Tool.BARREL, 2, List.of(WINE_FRUIT, WINE_FRUIT, WINE_FRUIT, WINE_FRUIT), FRUIT_WINE, 2),
+            new Dish("avocado_flatbread", Tool.MORTAR, 3, List.of(of("mechanical:flatbread"), of("mechanical:avocados"), of("mechanical:avocados"),
+                    of("mechanical:limes", "mechanical:lemons")), AVOCADO_FLATBREAD, 2),
             // Steel Age: blends in the mortar (the caravan's spices; Herb Salt from what grows here)
             new Dish("kitchen_pepper", Tool.MORTAR, 3, List.of(of("mechanical:black_pepper"), of("mechanical:ginger_root"), of("mechanical:cinnamon_bark")),
                     KITCHEN_PEPPER, 3),

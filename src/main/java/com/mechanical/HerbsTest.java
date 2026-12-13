@@ -179,6 +179,29 @@ public final class HerbsTest {
         Kitchen.Match tea = Kitchen.match(Kitchen.Tool.POT, 0, List.of(of(Flora.FROST_LILY.get())));
         h.assertTrue(tea != null && tea.dish().result().get() == Kitchen.FROST_LILY_TEA.get() && tea.count() == 2, "a Frost Lily brews two bowls of tea: " + tea);
 
+        // ---- the far orchard and the tropics: the new dishes (docs/fruit-visuals-plan.md, phase 4) ----
+        java.util.function.Function<String, ItemStack> id = n -> of(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getValue(net.minecraft.resources.Identifier.parse("mechanical:" + n)));
+        for (String[] row : new String[][] {
+                {"POT", "1", "hedgerow_jam", "haws", "dewberries", "prickly_pears", "wild_honey"},
+                {"PAN", "1", "carob_cake", "flour", "carobs", "carobs", "wild_honey"},
+                {"PAN", "1", "fig_bread", "dough", "figs", "dried_figs", "pistachios"},
+                {"POT", "2", "fruit_pudding", "persimmons", "pawpaws", "flour", "goose_egg"},
+                {"POT", "2", "coconut_rice", "rice", "rice", "coconut", "mangoes"},
+                {"BARREL", "2", "fruit_wine", "damsons", "sour_cherries", "pineapple", "passion_fruit"},
+                {"MORTAR", "3", "avocado_flatbread", "flatbread", "avocados", "avocados", "limes"}}) {
+            var in = java.util.Arrays.stream(row, 3, row.length).map(id).toList();
+            Kitchen.Match made = Kitchen.match(Kitchen.Tool.valueOf(row[0]), Integer.parseInt(row[1]), in);
+            h.assertTrue(made != null && made.dish().name().equals(row[2]), row[2] + " from " + in + ": " + made);
+        }
+        h.assertTrue(Kitchen.match(Kitchen.Tool.POT, 1, List.of(id.apply("nightshade_berries"), id.apply("snowberries"), id.apply("haws"),
+                id.apply("wild_honey"))) == null, "poisonous berries never go in a jam");
+        for (String recipe : new String[] {"pemmican", "fruit_salad"}) {
+            h.assertTrue(level.getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(
+                    net.minecraft.core.registries.Registries.RECIPE,
+                    net.minecraft.resources.Identifier.parse("mechanical:" + recipe))).isPresent(), "the recipe loads: " + recipe);
+        }
+
         // ---- the Wild Turnip tames into Turnip and Rapeseed ----
         int turnips = 0, seeds = 0;
         for (int i = 0; i < 400; i++) {

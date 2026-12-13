@@ -837,7 +837,7 @@ Keeping*, *Cheesemaker*, *Salt of the Sea*.
 
 **Mer i järnålderns kök (v0.193.0):** **Roast with Herbs** (Iron Skillet: 2 rått kött + 2 köksörter → 2 à 10), **Cider** (Fermenting
 Barrel: 4 Crab Apple → 3), **Ale** (Fermenting Barrel: 3 Barley Grain + Hop Cones eller Bog Myrtle Leaves → 3; porsen som i gammalt
-porsöl), **pajer** av fruktträdens frukt: 2 Flour + Lard + 3 Crab Apple / Wild Plums / Rowan Berries / Bird Cherries → en rå paj som
+porsöl), **pajer** av fruktträdens frukt: 2 Flour + Lard + 3 Crab Apple / Wild Plums eller Damsons / Rowan Berries / Bird Cherries → en rå paj som
 bakas i Clay Kiln (200°) till **Apple Pie**, **Plum Pie**, **Rowan Pie**, **Bird Cherry Pie** (8 hunger). Cider och öl dricks (3 och 4
 hunger, håller 30 dagar). Advancements: *Brewer*, *Fruit Pie*, *Sunday Roast*.
 
@@ -857,6 +857,12 @@ hunger, håller 30 dagar). Advancements: *Brewer*, *Fruit Pie*, *Sunday Roast*.
   isolering mot kyla). Från tredje i rad lutar världen sakta lite åt sidorna (en grad eller två), mycket mjukare än Nausea; inget
   annat. Cider går också av ympade äpplen. *One More Round*.
 - **Wine** (flora 4): Fermenting Barrel, 4 Grapes (från vild Grape Vine) → 2 Wine (3 hunger). Ger Tipsy som Ale och Cider. *Vintner*.
+
+**Frukt i järnålderns kök:**
+- **Fruit Pudding** (Iron Cauldron: 2 av Persimmons, Pawpaws eller Bananas + Flour + ägg → 4 skålar à 8, 1 dag). *Pudding*.
+- **Coconut Rice** (Iron Cauldron: 2 Rice + Coconut + Mango, Papaya eller Pineapple → 3 skålar à 9, 1 dag). *Rice of the Islands*.
+- **Fruit Wine** (Fermenting Barrel: 4 av Damsons, Sour Cherries, Cornelian Cherries, Saskatoon, Pineapple eller Passion Fruit,
+  blandat fritt → 2, 3 hunger, håller 30 dagar). Ger Tipsy. *Fruit Wine* (efter *Brewer*).
 
 ## Stadens hantverkare: sju nya yrken (byggt)
 

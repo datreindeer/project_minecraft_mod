@@ -1640,6 +1640,155 @@ def orchard_items():
     save(img, "pickled_lemons", "item")
 
 
+def beads(img, spots):
+    """Small round berries, 2x2, lit from the upper left: spots = [(x, y, (light, mid, dark))]."""
+    for x, y, (light, mid, dark) in spots:
+        put(img, x, y, light); put(img, x + 1, y, mid); put(img, x, y + 1, mid); put(img, x + 1, y + 1, dark)
+
+
+def fruit_dishes():
+    """Uses for the far orchard, the newer berries and the tropics: each dish shows what went into it."""
+    PURPLE = ((150, 100, 160), (88, 44, 108), (48, 20, 66))
+    RED = ((250, 130, 120), (200, 40, 48), (122, 14, 30))
+    ORANGE = ((255, 196, 110), (232, 124, 32), (164, 70, 14))
+
+    # pemmican: two dark pressed bars, crossed by a hide thong, berries and white fat showing in the meat
+    img = new()
+    MEAT_P = [(42, 18, 12), (74, 32, 20), (108, 52, 30), (140, 74, 44), (170, 102, 64)]
+    for x0, y0 in ((4, 2), (1, 8)):  # back bar, front bar
+        for y in range(y0, y0 + 6):
+            for x in range(x0, x0 + 11):
+                if (x in (x0, x0 + 10)) and (y in (y0, y0 + 5)):
+                    continue
+                top = y < y0 + 2
+                t = (0.82 if top else 0.45 - 0.07 * (y - y0 - 2)) - 0.015 * (x - x0) + r_unif(1701, x, y, 0.1)
+                put(img, x, y, ramp(MEAT_P, t))
+        for dx, dy in ((2, 1), (7, 3), (4, 4), (9, 1)):
+            put(img, x0 + dx, y0 + dy, (232, 214, 180))  # flecks of fat
+        for dx, dy, c in ((3, 3, PURPLE[1]), (8, 4, RED[1]), (5, 1, PURPLE[0]), (1, 4, PURPLE[1])):
+            put(img, x0 + dx, y0 + dy, c)
+    for y in range(8, 14):  # the thong round the front bar
+        put(img, 6, y, (206, 176, 120) if y < 10 else (160, 126, 78))
+    put(img, 7, 7, (206, 176, 120)); put(img, 5, 7, (160, 126, 78))
+    outline_dark(img, (30, 12, 8))
+    save(img, "pemmican", "item")
+
+    # fruit salad: the bowl heaped with pieces of southern fruit, a passion fruit's seeds and a mint leaf
+    bowl_dish("fruit_salad", [(196, 130, 30), (230, 172, 48), (246, 204, 80), (252, 228, 130), (255, 244, 190)], 1702, heap=True,
+              bits=[(5, 6, (250, 244, 190)), (6, 6, (232, 214, 140)), (5, 7, (232, 214, 140)),                  # banana
+                    (8, 4, (255, 170, 40)), (9, 5, (240, 130, 20)), (8, 5, (255, 190, 70)),                     # mango
+                    (9, 7, (130, 184, 50)), (10, 7, (170, 214, 70)), (9, 8, (240, 244, 200)), (10, 8, (40, 40, 30)),  # kiwi
+                    (7, 8, (214, 36, 120)), (6, 8, (250, 240, 244)), (7, 9, (170, 20, 96)),                      # dragon fruit
+                    (11, 8, (250, 250, 244)), (4, 8, (120, 36, 70)), (12, 7, (96, 40, 30)),
+                    (7, 4, (60, 130, 50)), (6, 3, (100, 170, 64))])
+
+    # hedgerow jam: a squat stoneware pot, a green cloth, mixed berries beside it
+    img = new()
+    lathe(img, {8: 4.6, 9: 5.0, 10: 5.2, 11: 5.2, 12: 4.8, 13: 4.0, 14: 3.0}, STONEWARE, 1703)
+    CLOTH = [(44, 70, 34), (74, 106, 46), (116, 148, 68), (170, 194, 110)]
+    for y, (a, b) in {3: (6, 9), 4: (4, 11), 5: (3, 12), 6: (3, 12), 7: (3, 12)}.items():
+        for x in range(a, b + 1):
+            t = 0.75 - 0.4 * (x - a) / max(1, b - a) + (0.15 if (x + y) % 3 == 0 else 0) - 0.1 * (y == 7)
+            put(img, x, y, ramp(CLOTH, t))
+    for x in range(3, 13):
+        put(img, x, 8, (196, 156, 96) if x % 2 else (150, 110, 60))  # the string
+    for x, y, c in ((5, 4, (150, 24, 70)), (6, 4, (108, 14, 54)), (4, 5, (108, 14, 54)), (5, 5, (70, 6, 36)), (6, 5, (108, 14, 54))):
+        put(img, x, y, c)  # jam under the turned-back cloth
+    put(img, 5, 4, (226, 110, 150))
+    for x in range(5, 11):  # a paper label
+        for y in (10, 11):
+            put(img, x, y, (228, 214, 176) if y == 10 else (196, 178, 140))
+    put(img, 7, 10, (150, 24, 70)); put(img, 8, 11, (70, 110, 50))
+    beads(img, [(0, 12, RED), (2, 13, PURPLE), (12, 12, ORANGE), (13, 10, PURPLE)])
+    put(img, 14, 9, (80, 120, 46)); put(img, 1, 11, (80, 120, 46))
+    save(img, "hedgerow_jam", "item")
+
+    # carob cake: a dark square cake cut in two pieces, honey on top, a carob pod lying behind
+    img = new()
+    CAROB = [(46, 24, 12), (82, 44, 22), (116, 68, 34), (148, 92, 50), (180, 122, 74)]
+    for x0, y0 in ((2, 6), (8, 8)):
+        for y in range(y0, y0 + 6):
+            for x in range(x0, x0 + 6):
+                t = (0.8 if y < y0 + 3 else 0.38 - 0.05 * (y - y0 - 3)) - 0.03 * (x - x0) + r_unif(1704, x, y, 0.07)
+                put(img, x, y, ramp(CAROB, t))
+        for dx, dy in ((1, 1), (2, 0), (3, 1), (4, 1), (1, 2), (4, 2), (4, 3)):
+            put(img, x0 + dx, y0 + dy, (238, 176, 46) if dy < 2 else (206, 132, 20))  # honey running over
+        put(img, x0 + 2, y0, (255, 226, 130))
+    outline_dark(img, (34, 16, 8))
+    for x, y in ((1, 11), (1, 12), (2, 13), (3, 14), (4, 14), (5, 14), (6, 13)):  # a carob pod curled in front, seeds swelling it
+        put(img, x, y - 1, (150, 100, 58) if x % 2 else (172, 120, 72))
+        put(img, x, y, (104, 62, 34)); put(img, x, y + 1, (44, 22, 12))
+    put(img, 7, 12, (120, 140, 60))  # its stalk
+    save(img, "carob_cake", "item")
+
+    # fig bread: a round loaf with a wedge of fig and nuts on top, one cut fig leaning on it
+    img = new()
+    DOUGH = [(120, 74, 30), (170, 116, 56), (208, 158, 92), (230, 194, 130), (244, 222, 170)]
+    puck(img, 7.5, 6.5, 6.6, 4.2, 3, DOUGH, DOUGH[:4], 1705, top_t=0.62)
+    for x, y in ((4, 5), (8, 4), (9, 8), (5, 8)):  # baked-in fig pieces
+        put(img, x, y, (112, 40, 70)); put(img, x + 1, y, (184, 80, 96)); put(img, x, y + 1, (70, 24, 48))
+    for x, y in ((7, 6), (11, 6), (3, 7), (7, 9)):  # pistachios
+        put(img, x, y, (150, 180, 70)); put(img, x + 1, y, (100, 126, 44))
+    half = {8: (12, 12), 9: (11, 13), 10: (10, 14), 11: (9, 15), 12: (9, 15), 13: (10, 14), 14: (11, 13)}  # half a fig
+    for y, (a, b) in half.items():
+        for x in range(a, b + 1):
+            skin = x in (a, b) or y == 14
+            pith = x in (a + 1, b - 1) or y in (9, 13)
+            put(img, x, y, (84, 34, 78) if skin else (240, 218, 190) if pith else (190, 50, 66))
+    for x, y, c in ((12, 10, (232, 130, 110)), (11, 11, (240, 196, 90)), (13, 12, (240, 196, 90)), (12, 12, (130, 22, 46))):
+        put(img, x, y, c)
+    put(img, 12, 7, (90, 120, 50))
+    outline_dark(img, (70, 36, 14), only_bottom_right=True)
+    save(img, "fig_bread", "item")
+
+    # fruit pudding: a bowl of deep orange custard, a persimmon slice with its star and a spoonful of cream
+    bowl_dish("fruit_pudding", [(130, 56, 8), (178, 86, 14), (214, 118, 24), (236, 154, 46), (250, 196, 96)], 1706, base=0.55,
+              bits=[(6, 7, (255, 170, 50)), (7, 6, (255, 190, 70)), (8, 7, (255, 170, 50)), (7, 8, (255, 170, 50)),
+                    (7, 7, (120, 60, 20)), (9, 8, (252, 244, 220)), (10, 8, (240, 226, 196)), (10, 7, (252, 244, 220)),
+                    (5, 8, (120, 60, 20)), (11, 8, (120, 60, 20))])
+
+    # coconut rice: white rice heaped, mango slices laid against it, a mint leaf
+    bowl_dish("coconut_rice", [(180, 178, 166), (212, 210, 196), (232, 230, 218), (246, 244, 234), (255, 255, 250)], 1707, base=0.65,
+              heap=True,
+              bits=[(9, 5, (255, 190, 60)), (10, 6, (255, 170, 30)), (11, 7, (240, 140, 16)), (9, 6, (255, 208, 90)),
+                    (10, 7, (255, 190, 60)), (11, 8, (214, 112, 10)), (8, 5, (255, 208, 90)), (6, 4, (90, 150, 60)),
+                    (7, 3, (130, 190, 80)), (6, 7, (176, 172, 158)), (8, 9, (176, 172, 158))])
+
+    # fruit wine: a dark clay jug, rose-red wine at the lip, a damson and cherries by its foot
+    img = new()
+    CLAYJ = [(52, 28, 22), (92, 50, 36), (130, 76, 52), (164, 106, 74), (196, 142, 106)]
+    jug(img, {3: 2.6, 4: 2.0, 5: 2.0, 6: 3.4, 7: 4.6, 8: 5.2, 9: 5.4, 10: 5.2, 11: 4.8, 12: 4.2, 13: 3.4}, CLAYJ, 1708, handle=False)
+    for x, y in ((10, 4), (11, 4), (12, 5), (12, 6), (12, 7)):  # the handle, from the neck down onto the shoulder
+        put(img, x, y, ramp(CLAYJ, 0.55 if y == 4 else 0.3))
+    for x in range(6, 10):
+        put(img, x, 3, (206, 56, 92) if x < 8 else (150, 22, 60))  # wine in the mouth
+    for x in range(3, 13):
+        if solid(img, x, 8):
+            put(img, x, 8, mix(get(img, x, 8), (214, 190, 140), 0.55))  # a slip band
+    beads(img, [(1, 12, PURPLE), (3, 13, RED), (12, 13, RED)])
+    put(img, 2, 11, (80, 120, 46)); put(img, 13, 12, (96, 70, 40))
+    save(img, "fruit_wine", "item")
+
+    # avocado flatbread: a round of flatbread spread thick with green mash, avocado slices fanned, a lime wedge
+    img = new()
+    puck(img, 8, 8.5, 7.2, 4.8, 2, DOUGH, DOUGH[:4], 1709, top_t=0.6)
+    GREEN = [(70, 100, 24), (108, 144, 38), (146, 180, 56), (188, 212, 96), (222, 234, 150)]
+    for x, y in ellipse_px(8, 8, 5.6, 3.4):
+        put(img, x, y, ramp(GREEN, 0.55 - 0.03 * (x - 8) - 0.04 * (y - 8) + r_unif(1710, x, y, 0.2)))
+    for x0 in (3, 6, 9):  # crescent slices fanned across: dark skin outside, pale flesh within
+        for dx, dy in ((1, 10), (2, 10), (2, 9), (3, 8), (3, 7)):
+            put(img, x0 + dx - 1, dy, (232, 240, 156))
+        for dx, dy in ((0, 9), (0, 8), (1, 7), (2, 6)):
+            put(img, x0 + dx, dy, (52, 76, 22))
+    for x, y, c in ((12, 11, (70, 130, 30)), (13, 11, (70, 130, 30)), (11, 11, (70, 130, 30)), (11, 10, (214, 236, 130)),
+                    (12, 10, (240, 248, 190)), (13, 10, (214, 236, 130)), (12, 9, (150, 196, 60))):
+        put(img, x, y, c)  # the lime wedge
+    for x, y in ((5, 10), (8, 6), (9, 10)):
+        put(img, x, y, (196, 50, 30))  # flecks of red
+    outline_dark(img, (70, 40, 16), only_bottom_right=True)
+    save(img, "avocado_flatbread", "item")
+
+
 def effect_icon(rows, pal):
     img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
     assert len(rows) == 18 and all(len(r) == 18 for r in rows), [len(r) for r in rows]
@@ -1721,6 +1870,7 @@ def main():
     flora3_items()
     flora3_effects()
     orchard_items()
+    fruit_dishes()
     print(f"cookware textures ok ({len(WRITTEN)} files)")
 
 

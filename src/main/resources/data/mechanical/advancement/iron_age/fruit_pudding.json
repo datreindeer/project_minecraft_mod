@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:iron_age/cheese",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:fruit_pudding"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:fruit_pudding"
+    },
+    "title": {
+      "translate": "advancements.mechanical.iron_age.fruit_pudding.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.iron_age.fruit_pudding.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

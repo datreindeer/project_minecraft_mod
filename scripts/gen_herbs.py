@@ -339,7 +339,7 @@ for f, (en, fruit) in PIES.items():
     STEEL_DISHES[f"{f}_pie"] = en
     STEEL_DISHES[f"raw_{f}_pie"] = "Raw " + en
     # the fruit of the fruit trees, flour and lard (or a pressed oil); baked in the Clay Kiln (KilnBlockEntity.RECIPES)
-    fruit = [fruit, M + "apple"] if f == "apple" else fruit
+    fruit = [fruit, M + "apple"] if f == "apple" else [fruit, S + "damsons"] if f == "plum" else fruit
     shapeless(f"raw_{f}_pie", [S + "flour", S + "flour", [S + "lard", S + "olive_oil", S + "rapeseed_oil", S + "walnut_oil", S + "almond_oil"], fruit, fruit, fruit], S + f"raw_{f}_pie")
 for item, en in STEEL_DISHES.items():
     lang[f"item.mechanical.{item}"] = en
@@ -378,6 +378,20 @@ ORCHARD_DISHES = {"walnut_oil": "Walnut Oil", "almond_oil": "Almond Oil", "quinc
 for item, en in ORCHARD_DISHES.items():
     lang[f"item.mechanical.{item}"] = en
 tag(MIT / "perishes_30_days.json", *(S + i for i in ORCHARD_DISHES))
+
+# ---------------------------------------------------------------- uses for the far orchard, the newer berries and the tropics
+FRUIT_DISHES = {"pemmican": ("Pemmican", 30), "fruit_salad": ("Fruit Salad", 1), "hedgerow_jam": ("Hedgerow Jam", 30),
+                "carob_cake": ("Carob Cake", 10), "fig_bread": ("Fig Bread", 3), "fruit_pudding": ("Fruit Pudding", 1),
+                "coconut_rice": ("Coconut Rice", 1), "fruit_wine": ("Fruit Wine", 30), "avocado_flatbread": ("Avocado Flatbread", 1)}
+for item, (en, days) in FRUIT_DISHES.items():
+    lang[f"item.mechanical.{item}"] = en
+    tag(MIT / f"perishes_{days}_day{'' if days == 1 else 's'}.json", S + item)
+# no cookware: pemmican (dried meat, berries, fat) and a bowl of southern fruit
+PEMMICAN_BERRY = [S + "saskatoon_berries", S + "aronia_berries", S + "cornelian_cherries", S + "dried_berries"]
+shapeless("pemmican", ["#mechanical:dried_meat", PEMMICAN_BERRY, PEMMICAN_BERRY, [S + "lard", S + "tallow"]], S + "pemmican", 3)
+tag(MIT / "salad_fruit.json", *(S + i for i in ("bananas", "mangoes", "papaya", "pineapple", "kiwi", "passion_fruit", "dragon_fruit",
+                                               "physalis", "coconut", "figs", "persimmons")))
+shapeless("fruit_salad", [M + "bowl"] + ["#mechanical:salad_fruit"] * 3, S + "fruit_salad")
 
 # ---------------------------------------------------------------- lang: messages, trades
 lang.update({

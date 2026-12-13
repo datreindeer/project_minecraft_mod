@@ -1883,6 +1883,11 @@ och räknas som sten för husets värme (inte som torv- och halmtaken). Advancem
 | **Bitter Orange Marmalade** (flora3) | 3 Bitter Oranges + honung | 2 à 4 (håller 30 dagar) |
 | **Quince Paste** (fruktträdgården) | 3 Quinces + honung | 2 à 5 (håller 30 dagar) |
 | **Cherry Jam** (fruktträdgården) | 3 Sweet Cherries eller Sour Cherries + honung | 2 à 4 (håller 30 dagar) |
+| **Hedgerow Jam** | 3 häckbär, blandat fritt (Haws, Saskatoon, Aronia, Honeyberry, Salmonberry, Dewberry, Goji, Mahonia, Prickly Pear, Cornelian Cherry) + honung | 2 à 4 (håller 30 dagar) |
+
+- **Mer på hällen:** **Carob Cake** (Flour + 2 Carob Pods + honung → 2 à 5, håller 10 dagar) och **Fig Bread** (Dough + 2 Figs
+  eller Dried Figs + Pistachios, Almonds, Walnuts eller Hazelnuts → 2 à 6, håller 3 dagar). Advancements *Hedgerow Jam* (efter
+  *Marmalade*) och *Sweet Griddle* (efter *Griddle*).
 
 - **Bybornas varor:** byns Farmer säljer för kopparmynt det som kom med jordbruket och inte växer vilt: nivå 2 **Barley Grain**,
   **Onion**, **Garlic**, **Dill Seeds**, **Mustard Seeds**; nivå 3 **Cabbage**, **Broad Beans**; nivå 4 **Wild Apple Sapling** (6 Copper Coin) och **Apple Scion** (2 för 8 Copper Coin, att ympa på den). Dill och Mustard sås på farmland

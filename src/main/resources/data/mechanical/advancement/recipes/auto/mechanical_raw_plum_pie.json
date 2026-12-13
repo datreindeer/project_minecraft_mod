@@ -71,6 +71,16 @@
         ]
       }
     },
+    "has_7": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:damsons"
+          }
+        ]
+      }
+    },
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
@@ -87,6 +97,7 @@
       "has_4",
       "has_5",
       "has_6",
+      "has_7",
       "has_the_recipe"
     ]
   ],

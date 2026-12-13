@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "#mechanical:salad_fruit",
+    "#mechanical:salad_fruit",
+    "#mechanical:salad_fruit"
+  ],
+  "result": {
+    "id": "mechanical:fruit_salad"
+  }
+}

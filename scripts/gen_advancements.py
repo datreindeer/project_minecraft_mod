@@ -2121,7 +2121,7 @@ TABS["iron_age"][1].extend([
     ("vintner", "brewer", "wine", T, "Vintner",
      "Ferment four Grapes in a Fermenting Barrel into Wine", has("wine")),
     ("tipsy", "brewer", "cider", T, "One More Round",
-     "Drink three cups of Ale, Cider or Wine in a row: a warm belly, and the world leans a little", effect("mechanical:tipsy", 2)),
+     "Drink three cups of Ale, Cider, Wine or Fruit Wine in a row: a warm belly, and the world leans a little", effect("mechanical:tipsy", 2)),
     ("knife_set", "steel", "steel_knife_set", T, "A Cut Above",
      "Roll a Steel Knife and two more blades into a Steel Knife Set: it gets more meat and hide from every carcass", has("steel_knife_set")),
 ])
@@ -3070,6 +3070,37 @@ TABS["food"][1].extend([
      has("pineapple", "dragon_fruit", "physalis")),
 ])
 
+
+# uses for the far orchard, the newer berries and the tropics (Kitchen.java, gen_herbs.py)
+TABS["stone_age"][1].extend([
+    ("pemmican", "clay_cooking_pot", "pemmican", T, "Trail Food",
+     "Pound dried meat with Saskatoon, Aronia or Cornelian berries (or Dried Berries) and Lard or Tallow into Pemmican: it keeps a month",
+     has("pemmican")),
+    ("fruit_salad", "clay_cooking_pot", "fruit_salad", T, "Southern Bowl",
+     "Fill a Bowl with three fruits of the far lands: Banana, Mango, Papaya, Pineapple, Kiwi, Passion Fruit, Dragon Fruit, "
+     "Physalis, Coconut, Fig or Persimmon", has("fruit_salad")),
+])
+TABS["bronze_age"][1].extend([
+    ("hedgerow_jam", "marmalade", "hedgerow_jam", T, "Hedgerow Jam",
+     "Boil three hedge berries (Haws, Saskatoon, Aronia, Honeyberry, Salmonberry, Dewberry, Goji, Mahonia, Prickly Pear or "
+     "Cornelian Cherry, mixed as you like) with honey in the Bronze Kettle", has("hedgerow_jam")),
+    ("griddle_fruit", "bronze_griddle", "fig_bread", T, "Sweet Griddle",
+     "Bake Fig Bread (Dough, two Figs, nuts) or Carob Cake (Flour, two Carob Pods, honey) on a Bronze Griddle",
+     has("fig_bread", "carob_cake")),
+])
+TABS["iron_age"][1].extend([
+    ("fruit_pudding", "cheese", "fruit_pudding", T, "Pudding",
+     "Cook Persimmons, Pawpaws or Bananas with Flour and an egg in the Iron Cauldron into Fruit Pudding", has("fruit_pudding")),
+    ("coconut_rice", "fruit_pudding", "coconut_rice", T, "Rice of the Islands",
+     "Cook Rice with a Coconut and Mango, Papaya or Pineapple in the Iron Cauldron", has("coconut_rice")),
+    ("fruit_wine", "brewer", "fruit_wine", T, "Fruit Wine",
+     "Ferment four Damsons, Sour or Cornelian Cherries, Saskatoons, Pineapples or Passion Fruit in a Fermenting Barrel",
+     has("fruit_wine")),
+])
+TABS["steel_age"][1].extend([
+    ("avocado_flatbread", "mortar", "avocado_flatbread", T, "Green Bread",
+     "Mash two Avocados with a Lime or Lemon onto Flatbread in the Mortar and Pestle", has("avocado_flatbread")),
+])
 
 # ---------------------------------------------------------------- the Steel Age's rows that were Iron Age rows before it got
 # its own tab. They keep their ids, files and lang keys (data/mechanical/advancement/iron_age/<id>.json, the "iron_age/..."

@@ -491,7 +491,7 @@ def data():
         lang[f"item.mechanical.{item}"] = en
         for t in ("basket_storable", f"perishes_{days}_days"):
             tag(D / f"mechanical/tags/item/{t}.json", S + item)
-    tag(D / "mechanical/tags/item/dryable_berries.json", S + "physalis")
+    tag(D / "mechanical/tags/item/dryable_berries.json", *(S + i for i in ("physalis", "bananas", "papaya", "kiwi", "pineapple", "dragon_fruit")))
     for block, (en, tex) in PLANTING.items():
         flat_item(block, S + tex)
         lang[f"block.mechanical.{block}"] = en

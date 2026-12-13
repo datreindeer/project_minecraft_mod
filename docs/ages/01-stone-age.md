@@ -3052,7 +3052,9 @@ the Orchard** (alla tjugofyra) och **Chestnuts Roasting** (Food & Farming).
 **Fjärran fruktträdgården:** elva träd till med helt träslag, egen stam och krona och egen bladform. Fikon, mango, avokado,
 lime och johannesbröd är värmekrävande (plantan växer bara i varmt land); mango, avokado, lime och johannesbröd är
 vintergröna. Figs, Sour Cherries, Persimmons, Damsons, Mangoes och Cornelian Cherries torkas till Dried Berries; Pistachios
-duger som nöt i Berry Mash. De räknas in i **The Orchard** och **Every Tree in the Orchard**.
+duger som nöt i Berry Mash. Bananas, Papaya, Kiwi, Pineapple, Dragon Fruit
+och Physalis torkas också till Dried Berries. Kökets rätter för de nya frukterna: se Pemmican och Fruit Salad här, och köket i
+brons-, järn- och stålåldern. Giftbären (nightshade, snowberry) går aldrig i mat. De räknas in i **The Orchard** och **Every Tree in the Orchard**.
 
 | Träd | Form | Var | Vår / sommar / höst / vinter | Frukt |
 |---|---|---|---|---|
@@ -3968,8 +3970,14 @@ kitteln, men bara krukans rätter går i) och man öser upp med Bowl. Smyg-höge
 | **Nettle Soup** | 2 Nettle Stalks + en lök (Wild Onion/Onion/Wild Garlic/Garlic/Wild Leek/Leek) | 3 skålar à 4 |
 | **Root Pottage** | 2 rötter (morot, palsternacka, rova, rödbeta; vilda eller odlade) + en lök | 3 skålar à 5 |
 | **Berry Mash** | 2 bär + Hazelnuts eller Beechnuts | 2 skålar à 4 |
-| **Herbal Tea** | Chamomile, Mint, Yarrow eller Meadowsweet | 2 skålar |
+| **Herbal Tea** | Chamomile, Mint, Yarrow, Meadowsweet, Haws eller Goji Berries | 2 skålar |
 | **Herb-Roasted Fish** | hel fisk + en köksört (crafting: Herb-Stuffed Fish) på Campfire 30 s | 7 hunger |
+
+**Utan kärl (crafting):**
+- **Pemmican:** torkat kött eller fisk + 2 av Saskatoon, Aronia, Cornelian Cherries eller Dried Berries + Lard eller Tallow
+  → 3 (6 hunger, håller 30 dagar). *Trail Food*.
+- **Fruit Salad:** Bowl + 3 av Bananas, Mango, Papaya, Pineapple, Kiwi, Passion Fruit, Dragon Fruit, Physalis, Coconut, Figs
+  eller Persimmons → 1 skål (9 hunger, 1 dag). *Southern Bowl*.
 
 Dubbla ingredienser ger dubbla rätten. Advancements (Stone Age): *Pot in the Embers* (efter *Clay Kiln*) → *Pottage*, *Fish with Herbs*.
 

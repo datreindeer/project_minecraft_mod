@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:iron_age/mortar",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:avocado_flatbread"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:avocado_flatbread"
+    },
+    "title": {
+      "translate": "advancements.mechanical.steel_age.avocado_flatbread.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.steel_age.avocado_flatbread.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}
