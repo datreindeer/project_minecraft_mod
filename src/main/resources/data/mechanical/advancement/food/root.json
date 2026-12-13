@@ -339,6 +339,96 @@
           }
         ]
       }
+    },
+    "has_34": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:haws"
+          }
+        ]
+      }
+    },
+    "has_35": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:saskatoon_berries"
+          }
+        ]
+      }
+    },
+    "has_36": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:aronia_berries"
+          }
+        ]
+      }
+    },
+    "has_37": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:honeyberries"
+          }
+        ]
+      }
+    },
+    "has_38": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:salmonberries"
+          }
+        ]
+      }
+    },
+    "has_39": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:dewberries"
+          }
+        ]
+      }
+    },
+    "has_40": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:goji_berries"
+          }
+        ]
+      }
+    },
+    "has_41": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:mahonia_berries"
+          }
+        ]
+      }
+    },
+    "has_42": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:prickly_pears"
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -376,7 +466,16 @@
       "has_30",
       "has_31",
       "has_32",
-      "has_33"
+      "has_33",
+      "has_34",
+      "has_35",
+      "has_36",
+      "has_37",
+      "has_38",
+      "has_39",
+      "has_40",
+      "has_41",
+      "has_42"
     ]
   ],
   "display": {

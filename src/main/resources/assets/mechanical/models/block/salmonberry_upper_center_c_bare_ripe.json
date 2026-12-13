@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/upper_center_c",
+  "textures": {
+    "particle": "mechanical:block/salmonberry_bare_ripe",
+    "leaves": "mechanical:block/salmonberry_bare_ripe",
+    "inner": "mechanical:block/salmonberry_bare",
+    "stems": "mechanical:block/salmonberry_stems",
+    "sprig": "mechanical:block/salmonberry_sprig_bare"
+  }
+}

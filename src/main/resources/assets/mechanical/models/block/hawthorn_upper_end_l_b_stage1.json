@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/upper_end_l_b",
+  "textures": {
+    "particle": "mechanical:block/hawthorn_stage1",
+    "leaves": "mechanical:block/hawthorn_stage1",
+    "inner": "mechanical:block/hawthorn_inner",
+    "stems": "mechanical:block/hawthorn_stems",
+    "sprig": "mechanical:block/hawthorn_sprig"
+  }
+}

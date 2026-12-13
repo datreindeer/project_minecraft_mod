@@ -85,7 +85,10 @@ public final class SeasonalFoliage {
             "mechanical:rosehip", "mechanical:crowberry", "mechanical:bearberry", "mechanical:barberry", "mechanical:caper",
             "mechanical:red_currant", "mechanical:black_currant",
             // flora 4 (berries): the new thickets, the grape vine, teosinte
-            "mechanical:white_currant", "mechanical:gooseberry", "mechanical:cranberry", "mechanical:grape_vine", "mechanical:wild_maize_plant");
+            "mechanical:white_currant", "mechanical:gooseberry", "mechanical:cranberry", "mechanical:grape_vine", "mechanical:wild_maize_plant",
+            "mechanical:hawthorn", "mechanical:saskatoon", "mechanical:aronia", "mechanical:honeyberry", "mechanical:salmonberry",
+            "mechanical:dewberry", "mechanical:goji", "mechanical:mahonia", "mechanical:prickly_pear", "mechanical:deadly_nightshade",
+            "mechanical:snowberry");
     /** Untinted leaves that get a grey, tinted autumn model (poplars are autumn-coloured already). */
     static final Set<String> AUTUMN_MODEL = Set.of("minecraft:cherry", "mechanical:aspen", "mechanical:alder", "mechanical:beech",
             "mechanical:linden", "mechanical:willow", "mechanical:ash", "mechanical:hazel");

@@ -226,7 +226,9 @@ BERRIES = ["raspberries", "blueberries", "lingonberries", "wild_strawberries", "
            "blackberries", "chanterelle", "porcini", "morel", "oyster_mushroom", "puffball", "hazelnuts", "beechnuts",
            "juniper_berries", "minecraft:sweet_berries", "rosehips", "crowberries", "bearberries", "barberries", "capers", "red_currants",
            "black_currants", "rowan_berries", "bird_cherries", "crab_apple", "wild_plums", "olives", "dates", "yew_arils",
-           "white_currants", "gooseberries", "cranberries", "grapes"]
+           "white_currants", "gooseberries", "cranberries", "grapes",
+           "haws", "saskatoon_berries", "aronia_berries", "honeyberries", "salmonberries", "dewberries", "goji_berries",
+           "mahonia_berries", "prickly_pears"]
 T, G, C = "task", "goal", "challenge"
 BARK_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "poplar",
               "aspen", "alder", "beech", "linden", "willow", "ash", "hazel", "pine", "yew", "rowan", "bird_cherry", "wild_apple", "plum", "olive", "date_palm", "bitter_orange"] + ORCHARD  # Mechanical.WOODS (not moonwood: far too rare to collect for this)
@@ -1659,6 +1661,18 @@ TABS["food"][1].extend([
     ("bog_and_bramble", "hedgerow", "gooseberries", T, "Bog and Bramble",
      "Pick White Currants in a damp wood, Gooseberries from a thorny bush (step carefully), or Cranberries from the Peat Bog's "
      "low mats, which keep their berries into winter", has("white_currants", "gooseberries", "cranberries")),
+    ("haws_and_juneberries", "hedgerow", "haws", T, "Haws and Juneberries",
+     "Pick Haws from a Hawthorn hedge, Saskatoon Berries on the meadows and the steppe, or Aronia Berries in the bogs",
+     has("haws", "saskatoon_berries", "aronia_berries")),
+    ("northern_berries", "hedgerow", "salmonberries", T, "Early Sweetness",
+     "Pick Honeyberries or Salmonberries in the taiga, or Dewberries from their trailing mats by the water",
+     has("honeyberries", "salmonberries", "dewberries")),
+    ("dry_country_berries", "hedgerow", "prickly_pears", T, "Fruit of Dry Country",
+     "Pick Goji Berries, Mahonia Berries, or Prickly Pears (mind the spines)",
+     has("goji_berries", "mahonia_berries", "prickly_pears")),
+    ("poison_berries", "hedgerow", "nightshade_berries", T, "Look, Don't Taste",
+     "Not every berry is food. Pick Deadly Nightshade in the dark woods or white Snowberries among the birches, and do not eat them",
+     has("nightshade_berries", "snowberries")),
     ("pick_grapes", "tree_fruit", "grapes", T, "Wild Grapes",
      "Pick ripe Grapes from a wild Grape Vine climbing the trunks and rocks of warm woods in autumn. Cut a vine with a knife "
      "or shears to plant it on your own wall", by_code()),

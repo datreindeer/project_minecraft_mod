@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/upper_center_b",
+  "textures": {
+    "particle": "mechanical:block/goji_stage2_b",
+    "leaves": "mechanical:block/goji_stage2_b",
+    "inner": "mechanical:block/goji_inner",
+    "stems": "mechanical:block/goji_stems",
+    "sprig": "mechanical:block/goji_sprig"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_out_c",
+  "textures": {
+    "particle": "mechanical:block/mahonia_bare",
+    "leaves": "mechanical:block/mahonia_bare",
+    "inner": "mechanical:block/mahonia_bare",
+    "stems": "mechanical:block/mahonia_stems",
+    "sprig": "mechanical:block/mahonia_sprig_bare"
+  }
+}

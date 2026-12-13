@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_out_c",
+  "textures": {
+    "particle": "mechanical:block/aronia_bare_ripe",
+    "leaves": "mechanical:block/aronia_bare_ripe",
+    "inner": "mechanical:block/aronia_bare",
+    "stems": "mechanical:block/aronia_stems",
+    "sprig": "mechanical:block/aronia_sprig_bare"
+  }
+}

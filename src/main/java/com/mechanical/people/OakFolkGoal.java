@@ -116,7 +116,7 @@ class OakFolkGoal extends Goal {
             BlockPos p = at.offset(mob.getRandom().nextInt(17) - 8, mob.getRandom().nextInt(5) - 2, mob.getRandom().nextInt(17) - 8);
             if (!inClearing(p, foot)) continue;
             BlockState s = level.getBlockState(p);
-            if (WildBerryBushBlock.isRipe(s) || s.getBlock() instanceof WildMushroomBlock) return p;
+            if (WildBerryBushBlock.isRipe(s) && !s.is(com.mechanical.Flora.POISONOUS_BUSHES) || s.getBlock() instanceof WildMushroomBlock) return p;
         }
         return null;
     }

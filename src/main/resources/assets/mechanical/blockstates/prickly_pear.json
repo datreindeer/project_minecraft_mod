@@ -1,0 +1,468 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "young": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/prickly_pear_young"
+      }
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "age": "0"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage0",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage0",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage0",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage0",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage0",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage0",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage0",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage0",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage0",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage0",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage0",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage0",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "age": "1"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage1",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage1",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage1",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage1",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage1",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage1",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage1",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage1",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage1",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage1",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage1",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage1",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "age": "2"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage2",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage2",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage2",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage2",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage2",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage2",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage2",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage2",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage2",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage2",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage2",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "lower",
+        "age": "3"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage3",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage3",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage3",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_0_stage3",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage3",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage3",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage3",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_1_stage3",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage3",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage3",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage3",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_lower_2_stage3",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "age": "0"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage0",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage0",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage0",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage0",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage0",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage0",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage0",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage0",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage0",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage0",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage0",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage0",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "age": "1"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage1",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage1",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage1",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage1",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage1",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage1",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage1",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage1",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage1",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage1",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage1",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage1",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "age": "2"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage2",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage2",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage2",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage2",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage2",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage2",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage2",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage2",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage2",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage2",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage2",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "young": "false",
+        "half": "upper",
+        "age": "3"
+      },
+      "apply": [
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage3",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage3",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage3",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_0_stage3",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage3",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage3",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage3",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_1_stage3",
+          "y": 270
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage3",
+          "y": 0
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage3",
+          "y": 90
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage3",
+          "y": 180
+        },
+        {
+          "model": "mechanical:block/prickly_pear_upper_2_stage3",
+          "y": 270
+        }
+      ]
+    }
+  ]
+}

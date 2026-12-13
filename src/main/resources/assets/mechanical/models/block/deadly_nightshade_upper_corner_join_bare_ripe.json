@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/upper_corner_join",
+  "textures": {
+    "particle": "mechanical:block/deadly_nightshade_bare_ripe",
+    "leaves": "mechanical:block/deadly_nightshade_bare_ripe",
+    "inner": "mechanical:block/deadly_nightshade_bare",
+    "stems": "mechanical:block/deadly_nightshade_stems",
+    "sprig": "mechanical:block/deadly_nightshade_sprig_bare"
+  }
+}

@@ -135,6 +135,15 @@ public final class FloraTest {
         h.assertTrue(StumpBlock.LOG.getPossibleValues().size() == Mechanical.WOODS.size() + 1, "a stump has a log state for every wood");
         var rawRowan = new ItemStack(Trees.FRUITS.get("rowan").get()).get(DataComponents.CONSUMABLE);
         h.assertTrue(rawRowan != null && !rawRowan.onConsumeEffects().isEmpty(), "raw rowan berries upset the stomach");
+        // the second round: poisonous berries poison, others don't; the poisonous bushes are tagged (tribes leave them); the dewberry is a mat
+        for (var e : Flora.THICKET_BERRIES.entrySet()) {
+            var eaten = new ItemStack(e.getValue().get()).get(DataComponents.CONSUMABLE);
+            boolean poisonous = e.getKey().equals("deadly_nightshade") || e.getKey().equals("snowberry");
+            h.assertTrue(eaten != null && eaten.onConsumeEffects().isEmpty() != poisonous, e.getKey() + " berries poison: " + poisonous);
+            h.assertTrue(Flora.THICKETS.get(e.getKey()).get().defaultBlockState().is(Flora.POISONOUS_BUSHES) == poisonous, e.getKey() + " tagged");
+        }
+        h.assertTrue(Flora.THICKETS.get("dewberry").get().low() && !Flora.THICKETS.get("prickly_pear").get().low()
+                && Flora.THICKETS.get("prickly_pear").get().evergreen(), "dewberry is a mat, the cactus stands all year");
         h.succeed();
     }
 

@@ -19,6 +19,17 @@
     "mechanical:black_currant",
     "mechanical:white_currant",
     "mechanical:gooseberry",
-    "mechanical:cranberry"
+    "mechanical:cranberry",
+    "mechanical:hawthorn",
+    "mechanical:saskatoon",
+    "mechanical:aronia",
+    "mechanical:honeyberry",
+    "mechanical:salmonberry",
+    "mechanical:dewberry",
+    "mechanical:goji",
+    "mechanical:mahonia",
+    "mechanical:prickly_pear",
+    "mechanical:deadly_nightshade",
+    "mechanical:snowberry"
   ]
 }

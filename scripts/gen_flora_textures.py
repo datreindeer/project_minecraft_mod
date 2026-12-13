@@ -10,6 +10,8 @@ from pathlib import Path
 
 from PIL import Image
 
+import flora_berries
+
 RES = Path(__file__).resolve().parent.parent / "src/main/resources/assets/mechanical/textures"
 
 
@@ -800,7 +802,7 @@ def bunches(p, seed):
     out = []
     for _ in range(300):  # scattered, never on a grid, inside the tile (the two layouts share the tile's border)
         x, y = rng.randint(2, 12), rng.randint(5, 14)
-        if all((x - a) ** 2 + (y - b) ** 2 >= 27 for a, b, *_ in out):
+        if all((x - a) ** 2 + (y - b) ** 2 >= p.get("gap", 27) for a, b, *_ in out):
             out.append((x, y, rng.choice((-1, 1)), 2 + rng.randint(0, 2), rng.random()))
         if len(out) >= p["bunches"]:
             break
@@ -1020,7 +1022,9 @@ def draw_fruit(px, p, spots, stage):
                 tx, ty = tx + dx, ty - (i % 2)
         else:
             tx, ty = twig_line(px, p, x, y, 3 + int(k * 2), dx, rng)
-        if f == "hip":
+        if f == "sprite":
+            flora_berries.draw_sprite(px, p, tx, ty, stage)
+        elif f == "hip":
             if stage == 1:  # a pink five-petalled rose round a yellow heart
                 for ox, oy, c in ((0, -1, 0), (-1, 0, 0), (1, 0, 1), (-1, 1, 1), (1, 1, 1), (0, 1, 1), (-1, -1, 0)):
                     put(px, tx + ox, ty + oy, col[c])
@@ -1144,6 +1148,12 @@ def blossom_twigs(p, bare, seed):
 LEAF_SHAPE = {"blackthorn": "small", "sea_buckthorn": "narrow", "jujube": "large", "rosehip": "medium", "crowberry": "needle",
               "bearberry": "small", "barberry": "small", "caper": "round", "red_currant": "maple", "black_currant": "maple",
               "white_currant": "maple", "gooseberry": "maple", "cranberry": "small"}
+
+
+LEAVES.update(flora_berries.LEAVES)
+LEAF_SHAPE.update(flora_berries.LEAF_SHAPE)
+THICKETS.update(flora_berries.THICKETS)
+ITEMS_BERRIES = flora_berries.ITEMS
 
 
 def sprig_images(name, p):
@@ -1777,6 +1787,8 @@ def fern_flower_charm():
 
 def build():
     out = fern_parts()
+    for name, px in flora_berries.cactus_images().items():
+        out[f"block/prickly_pear_{name}.png"] = to_img(px)
     out["item/bitter_oranges.png"] = bitter_oranges()
     out["item/fern_flower_charm.png"] = fern_flower_charm()
     for name, f in FLOWERS.items():
@@ -1786,7 +1798,7 @@ def build():
             out[f"block/{name}_glow.png"] = grid(f["bloom"], f["pal"], {ch: "." for ch in f["pal"] if ch not in f["glow"]})
     for name, p in THICKETS.items():
         out.update(thicket_images(name, p))
-    for name, it in ITEMS.items():
+    for name, it in {**ITEMS, **ITEMS_BERRIES}.items():
         out[f"item/{name}.png"] = grid(it["rows"], it["pal"])
     return out
 

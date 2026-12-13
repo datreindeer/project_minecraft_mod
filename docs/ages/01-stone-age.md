@@ -2949,6 +2949,26 @@ Barberry har taggar. Advancement **Hedgerow and Heath** (Food & Farming).
 
 Alla bär: 1 hunger, torkas på Drying Rack, Bark Basket, håller 2 dagar.
 
+**Fler bärbuskar (frukt steg 4).** Samma regler som ovan. Hawthorn, Salmonberry, Goji, Mahonia och Prickly Pear sticks,
+Dewberry är en låg matta, Mahonia och Prickly Pear fäller inget. Prickly Pear är en kaktus med runda skott, inte en lövbuske.
+**Deadly Nightshade och Snowberry är giftiga** och går inte att göra ofarliga: de kan inte torkas eller användas som bete,
+och stamfolk plockar dem inte. Advancements (Food & Farming): **Haws and Juneberries**, **Early Sweetness**,
+**Fruit of Dry Country**, **Look, Don't Taste**.
+
+| Buske | Klimat (biomtemp, fukt) | Biomer | Vår / sommar / höst / vinter | Bär (hunger) |
+|---|---|---|---|---|
+| Hawthorn (hagtorn) | 0,5–0,8, 0,4–0,9 | Hazel Meadow, Chalk Downs, Meadow | vita blommor / omogna / röda hagtornsbär / kvar | Haws (1) |
+| Saskatoon (bärhäggmispel) | 0,25–0,6, 0,1–0,8 | Mammoth Steppe, Soapstone Valley, Meadow | vita blommor / blålila klasar / blad / kal | Saskatoon Berries (2) |
+| Aronia | 0,25–0,65, 0,6–1,0 | Peat Bog, Willow Fen | vita blommor / omogna / svarta flockar / kvar | Aronia Berries (1) |
+| Honeyberry (blåtry) | 0–0,35, 0,3–0,9 | Taiga, Old Growth Pine/Spruce Taiga | gula rörblommor / avlånga blå par / blad / kal | Honeyberries (1) |
+| Salmonberry (laxbär) | 0,2–0,5, 0,6–1,0 | Old Growth Pine/Spruce Taiga | magenta blommor / laxorange bär / blad / kal | Salmonberries (2) |
+| Dewberry (blåhallon), låg (även sand) | 0,25–0,8, 0,4–0,9 | Shingle Beach, Reed Delta, Meadow | vita blommor / daggblå bär / blad / kal | Dewberries (1) |
+| Goji (bocktörne), även sand | 1,0–2,0, 0–0,3 | Gypsum Flats, Ochre Badlands, Marble Gorge | blad / lila blommor / röda droppformade bär / kal | Goji Berries (2) |
+| Mahonia, vintergrön | 0,2–0,6, 0,3–0,7 | Pine Heath, Windswept Forest | gula ax / blå druvklasar / kvar / bronsröda blad | Mahonia Berries (1) |
+| Prickly Pear (fikonkaktus), vintergrön (även sand) | 1,0–2,0, 0–0,1 | Desert, Badlands, Eroded och Wooded Badlands | gula blommor / gröna frukter / magenta frukter / kvar | Prickly Pears (2) |
+| Deadly Nightshade (belladonna), giftig | 0,55–0,75, 0,3–0,85 | Limestone Karst, Dark Forest | blad / bruna klockor / blanksvarta bär / kal | Poison II 10 s, Nausea 15 s, Darkness 8 s |
+| Snowberry (snöbär), giftig | 0,4–0,65, 0,5–0,7 | Birch Forest, Old Growth Birch, Dappled Forest | blad / rosa klockor / vita bär / vita bär kvar | Poison 5 s, Nausea 10 s |
+
 **Vildvin och majs (flora 4).** **Grape Vine** klättrar på stammar och klippor i Chalk Downs och Marble Gorge (växer vid biomtemp 0,5–2,0) och sprider sig
 som vanillas vine men långsamt och bara under växtsäsongen. Vår blad och blommor, sommar gröna klasar, höst mogna blåa klasar
 bland gula och röda löv, vinter kala rankor. Högerklicka mogen: 1–3 **Grapes** (2 hunger, håller 3 dagar). Bryt den med kniv

@@ -38,6 +38,15 @@
     "mechanical:cranberries",
     "mechanical:maize_kernels",
     "mechanical:grapes",
-    "mechanical:cave_cricket"
+    "mechanical:cave_cricket",
+    "mechanical:haws",
+    "mechanical:saskatoon_berries",
+    "mechanical:aronia_berries",
+    "mechanical:honeyberries",
+    "mechanical:salmonberries",
+    "mechanical:dewberries",
+    "mechanical:goji_berries",
+    "mechanical:mahonia_berries",
+    "mechanical:prickly_pears"
   ]
 }

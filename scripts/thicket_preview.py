@@ -9,7 +9,7 @@ import gen_registry as g
 from registry_models import (Models, blockstate_props, default_state, element_faces, match_when, model_elements, render_thumb,
                              rotate_block)
 
-LOW = {"crowberry", "bearberry", "caper", "cranberry"}
+LOW = {"crowberry", "bearberry", "caper", "cranberry", "dewberry"}
 VIEWS = [("corner", (-1.0, 0.85, -1.0)), ("front, eye height", (0.12, 0.2, 1.0)), ("from above", (0.02, 1.0, 0.12)),
          ("side", (1.0, 0.25, 0.1))]
 CELLS = [(x, 0, z) for x in range(3) for z in range(2)]
