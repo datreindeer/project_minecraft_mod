@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:beach"
+  ],
+  "features": "mechanical:coconut_palms",
+  "step": "vegetal_decoration"
+}

@@ -1,0 +1,42 @@
+{
+  "variants": {
+    "facing=north": [
+      {
+        "model": "mechanical:block/coconut_frond_a"
+      },
+      {
+        "model": "mechanical:block/coconut_frond_b"
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "mechanical:block/coconut_frond_a",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/coconut_frond_b",
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "mechanical:block/coconut_frond_a",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/coconut_frond_b",
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "mechanical:block/coconut_frond_a",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/coconut_frond_b",
+        "y": 270
+      }
+    ]
+  }
+}

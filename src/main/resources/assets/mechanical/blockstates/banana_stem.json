@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "facing=north,segment=0": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=north,segment=1": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=north,segment=2": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=north,segment=3": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=north,segment=4": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=north,segment=5": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=north,segment=6": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=north,segment=7": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=east,segment=0": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=east,segment=1": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=east,segment=2": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=east,segment=3": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=east,segment=4": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=east,segment=5": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=east,segment=6": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=east,segment=7": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=south,segment=0": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=south,segment=1": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=south,segment=2": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=south,segment=3": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=south,segment=4": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=south,segment=5": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=south,segment=6": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=south,segment=7": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=west,segment=0": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=west,segment=1": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=west,segment=2": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=west,segment=3": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=west,segment=4": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=west,segment=5": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=west,segment=6": {
+      "model": "mechanical:block/banana_stem"
+    },
+    "facing=west,segment=7": {
+      "model": "mechanical:block/banana_stem"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "mechanical:chalk_downs",
+    "minecraft:sunflower_plains"
+  ],
+  "features": "mechanical:physalis_patch",
+  "step": "vegetal_decoration"
+}

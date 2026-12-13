@@ -2969,6 +2969,23 @@ och stamfolk plockar dem inte. Advancements (Food & Farming): **Haws and Juneber
 | Deadly Nightshade (belladonna), giftig | 0,55–0,75, 0,3–0,85 | Limestone Karst, Dark Forest | blad / bruna klockor / blanksvarta bär / kal | Poison II 10 s, Nausea 15 s, Darkness 8 s |
 | Snowberry (snöbär), giftig | 0,4–0,65, 0,5–0,7 | Birch Forest, Old Growth Birch, Dappled Forest | blad / rosa klockor / vita bär / vita bär kvar | Poison 5 s, Nausea 10 s |
 
+**Tropiska frukter och rankor (egna former, `Tropics.java`, `scripts/gen_tropics.py`).**
+
+| Växt | Var den växer | Säsong (blom, omogen, mogen) | Skörd | Mat (hunger, håller) | Plantera med |
+|---|---|---|---|---|---|
+| **Banana** (jätteört, stam 2–3 block, enorma blad, hängande klase) | Jungle-biomerna, i dungar om 2–4 | vår, sommar, höst och vinter | högerklick på stammen under klasen: 3–5 **Bananas** | 4, 3 dagar | **Banana Sucker** (från toppen) |
+| **Coconut Palm** (krökt stam 5–7 block, nötter under kronan) | Sandstränder med varmt land inom 48 block | vår, sommar, höst och vinter | 1–2 **Coconut** | 4, 10 dagar | **Sprouting Coconut** (tar i sand) |
+| **Papaya** (en mjuk stam 3–4 block, frukten tätt under kronan) | Jungle och Sparse Jungle | vår, sommar, höst; kal vinter | 1–2 **Papaya** | 4, 3 dagar | **Papaya Sapling** |
+| **Kiwi Vine** | Cherry Grove, Flower Forest | som Grape Vine, tappar löven på vintern | 1–3 **Kiwi** | 2, 10 dagar | rankan (kniv eller sax) |
+| **Passion Fruit Vine** | Jungle-biomerna | mogen höst och vinter | 1–3 **Passion Fruit** | 2, 3 dagar | rankan (kniv eller sax) |
+| **Pineapple** | Sparse Jungle, Savanna | mogen höst och vinter | 1 **Pineapple** | 5, 10 dagar | **Pineapple Top** |
+| **Dragon Fruit** (kaktus på påle) | Wooded Badlands, Windswept Savanna | blom sommar, mogen höst och vinter | 1–2 **Dragon Fruit** | 3, 3 dagar | **Dragon Fruit Cutting** |
+| **Physalis** | Chalk Downs, Sunflower Plains | mogen höst; fryser på vintern | 1–3 **Physalis** (kan torkas) | 1, 10 dagar | **Physalis Plant** |
+
+Bananens, kokosens och papayans frukt mognar och plantorna gror bara i varma biomer (bastemperatur 0,75 eller mer). Bryts stammen
+rasar hela växten; kronan ger alltid en ny planta. Advancements: *Fruit of the Jungle*, *Island Feast*, *Climbing Fruit*,
+*Sweet Ground*.
+
 **Vildvin och majs (flora 4).** **Grape Vine** klättrar på stammar och klippor i Chalk Downs och Marble Gorge (växer vid biomtemp 0,5–2,0) och sprider sig
 som vanillas vine men långsamt och bara under växtsäsongen. Vår blad och blommor, sommar gröna klasar, höst mogna blåa klasar
 bland gula och röda löv, vinter kala rankor. Högerklicka mogen: 1–3 **Grapes** (2 hunger, håller 3 dagar). Bryt den med kniv

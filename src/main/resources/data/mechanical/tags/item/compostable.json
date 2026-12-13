@@ -83,6 +83,14 @@
     "mechanical:hop_cones",
     "mechanical:rapeseed",
     "mechanical:grape_vine",
-    "mechanical:corn_cob"
+    "mechanical:corn_cob",
+    "mechanical:banana_sucker",
+    "mechanical:coconut_sapling",
+    "mechanical:papaya_sapling",
+    "mechanical:kiwi_vine",
+    "mechanical:passion_fruit_vine",
+    "mechanical:pineapple_plant",
+    "mechanical:dragon_fruit_cactus",
+    "mechanical:physalis_bush"
   ]
 }

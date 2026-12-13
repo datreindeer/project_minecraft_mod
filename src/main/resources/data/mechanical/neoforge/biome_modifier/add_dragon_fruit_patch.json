@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:wooded_badlands",
+    "minecraft:windswept_savanna"
+  ],
+  "features": "mechanical:dragon_fruit_patch",
+  "step": "vegetal_decoration"
+}

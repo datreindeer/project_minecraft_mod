@@ -34,7 +34,8 @@ SOFT_PARENTS = ("block/cross", "block/tinted_cross", "block/crop", "block/stem_g
 # game test heightmap_tags names any new one
 NO_COLLISION = {"mechanical:" + b for b in (
     "soot fern_flower blackthorn sea_buckthorn jujube hazel_shrub juniper bramble sapling_thicket rib_cage mammoth_tusk "
-    "cave_painting tripod elkwight_antler_crown rosehip crowberry bearberry barberry caper red_currant black_currant wild_rice white_currant gooseberry cranberry grape_vine hawthorn saskatoon aronia honeyberry salmonberry dewberry goji mahonia prickly_pear deadly_nightshade snowberry ichor eye_sconce rift_candles rift_skull rift_skull_pile rift_rubble ember_cap cave_oyster "
+    "cave_painting tripod elkwight_antler_crown rosehip crowberry bearberry barberry caper red_currant black_currant wild_rice white_currant gooseberry cranberry grape_vine hawthorn saskatoon aronia honeyberry salmonberry dewberry goji mahonia prickly_pear deadly_nightshade snowberry banana_crown banana_leaf coconut_crown coconut_frond "
+    "papaya_crown kiwi_vine passion_fruit_vine pineapple_plant dragon_fruit_cactus physalis_bush ichor eye_sconce rift_candles rift_skull rift_skull_pile rift_rubble ember_cap cave_oyster "
     "ash_thorn gore_vine eye_banner rift_drape capital_pennant capital_banner capital_sconce hide_flap lichen").split()}
 # the castle's furniture without collision (rugs, tapestries, torches), as gen_castle_furniture.py wrote it
 import re as _re

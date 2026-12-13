@@ -2,7 +2,10 @@ package com.mechanical;
 
 import java.util.function.Supplier;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -43,9 +46,22 @@ public class GrapeVineBlock extends VineBlock {
 
     private final Supplier<Item> grapes;
 
+    private final int[] target;
+    private final float minTemp, maxTemp;
+    private final @Nullable Identifier picked;
+
     public GrapeVineBlock(Supplier<Item> grapes, Properties properties) {
+        this(grapes, TARGET, MIN_TEMP, MAX_TEMP, Vineyard.PICK_GRAPES, properties);
+    }
+
+    /** Another climbing fruit (Kiwi, Passion Fruit: {@link Tropics}) with its own seasons and climate; picked: advancement granted on picking. */
+    GrapeVineBlock(Supplier<Item> grapes, int[] target, float minTemp, float maxTemp, @Nullable Identifier picked, Properties properties) {
         super(properties);
         this.grapes = grapes;
+        this.target = target;
+        this.minTemp = minTemp;
+        this.maxTemp = maxTemp;
+        this.picked = picked;
         registerDefaultState(defaultBlockState().setValue(AGE, 0).setValue(LEAFLESS, false));
     }
 
@@ -69,8 +85,9 @@ public class GrapeVineBlock extends VineBlock {
         int season = Calendar.season(level.getOverworldClockTime());
         BlockState was = state;
         state = state.setValue(LEAFLESS, season == 3);
-        int age = state.getValue(AGE), want = season == 3 ? 0 : TARGET[season];
-        boolean growing = season != 3 && suits(level.getBiome(pos).value().getBaseTemperature());
+        int age = state.getValue(AGE), want = season == 3 ? 0 : target[season];
+        float warmth = level.getBiome(pos).value().getBaseTemperature();
+        boolean growing = season != 3 && warmth >= minTemp && warmth <= maxTemp;
         if (age > want && random.nextInt(STAGE_ONE_IN) == 0) state = state.setValue(AGE, season == 3 ? 0 : age - 1); // grapes fall
         else if (age < want && growing && random.nextInt(STAGE_ONE_IN) == 0) state = state.setValue(AGE, age + 1);
         if (state != was) level.setBlock(pos, state, Block.UPDATE_CLIENTS);
@@ -100,7 +117,7 @@ public class GrapeVineBlock extends VineBlock {
         if (!isRipe(state)) return InteractionResult.PASS;
         if (level instanceof ServerLevel server) {
             Block.popResource(server, pos, pick(server, pos, state));
-            if (player instanceof ServerPlayer sp) Kettle.award(sp, Vineyard.PICK_GRAPES);
+            if (picked != null && player instanceof ServerPlayer sp) Kettle.award(sp, picked);
         }
         return InteractionResult.SUCCESS;
     }
