@@ -14,6 +14,7 @@ Needs Python with Pillow and numpy. Never crashes on bad input: problems are col
 """
 import base64
 import glob
+import gzip
 import io
 import json
 import os
@@ -1111,7 +1112,8 @@ def main():
         "cats": CATS,
         "subs": SUBS,
         "images": IMAGES,
-        "geo": MODELS.geo if MODELS else {},
+        # 3D geometry is ~10x smaller gzipped; the page unpacks it on first 3D view (keeps the file under GitHub's 100 MB)
+        "geo": base64.b64encode(gzip.compress(json.dumps(MODELS.geo if MODELS else {}, separators=(",", ":")).encode(), mtime=0)).decode("ascii"),
     }
     html = TEMPLATE.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -1123,6 +1125,8 @@ def main():
     for r in RECIPES:
         by_station[r["station"]] = by_station.get(r["station"], 0) + 1
     print(f"Skrev {os.path.relpath(OUT, ROOT)} ({os.path.getsize(OUT) / 1024:.0f} KB)")
+    if os.path.getsize(OUT) > 90 * 1024 * 1024:
+        warn("registry.html är över 90 MB, GitHub vägrar filer över 100 MB")
     print(f"  {mod_count} mod-items/block (+{eggs} spawn eggs överhoppade), {len(entries) - mod_count} vanilla-poster")
     print(f"  {len(RECIPES)} recept: " + ", ".join(f"{k} {v}" for k, v in sorted(by_station.items())))
     print(f"  {len(fuels)} bränslen, {len(REMOVED)} borttagna vanilla-items, {len(IMAGES)} bilder")
@@ -1335,13 +1339,15 @@ function show(id){
 // ---- 3D viewer: three.js from cdnjs, loaded on first use (the thumbnails work offline)
 const THREE_URL="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 let threeP=null,view=null;
+let geoP,GEO;
+function loadGeo(){return geoP??=new Response(new Blob([Uint8Array.from(atob(D.geo),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"))).json().then(g=>GEO=g)}
 function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);return threeP??=new Promise((ok,no)=>{const s=document.createElement("script");s.src=THREE_URL;s.crossOrigin="anonymous";s.onload=()=>ok(window.THREE);s.onerror=()=>{threeP=null;s.remove();no(new Error("offline"))};document.head.appendChild(s)})}
 function stop3d(){if(view){view.dispose();view=null}}
 function mount3d(i){
   const img=document.getElementById("m3dimg"),cv=document.getElementById("m3dc"),hint=document.getElementById("m3dhint"),myId=i.id;
   let cur=0;
   document.querySelectorAll(".vars .chip").forEach(b=>b.onclick=()=>{cur=+b.dataset.v;document.querySelectorAll(".vars .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));img.src=D.images[i.m3d[cur].img];if(view)view.set(i.m3d[cur].geo)});
-  loadThree().then(THREE=>{if(sel!==myId||!document.body.contains(cv)||view)return;cv.hidden=false;img.hidden=true;view=makeView(THREE,cv,i.m3d[cur].geo)}).catch(()=>{hint.textContent=t("offline")});
+  Promise.all([loadThree(),loadGeo()]).then(([THREE])=>{if(sel!==myId||!document.body.contains(cv)||view)return;cv.hidden=false;img.hidden=true;view=makeView(THREE,cv,i.m3d[cur].geo)}).catch(()=>{hint.textContent=t("offline")});
 }
 function makeView(THREE,cv,geoKey){
   const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
@@ -1354,7 +1360,7 @@ function makeView(THREE,cv,geoKey){
   const clear=()=>{if(group){scene.remove(group);group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}};
   function set(gk){
     clear();
-    const G=D.geo[gk],qd=G.q,per=G.t.map(()=>({p:[],u:[]}));
+    const G=GEO[gk],qd=G.q,per=G.t.map(()=>({p:[],u:[]}));
     group=new THREE.Group();
     for(let n=0;n<qd.length;n+=21){const b=per[qd[n]];for(const k of [0,1,2,0,2,3]){b.p.push(qd[n+1+k*3],qd[n+2+k*3],qd[n+3+k*3]);b.u.push(qd[n+13+k*2],qd[n+14+k*2])}}
     per.forEach((b,ti)=>{if(!b.p.length)return;const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(b.p,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(b.u,2));g.computeVertexNormals();group.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tex(G.t[ti]),side:THREE.DoubleSide,alphaTest:0.5})))});

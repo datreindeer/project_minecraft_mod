@@ -9541,7 +9541,7 @@
     "category": "food"
   },
   "herbal_tea": {
-    "text": "Örtte: kamomill, mynta, rölleka eller älggräs i [[clay_cooking_pot]] (eller kittel/gryta) → 2 skålar. Lite mat, varm dryck.",
+    "text": "Örtte: kamomill, mynta, rölleka, älggräs, Haws eller Goji Berries i [[clay_cooking_pot]] (eller kittel/gryta) → 2 skålar. Lite mat, varm dryck.",
     "category": "food"
   },
   "herb_stuffed_fish": {
@@ -9919,7 +9919,7 @@
     "category": "food"
   },
   "plum_pie": {
-    "text": "Plommonpaj med gallertäcke, bakad i Clay Kiln. 8 hunger, håller 3 dagar.",
+    "text": "Plommonpaj (plommon eller Damsons) med gallertäcke, bakad i Clay Kiln. 8 hunger, håller 3 dagar.",
     "category": "food"
   },
   "raw_rowan_pie": {
@@ -10525,7 +10525,7 @@
     "category": "food"
   },
   "cherry_jam": {
-    "text": "Körsbärssylt: 3 [[sweet_cherries]] + honung i [[bronze_kettle]] (eller järngrytan) → 2. 4 hunger, håller 30 dagar. Advancement **Paste and Jam**.",
+    "text": "Körsbärssylt: 3 [[sweet_cherries]] (eller Sour Cherries) + honung i [[bronze_kettle]] (eller järngrytan) → 2. 4 hunger, håller 30 dagar. Advancement **Paste and Jam**.",
     "category": "food"
   },
   "pickled_lemons": {
@@ -11729,5 +11729,379 @@
   },
   "novice_gem_bench": {
     "text": "Bänken där man gör en slipad gem **Flawless** (brons och trä, med ett litet slipande hjul). **Högerklicka för att öppna.** Lägg en slipad gem av tier 1–2 och [[arcane_dust]] eller [[superior_arcane_dust]] i facken. Chansen visas innan du tar resultatet: grundchans (tier 1 50 %, tier 2 35 %) × dust (×0.8 eller ×1.2), **halverad** på den här bänken, och Magic-nivån räknas inte. Misslyckas snittet förbrukas bara dusten, gemen finns kvar. Lyckat snitt ger 40 Magic-XP, misslyckat 10. Tier 3–4 och magiska gems klarar bara Order-medlemmarnas Castle Arcane Gem Bench, som lägger Magic-nivå/4 procentenheter till chansen (högst 90 %) och har ett magic chisel: rough Bleedstone, Duskglass, Grave Onyx, Eyestone och Uncut Seer's Eye skärs med dust vid Magic 25, alltid lyckat, 60 Magic-XP. Där kan en slipad eller Flawless gem av tier 1–4 också **stämmas om** med en runa (Magic 25, ingen dust, 30 Magic-XP): gemens första element blir runans, runan förbrukas, det andra elementet och verktygsbonusen är kvar. Recept: Bronze Plate, Bronze Ingot och Bronze Plate överst, Planks, Smooth Stone och Planks i mitten, Planks, Arcane Dust och Planks nederst."
+  },
+  "hawthorn": {
+    "text": "Hagtorn, en **snårbuske** som [[blackthorn]]. Växer i Hazel Meadow, Chalk Downs, Meadow (biomtemp 0,5–0,8). Följer säsongen: vita blommor på våren, omogna på sommaren, röda [[haws]] höst och vinter. Högerklicka mogen → 1–3 [[haws]]. **Taggar**: bromsar och sticker (smyg så gör det inte ont). Bruten: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "saskatoon": {
+    "text": "Bärhäggmispel, en **snårbuske** som [[blackthorn]]. Växer i Mammoth Steppe, Soapstone Valley, Meadow (biomtemp 0,25–0,6). Följer säsongen: vita blommor på våren, mogna [[saskatoon_berries]] på sommaren, kal på vintern. Högerklicka mogen → 1–3 [[saskatoon_berries]]. Bruten: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "aronia": {
+    "text": "Aronia, en **snårbuske** som [[blackthorn]]. Växer i Peat Bog, Willow Fen (biomtemp 0,25–0,65). Följer säsongen: vita blommor på våren, omogna på sommaren, svarta [[aronia_berries]] höst och vinter. Högerklicka mogen → 1–3 [[aronia_berries]]. Bruten: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "honeyberry": {
+    "text": "Blåtry, en **snårbuske** som [[blackthorn]]. Växer i Taiga, Old Growth Pine/Spruce Taiga (biomtemp 0–0,35). Följer säsongen: gula rörblommor på våren, mogna [[honeyberries]] på sommaren, kal på vintern. Högerklicka mogen → 1–3 [[honeyberries]]. Bruten: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "salmonberry": {
+    "text": "Laxbär, en **snårbuske** som [[blackthorn]]. Växer i Old Growth Pine/Spruce Taiga (biomtemp 0,2–0,5). Följer säsongen: magenta blommor på våren, mogna [[salmonberries]] på sommaren, kal på vintern. Högerklicka mogen → 1–3 [[salmonberries]]. **Taggar**: bromsar och sticker (smyg så gör det inte ont). Bruten: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "dewberry": {
+    "text": "Blåhallon, en låg matta (även på sand), en **snårbuske** som [[blackthorn]]. Växer i Shingle Beach, Reed Delta, Meadow (biomtemp 0,25–0,8). Följer säsongen: vita blommor på våren, mogna [[dewberries]] på sommaren, kal på vintern. Högerklicka mogen → 1–3 [[dewberries]]. Bruten: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "goji": {
+    "text": "Bocktörne (även på sand), en **snårbuske** som [[blackthorn]]. Växer i Gypsum Flats, Ochre Badlands, Marble Gorge (biomtemp 1,0–2,0). Följer säsongen: blad på våren, lila blommor på sommaren, röda [[goji_berries]] på hösten, kal på vintern. Högerklicka mogen → 1–3 [[goji_berries]]. **Taggar**: bromsar och sticker (smyg så gör det inte ont). Bruten: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "mahonia": {
+    "text": "Mahonia, vintergrön, en **snårbuske** som [[blackthorn]]. Växer i Pine Heath, Windswept Forest (biomtemp 0,2–0,6). Följer säsongen: gula ax på våren, blå [[mahonia_berries]] sommar och höst, bronsröda blad på vintern. Högerklicka mogen → 1–3 [[mahonia_berries]]. **Taggar**: bromsar och sticker (smyg så gör det inte ont). Bruten: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "prickly_pear": {
+    "text": "Fikonkaktus, en vintergrön kaktus (även på sand), en **snårbuske** som [[blackthorn]]. Växer i Desert, Badlands, Eroded Badlands, Wooded Badlands (biomtemp 1,0–2,0). Följer säsongen: gula blommor på våren, gröna frukter på sommaren, magenta [[prickly_pears]] höst och vinter. Högerklicka mogen → 1–3 [[prickly_pears]]. **Taggar**: bromsar och sticker (smyg så gör det inte ont). Bruten: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "deadly_nightshade": {
+    "text": "Belladonna, **giftig**, en **snårbuske** som [[blackthorn]]. Växer i Limestone Karst, Dark Forest (biomtemp 0,55–0,75). Följer säsongen: blad på våren, bruna klockor på sommaren, blanksvarta [[nightshade_berries]] på hösten. Högerklicka mogen → 1–3 [[nightshade_berries]]. Stamfolk plockar den inte. Bruten: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "snowberry": {
+    "text": "Snöbär, **giftig**, en **snårbuske** som [[blackthorn]]. Växer i Birch Forest, Old Growth Birch Forest, Dappled Forest (biomtemp 0,4–0,65). Följer säsongen: blad på våren, rosa klockor på sommaren, vita [[snowberries]] höst och vinter. Högerklicka mogen → 1–3 [[snowberries]]. Stamfolk plockar den inte. Bruten: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "haws": {
+    "text": "Hagtornsbär från en mogen [[hawthorn]]. 1 hunger, håller 2 dagar. I [[hedgerow_jam]] och [[herbal_tea]]. Advancement **Haws and Juneberries**. Kan torkas på Drying Rack, får plats i [[bark_basket]], duger som bete i [[snare]]."
+  },
+  "saskatoon_berries": {
+    "text": "Saskatoonbär från en mogen [[saskatoon]]. 2 hunger, håller 2 dagar. I [[hedgerow_jam]], [[pemmican]] och [[fruit_wine]]. Advancement **Haws and Juneberries**. Kan torkas på Drying Rack, får plats i [[bark_basket]], duger som bete i [[snare]]."
+  },
+  "aronia_berries": {
+    "text": "Aroniabär från en mogen [[aronia]]. 1 hunger, håller 2 dagar. I [[hedgerow_jam]] och [[pemmican]]. Advancement **Haws and Juneberries**. Kan torkas på Drying Rack, får plats i [[bark_basket]], duger som bete i [[snare]]."
+  },
+  "honeyberries": {
+    "text": "Blåtrybär från en mogen [[honeyberry]]. 1 hunger, håller 2 dagar. I [[hedgerow_jam]]. Advancement **Early Sweetness**. Kan torkas på Drying Rack, får plats i [[bark_basket]], duger som bete i [[snare]]."
+  },
+  "salmonberries": {
+    "text": "Laxbär från en mogen [[salmonberry]]. 2 hunger, håller 2 dagar. I [[hedgerow_jam]]. Advancement **Early Sweetness**. Kan torkas på Drying Rack, får plats i [[bark_basket]], duger som bete i [[snare]]."
+  },
+  "dewberries": {
+    "text": "Blåhallon från en mogen [[dewberry]]. 1 hunger, håller 2 dagar. I [[hedgerow_jam]]. Advancement **Early Sweetness**. Kan torkas på Drying Rack, får plats i [[bark_basket]], duger som bete i [[snare]]."
+  },
+  "goji_berries": {
+    "text": "Gojibär från en mogen [[goji]]. 2 hunger, håller 2 dagar. I [[hedgerow_jam]] och [[herbal_tea]]. Advancement **Fruit of Dry Country**. Kan torkas på Drying Rack, får plats i [[bark_basket]], duger som bete i [[snare]]."
+  },
+  "mahonia_berries": {
+    "text": "Mahoniabär från en mogen [[mahonia]]. 1 hunger, håller 2 dagar. I [[hedgerow_jam]]. Advancement **Fruit of Dry Country**. Kan torkas på Drying Rack, får plats i [[bark_basket]], duger som bete i [[snare]]."
+  },
+  "prickly_pears": {
+    "text": "Kaktusfikon från en mogen [[prickly_pear]]. 2 hunger, håller 2 dagar. I [[hedgerow_jam]]. Advancement **Fruit of Dry Country**. Kan torkas på Drying Rack, får plats i [[bark_basket]], duger som bete i [[snare]]."
+  },
+  "nightshade_berries": {
+    "text": "Belladonnabär från en mogen [[deadly_nightshade]]. **Giftiga**: Poison II 10 s, Nausea 15 s, Darkness 8 s. Går inte att göra ofarliga, torka eller använda som bete. Håller 2 dagar. Advancement **Look, Don't Taste**."
+  },
+  "snowberries": {
+    "text": "Snöbär från en mogen [[snowberry]]. **Giftiga**: Poison 5 s, Nausea 10 s. Går inte att göra ofarliga, torka eller använda som bete. Håller 2 dagar. Advancement **Look, Don't Taste**."
+  },
+  "bananas": {
+    "text": "Bananer från [[banana_crown]]. 4 hunger, håller 3 dagar. Kan torkas på Drying Rack. I [[fruit_salad]] och [[fruit_pudding]]. Advancements **Fruit of the Jungle** och **Island Feast**.",
+    "category": "food"
+  },
+  "coconut": {
+    "text": "Kokosnöt från [[coconut_crown]]. 4 hunger, håller 10 dagar. I [[fruit_salad]] och [[coconut_rice]]. Advancements **Fruit of the Jungle** och **Island Feast**.",
+    "category": "food"
+  },
+  "papaya": {
+    "text": "Papaya från [[papaya_crown]]. 4 hunger, håller 3 dagar. Kan torkas på Drying Rack. I [[fruit_salad]] och [[coconut_rice]]. Advancements **Fruit of the Jungle** och **Island Feast**.",
+    "category": "food"
+  },
+  "kiwi": {
+    "text": "Kiwi från [[kiwi_vine]]. 2 hunger, håller 10 dagar. Kan torkas på Drying Rack. I [[fruit_salad]]. Advancement **Climbing Fruit**.",
+    "category": "food"
+  },
+  "passion_fruit": {
+    "text": "Passionsfrukt från [[passion_fruit_vine]]. 2 hunger, håller 3 dagar. I [[fruit_salad]] och [[fruit_wine]]. Advancement **Climbing Fruit**.",
+    "category": "food"
+  },
+  "pineapple": {
+    "text": "Ananas från [[pineapple_plant]]. 5 hunger, håller 10 dagar. Kan torkas på Drying Rack. I [[fruit_salad]], [[coconut_rice]] och [[fruit_wine]]. Advancement **Sweet Ground**.",
+    "category": "food"
+  },
+  "dragon_fruit": {
+    "text": "Drakfrukt från [[dragon_fruit_cactus]]. 3 hunger, håller 3 dagar. Kan torkas på Drying Rack. I [[fruit_salad]]. Advancement **Sweet Ground**.",
+    "category": "food"
+  },
+  "physalis": {
+    "text": "Physalis från [[physalis_bush]]. 1 hunger, håller 10 dagar. Kan torkas på Drying Rack. I [[fruit_salad]]. Advancement **Sweet Ground**.",
+    "category": "food"
+  },
+  "banana_stem": {
+    "text": "Bananplantans stam: en jätteört (2–3 block) i Jungle, Bamboo Jungle och Sparse Jungle, i dungar. Högerklicka stammen under en mogen klase → 3–5 [[bananas]]. Bryts stammen rasar hela växten. Ger Plant Fibre.",
+    "category": "blocks"
+  },
+  "banana_crown": {
+    "text": "Bananplantans topp med den hängande klasen: blom på våren, omogen på sommaren, mogen höst och vinter. Ger alltid 1–2 [[banana_sucker]] när den bryts, och [[bananas]] om den är mogen. Frukten mognar och plantan gror bara i varmt land (biomens temperatur ≥ 0,75).",
+    "category": "blocks"
+  },
+  "banana_leaf": {
+    "text": "Bananplantans enorma blad runt toppen. Ger 1–2 Plant Fibre.",
+    "category": "blocks"
+  },
+  "banana_sucker": {
+    "text": "Sätts på jord eller gräs och växer till en bananplanta. Kommer från [[banana_crown]]. Frukten mognar och plantan gror bara i varmt land (biomens temperatur ≥ 0,75).",
+    "category": "blocks"
+  },
+  "coconut_trunk": {
+    "text": "Kokospalmens krökta stam (5–7 block). Palmen står på sandstränder med varmt land inom 48 block. Högerklicka stammen under en mogen krona → 1–2 [[coconut]]. Bryts stammen rasar hela palmen.",
+    "category": "blocks"
+  },
+  "coconut_crown": {
+    "text": "Kokospalmens krona med nötterna: blom på våren, omogna på sommaren, mogna höst och vinter. Ger alltid en [[coconut_sapling]] när den bryts, och [[coconut]] om den är mogen. Frukten mognar och plantan gror bara i varmt land (biomens temperatur ≥ 0,75).",
+    "category": "blocks"
+  },
+  "coconut_frond": {
+    "text": "Palmbladen runt kokospalmens krona. Ger 1–2 Sticks.",
+    "category": "blocks"
+  },
+  "coconut_sapling": {
+    "text": "En groende kokosnöt (Sprouting Coconut). Sätts på sand eller jord och växer till en kokospalm. Kommer från [[coconut_crown]]. Frukten mognar och plantan gror bara i varmt land (biomens temperatur ≥ 0,75).",
+    "category": "blocks"
+  },
+  "papaya_trunk": {
+    "text": "Papayans mjuka stam (3–4 block) i Jungle och Sparse Jungle. Högerklicka stammen under en mogen krona → 1–2 [[papaya]]. Bryts stammen rasar hela växten. Ger Plant Fibre.",
+    "category": "blocks"
+  },
+  "papaya_crown": {
+    "text": "Papayans topp med frukten tätt under: blom på våren, omogen på sommaren, mogen på hösten, kal på vintern. Ger alltid 1–2 [[papaya_sapling]] när den bryts, och [[papaya]] om den är mogen. Frukten mognar och plantan gror bara i varmt land (biomens temperatur ≥ 0,75).",
+    "category": "blocks"
+  },
+  "papaya_sapling": {
+    "text": "Sätts på jord eller gräs och växer till en papaya. Kommer från [[papaya_crown]]. Frukten mognar och plantan gror bara i varmt land (biomens temperatur ≥ 0,75).",
+    "category": "blocks"
+  },
+  "kiwi_vine": {
+    "text": "Klätterranka som [[grape_vine]] i Cherry Grove och Flower Forest (biomtemp 0,45–1,0). Blom på våren, omogen på sommaren, mogen [[kiwi]] på hösten, tappar löven på vintern. Högerklicka mogen → 1–3 [[kiwi]]. Bruten med kniv eller sax ger den sig själv (plantera på egen vägg).",
+    "category": "blocks"
+  },
+  "passion_fruit_vine": {
+    "text": "Klätterranka som [[grape_vine]] i Jungle, Bamboo Jungle och Sparse Jungle (biomtemp 0,85–2,0). Blom på våren, omogen på sommaren, mogen [[passion_fruit]] höst och vinter. Högerklicka mogen → 1–3 [[passion_fruit]]. Bruten med kniv eller sax ger den sig själv.",
+    "category": "blocks"
+  },
+  "pineapple_plant": {
+    "text": "Ananasplanta (Pineapple Top) i Sparse Jungle och Savanna. Blom på våren, omogen på sommaren, mogen höst och vinter: högerklicka → 1 [[pineapple]]. Bruten ger den sig själv, så den kan flyttas till trädgården (gräs, jord eller sand).",
+    "category": "blocks"
+  },
+  "dragon_fruit_cactus": {
+    "text": "Drakfruktskaktus på påle (Dragon Fruit Cutting) i Wooded Badlands och Windswept Savanna. Blom på sommaren, mogen höst och vinter: högerklicka → 1–2 [[dragon_fruit]]. Bruten ger den sig själv (gräs, jord eller sand).",
+    "category": "blocks"
+  },
+  "physalis_bush": {
+    "text": "Physalisplanta i Chalk Downs och Sunflower Plains. Blom på våren, omogen på sommaren, mogen på hösten: högerklicka → 1–3 [[physalis]]. Fryser på vintern. Bruten ger den sig själv (gräs, jord eller sand).",
+    "category": "blocks"
+  },
+  "fig_log": {
+    "text": "Vilt fruktträd (fikon). Lågt träd som delar sig nära marken i långa plana grenar; gröna på sommaren, lila och mogna på hösten, kal på vintern. Växer i Marble Gorge. Fälls som andra träd ([[fig_stump]], [[fig_fallen_log]], Firewood, Bark). Helt träslag: plankor, dörr, staket osv.",
+    "category": "blocks"
+  },
+  "fig_leaves": {
+    "text": "Löv på Fig-träd. **Följer säsongen**: gröna på sommaren, lila och mogna på hösten, kal på vintern. **Högerklicka mogna löv → 1–2 [[figs]]**; bryts de mogna faller frukten också. Ger ibland [[fig_sapling]].",
+    "category": "blocks"
+  },
+  "fig_sapling": {
+    "text": "Faller från [[fig_leaves]] och växer till ett nytt träd (fikon). **Växer bara i ett varmt land** (savann, öken, Marble Gorge, djungel); annars står den kvar som planta. Kan sättas i en Flower Pot.",
+    "category": "blocks"
+  },
+  "sour_cherry_log": {
+    "text": "Vilt fruktträd (surkörsbär). Kort slät stam och rund krona med hängande kvistar; vit blom på våren, klarröda bär på sommaren, kal höst och vinter. Växer i Forest, Flower Forest, Cherry Grove. Fälls som andra träd ([[sour_cherry_stump]], [[sour_cherry_fallen_log]], Firewood, Bark). Helt träslag: plankor, dörr, staket osv.",
+    "category": "blocks"
+  },
+  "sour_cherry_leaves": {
+    "text": "Löv på Sour Cherry-träd. **Följer säsongen**: vit blom på våren, klarröda bär på sommaren, kal höst och vinter. **Högerklicka mogna löv → 1–2 [[sour_cherries]]**; bryts de mogna faller frukten också. Ger ibland [[sour_cherry_sapling]].",
+    "category": "blocks"
+  },
+  "sour_cherry_sapling": {
+    "text": "Faller från [[sour_cherry_leaves]] och växer till ett nytt träd (surkörsbär). Kan sättas i en Flower Pot.",
+    "category": "blocks"
+  },
+  "persimmon_log": {
+    "text": "Vilt fruktträd (persimon). Rak stam och hög äggformad krona; krämgula blommor på sommaren, orange frukt på hösten, kal på vintern. Växer i Savanna, Savanna Plateau, Windswept Savanna. Fälls som andra träd ([[persimmon_stump]], [[persimmon_fallen_log]], Firewood, Bark). Helt träslag: plankor, dörr, staket osv.",
+    "category": "blocks"
+  },
+  "persimmon_leaves": {
+    "text": "Löv på Persimmon-träd. **Följer säsongen**: krämgula blommor på sommaren, orange frukt på hösten, kal på vintern. **Högerklicka mogna löv → 1–2 [[persimmons]]**; bryts de mogna faller frukten också. Ger ibland [[persimmon_sapling]].",
+    "category": "blocks"
+  },
+  "persimmon_sapling": {
+    "text": "Faller från [[persimmon_leaves]] och växer till ett nytt träd (persimon). Kan sättas i en Flower Pot.",
+    "category": "blocks"
+  },
+  "damson_log": {
+    "text": "Vilt fruktträd (krikon). Två branta armar och en mittstam med små kronor; vit blom på våren, omogna på sommaren, blåsvarta på hösten, kal på vintern. Växer i Plains, Sunflower Plains, Meadow. Fälls som andra träd ([[damson_stump]], [[damson_fallen_log]], Firewood, Bark). Helt träslag: plankor, dörr, staket osv.",
+    "category": "blocks"
+  },
+  "damson_leaves": {
+    "text": "Löv på Damson-träd. **Följer säsongen**: vit blom på våren, omogna på sommaren, blåsvarta på hösten, kal på vintern. **Högerklicka mogna löv → 1–2 [[damsons]]**; bryts de mogna faller frukten också. Ger ibland [[damson_sapling]].",
+    "category": "blocks"
+  },
+  "damson_sapling": {
+    "text": "Faller från [[damson_leaves]] och växer till ett nytt träd (krikon). Kan sättas i en Flower Pot.",
+    "category": "blocks"
+  },
+  "mango_log": {
+    "text": "Vilt fruktträd (mango). Stort vintergrönt träd med hög stam och djup tät krona; blomvippor på våren, gul-röda frukter sommar och höst. Växer i Jungle, Bamboo Jungle. Fälls som andra träd ([[mango_stump]], [[mango_fallen_log]], Firewood, Bark). Helt träslag: plankor, dörr, staket osv.",
+    "category": "blocks"
+  },
+  "mango_leaves": {
+    "text": "Löv på Mango-träd. **Följer säsongen**: blomvippor på våren, gul-röda frukter sommar och höst. **Högerklicka mogna löv → 1–2 [[mangoes]]**; bryts de mogna faller frukten också. Ger ibland [[mango_sapling]].",
+    "category": "blocks"
+  },
+  "mango_sapling": {
+    "text": "Faller från [[mango_leaves]] och växer till ett nytt träd (mango). **Växer bara i ett varmt land** (savann, öken, Marble Gorge, djungel); annars står den kvar som planta. Kan sättas i en Flower Pot.",
+    "category": "blocks"
+  },
+  "pistachio_log": {
+    "text": "Vilt fruktträd (pistasch). Kort stam och krokiga armar med platta glesa kronor; rödbruna blommor på våren, omogna på sommaren, rosa klasar på hösten, kal på vintern. Växer i Badlands, Eroded Badlands, Wooded Badlands, Ochre Badlands. Fälls som andra träd ([[pistachio_stump]], [[pistachio_fallen_log]], Firewood, Bark). Helt träslag: plankor, dörr, staket osv.",
+    "category": "blocks"
+  },
+  "pistachio_leaves": {
+    "text": "Löv på Pistachio-träd. **Följer säsongen**: rödbruna blommor på våren, omogna på sommaren, rosa klasar på hösten, kal på vintern. **Högerklicka mogna löv → 1–2 [[pistachios]]**; bryts de mogna faller frukten också. Ger ibland [[pistachio_sapling]].",
+    "category": "blocks"
+  },
+  "pistachio_sapling": {
+    "text": "Faller från [[pistachio_leaves]] och växer till ett nytt träd (pistasch). Kan sättas i en Flower Pot.",
+    "category": "blocks"
+  },
+  "avocado_log": {
+    "text": "Vilt fruktträd (avokado). Hög smal vintergrön pelare; gulgröna blommor på våren, omogna på sommaren, mörka och mogna höst och vinter. Växer i Sparse Jungle. Fälls som andra träd ([[avocado_stump]], [[avocado_fallen_log]], Firewood, Bark). Helt träslag: plankor, dörr, staket osv.",
+    "category": "blocks"
+  },
+  "avocado_leaves": {
+    "text": "Löv på Avocado-träd. **Följer säsongen**: gulgröna blommor på våren, omogna på sommaren, mörka och mogna höst och vinter. **Högerklicka mogna löv → 1–2 [[avocados]]**; bryts de mogna faller frukten också. Ger ibland [[avocado_sapling]].",
+    "category": "blocks"
+  },
+  "avocado_sapling": {
+    "text": "Faller från [[avocado_leaves]] och växer till ett nytt träd (avokado). **Växer bara i ett varmt land** (savann, öken, Marble Gorge, djungel); annars står den kvar som planta. Kan sättas i en Flower Pot.",
+    "category": "blocks"
+  },
+  "lime_log": {
+    "text": "Vilt fruktträd (lime). Lågt buskigt vintergrönt träd med lövverk nästan till marken; vit blom på våren, omogna på sommaren, gulgröna höst och vinter. Växer i Sparse Jungle, Bamboo Jungle. Fälls som andra träd ([[lime_stump]], [[lime_fallen_log]], Firewood, Bark). Helt träslag: plankor, dörr, staket osv.",
+    "category": "blocks"
+  },
+  "lime_leaves": {
+    "text": "Löv på Lime-träd. **Följer säsongen**: vit blom på våren, omogna på sommaren, gulgröna höst och vinter. **Högerklicka mogna löv → 1–2 [[limes]]**; bryts de mogna faller frukten också. Ger ibland [[lime_sapling]].",
+    "category": "blocks"
+  },
+  "lime_sapling": {
+    "text": "Faller från [[lime_leaves]] och växer till ett nytt träd (lime). **Växer bara i ett varmt land** (savann, öken, Marble Gorge, djungel); annars står den kvar som planta. Kan sättas i en Flower Pot.",
+    "category": "blocks"
+  },
+  "carob_log": {
+    "text": "Vilt fruktträd (johannesbröd). Vintergrönt träd med grov utbredd fot och bred kupol; gröna skidor på sommaren, bruna på hösten. Växer i Marble Gorge, Windswept Savanna. Fälls som andra träd ([[carob_stump]], [[carob_fallen_log]], Firewood, Bark). Helt träslag: plankor, dörr, staket osv.",
+    "category": "blocks"
+  },
+  "carob_leaves": {
+    "text": "Löv på Carob-träd. **Följer säsongen**: gröna skidor på sommaren, bruna på hösten. **Högerklicka mogna löv → 1–2 [[carobs]]**; bryts de mogna faller frukten också. Ger ibland [[carob_sapling]].",
+    "category": "blocks"
+  },
+  "carob_sapling": {
+    "text": "Faller från [[carob_leaves]] och växer till ett nytt träd (johannesbröd). **Växer bara i ett varmt land** (savann, öken, Marble Gorge, djungel); annars står den kvar som planta. Kan sättas i en Flower Pot.",
+    "category": "blocks"
+  },
+  "cornelian_cherry_log": {
+    "text": "Vilt fruktträd (körsbärskornell). Flera smala stammar med runda kronor; gula blommor på nästan kala kvistar på våren, omogna på sommaren, scharlakansröda på hösten, kal på vintern. Växer i Limestone Karst, Hazel Meadow. Fälls som andra träd ([[cornelian_cherry_stump]], [[cornelian_cherry_fallen_log]], Firewood, Bark). Helt träslag: plankor, dörr, staket osv.",
+    "category": "blocks"
+  },
+  "cornelian_cherry_leaves": {
+    "text": "Löv på Cornelian Cherry-träd. **Följer säsongen**: gula blommor på nästan kala kvistar på våren, omogna på sommaren, scharlakansröda på hösten, kal på vintern. **Högerklicka mogna löv → 1–2 [[cornelian_cherries]]**; bryts de mogna faller frukten också. Ger ibland [[cornelian_cherry_sapling]].",
+    "category": "blocks"
+  },
+  "cornelian_cherry_sapling": {
+    "text": "Faller från [[cornelian_cherry_leaves]] och växer till ett nytt träd (körsbärskornell). Kan sättas i en Flower Pot.",
+    "category": "blocks"
+  },
+  "pawpaw_log": {
+    "text": "Vilt fruktträd (pawpaw). Smal stolpe med stora blad i våningar; vinröda klockor på våren, omogna på sommaren, gulgröna på hösten, kal på vintern. Växer i Willow Fen, Reed Delta, Swamp. Fälls som andra träd ([[pawpaw_stump]], [[pawpaw_fallen_log]], Firewood, Bark). Helt träslag: plankor, dörr, staket osv.",
+    "category": "blocks"
+  },
+  "pawpaw_leaves": {
+    "text": "Löv på Pawpaw-träd. **Följer säsongen**: vinröda klockor på våren, omogna på sommaren, gulgröna på hösten, kal på vintern. **Högerklicka mogna löv → 1–2 [[pawpaws]]**; bryts de mogna faller frukten också. Ger ibland [[pawpaw_sapling]].",
+    "category": "blocks"
+  },
+  "pawpaw_sapling": {
+    "text": "Faller från [[pawpaw_leaves]] och växer till ett nytt träd (pawpaw). Kan sättas i en Flower Pot.",
+    "category": "blocks"
+  },
+  "figs": {
+    "text": "Fikon från [[fig_leaves]]. 3 hunger, håller 2 dagar. Kan torkas på Drying Rack. I [[fig_bread]] och [[fruit_salad]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "sour_cherries": {
+    "text": "Surkörsbär från [[sour_cherry_leaves]]. 1 hunger, håller 2 dagar. Kan torkas på Drying Rack. I [[cherry_jam]] och [[fruit_wine]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "persimmons": {
+    "text": "Persimoner från [[persimmon_leaves]]. 4 hunger, håller 3 dagar. Kan torkas på Drying Rack. I [[fruit_salad]] och [[fruit_pudding]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "damsons": {
+    "text": "Krikon från [[damson_leaves]]. 2 hunger, håller 3 dagar. Kan torkas på Drying Rack. I [[plum_pie]] och [[fruit_wine]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "mangoes": {
+    "text": "Mango från [[mango_leaves]]. 4 hunger, håller 3 dagar. Kan torkas på Drying Rack. I [[fruit_salad]] och [[coconut_rice]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "pistachios": {
+    "text": "Pistaschnötter från [[pistachio_leaves]]. 2 hunger, förskäms inte. Nöt i [[fig_bread]] och [[berry_mash]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "avocados": {
+    "text": "Avokado från [[avocado_leaves]]. 3 hunger (mättar länge), håller 10 dagar. I [[avocado_flatbread]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "limes": {
+    "text": "Lime, sur från [[lime_leaves]]. 1 hunger, håller 10 dagar. I [[avocado_flatbread]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "carobs": {
+    "text": "Johannesbrödskidor (Carob Pods) från [[carob_leaves]]. 2 hunger, förskäms inte. I [[carob_cake]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "cornelian_cherries": {
+    "text": "Körsbärskornell från [[cornelian_cherry_leaves]]. 1 hunger, håller 3 dagar. Kan torkas på Drying Rack. I [[pemmican]], [[hedgerow_jam]] och [[fruit_wine]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "pawpaws": {
+    "text": "Pawpaw från [[pawpaw_leaves]]. 4 hunger, håller 2 dagar. I [[fruit_pudding]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "pemmican": {
+    "text": "Pemmikan (crafting, inget kärl): torkat kött eller fisk + 2 av [[saskatoon_berries]], [[aronia_berries]], [[cornelian_cherries]] eller [[dried_berries]] + Lard eller Tallow → 3. 6 hunger, håller 30 dagar. Advancement **Trail Food**.",
+    "category": "food"
+  },
+  "fruit_salad": {
+    "text": "Fruktsallad (crafting): Bowl + 3 sydfrukter ([[bananas]], [[mangoes]], [[papaya]], [[pineapple]], [[kiwi]], [[passion_fruit]], [[dragon_fruit]], [[physalis]], [[coconut]], [[figs]], [[persimmons]]). 9 hunger, håller 1 dag. Advancement **Southern Bowl**.",
+    "category": "food"
+  },
+  "hedgerow_jam": {
+    "text": "Häcksylt: 3 häckbär blandat fritt ([[haws]], Saskatoon, Aronia, Honeyberry, Salmonberry, Dewberry, Goji, Mahonia, Prickly Pear eller Cornelian Cherry) + honung i [[bronze_kettle]] (eller järngrytan) → 2. 4 hunger, håller 30 dagar. Advancement **Hedgerow Jam**.",
+    "category": "food"
+  },
+  "carob_cake": {
+    "text": "Johannesbrödskaka: Flour + 2 [[carobs]] + honung på [[bronze_griddle]] → 2. 5 hunger, håller 10 dagar. Advancement **Sweet Griddle**.",
+    "category": "food"
+  },
+  "fig_bread": {
+    "text": "Fikonbröd: [[dough]] + 2 [[figs]] (eller [[dried_figs]]) + en nöt (pistasch, mandel, valnöt eller hasselnöt) på [[bronze_griddle]] → 2. 6 hunger, håller 3 dagar. Advancement **Sweet Griddle**.",
+    "category": "food"
+  },
+  "fruit_pudding": {
+    "text": "Fruktpudding: 2 av [[persimmons]], [[pawpaws]] eller [[bananas]] + Flour + ägg i [[iron_cauldron]] → 4 skålar. 8 hunger, håller 1 dag. Advancement **Pudding**.",
+    "category": "food"
+  },
+  "coconut_rice": {
+    "text": "Kokosris: 2 Rice + [[coconut]] + [[mangoes]], [[papaya]] eller [[pineapple]] i [[iron_cauldron]] → 3 skålar. 9 hunger, håller 1 dag. Advancement **Rice of the Islands**.",
+    "category": "food"
+  },
+  "fruit_wine": {
+    "text": "Fruktvin: 4 av [[damsons]], [[sour_cherries]], [[cornelian_cherries]], [[saskatoon_berries]], [[pineapple]] eller [[passion_fruit]], blandat fritt, i [[fermenting_barrel]] (järnåldern) → 2. 3 hunger, håller 30 dagar. Ger **Tipsy**. Advancement **Fruit Wine**.",
+    "category": "food"
+  },
+  "avocado_flatbread": {
+    "text": "Avokadobröd: [[flatbread]] + 2 [[avocados]] + [[limes]] eller [[lemons]] i [[mortar_and_pestle]] (stålåldern) → 2. 8 hunger, håller 1 dag. Advancement **Green Bread**.",
+    "category": "food"
   }
 }

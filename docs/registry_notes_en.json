@@ -9541,7 +9541,7 @@
     "category": "food"
   },
   "herbal_tea": {
-    "text": "Herbal Tea: chamomile, mint, yarrow or meadowsweet in [[clay_cooking_pot]] (or kettle/cauldron) → 2 bowls. Little food, a warm drink.",
+    "text": "Herbal Tea: chamomile, mint, yarrow, meadowsweet, Haws or Goji Berries in [[clay_cooking_pot]] (or kettle/cauldron) → 2 bowls. Little food, a warm drink.",
     "category": "food"
   },
   "herb_stuffed_fish": {
@@ -9919,7 +9919,7 @@
     "category": "food"
   },
   "plum_pie": {
-    "text": "Plum Pie with a lattice top, baked in the Clay Kiln. 8 hunger, keeps 3 days.",
+    "text": "Plum Pie (plums or Damsons) with a lattice top, baked in the Clay Kiln. 8 hunger, keeps 3 days.",
     "category": "food"
   },
   "raw_rowan_pie": {
@@ -10531,7 +10531,7 @@
     "category": "food"
   },
   "cherry_jam": {
-    "text": "Cherry Jam: 3 [[sweet_cherries]] + honey in the [[bronze_kettle]] (or the iron cauldron) → 2. 4 hunger, keeps 30 days. Advancement **Paste and Jam**.",
+    "text": "Cherry Jam: 3 [[sweet_cherries]] (or Sour Cherries) + honey in the [[bronze_kettle]] (or the iron cauldron) → 2. 4 hunger, keeps 30 days. Advancement **Paste and Jam**.",
     "category": "food"
   },
   "pickled_lemons": {
@@ -11735,5 +11735,379 @@
   },
   "novice_gem_bench": {
     "text": "The bench where a cut gem is made **Flawless** (bronze and wood, with a small grinding wheel). **Right-click to open.** Put a cut gem of tier 1–2 and [[arcane_dust]] or [[superior_arcane_dust]] in the pockets. The chance shows before you take the result: base chance (tier 1 50%, tier 2 35%) × dust (×0.8 or ×1.2), **halved** on this bench, and your Magic level does not count. If the cut fails only the dust is spent and the gem stays. A good cut gives 40 Magic XP, a failed one 10. Tier 3–4 gems and magic gems only work at the Wizard Order's Castle Arcane Gem Cutter's Bench, which adds Magic level/4 percentage points to the chance (at most 90%) and has the magic chisel: rough Bleedstone, Duskglass, Grave Onyx, Eyestone and Uncut Seer's Eye are cut with dust at Magic 25, always successfully, for 60 Magic XP. There a cut or Flawless gem of tier 1–4 can also be **attuned** with a rune (Magic 25, no dust, 30 Magic XP): the gem's first element becomes the rune's, the rune is spent, the second element and the tool bonus stay. Recipe: Bronze Plate, Bronze Ingot and Bronze Plate on top, Planks, Smooth Stone and Planks in the middle, Planks, Arcane Dust and Planks at the bottom."
+  },
+  "hawthorn": {
+    "text": "Hawthorn, a **thicket bush** like [[blackthorn]]. Grows in Hazel Meadow, Chalk Downs, Meadow (biome temperature 0.5–0.8). Follows the season: white blossom in spring, unripe in summer, red [[haws]] in autumn and winter. Right-click ripe → 1–3 [[haws]]. **Thorns**: slows and pricks (sneak and it doesn't hurt). Broken: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "saskatoon": {
+    "text": "Saskatoon, a **thicket bush** like [[blackthorn]]. Grows in Mammoth Steppe, Soapstone Valley, Meadow (biome temperature 0.25–0.6). Follows the season: white blossom in spring, ripe [[saskatoon_berries]] in summer, bare in winter. Right-click ripe → 1–3 [[saskatoon_berries]]. Broken: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "aronia": {
+    "text": "Aronia, a **thicket bush** like [[blackthorn]]. Grows in Peat Bog, Willow Fen (biome temperature 0.25–0.65). Follows the season: white blossom in spring, unripe in summer, black [[aronia_berries]] in autumn and winter. Right-click ripe → 1–3 [[aronia_berries]]. Broken: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "honeyberry": {
+    "text": "Honeyberry, a **thicket bush** like [[blackthorn]]. Grows in Taiga, Old Growth Pine/Spruce Taiga (biome temperature 0–0.35). Follows the season: yellow tube flowers in spring, ripe [[honeyberries]] in summer, bare in winter. Right-click ripe → 1–3 [[honeyberries]]. Broken: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "salmonberry": {
+    "text": "Salmonberry, a **thicket bush** like [[blackthorn]]. Grows in Old Growth Pine/Spruce Taiga (biome temperature 0.2–0.5). Follows the season: magenta blossom in spring, ripe [[salmonberries]] in summer, bare in winter. Right-click ripe → 1–3 [[salmonberries]]. **Thorns**: slows and pricks (sneak and it doesn't hurt). Broken: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "dewberry": {
+    "text": "Dewberry, a low mat (also on sand), a **thicket bush** like [[blackthorn]]. Grows in Shingle Beach, Reed Delta, Meadow (biome temperature 0.25–0.8). Follows the season: white blossom in spring, ripe [[dewberries]] in summer, bare in winter. Right-click ripe → 1–3 [[dewberries]]. Broken: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "goji": {
+    "text": "Goji (also on sand), a **thicket bush** like [[blackthorn]]. Grows in Gypsum Flats, Ochre Badlands, Marble Gorge (biome temperature 1.0–2.0). Follows the season: leaves in spring, purple flowers in summer, red [[goji_berries]] in autumn, bare in winter. Right-click ripe → 1–3 [[goji_berries]]. **Thorns**: slows and pricks (sneak and it doesn't hurt). Broken: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "mahonia": {
+    "text": "Mahonia, evergreen, a **thicket bush** like [[blackthorn]]. Grows in Pine Heath, Windswept Forest (biome temperature 0.2–0.6). Follows the season: yellow spikes in spring, blue [[mahonia_berries]] in summer and autumn, bronze-red leaves in winter. Right-click ripe → 1–3 [[mahonia_berries]]. **Thorns**: slows and pricks (sneak and it doesn't hurt). Broken: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "prickly_pear": {
+    "text": "Prickly Pear, an evergreen cactus (also on sand), a **thicket bush** like [[blackthorn]]. Grows in Desert, Badlands, Eroded Badlands, Wooded Badlands (biome temperature 1.0–2.0). Follows the season: yellow flowers in spring, green fruit in summer, magenta [[prickly_pears]] in autumn and winter. Right-click ripe → 1–3 [[prickly_pears]]. **Thorns**: slows and pricks (sneak and it doesn't hurt). Broken: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "deadly_nightshade": {
+    "text": "Deadly Nightshade, **poisonous**, a **thicket bush** like [[blackthorn]]. Grows in Limestone Karst, Dark Forest (biome temperature 0.55–0.75). Follows the season: leaves in spring, brown bells in summer, glossy black [[nightshade_berries]] in autumn. Right-click ripe → 1–3 [[nightshade_berries]]. Tribesfolk do not pick it. Broken: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "snowberry": {
+    "text": "Snowberry, **poisonous**, a **thicket bush** like [[blackthorn]]. Grows in Birch Forest, Old Growth Birch Forest, Dappled Forest (biome temperature 0.4–0.65). Follows the season: leaves in spring, pink bells in summer, white [[snowberries]] in autumn and winter. Right-click ripe → 1–3 [[snowberries]]. Tribesfolk do not pick it. Broken: 1–2 Sticks + 1–2 Plant Fibre."
+  },
+  "haws": {
+    "text": "Haws from a ripe [[hawthorn]]. 1 hunger, keep 2 days. In [[hedgerow_jam]] and [[herbal_tea]]. Advancement **Haws and Juneberries**. Can be dried on the Drying Rack, fit in the [[bark_basket]], work as bait in a [[snare]]."
+  },
+  "saskatoon_berries": {
+    "text": "Saskatoon Berries from a ripe [[saskatoon]]. 2 hunger, keep 2 days. In [[hedgerow_jam]], [[pemmican]] and [[fruit_wine]]. Advancement **Haws and Juneberries**. Can be dried on the Drying Rack, fit in the [[bark_basket]], work as bait in a [[snare]]."
+  },
+  "aronia_berries": {
+    "text": "Aronia Berries from a ripe [[aronia]]. 1 hunger, keep 2 days. In [[hedgerow_jam]] and [[pemmican]]. Advancement **Haws and Juneberries**. Can be dried on the Drying Rack, fit in the [[bark_basket]], work as bait in a [[snare]]."
+  },
+  "honeyberries": {
+    "text": "Honeyberries from a ripe [[honeyberry]]. 1 hunger, keep 2 days. In [[hedgerow_jam]]. Advancement **Early Sweetness**. Can be dried on the Drying Rack, fit in the [[bark_basket]], work as bait in a [[snare]]."
+  },
+  "salmonberries": {
+    "text": "Salmonberries from a ripe [[salmonberry]]. 2 hunger, keep 2 days. In [[hedgerow_jam]]. Advancement **Early Sweetness**. Can be dried on the Drying Rack, fit in the [[bark_basket]], work as bait in a [[snare]]."
+  },
+  "dewberries": {
+    "text": "Dewberries from a ripe [[dewberry]]. 1 hunger, keep 2 days. In [[hedgerow_jam]]. Advancement **Early Sweetness**. Can be dried on the Drying Rack, fit in the [[bark_basket]], work as bait in a [[snare]]."
+  },
+  "goji_berries": {
+    "text": "Goji Berries from a ripe [[goji]]. 2 hunger, keep 2 days. In [[hedgerow_jam]] and [[herbal_tea]]. Advancement **Fruit of Dry Country**. Can be dried on the Drying Rack, fit in the [[bark_basket]], work as bait in a [[snare]]."
+  },
+  "mahonia_berries": {
+    "text": "Mahonia Berries from a ripe [[mahonia]]. 1 hunger, keep 2 days. In [[hedgerow_jam]]. Advancement **Fruit of Dry Country**. Can be dried on the Drying Rack, fit in the [[bark_basket]], work as bait in a [[snare]]."
+  },
+  "prickly_pears": {
+    "text": "Prickly Pears from a ripe [[prickly_pear]]. 2 hunger, keep 2 days. In [[hedgerow_jam]]. Advancement **Fruit of Dry Country**. Can be dried on the Drying Rack, fit in the [[bark_basket]], work as bait in a [[snare]]."
+  },
+  "nightshade_berries": {
+    "text": "Deadly Nightshade Berries from a ripe [[deadly_nightshade]]. **Poisonous**: Poison II 10 s, Nausea 15 s, Darkness 8 s. Cannot be made safe, dried or used as bait. Keep 2 days. Advancement **Look, Don't Taste**."
+  },
+  "snowberries": {
+    "text": "Snowberries from a ripe [[snowberry]]. **Poisonous**: Poison 5 s, Nausea 10 s. Cannot be made safe, dried or used as bait. Keep 2 days. Advancement **Look, Don't Taste**."
+  },
+  "bananas": {
+    "text": "Bananas from [[banana_crown]]. 4 hunger, keep 3 days. Can be dried on the Drying Rack. In [[fruit_salad]] and [[fruit_pudding]]. Advancements **Fruit of the Jungle** and **Island Feast**.",
+    "category": "food"
+  },
+  "coconut": {
+    "text": "Coconut from [[coconut_crown]]. 4 hunger, keep 10 days. In [[fruit_salad]] and [[coconut_rice]]. Advancements **Fruit of the Jungle** and **Island Feast**.",
+    "category": "food"
+  },
+  "papaya": {
+    "text": "Papaya from [[papaya_crown]]. 4 hunger, keep 3 days. Can be dried on the Drying Rack. In [[fruit_salad]] and [[coconut_rice]]. Advancements **Fruit of the Jungle** and **Island Feast**.",
+    "category": "food"
+  },
+  "kiwi": {
+    "text": "Kiwi from [[kiwi_vine]]. 2 hunger, keep 10 days. Can be dried on the Drying Rack. In [[fruit_salad]]. Advancement **Climbing Fruit**.",
+    "category": "food"
+  },
+  "passion_fruit": {
+    "text": "Passion Fruit from [[passion_fruit_vine]]. 2 hunger, keep 3 days. In [[fruit_salad]] and [[fruit_wine]]. Advancement **Climbing Fruit**.",
+    "category": "food"
+  },
+  "pineapple": {
+    "text": "Pineapple from [[pineapple_plant]]. 5 hunger, keep 10 days. Can be dried on the Drying Rack. In [[fruit_salad]], [[coconut_rice]] and [[fruit_wine]]. Advancement **Sweet Ground**.",
+    "category": "food"
+  },
+  "dragon_fruit": {
+    "text": "Dragon Fruit from [[dragon_fruit_cactus]]. 3 hunger, keep 3 days. Can be dried on the Drying Rack. In [[fruit_salad]]. Advancement **Sweet Ground**.",
+    "category": "food"
+  },
+  "physalis": {
+    "text": "Physalis from [[physalis_bush]]. 1 hunger, keep 10 days. Can be dried on the Drying Rack. In [[fruit_salad]]. Advancement **Sweet Ground**.",
+    "category": "food"
+  },
+  "banana_stem": {
+    "text": "The stem of the Banana: a giant herb (2–3 blocks) in Jungle, Bamboo Jungle and Sparse Jungle, in groves. Right-click the stem under a ripe bunch → 3–5 [[bananas]]. Break the stem and the whole plant comes down. Drops Plant Fibre.",
+    "category": "blocks"
+  },
+  "banana_crown": {
+    "text": "The top of the Banana with its hanging bunch: blossom in spring, unripe in summer, ripe in autumn and winter. Always drops 1–2 [[banana_sucker]] when broken, and [[bananas]] if ripe. The fruit ripens and the planting grows only in a warm land (biome temperature ≥ 0.75).",
+    "category": "blocks"
+  },
+  "banana_leaf": {
+    "text": "The huge leaves of the Banana round its top. Drop 1–2 Plant Fibre.",
+    "category": "blocks"
+  },
+  "banana_sucker": {
+    "text": "Set on dirt or grass, grows into a Banana. Comes from the [[banana_crown]]. The fruit ripens and the planting grows only in a warm land (biome temperature ≥ 0.75).",
+    "category": "blocks"
+  },
+  "coconut_trunk": {
+    "text": "The leaning trunk of the Coconut Palm (5–7 blocks). The palm stands on sandy beaches with warm land within 48 blocks. Right-click the trunk under a ripe crown → 1–2 [[coconut]]. Break the trunk and the whole palm comes down.",
+    "category": "blocks"
+  },
+  "coconut_crown": {
+    "text": "The crown of the Coconut Palm with its nuts: blossom in spring, unripe in summer, ripe in autumn and winter. Always drops a [[coconut_sapling]] when broken, and [[coconut]] if ripe. The fruit ripens and the planting grows only in a warm land (biome temperature ≥ 0.75).",
+    "category": "blocks"
+  },
+  "coconut_frond": {
+    "text": "The fronds round the crown of the Coconut Palm. Drop 1–2 Sticks.",
+    "category": "blocks"
+  },
+  "coconut_sapling": {
+    "text": "A Sprouting Coconut. Set on sand or dirt, grows into a Coconut Palm. Comes from the [[coconut_crown]]. The fruit ripens and the planting grows only in a warm land (biome temperature ≥ 0.75).",
+    "category": "blocks"
+  },
+  "papaya_trunk": {
+    "text": "The soft trunk of the Papaya (3–4 blocks) in Jungle and Sparse Jungle. Right-click the trunk under a ripe crown → 1–2 [[papaya]]. Break the trunk and the whole plant comes down. Drops Plant Fibre.",
+    "category": "blocks"
+  },
+  "papaya_crown": {
+    "text": "The top of the Papaya with the fruit close under it: blossom in spring, unripe in summer, ripe in autumn, bare in winter. Always drops 1–2 [[papaya_sapling]] when broken, and [[papaya]] if ripe. The fruit ripens and the planting grows only in a warm land (biome temperature ≥ 0.75).",
+    "category": "blocks"
+  },
+  "papaya_sapling": {
+    "text": "Set on dirt or grass, grows into a Papaya. Comes from the [[papaya_crown]]. The fruit ripens and the planting grows only in a warm land (biome temperature ≥ 0.75).",
+    "category": "blocks"
+  },
+  "kiwi_vine": {
+    "text": "A climbing vine like [[grape_vine]] in Cherry Grove and Flower Forest (biome temperature 0.45–1.0). Blossom in spring, unripe in summer, ripe [[kiwi]] in autumn, loses its leaves in winter. Right-click ripe → 1–3 [[kiwi]]. Broken with a knife or shears it drops itself (plant it on your own wall).",
+    "category": "blocks"
+  },
+  "passion_fruit_vine": {
+    "text": "A climbing vine like [[grape_vine]] in Jungle, Bamboo Jungle and Sparse Jungle (biome temperature 0.85–2.0). Blossom in spring, unripe in summer, ripe [[passion_fruit]] in autumn and winter. Right-click ripe → 1–3 [[passion_fruit]]. Broken with a knife or shears it drops itself.",
+    "category": "blocks"
+  },
+  "pineapple_plant": {
+    "text": "A Pineapple plant (Pineapple Top) in Sparse Jungle and Savanna. Blossom in spring, unripe in summer, ripe in autumn and winter: right-click → 1 [[pineapple]]. Broken it drops itself, so it can be moved to a garden (grass, dirt or sand).",
+    "category": "blocks"
+  },
+  "dragon_fruit_cactus": {
+    "text": "A Dragon Fruit cactus on a post (Dragon Fruit Cutting) in Wooded Badlands and Windswept Savanna. Blossom in summer, ripe in autumn and winter: right-click → 1–2 [[dragon_fruit]]. Broken it drops itself (grass, dirt or sand).",
+    "category": "blocks"
+  },
+  "physalis_bush": {
+    "text": "A Physalis plant on Chalk Downs and Sunflower Plains. Blossom in spring, unripe in summer, ripe in autumn: right-click → 1–3 [[physalis]]. Freezes in winter. Broken it drops itself (grass, dirt or sand).",
+    "category": "blocks"
+  },
+  "fig_log": {
+    "text": "Wild fruit tree (Fig). A low tree that splits near the ground into long flat limbs; green in summer, purple and ripe in autumn, bare in winter. Grows in Marble Gorge. Felled like other trees ([[fig_stump]], [[fig_fallen_log]], Firewood, Bark). A full wood set: planks, door, fence etc.",
+    "category": "blocks"
+  },
+  "fig_leaves": {
+    "text": "Leaves of the Fig. **Follow the season**: green in summer, purple and ripe in autumn, bare in winter. **Right-click ripe leaves → 1–2 [[figs]]**; broken ripe they drop fruit too. Sometimes drop a [[fig_sapling]].",
+    "category": "blocks"
+  },
+  "fig_sapling": {
+    "text": "Drops from [[fig_leaves]] and grows into a Fig tree. **Grows only in a warm land** (savanna, desert, Marble Gorge, jungle); elsewhere it stays a sapling. Can be put in a Flower Pot.",
+    "category": "blocks"
+  },
+  "sour_cherry_log": {
+    "text": "Wild fruit tree (Sour Cherry). A short smooth trunk and a round crown with drooping twigs; white blossom in spring, bright red cherries in summer, bare in autumn and winter. Grows in Forest, Flower Forest, Cherry Grove. Felled like other trees ([[sour_cherry_stump]], [[sour_cherry_fallen_log]], Firewood, Bark). A full wood set: planks, door, fence etc.",
+    "category": "blocks"
+  },
+  "sour_cherry_leaves": {
+    "text": "Leaves of the Sour Cherry. **Follow the season**: white blossom in spring, bright red cherries in summer, bare in autumn and winter. **Right-click ripe leaves → 1–2 [[sour_cherries]]**; broken ripe they drop fruit too. Sometimes drop a [[sour_cherry_sapling]].",
+    "category": "blocks"
+  },
+  "sour_cherry_sapling": {
+    "text": "Drops from [[sour_cherry_leaves]] and grows into a Sour Cherry tree. Can be put in a Flower Pot.",
+    "category": "blocks"
+  },
+  "persimmon_log": {
+    "text": "Wild fruit tree (Persimmon). A straight trunk and a tall egg-shaped crown; cream flowers in summer, orange fruit in autumn, bare in winter. Grows in Savanna, Savanna Plateau, Windswept Savanna. Felled like other trees ([[persimmon_stump]], [[persimmon_fallen_log]], Firewood, Bark). A full wood set: planks, door, fence etc.",
+    "category": "blocks"
+  },
+  "persimmon_leaves": {
+    "text": "Leaves of the Persimmon. **Follow the season**: cream flowers in summer, orange fruit in autumn, bare in winter. **Right-click ripe leaves → 1–2 [[persimmons]]**; broken ripe they drop fruit too. Sometimes drop a [[persimmon_sapling]].",
+    "category": "blocks"
+  },
+  "persimmon_sapling": {
+    "text": "Drops from [[persimmon_leaves]] and grows into a Persimmon tree. Can be put in a Flower Pot.",
+    "category": "blocks"
+  },
+  "damson_log": {
+    "text": "Wild fruit tree (Damson). Two steep arms and a middle stem with small crowns; white blossom in spring, unripe in summer, blue-black in autumn, bare in winter. Grows in Plains, Sunflower Plains, Meadow. Felled like other trees ([[damson_stump]], [[damson_fallen_log]], Firewood, Bark). A full wood set: planks, door, fence etc.",
+    "category": "blocks"
+  },
+  "damson_leaves": {
+    "text": "Leaves of the Damson. **Follow the season**: white blossom in spring, unripe in summer, blue-black in autumn, bare in winter. **Right-click ripe leaves → 1–2 [[damsons]]**; broken ripe they drop fruit too. Sometimes drop a [[damson_sapling]].",
+    "category": "blocks"
+  },
+  "damson_sapling": {
+    "text": "Drops from [[damson_leaves]] and grows into a Damson tree. Can be put in a Flower Pot.",
+    "category": "blocks"
+  },
+  "mango_log": {
+    "text": "Wild fruit tree (Mango). A great evergreen tree with a tall trunk and a deep dense crown; flower plumes in spring, yellow-red fruit in summer and autumn. Grows in Jungle, Bamboo Jungle. Felled like other trees ([[mango_stump]], [[mango_fallen_log]], Firewood, Bark). A full wood set: planks, door, fence etc.",
+    "category": "blocks"
+  },
+  "mango_leaves": {
+    "text": "Leaves of the Mango. **Follow the season**: flower plumes in spring, yellow-red fruit in summer and autumn. **Right-click ripe leaves → 1–2 [[mangoes]]**; broken ripe they drop fruit too. Sometimes drop a [[mango_sapling]].",
+    "category": "blocks"
+  },
+  "mango_sapling": {
+    "text": "Drops from [[mango_leaves]] and grows into a Mango tree. **Grows only in a warm land** (savanna, desert, Marble Gorge, jungle); elsewhere it stays a sapling. Can be put in a Flower Pot.",
+    "category": "blocks"
+  },
+  "pistachio_log": {
+    "text": "Wild fruit tree (Pistachio). A short trunk and crooked limbs with flat thin crowns; red-brown flowers in spring, unripe in summer, pink clusters in autumn, bare in winter. Grows in Badlands, Eroded Badlands, Wooded Badlands, Ochre Badlands. Felled like other trees ([[pistachio_stump]], [[pistachio_fallen_log]], Firewood, Bark). A full wood set: planks, door, fence etc.",
+    "category": "blocks"
+  },
+  "pistachio_leaves": {
+    "text": "Leaves of the Pistachio. **Follow the season**: red-brown flowers in spring, unripe in summer, pink clusters in autumn, bare in winter. **Right-click ripe leaves → 1–2 [[pistachios]]**; broken ripe they drop fruit too. Sometimes drop a [[pistachio_sapling]].",
+    "category": "blocks"
+  },
+  "pistachio_sapling": {
+    "text": "Drops from [[pistachio_leaves]] and grows into a Pistachio tree. Can be put in a Flower Pot.",
+    "category": "blocks"
+  },
+  "avocado_log": {
+    "text": "Wild fruit tree (Avocado). A tall narrow evergreen column; yellow-green flowers in spring, unripe in summer, dark and ripe in autumn and winter. Grows in Sparse Jungle. Felled like other trees ([[avocado_stump]], [[avocado_fallen_log]], Firewood, Bark). A full wood set: planks, door, fence etc.",
+    "category": "blocks"
+  },
+  "avocado_leaves": {
+    "text": "Leaves of the Avocado. **Follow the season**: yellow-green flowers in spring, unripe in summer, dark and ripe in autumn and winter. **Right-click ripe leaves → 1–2 [[avocados]]**; broken ripe they drop fruit too. Sometimes drop a [[avocado_sapling]].",
+    "category": "blocks"
+  },
+  "avocado_sapling": {
+    "text": "Drops from [[avocado_leaves]] and grows into a Avocado tree. **Grows only in a warm land** (savanna, desert, Marble Gorge, jungle); elsewhere it stays a sapling. Can be put in a Flower Pot.",
+    "category": "blocks"
+  },
+  "lime_log": {
+    "text": "Wild fruit tree (Lime). A low bushy evergreen tree, leafy almost to the ground; white blossom in spring, unripe in summer, yellow-green in autumn and winter. Grows in Sparse Jungle, Bamboo Jungle. Felled like other trees ([[lime_stump]], [[lime_fallen_log]], Firewood, Bark). A full wood set: planks, door, fence etc.",
+    "category": "blocks"
+  },
+  "lime_leaves": {
+    "text": "Leaves of the Lime. **Follow the season**: white blossom in spring, unripe in summer, yellow-green in autumn and winter. **Right-click ripe leaves → 1–2 [[limes]]**; broken ripe they drop fruit too. Sometimes drop a [[lime_sapling]].",
+    "category": "blocks"
+  },
+  "lime_sapling": {
+    "text": "Drops from [[lime_leaves]] and grows into a Lime tree. **Grows only in a warm land** (savanna, desert, Marble Gorge, jungle); elsewhere it stays a sapling. Can be put in a Flower Pot.",
+    "category": "blocks"
+  },
+  "carob_log": {
+    "text": "Wild fruit tree (Carob). An evergreen with a thick spreading foot and a broad dome; green pods in summer, brown in autumn. Grows in Marble Gorge, Windswept Savanna. Felled like other trees ([[carob_stump]], [[carob_fallen_log]], Firewood, Bark). A full wood set: planks, door, fence etc.",
+    "category": "blocks"
+  },
+  "carob_leaves": {
+    "text": "Leaves of the Carob. **Follow the season**: green pods in summer, brown in autumn. **Right-click ripe leaves → 1–2 [[carobs]]**; broken ripe they drop fruit too. Sometimes drop a [[carob_sapling]].",
+    "category": "blocks"
+  },
+  "carob_sapling": {
+    "text": "Drops from [[carob_leaves]] and grows into a Carob tree. **Grows only in a warm land** (savanna, desert, Marble Gorge, jungle); elsewhere it stays a sapling. Can be put in a Flower Pot.",
+    "category": "blocks"
+  },
+  "cornelian_cherry_log": {
+    "text": "Wild fruit tree (Cornelian Cherry). Several slender stems with round crowns; yellow flowers on nearly bare twigs in spring, unripe in summer, scarlet in autumn, bare in winter. Grows in Limestone Karst, Hazel Meadow. Felled like other trees ([[cornelian_cherry_stump]], [[cornelian_cherry_fallen_log]], Firewood, Bark). A full wood set: planks, door, fence etc.",
+    "category": "blocks"
+  },
+  "cornelian_cherry_leaves": {
+    "text": "Leaves of the Cornelian Cherry. **Follow the season**: yellow flowers on nearly bare twigs in spring, unripe in summer, scarlet in autumn, bare in winter. **Right-click ripe leaves → 1–2 [[cornelian_cherries]]**; broken ripe they drop fruit too. Sometimes drop a [[cornelian_cherry_sapling]].",
+    "category": "blocks"
+  },
+  "cornelian_cherry_sapling": {
+    "text": "Drops from [[cornelian_cherry_leaves]] and grows into a Cornelian Cherry tree. Can be put in a Flower Pot.",
+    "category": "blocks"
+  },
+  "pawpaw_log": {
+    "text": "Wild fruit tree (Pawpaw). A slim pole with big leaves in tiers; wine-red bells in spring, unripe in summer, yellow-green in autumn, bare in winter. Grows in Willow Fen, Reed Delta, Swamp. Felled like other trees ([[pawpaw_stump]], [[pawpaw_fallen_log]], Firewood, Bark). A full wood set: planks, door, fence etc.",
+    "category": "blocks"
+  },
+  "pawpaw_leaves": {
+    "text": "Leaves of the Pawpaw. **Follow the season**: wine-red bells in spring, unripe in summer, yellow-green in autumn, bare in winter. **Right-click ripe leaves → 1–2 [[pawpaws]]**; broken ripe they drop fruit too. Sometimes drop a [[pawpaw_sapling]].",
+    "category": "blocks"
+  },
+  "pawpaw_sapling": {
+    "text": "Drops from [[pawpaw_leaves]] and grows into a Pawpaw tree. Can be put in a Flower Pot.",
+    "category": "blocks"
+  },
+  "figs": {
+    "text": "Figs from [[fig_leaves]]. 3 hunger, keep 2 days. Can be dried on the Drying Rack. In [[fig_bread]] and [[fruit_salad]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "sour_cherries": {
+    "text": "Sour Cherries from [[sour_cherry_leaves]]. 1 hunger, keep 2 days. Can be dried on the Drying Rack. In [[cherry_jam]] and [[fruit_wine]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "persimmons": {
+    "text": "Persimmons from [[persimmon_leaves]]. 4 hunger, keep 3 days. Can be dried on the Drying Rack. In [[fruit_salad]] and [[fruit_pudding]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "damsons": {
+    "text": "Damsons from [[damson_leaves]]. 2 hunger, keep 3 days. Can be dried on the Drying Rack. In [[plum_pie]] and [[fruit_wine]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "mangoes": {
+    "text": "Mangoes from [[mango_leaves]]. 4 hunger, keep 3 days. Can be dried on the Drying Rack. In [[fruit_salad]] and [[coconut_rice]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "pistachios": {
+    "text": "Pistachios from [[pistachio_leaves]]. 2 hunger, do not spoil. A nut for [[fig_bread]] and [[berry_mash]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "avocados": {
+    "text": "Avocados from [[avocado_leaves]]. 3 hunger (filling), keep 10 days. In [[avocado_flatbread]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "limes": {
+    "text": "Limes, sour from [[lime_leaves]]. 1 hunger, keep 10 days. In [[avocado_flatbread]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "carobs": {
+    "text": "Carob Pods from [[carob_leaves]]. 2 hunger, do not spoil. In [[carob_cake]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "cornelian_cherries": {
+    "text": "Cornelian Cherries from [[cornelian_cherry_leaves]]. 1 hunger, keep 3 days. Can be dried on the Drying Rack. In [[pemmican]], [[hedgerow_jam]] and [[fruit_wine]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "pawpaws": {
+    "text": "Pawpaws from [[pawpaw_leaves]]. 4 hunger, keep 2 days. In [[fruit_pudding]]. Advancement **The Orchard**.",
+    "category": "food"
+  },
+  "pemmican": {
+    "text": "Pemmican (crafting, no vessel): dried meat or fish + 2 of [[saskatoon_berries]], [[aronia_berries]], [[cornelian_cherries]] or [[dried_berries]] + Lard or Tallow → 3. 6 hunger, keeps 30 days. Advancement **Trail Food**.",
+    "category": "food"
+  },
+  "fruit_salad": {
+    "text": "Fruit Salad (crafting): Bowl + 3 southern fruits ([[bananas]], [[mangoes]], [[papaya]], [[pineapple]], [[kiwi]], [[passion_fruit]], [[dragon_fruit]], [[physalis]], [[coconut]], [[figs]], [[persimmons]]). 9 hunger, keeps 1 day. Advancement **Southern Bowl**.",
+    "category": "food"
+  },
+  "hedgerow_jam": {
+    "text": "Hedgerow Jam: 3 hedge berries, freely mixed ([[haws]], Saskatoon, Aronia, Honeyberry, Salmonberry, Dewberry, Goji, Mahonia, Prickly Pear or Cornelian Cherry) + honey in the [[bronze_kettle]] (or the iron cauldron) → 2. 4 hunger, keeps 30 days. Advancement **Hedgerow Jam**.",
+    "category": "food"
+  },
+  "carob_cake": {
+    "text": "Carob Cake: Flour + 2 [[carobs]] + honey on the [[bronze_griddle]] → 2. 5 hunger, keeps 10 days. Advancement **Sweet Griddle**.",
+    "category": "food"
+  },
+  "fig_bread": {
+    "text": "Fig Bread: [[dough]] + 2 [[figs]] (or [[dried_figs]]) + a nut (pistachio, almond, walnut or hazelnut) on the [[bronze_griddle]] → 2. 6 hunger, keeps 3 days. Advancement **Sweet Griddle**.",
+    "category": "food"
+  },
+  "fruit_pudding": {
+    "text": "Fruit Pudding: 2 of [[persimmons]], [[pawpaws]] or [[bananas]] + Flour + egg in the [[iron_cauldron]] → 4 bowls. 8 hunger, keeps 1 day. Advancement **Pudding**.",
+    "category": "food"
+  },
+  "coconut_rice": {
+    "text": "Coconut Rice: 2 Rice + [[coconut]] + [[mangoes]], [[papaya]] or [[pineapple]] in the [[iron_cauldron]] → 3 bowls. 9 hunger, keeps 1 day. Advancement **Rice of the Islands**.",
+    "category": "food"
+  },
+  "fruit_wine": {
+    "text": "Fruit Wine: 4 of [[damsons]], [[sour_cherries]], [[cornelian_cherries]], [[saskatoon_berries]], [[pineapple]] or [[passion_fruit]], freely mixed, in the [[fermenting_barrel]] (Iron Age) → 2. 3 hunger, keeps 30 days. Makes you **Tipsy**. Advancement **Fruit Wine**.",
+    "category": "food"
+  },
+  "avocado_flatbread": {
+    "text": "Avocado Flatbread: [[flatbread]] + 2 [[avocados]] + [[limes]] or [[lemons]] in the [[mortar_and_pestle]] (Steel Age) → 2. 8 hunger, keeps 1 day. Advancement **Green Bread**.",
+    "category": "food"
   }
 }
