@@ -49,6 +49,7 @@ neoForge {
     runs {
         client {
             client()
+            jvmArgument '-Xmx4G' // without a cap Java takes a quarter of the RAM
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
@@ -64,6 +65,7 @@ neoForge {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             type = "gameTestServer"
+            jvmArgument '-Xmx3G'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // -Ptests=mechanical:capital* runs only the matching tests (vanilla's --tests selector)
             if (project.hasProperty('tests')) programArguments.addAll('--tests', project.property('tests').toString())
@@ -245,4 +247,27 @@ tasks.matching { it.name == 'runServer' }.configureEach {
     doFirst {
         if (props.exists()) props.text = props.text.replaceAll(/(?m)^motd=.*$/, motd)
     }
+}
+
+// One game test server at a time on this computer, across all worktrees: several at once run Windows out of memory.
+// A build service, because it is closed at the end of the build even when the tests fail; a killed build frees the lock too.
+abstract class GameTestLock implements BuildService<org.gradle.api.services.BuildServiceParameters.None>, AutoCloseable {
+    private java.nio.channels.FileChannel channel
+
+    void acquire() {
+        def file = new File(System.getProperty('user.home'), '.gradle/jackt-gametest.lock').toPath()
+        channel = java.nio.channels.FileChannel.open(file, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.WRITE)
+        if (channel.tryLock() == null) {
+            println 'Another worktree is running game tests: waiting for it to finish...'
+            channel.lock()
+        }
+    }
+
+    @Override
+    void close() { channel?.close() }
+}
+def gameTestLock = gradle.sharedServices.registerIfAbsent('gameTestLock', GameTestLock) {}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    usesService(gameTestLock)
+    doFirst { gameTestLock.get().acquire() }
 }
