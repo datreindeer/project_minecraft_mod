@@ -28,6 +28,15 @@
     "mechanical:black_currants",
     "mechanical:white_currants",
     "mechanical:gooseberries",
-    "mechanical:cranberries"
+    "mechanical:cranberries",
+    "mechanical:haws",
+    "mechanical:saskatoon_berries",
+    "mechanical:aronia_berries",
+    "mechanical:honeyberries",
+    "mechanical:salmonberries",
+    "mechanical:dewberries",
+    "mechanical:goji_berries",
+    "mechanical:mahonia_berries",
+    "mechanical:prickly_pears"
   ]
 }

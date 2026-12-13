@@ -15,6 +15,7 @@ import json
 import zipfile
 from pathlib import Path
 from fruit_homes import HOMES
+from flora_berries import cactus_models
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
@@ -266,8 +267,21 @@ THICKETS = {
     "white_currant": ("White Currant", "white_currants", "White Currants", (0.5, 0.75, 0.75, 1.0), 10),
     "gooseberry": ("Gooseberry", "gooseberries", "Gooseberries", (0.4, 0.8, 0.4, 0.8), 9),
     "cranberry": ("Cranberry", "cranberries", "Cranberries", (0.0, 0.45, 0.8, 1.0), 3),
+    # the second round (docs/fruit-visuals-plan.md; scripts/flora_berries.py)
+    "hawthorn": ("Hawthorn", "haws", "Haws", (0.5, 0.8, 0.4, 0.9), 8),
+    "saskatoon": ("Saskatoon", "saskatoon_berries", "Saskatoon Berries", (0.25, 0.6, 0.1, 0.8), 7),
+    "aronia": ("Aronia", "aronia_berries", "Aronia Berries", (0.25, 0.65, 0.6, 1.0), 6),
+    "honeyberry": ("Honeyberry", "honeyberries", "Honeyberries", (0.0, 0.35, 0.3, 0.9), 7),
+    "salmonberry": ("Salmonberry", "salmonberries", "Salmonberries", (0.2, 0.5, 0.6, 1.0), 6),
+    "dewberry": ("Dewberry", "dewberries", "Dewberries", (0.25, 0.8, 0.4, 0.9), 7),
+    "goji": ("Goji", "goji_berries", "Goji Berries", (1.0, 2.0, 0.0, 0.3), 7),
+    "mahonia": ("Mahonia", "mahonia_berries", "Mahonia Berries", (0.2, 0.6, 0.3, 0.7), 7),
+    "prickly_pear": ("Prickly Pear", "prickly_pears", "Prickly Pears", (1.0, 2.0, 0.0, 0.1), 9),
+    "deadly_nightshade": ("Deadly Nightshade", "nightshade_berries", "Deadly Nightshade Berries", (0.55, 0.75, 0.3, 0.85), 9),
+    "snowberry": ("Snowberry", "snowberries", "Snowberries", (0.4, 0.65, 0.5, 0.7), 8),
 }
-LOW = {"crowberry", "bearberry", "caper", "cranberry"}
+LOW = {"crowberry", "bearberry", "caper", "cranberry", "dewberry"}
+POISONOUS = {"deadly_nightshade", "snowberry"}  # Flora.THICKET_KINDS: never dried, never bait, tribes leave them
 LOOKS = ["stage0", "stage1", "stage2", "stage3", "bare", "bare_ripe"]
 LOOK_WHEN = {"stage0": {"leafless": "false", "age": "0"}, "stage1": {"leafless": "false", "age": "1"},
              "stage2": {"leafless": "false", "age": "2"}, "stage3": {"leafless": "false", "age": "3"},
@@ -470,8 +484,7 @@ LOW_YOUNG = [leaf_box((4.5, 0, 4.5), (11.5, 3, 11.5)), leaf_box((6, 3, 6), (10, 
 
 templates()
 
-for name, (en, berries, berries_en, (tmin, tmax, dmin, dmax), rarity) in THICKETS.items():
-    low = name in LOW
+def leafy_bush(name, low):
     def tex(look, b=False):
         bare = look.startswith("bare")  # winter: the heart is bare twigs too
         leaves = S + f"block/{name}_{look}" + ("_b" if b and look not in ("stage0", "bare") else "")
@@ -503,10 +516,18 @@ for name, (en, berries, berries_en, (tmin, tmax, dmin, dmax), rarity) in THICKET
     w(A / f"blockstates/{name}.json", {"multipart": parts})
     w(A / f"models/block/{name}_item.json", {"parent": M + "block/block", "ambientocclusion": False,
                                              "textures": tex("stage3"), "elements": lone_bush("low" if low else "lower")})
+
+
+for name, (en, berries, berries_en, (tmin, tmax, dmin, dmax), rarity) in THICKETS.items():
+    low = name in LOW
+    if name == "prickly_pear":
+        cactus_models(w, A, S)
+    else:
+        leafy_bush(name, low)
     w(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": S + f"block/{name}_item"}})
-    w(D / f"mechanical/loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [
+    w(D / f"mechanical/loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": ([] if name == "prickly_pear" else [  # no sticks in a cactus
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": M + "stick",
-            "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]}]},
+            "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]}]}]) + [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": S + "plant_fibre",
             "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]}]}],
         "random_sequence": f"mechanical:blocks/{name}"})
@@ -523,7 +544,9 @@ for name, (en, berries, berries_en, (tmin, tmax, dmin, dmax), rarity) in THICKET
     w(D / f"mechanical/neoforge/biome_modifier/add_{name}_thicket.json", {"type": "neoforge:add_features", "biomes": biomes,
                                                                            "features": S + f"{name}_thicket", "step": "vegetal_decoration"})
     tag(D / "mechanical/tags/block/wild_berry_bushes.json", S + name)
-    for t in ("basket_storable", "dryable_berries", "perishes_2_days", "snare_bait"):
+    if name in POISONOUS:
+        tag(D / "mechanical/tags/block/poisonous_bushes.json", S + name)
+    for t in ("basket_storable", "perishes_2_days") + (() if name in POISONOUS else ("dryable_berries", "snare_bait")):
         tag(D / f"mechanical/tags/item/{t}.json", S + berries)
     print(f"{name}_thicket: {', '.join(b.split(':')[1] for b in biomes)}")
 

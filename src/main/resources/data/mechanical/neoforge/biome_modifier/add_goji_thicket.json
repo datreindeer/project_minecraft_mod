@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "mechanical:gypsum_flats",
+    "mechanical:ochre_badlands",
+    "mechanical:marble_gorge"
+  ],
+  "features": "mechanical:goji_thicket",
+  "step": "vegetal_decoration"
+}

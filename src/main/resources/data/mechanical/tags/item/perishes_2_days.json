@@ -51,6 +51,17 @@
     "mechanical:cranberries",
     "mechanical:cave_oyster",
     "mechanical:pale_inkcap",
-    "mechanical:ghost_cap"
+    "mechanical:ghost_cap",
+    "mechanical:haws",
+    "mechanical:saskatoon_berries",
+    "mechanical:aronia_berries",
+    "mechanical:honeyberries",
+    "mechanical:salmonberries",
+    "mechanical:dewberries",
+    "mechanical:goji_berries",
+    "mechanical:mahonia_berries",
+    "mechanical:prickly_pears",
+    "mechanical:nightshade_berries",
+    "mechanical:snowberries"
   ]
 }

@@ -166,7 +166,12 @@ public final class Flora {
     /** A thicket kind: berries, stage wanted per season (spring..winter), biome base temperature window, grows on sand too,
      *  thorny, a low mat/mound, keeps its leaves in winter (see {@link ThicketBushBlock}). */
     record Thicket(String name, String berries, int[] target, float minTemp, float maxTemp, boolean sand, FoodProperties food,
-                   boolean thorns, boolean low, boolean evergreen) {
+                   boolean thorns, boolean low, boolean evergreen, Consumable poison) {
+        Thicket(String name, String berries, int[] target, float minTemp, float maxTemp, boolean sand, FoodProperties food,
+                boolean thorns, boolean low, boolean evergreen) {
+            this(name, berries, target, minTemp, maxTemp, sand, food, thorns, low, evergreen, null);
+        }
+
         Thicket(String name, String berries, int[] target, float minTemp, float maxTemp, boolean sand, FoodProperties food) {
             this(name, berries, target, minTemp, maxTemp, sand, food, true, false, false);
         }
@@ -194,14 +199,42 @@ public final class Flora {
             // flora 4 (berries): pale see-through currants, the thorny gooseberry, and the bog's evergreen cranberry mat (ripe autumn, kept into winter)
             new Thicket("white_currant", "white_currants", new int[] {1, 2, 3, 0}, 0.5F, 0.75F, false, berry(1, 0.3F), false, false, false),
             new Thicket("gooseberry", "gooseberries", new int[] {1, 2, 3, 0}, 0.4F, 0.8F, false, berry(2, 0.3F), true, false, false),
-            new Thicket("cranberry", "cranberries", new int[] {1, 2, 3, 3}, 0.0F, 0.45F, false, berry(1, 0.2F), false, true, true));
+            new Thicket("cranberry", "cranberries", new int[] {1, 2, 3, 3}, 0.0F, 0.45F, false, berry(1, 0.2F), false, true, true),
+            // the second round (scripts/flora_berries.py)
+            new Thicket("hawthorn", "haws", new int[] {1, 2, 3, 3}, 0.5F, 0.8F, false, berry(1, 0.2F), true, false, false),
+            new Thicket("saskatoon", "saskatoon_berries", new int[] {1, 3, 0, 0}, 0.25F, 0.6F, false, berry(2, 0.4F), false, false, false),
+            new Thicket("aronia", "aronia_berries", new int[] {1, 2, 3, 3}, 0.25F, 0.65F, false, berry(1, 0.2F), false, false, false),
+            new Thicket("honeyberry", "honeyberries", new int[] {1, 3, 0, 0}, 0.0F, 0.35F, false, berry(1, 0.4F), false, false, false),
+            new Thicket("salmonberry", "salmonberries", new int[] {1, 3, 0, 0}, 0.2F, 0.5F, false, berry(2, 0.3F), true, false, false),
+            new Thicket("dewberry", "dewberries", new int[] {1, 3, 0, 0}, 0.25F, 0.8F, true, berry(1, 0.3F), false, true, false),
+            new Thicket("goji", "goji_berries", new int[] {0, 1, 3, 0}, 1.0F, 2.0F, true, berry(2, 0.5F), true, false, false),
+            new Thicket("mahonia", "mahonia_berries", new int[] {1, 3, 3, 0}, 0.2F, 0.6F, false, berry(1, 0.2F), true, false, true),
+            new Thicket("prickly_pear", "prickly_pears", new int[] {1, 2, 3, 3}, 1.0F, 2.0F, true, berry(2, 0.5F), true, false, true),
+            new Thicket("deadly_nightshade", "nightshade_berries", new int[] {0, 1, 3, 0}, 0.55F, 0.75F, false, berry(1, 0.1F),
+                    false, false, false, poison(MobEffects.POISON, 200, 1, 300, 160)),
+            new Thicket("snowberry", "snowberries", new int[] {0, 1, 3, 3}, 0.4F, 0.65F, false, berry(1, 0.1F),
+                    false, false, false, poison(MobEffects.POISON, 100, 0, 200, 0)));
+
+    /** Deadly Nightshade and Snowberry: eating them never pays off (nothing cooks the poison out). */
+    public static final net.minecraft.tags.TagKey<Block> POISONOUS_BUSHES = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "poisonous_bushes"));
+
+    /** Poison and nausea, and darkness (the eyes fail) when darkTicks is above 0. */
+    private static Consumable poison(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect, int ticks, int level,
+            int nauseaTicks, int darkTicks) {
+        List<MobEffectInstance> effects = new java.util.ArrayList<>(List.of(new MobEffectInstance(effect, ticks, level),
+                new MobEffectInstance(MobEffects.NAUSEA, nauseaTicks, 0)));
+        if (darkTicks > 0) effects.add(new MobEffectInstance(MobEffects.DARKNESS, darkTicks, 0));
+        return Consumables.defaultFood().onConsume(new ApplyStatusEffectsConsumeEffect(effects)).build();
+    }
 
     public static final Map<String, DeferredBlock<ThicketBushBlock>> THICKETS = new LinkedHashMap<>();
     public static final Map<String, DeferredItem<Item>> THICKET_BERRIES = new LinkedHashMap<>();
 
     static {
         for (Thicket t : THICKET_KINDS) {
-            DeferredItem<Item> berries = ITEMS.registerSimpleItem(t.berries(), p -> p.food(t.food()));
+            DeferredItem<Item> berries = ITEMS.registerSimpleItem(t.berries(),
+                    p -> t.poison() == null ? p.food(t.food()) : p.food(t.food(), t.poison()));
             THICKET_BERRIES.put(t.name(), berries);
             THICKETS.put(t.name(), BLOCKS.registerBlock(t.name(), p -> new ThicketBushBlock(berries, t.target(), t.minTemp(), t.maxTemp(), t.sand(), t.thorns(), t.low(), t.evergreen(), p),
                     p -> p.mapColor(MapColor.PLANT).noCollision().randomTicks().strength(0.4F).sound(SoundType.SWEET_BERRY_BUSH)

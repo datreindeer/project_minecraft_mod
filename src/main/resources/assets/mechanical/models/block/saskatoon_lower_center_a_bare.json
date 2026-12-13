@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_center_a",
+  "textures": {
+    "particle": "mechanical:block/saskatoon_bare",
+    "leaves": "mechanical:block/saskatoon_bare",
+    "inner": "mechanical:block/saskatoon_bare",
+    "stems": "mechanical:block/saskatoon_stems",
+    "sprig": "mechanical:block/saskatoon_sprig_bare"
+  }
+}

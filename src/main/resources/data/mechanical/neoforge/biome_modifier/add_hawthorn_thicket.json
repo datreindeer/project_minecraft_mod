@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "mechanical:hazel_meadow",
+    "mechanical:chalk_downs",
+    "minecraft:meadow"
+  ],
+  "features": "mechanical:hawthorn_thicket",
+  "step": "vegetal_decoration"
+}

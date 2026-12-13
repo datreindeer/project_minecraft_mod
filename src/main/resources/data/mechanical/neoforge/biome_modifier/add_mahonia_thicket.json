@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "mechanical:pine_heath",
+    "minecraft:windswept_forest"
+  ],
+  "features": "mechanical:mahonia_thicket",
+  "step": "vegetal_decoration"
+}

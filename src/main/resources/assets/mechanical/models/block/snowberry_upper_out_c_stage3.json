@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/upper_out_c",
+  "textures": {
+    "particle": "mechanical:block/snowberry_stage3",
+    "leaves": "mechanical:block/snowberry_stage3",
+    "inner": "mechanical:block/snowberry_inner",
+    "stems": "mechanical:block/snowberry_stems",
+    "sprig": "mechanical:block/snowberry_sprig"
+  }
+}

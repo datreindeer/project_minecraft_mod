@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_corner_join",
+  "textures": {
+    "particle": "mechanical:block/hawthorn_stage2",
+    "leaves": "mechanical:block/hawthorn_stage2",
+    "inner": "mechanical:block/hawthorn_inner",
+    "stems": "mechanical:block/hawthorn_stems",
+    "sprig": "mechanical:block/hawthorn_sprig"
+  }
+}

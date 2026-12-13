@@ -29,7 +29,7 @@ class GatherGoal extends Goal {
 
     static boolean worthPicking(ServerLevel level, BlockPos pos) {
         BlockState s = level.getBlockState(pos);
-        if (WildBerryBushBlock.isRipe(s)) return true;
+        if (WildBerryBushBlock.isRipe(s)) return !s.is(com.mechanical.Flora.POISONOUS_BUSHES);
         if (!(s.getBlock() instanceof WildMushroomBlock)) return false;
         // leave lone mushrooms so the patch can spread back
         int same = 0;

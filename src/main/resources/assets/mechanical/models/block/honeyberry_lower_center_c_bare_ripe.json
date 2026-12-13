@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_center_c",
+  "textures": {
+    "particle": "mechanical:block/honeyberry_bare_ripe",
+    "leaves": "mechanical:block/honeyberry_bare_ripe",
+    "inner": "mechanical:block/honeyberry_bare",
+    "stems": "mechanical:block/honeyberry_stems",
+    "sprig": "mechanical:block/honeyberry_sprig_bare"
+  }
+}

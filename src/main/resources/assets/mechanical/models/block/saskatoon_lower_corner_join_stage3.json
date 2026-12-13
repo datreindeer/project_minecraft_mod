@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_corner_join",
+  "textures": {
+    "particle": "mechanical:block/saskatoon_stage3",
+    "leaves": "mechanical:block/saskatoon_stage3",
+    "inner": "mechanical:block/saskatoon_inner",
+    "stems": "mechanical:block/saskatoon_stems",
+    "sprig": "mechanical:block/saskatoon_sprig"
+  }
+}

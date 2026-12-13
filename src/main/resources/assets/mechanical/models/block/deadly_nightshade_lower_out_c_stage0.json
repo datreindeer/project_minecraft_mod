@@ -1,0 +1,10 @@
+{
+  "parent": "mechanical:block/thicket/lower_out_c",
+  "textures": {
+    "particle": "mechanical:block/deadly_nightshade_stage0",
+    "leaves": "mechanical:block/deadly_nightshade_stage0",
+    "inner": "mechanical:block/deadly_nightshade_inner",
+    "stems": "mechanical:block/deadly_nightshade_stems",
+    "sprig": "mechanical:block/deadly_nightshade_sprig"
+  }
+}
