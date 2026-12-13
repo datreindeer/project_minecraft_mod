@@ -429,6 +429,86 @@
           }
         ]
       }
+    },
+    "has_43": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:bananas"
+          }
+        ]
+      }
+    },
+    "has_44": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:coconut"
+          }
+        ]
+      }
+    },
+    "has_45": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:papaya"
+          }
+        ]
+      }
+    },
+    "has_46": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:kiwi"
+          }
+        ]
+      }
+    },
+    "has_47": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:passion_fruit"
+          }
+        ]
+      }
+    },
+    "has_48": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:pineapple"
+          }
+        ]
+      }
+    },
+    "has_49": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:dragon_fruit"
+          }
+        ]
+      }
+    },
+    "has_50": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:physalis"
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -475,7 +555,15 @@
       "has_39",
       "has_40",
       "has_41",
-      "has_42"
+      "has_42",
+      "has_43",
+      "has_44",
+      "has_45",
+      "has_46",
+      "has_47",
+      "has_48",
+      "has_49",
+      "has_50"
     ]
   ],
   "display": {

@@ -228,7 +228,8 @@ BERRIES = ["raspberries", "blueberries", "lingonberries", "wild_strawberries", "
            "black_currants", "rowan_berries", "bird_cherries", "crab_apple", "wild_plums", "olives", "dates", "yew_arils",
            "white_currants", "gooseberries", "cranberries", "grapes",
            "haws", "saskatoon_berries", "aronia_berries", "honeyberries", "salmonberries", "dewberries", "goji_berries",
-           "mahonia_berries", "prickly_pears"]
+           "mahonia_berries", "prickly_pears",
+           "bananas", "coconut", "papaya", "kiwi", "passion_fruit", "pineapple", "dragon_fruit", "physalis"]
 T, G, C = "task", "goal", "challenge"
 BARK_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "poplar",
               "aspen", "alder", "beech", "linden", "willow", "ash", "hazel", "pine", "yew", "rowan", "bird_cherry", "wild_apple", "plum", "olive", "date_palm", "bitter_orange"] + ORCHARD  # Mechanical.WOODS (not moonwood: far too rare to collect for this)
@@ -3050,6 +3051,22 @@ TABS["iron_age"][1].extend([
     ("pickled_lemons", "pickled_olives", "pickled_lemons", T, "Lemons in Salt",
      "Pack three Lemons with Salt in a Fermenting Barrel into Pickled Lemons", has("pickled_lemons")),
     ("orchard_pie", "pie", "pear_pie", T, "Orchard Pie", "Bake a Pear Pie or a Peach Pie in the Clay Kiln", has("pear_pie", "peach_pie")),
+])
+
+
+# the fruit plants with their own shapes (Tropics.java, gen_tropics.py)
+TABS["food"][1].extend([
+    ("jungle_fruit", "tree_fruit", "bananas", T, "Fruit of the Jungle",
+     "Pick a hand of Bananas or a Papaya in the jungle, or a Coconut from a palm on a warm shore. Right-click the trunk under ripe fruit",
+     has("bananas", "papaya", "coconut")),
+    ("island_feast", "jungle_fruit", "coconut", G, "Island Feast",
+     "Gather Bananas, Papaya and Coconut. Each plant gives a new one to set out in a warm land", has_all("bananas", "papaya", "coconut")),
+    ("climbing_fruit", "tree_fruit", "kiwi", T, "Climbing Fruit",
+     "Pick Kiwi from the vines of the flowering woods, or Passion Fruit from the jungle's. Cut a vine with a knife or shears to plant it",
+     has("kiwi", "passion_fruit")),
+    ("sweet_ground", "tree_fruit", "pineapple", T, "Sweet Ground",
+     "Pick a Pineapple or a Dragon Fruit in the warm lands, or the little Physalis on the downs. The plants can be moved to a garden",
+     has("pineapple", "dragon_fruit", "physalis")),
 ])
 
 

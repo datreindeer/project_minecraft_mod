@@ -28,6 +28,7 @@ KARST = mod("limestone_karst")
 SAVANNA = mc("savanna", "savanna_plateau", "windswept_savanna")
 BADLANDS = mc("badlands", "eroded_badlands", "wooded_badlands") + mod("ochre_badlands")
 DESERT = mc("desert") + mod("gypsum_flats")
+JUNGLE = mc("jungle", "bamboo_jungle", "sparse_jungle")
 STEPPE, SOAPSTONE, BASALT = mod("mammoth_steppe"), mod("soapstone_valley"), mod("basalt_coast")
 COAST = mod("shingle_beach", "basalt_coast") + mc("stony_shore")
 
@@ -91,4 +92,13 @@ HOMES = {
     "prickly_pear_thicket": mc("desert", "badlands", "eroded_badlands", "wooded_badlands"),
     "deadly_nightshade_thicket": KARST + DARK,
     "snowberry_thicket": BIRCH,
+    # the plants with their own shapes (gen_tropics.py)
+    "banana_plants": JUNGLE,
+    "papaya_plants": JUNGLE[::2],
+    "coconut_palms": mc("beach"),  # only where the land behind is warm (TropicPlantFeature)
+    "kiwi_vine": mc("cherry_grove", "flower_forest"),
+    "passion_fruit_vine": JUNGLE,
+    "pineapple_patch": mc("sparse_jungle") + SAVANNA[:2],
+    "dragon_fruit_patch": mc("wooded_badlands", "windswept_savanna"),
+    "physalis_patch": CHALK + mc("sunflower_plains"),
 }

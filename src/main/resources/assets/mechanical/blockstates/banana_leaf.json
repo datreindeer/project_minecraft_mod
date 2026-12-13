@@ -1,0 +1,42 @@
+{
+  "variants": {
+    "facing=north": [
+      {
+        "model": "mechanical:block/banana_leaf_a"
+      },
+      {
+        "model": "mechanical:block/banana_leaf_b"
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "mechanical:block/banana_leaf_a",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/banana_leaf_b",
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "mechanical:block/banana_leaf_a",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/banana_leaf_b",
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "mechanical:block/banana_leaf_a",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/banana_leaf_b",
+        "y": 270
+      }
+    ]
+  }
+}

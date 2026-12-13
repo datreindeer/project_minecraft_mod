@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,segment=0": {
+      "model": "mechanical:block/coconut_trunk_0"
+    },
+    "facing=north,segment=1": {
+      "model": "mechanical:block/coconut_trunk_1"
+    },
+    "facing=north,segment=2": {
+      "model": "mechanical:block/coconut_trunk_2"
+    },
+    "facing=north,segment=3": {
+      "model": "mechanical:block/coconut_trunk_3"
+    },
+    "facing=north,segment=4": {
+      "model": "mechanical:block/coconut_trunk_4"
+    },
+    "facing=north,segment=5": {
+      "model": "mechanical:block/coconut_trunk_5"
+    },
+    "facing=north,segment=6": {
+      "model": "mechanical:block/coconut_trunk_6"
+    },
+    "facing=north,segment=7": {
+      "model": "mechanical:block/coconut_trunk_7"
+    },
+    "facing=east,segment=0": {
+      "model": "mechanical:block/coconut_trunk_0",
+      "y": 90
+    },
+    "facing=east,segment=1": {
+      "model": "mechanical:block/coconut_trunk_1",
+      "y": 90
+    },
+    "facing=east,segment=2": {
+      "model": "mechanical:block/coconut_trunk_2",
+      "y": 90
+    },
+    "facing=east,segment=3": {
+      "model": "mechanical:block/coconut_trunk_3",
+      "y": 90
+    },
+    "facing=east,segment=4": {
+      "model": "mechanical:block/coconut_trunk_4",
+      "y": 90
+    },
+    "facing=east,segment=5": {
+      "model": "mechanical:block/coconut_trunk_5",
+      "y": 90
+    },
+    "facing=east,segment=6": {
+      "model": "mechanical:block/coconut_trunk_6",
+      "y": 90
+    },
+    "facing=east,segment=7": {
+      "model": "mechanical:block/coconut_trunk_7",
+      "y": 90
+    },
+    "facing=south,segment=0": {
+      "model": "mechanical:block/coconut_trunk_0",
+      "y": 180
+    },
+    "facing=south,segment=1": {
+      "model": "mechanical:block/coconut_trunk_1",
+      "y": 180
+    },
+    "facing=south,segment=2": {
+      "model": "mechanical:block/coconut_trunk_2",
+      "y": 180
+    },
+    "facing=south,segment=3": {
+      "model": "mechanical:block/coconut_trunk_3",
+      "y": 180
+    },
+    "facing=south,segment=4": {
+      "model": "mechanical:block/coconut_trunk_4",
+      "y": 180
+    },
+    "facing=south,segment=5": {
+      "model": "mechanical:block/coconut_trunk_5",
+      "y": 180
+    },
+    "facing=south,segment=6": {
+      "model": "mechanical:block/coconut_trunk_6",
+      "y": 180
+    },
+    "facing=south,segment=7": {
+      "model": "mechanical:block/coconut_trunk_7",
+      "y": 180
+    },
+    "facing=west,segment=0": {
+      "model": "mechanical:block/coconut_trunk_0",
+      "y": 270
+    },
+    "facing=west,segment=1": {
+      "model": "mechanical:block/coconut_trunk_1",
+      "y": 270
+    },
+    "facing=west,segment=2": {
+      "model": "mechanical:block/coconut_trunk_2",
+      "y": 270
+    },
+    "facing=west,segment=3": {
+      "model": "mechanical:block/coconut_trunk_3",
+      "y": 270
+    },
+    "facing=west,segment=4": {
+      "model": "mechanical:block/coconut_trunk_4",
+      "y": 270
+    },
+    "facing=west,segment=5": {
+      "model": "mechanical:block/coconut_trunk_5",
+      "y": 270
+    },
+    "facing=west,segment=6": {
+      "model": "mechanical:block/coconut_trunk_6",
+      "y": 270
+    },
+    "facing=west,segment=7": {
+      "model": "mechanical:block/coconut_trunk_7",
+      "y": 270
+    }
+  }
+}

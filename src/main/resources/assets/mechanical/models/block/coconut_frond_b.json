@@ -1,0 +1,230 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "mechanical:block/coconut_frond",
+    "frond": "mechanical:block/coconut_frond",
+    "fibre": "mechanical:block/coconut_fibre",
+    "stalk": "mechanical:block/papaya_stalk",
+    "green": "mechanical:block/coconut_green",
+    "ripe": "mechanical:block/coconut_ripe",
+    "blossom": "mechanical:block/palm_blossom"
+  },
+  "elements": [
+    {
+      "from": [
+        4.0,
+        8.539,
+        15.271
+      ],
+      "to": [
+        12.0,
+        8.539,
+        24.271
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          8.539,
+          19.771
+        ],
+        "x": 20,
+        "y": 0,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            12.8,
+            8,
+            16.0
+          ],
+          "texture": "#frond"
+        },
+        "down": {
+          "uv": [
+            0,
+            16.0,
+            8,
+            12.8
+          ],
+          "texture": "#frond"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        9.729,
+        5.555
+      ],
+      "to": [
+        16.0,
+        9.729,
+        15.555
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          9.729,
+          10.555
+        ],
+        "x": -4,
+        "y": 0,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            9.244,
+            8,
+            12.8
+          ],
+          "texture": "#frond"
+        },
+        "down": {
+          "uv": [
+            0,
+            12.8,
+            8,
+            9.244
+          ],
+          "texture": "#frond"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        6.881,
+        -3.763
+      ],
+      "to": [
+        15.5,
+        6.881,
+        6.237
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          6.881,
+          1.237
+        ],
+        "x": -30,
+        "y": 0,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            5.689,
+            8,
+            9.244
+          ],
+          "texture": "#frond"
+        },
+        "down": {
+          "uv": [
+            0,
+            9.244,
+            8,
+            5.689
+          ],
+          "texture": "#frond"
+        }
+      }
+    },
+    {
+      "from": [
+        2.0,
+        0.65,
+        -10.109
+      ],
+      "to": [
+        14.0,
+        0.65,
+        -1.109
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          0.65,
+          -5.609
+        ],
+        "x": -56,
+        "y": 0,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            2.489,
+            8,
+            5.689
+          ],
+          "texture": "#frond"
+        },
+        "down": {
+          "uv": [
+            0,
+            5.689,
+            8,
+            2.489
+          ],
+          "texture": "#frond"
+        }
+      }
+    },
+    {
+      "from": [
+        4.0,
+        -6.445,
+        -12.591
+      ],
+      "to": [
+        12.0,
+        -6.445,
+        -5.591
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          -6.445,
+          -9.091
+        ],
+        "x": -74,
+        "y": 0,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0.0,
+            8,
+            2.489
+          ],
+          "texture": "#frond"
+        },
+        "down": {
+          "uv": [
+            0,
+            2.489,
+            8,
+            0.0
+          ],
+          "texture": "#frond"
+        }
+      }
+    }
+  ]
+}

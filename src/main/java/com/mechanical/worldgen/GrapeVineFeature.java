@@ -1,7 +1,10 @@
 package com.mechanical.worldgen;
 
+import java.util.function.Supplier;
+
 import com.mechanical.Calendar;
 import com.mechanical.GrapeVineBlock;
+import com.mechanical.Tropics;
 import com.mechanical.Vineyard;
 import com.mojang.serialization.MapCodec;
 
@@ -20,16 +23,24 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * ground up 2-5 blocks, at the stage the season wants (bare in winter), as wild grapes climb the trees of warm woods.
  */
 final class GrapeVineFeature extends StoneAgeFeature {
-    static final MapCodec<GrapeVineFeature> CODEC = MapCodec.unit(GrapeVineFeature::new);
+    static final GrapeVineFeature GRAPES = new GrapeVineFeature(Vineyard.GRAPE_VINE),
+            KIWI = new GrapeVineFeature(Tropics.KIWI_VINE), PASSION_FRUIT = new GrapeVineFeature(Tropics.PASSION_FRUIT_VINE);
+
+    private final Supplier<GrapeVineBlock> block;
+    final MapCodec<GrapeVineFeature> codec = MapCodec.unit(this);
+
+    private GrapeVineFeature(Supplier<GrapeVineBlock> block) {
+        this.block = block;
+    }
 
     @Override
     public MapCodec<GrapeVineFeature> codec() {
-        return CODEC;
+        return codec;
     }
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-        GrapeVineBlock vine = Vineyard.GRAPE_VINE.get();
+        GrapeVineBlock vine = block.get();
         int season = Calendar.season(level.getLevel().getOverworldClockTime());
         BlockState base = vine.defaultBlockState().setValue(GrapeVineBlock.AGE, season == 3 ? 0 : new int[] {1, 2, 3}[season])
                 .setValue(GrapeVineBlock.LEAFLESS, season == 3);

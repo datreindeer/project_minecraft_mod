@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:banana_sucker"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mechanical:blocks/banana_sucker"
+}

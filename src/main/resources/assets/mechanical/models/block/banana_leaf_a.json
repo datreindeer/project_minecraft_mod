@@ -1,0 +1,232 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "mechanical:block/banana_leaf",
+    "leaf": "mechanical:block/banana_leaf",
+    "old": "mechanical:block/banana_leaf_old",
+    "stem": "mechanical:block/banana_stem",
+    "stalk": "mechanical:block/papaya_stalk",
+    "green": "mechanical:block/banana_green",
+    "ripe": "mechanical:block/banana_ripe",
+    "bud": "mechanical:block/banana_bud",
+    "floret": "mechanical:block/banana_floret"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        9.487,
+        19.322
+      ],
+      "to": [
+        9.5,
+        9.487,
+        25.322
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          9.487,
+          22.322
+        ],
+        "x": 56,
+        "y": 0,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            13.659,
+            8,
+            16.0
+          ],
+          "texture": "#leaf"
+        },
+        "down": {
+          "uv": [
+            0,
+            16.0,
+            8,
+            13.659
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "from": [
+        1.0,
+        14.224,
+        12.248
+      ],
+      "to": [
+        15.0,
+        14.224,
+        21.248
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          14.224,
+          16.748
+        ],
+        "x": 30,
+        "y": 0,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            10.146,
+            8,
+            13.659
+          ],
+          "texture": "#leaf"
+        },
+        "down": {
+          "uv": [
+            0,
+            13.659,
+            8,
+            10.146
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        16.649,
+        2.854
+      ],
+      "to": [
+        16.0,
+        16.649,
+        12.854
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          16.649,
+          7.854
+        ],
+        "x": 2,
+        "y": 0,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            6.244,
+            8,
+            10.146
+          ],
+          "texture": "#leaf"
+        },
+        "down": {
+          "uv": [
+            0,
+            10.146,
+            8,
+            6.244
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "from": [
+        1.0,
+        14.307,
+        -5.374
+      ],
+      "to": [
+        15.0,
+        14.307,
+        3.626
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          14.307,
+          -0.874
+        ],
+        "x": -34,
+        "y": 0,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            2.732,
+            8,
+            6.244
+          ],
+          "texture": "#leaf"
+        },
+        "down": {
+          "uv": [
+            0,
+            6.244,
+            8,
+            2.732
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "from": [
+        3.0,
+        8.822,
+        -9.959
+      ],
+      "to": [
+        13.0,
+        8.822,
+        -2.959
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          8.822,
+          -6.459
+        ],
+        "x": -58,
+        "y": 0,
+        "z": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0.0,
+            8,
+            2.732
+          ],
+          "texture": "#leaf"
+        },
+        "down": {
+          "uv": [
+            0,
+            2.732,
+            8,
+            0.0
+          ],
+          "texture": "#leaf"
+        }
+      }
+    }
+  ]
+}

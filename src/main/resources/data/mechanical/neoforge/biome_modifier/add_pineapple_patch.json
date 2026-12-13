@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:sparse_jungle",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau"
+  ],
+  "features": "mechanical:pineapple_patch",
+  "step": "vegetal_decoration"
+}
