@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "mechanical:block/damson_planks",
+    "side": "mechanical:block/damson_planks",
+    "top": "mechanical:block/damson_planks"
+  }
+}

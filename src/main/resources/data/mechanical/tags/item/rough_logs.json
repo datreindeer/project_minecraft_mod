@@ -38,6 +38,17 @@
     "mechanical:walnut_rough_log",
     "mechanical:wild_apple_rough_log",
     "mechanical:willow_rough_log",
-    "mechanical:yew_rough_log"
+    "mechanical:yew_rough_log",
+    "mechanical:avocado_rough_log",
+    "mechanical:carob_rough_log",
+    "mechanical:cornelian_cherry_rough_log",
+    "mechanical:damson_rough_log",
+    "mechanical:fig_rough_log",
+    "mechanical:lime_rough_log",
+    "mechanical:mango_rough_log",
+    "mechanical:pawpaw_rough_log",
+    "mechanical:persimmon_rough_log",
+    "mechanical:pistachio_rough_log",
+    "mechanical:sour_cherry_rough_log"
   ]
 }

@@ -30,6 +30,17 @@
     "#mechanical:almond_logs",
     "#mechanical:pomegranate_logs",
     "#mechanical:bog_oak_logs",
-    "#mechanical:moonwood_logs"
+    "#mechanical:moonwood_logs",
+    "#mechanical:fig_logs",
+    "#mechanical:sour_cherry_logs",
+    "#mechanical:persimmon_logs",
+    "#mechanical:damson_logs",
+    "#mechanical:mango_logs",
+    "#mechanical:pistachio_logs",
+    "#mechanical:avocado_logs",
+    "#mechanical:lime_logs",
+    "#mechanical:carob_logs",
+    "#mechanical:cornelian_cherry_logs",
+    "#mechanical:pawpaw_logs"
   ]
 }

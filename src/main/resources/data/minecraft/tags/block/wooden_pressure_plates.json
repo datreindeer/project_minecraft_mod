@@ -30,6 +30,17 @@
     "mechanical:almond_pressure_plate",
     "mechanical:pomegranate_pressure_plate",
     "mechanical:bog_oak_pressure_plate",
-    "mechanical:moonwood_pressure_plate"
+    "mechanical:moonwood_pressure_plate",
+    "mechanical:fig_pressure_plate",
+    "mechanical:sour_cherry_pressure_plate",
+    "mechanical:persimmon_pressure_plate",
+    "mechanical:damson_pressure_plate",
+    "mechanical:mango_pressure_plate",
+    "mechanical:pistachio_pressure_plate",
+    "mechanical:avocado_pressure_plate",
+    "mechanical:lime_pressure_plate",
+    "mechanical:carob_pressure_plate",
+    "mechanical:cornelian_cherry_pressure_plate",
+    "mechanical:pawpaw_pressure_plate"
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "feature": "mechanical:sour_cherry",
+  "placement": [
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:would_survive",
+        "state": "mechanical:sour_cherry_sapling"
+      }
+    }
+  ]
+}

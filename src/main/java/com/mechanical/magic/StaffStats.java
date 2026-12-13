@@ -149,7 +149,10 @@ public final class StaffStats {
         // the orchard: almost only durability
         Map.ofEntries(Map.entry("almond", 220), Map.entry("apricot", 220), Map.entry("bird_cherry", 240), Map.entry("bitter_orange", 200),
                 Map.entry("clementine", 200), Map.entry("lemon", 200), Map.entry("medlar", 260), Map.entry("mulberry", 260), Map.entry("peach", 220),
-                Map.entry("pear", 260), Map.entry("plum", 240), Map.entry("quince", 280), Map.entry("sweet_cherry", 240))
+                Map.entry("pear", 260), Map.entry("plum", 240), Map.entry("quince", 280), Map.entry("sweet_cherry", 240),
+                Map.entry("fig", 200), Map.entry("sour_cherry", 240), Map.entry("persimmon", 320), Map.entry("damson", 240), Map.entry("mango", 260),
+                Map.entry("pistachio", 280), Map.entry("avocado", 200), Map.entry("lime", 200), Map.entry("carob", 320), Map.entry("cornelian_cherry", 340),
+                Map.entry("pawpaw", 180))
                 .forEach((name, durability) -> wood(name, 0, 5, 0.1, durability));
 
         gem("garnet", 1, FIRE, BLOOD, Lean.NONE);

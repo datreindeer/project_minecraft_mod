@@ -30,6 +30,17 @@
     "mechanical:almond_button",
     "mechanical:pomegranate_button",
     "mechanical:bog_oak_button",
-    "mechanical:moonwood_button"
+    "mechanical:moonwood_button",
+    "mechanical:fig_button",
+    "mechanical:sour_cherry_button",
+    "mechanical:persimmon_button",
+    "mechanical:damson_button",
+    "mechanical:mango_button",
+    "mechanical:pistachio_button",
+    "mechanical:avocado_button",
+    "mechanical:lime_button",
+    "mechanical:carob_button",
+    "mechanical:cornelian_cherry_button",
+    "mechanical:pawpaw_button"
   ]
 }

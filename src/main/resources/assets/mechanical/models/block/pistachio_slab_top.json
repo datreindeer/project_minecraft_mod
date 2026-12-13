@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "mechanical:block/pistachio_planks",
+    "side": "mechanical:block/pistachio_planks",
+    "top": "mechanical:block/pistachio_planks"
+  }
+}

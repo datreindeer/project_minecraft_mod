@@ -19,6 +19,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -33,7 +34,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @EventBusSubscriber(modid = MODID)
 public final class OrchardTest {
     static final List<String> ORCHARD = List.of("pear", "sweet_cherry", "lemon", "clementine", "walnut", "chestnut", "quince", "mulberry",
-            "medlar", "peach", "apricot", "almond", "pomegranate");
+            "medlar", "peach", "apricot", "almond", "pomegranate",
+            "fig", "sour_cherry", "persimmon", "damson", "mango", "pistachio", "avocado", "lime", "carob", "cornelian_cherry", "pawpaw");
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
     private static final ResourceKey<Consumer<GameTestHelper>> TEST = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "orchard"));
 
@@ -96,6 +98,28 @@ public final class OrchardTest {
             for (int i = 0; i < 5 && h.getBlockState(at).is(s); i++) s.advanceTree(level, h.absolutePos(at), h.getBlockState(at), level.getRandom());
             boolean grew = h.getBlockState(at).is(Trees.WOODS.get(tree).log().get());
             h.assertTrue(tree.equals("lemon") ? grew == warm : grew, tree + " sapling grew: " + grew + " (warm here: " + warm + ")");
+        }
+
+        // ---- every far-orchard sapling grows its own shape, and no leaf of it is left to decay ----
+        BlockPos plot = new BlockPos(8, 1, 8);
+        for (String tree : ORCHARD.subList(13, ORCHARD.size())) {
+            for (BlockPos p : BlockPos.betweenClosed(plot.offset(-7, 0, -7), plot.offset(7, 18, 7))) h.setBlock(p, Blocks.AIR);
+            h.setBlock(plot.below(), Blocks.GRASS_BLOCK);
+            var wood = Trees.WOODS.get(tree);
+            // the feature itself (not advanceTree): the frost-tender ones would not take in the test's biome
+            var feature = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.FEATURE)
+                    .getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, tree));
+            h.assertTrue(feature != null && feature.place(level, level.getChunkSource().getGenerator(), level.getRandom(), h.absolutePos(plot)),
+                    tree + " grows");
+            h.assertTrue(h.getBlockState(plot).is(wood.log().get()), tree + " has its trunk: " + h.getBlockState(plot));
+            int crown = 0;
+            for (BlockPos p : BlockPos.betweenClosed(plot.offset(-7, 0, -7), plot.offset(7, 18, 7))) {
+                BlockState state = h.getBlockState(p);
+                if (!state.is(wood.leaves().get())) continue;
+                crown++;
+                h.assertTrue(state.getValue(LeavesBlock.DISTANCE) < 7, tree + " leaf would decay at " + p);
+            }
+            h.assertTrue(crown > 10, tree + " has a crown: " + crown);
         }
 
         // ---- the kitchen: nut oil, quince paste, cherry jam, pickled lemons, pear pie ----

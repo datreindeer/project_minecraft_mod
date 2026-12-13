@@ -3010,7 +3010,26 @@ De lövfällande står kala på vintern och knoppas på våren (päron, körsbä
 mandel rosa); citron och klementin är vintergröna. Citron, klementin och granatäpple tar bara rot där det är varmt (som pomeransen);
 mandel, persika och aprikos växer var som helst om man planterar dem. Sötkörsbär, mullbär och aprikoser torkas på torkstället till
 Dried Berries som dadlar; valnötter, mandlar och kastanjer duger som nöt i Berry Mash. Advancements **The Orchard**, **Every Tree in
-the Orchard** (alla tretton) och **Chestnuts Roasting** (Food & Farming).
+the Orchard** (alla tjugofyra) och **Chestnuts Roasting** (Food & Farming).
+
+**Fjärran fruktträdgården:** elva träd till med helt träslag, egen stam och krona och egen bladform. Fikon, mango, avokado,
+lime och johannesbröd är värmekrävande (plantan växer bara i varmt land); mango, avokado, lime och johannesbröd är
+vintergröna. Figs, Sour Cherries, Persimmons, Damsons, Mangoes och Cornelian Cherries torkas till Dried Berries; Pistachios
+duger som nöt i Berry Mash. De räknas in i **The Orchard** och **Every Tree in the Orchard**.
+
+| Träd | Form | Var | Vår / sommar / höst / vinter | Frukt |
+|---|---|---|---|---|
+| Fig (fikon) | lågt, delar sig nära marken i långa plana grenar | Marble Gorge | blad / gröna / lila / kal | Figs (3 hunger, 2 dagar) |
+| Sour Cherry (surkörsbär) | kort slät stam, rund krona med hängande kvistar | Forest, Flower Forest, Cherry Grove | vit blom / klarröda / kal / kal | Sour Cherries (1 hunger, 2 dagar); duger i Cherry Jam |
+| Persimmon | rak stam, hög äggformad krona | savann (alla) | blad / krämgula blommor / orange / kal | Persimmons (4 hunger, 3 dagar) |
+| Damson (krikon) | två branta armar och en mittstam, små kronor | Plains, Sunflower Plains, Meadow | vit blom / omogna / blåsvarta / kal | Damsons (2 hunger, 3 dagar) |
+| Mango (vintergrön) | stort träd, hög stam och djup tät krona | Jungle, Bamboo Jungle | ljus blomvippa / gul-röda / gul-röda / blad | Mangoes (4 hunger, 3 dagar) |
+| Pistachio (pistasch) | kort stam, krokiga armar med platta glesa kronor | badlands (alla) och Ochre Badlands | rödbruna blommor / omogna / rosa klasar / kal | Pistachios (2 hunger, förskäms inte) |
+| Avocado (vintergrön) | hög och smal pelare | Sparse Jungle | gulgröna blommor / omogna / mörka / mörka | Avocados (3 hunger, mättar länge, 10 dagar) |
+| Lime (vintergrön) | lågt buskigt träd, lövverk nästan till marken | Sparse Jungle, Bamboo Jungle | vit blom / omogna / gulgröna / gulgröna | Limes (1 hunger, sura, 10 dagar) |
+| Carob (johannesbröd, vintergrön) | grov utbredd fot, bred kupol | Marble Gorge, Windswept Savanna | blad / gröna skidor / bruna skidor / rödbruna hängen | Carob Pods (2 hunger, förskäms inte) |
+| Cornelian Cherry (körsbärskornell) | flera smala stammar, runda kronor | Limestone Karst, Hazel Meadow | gula blommor på nästan kala kvistar / omogna / scharlakansröda / kal | Cornelian Cherries (1 hunger, 3 dagar) |
+| Pawpaw | smal stolpe med stora blad i våningar | vid vatten: Willow Fen, Reed Delta, Swamp | vinröda klockor / omogna / gulgröna / kal | Pawpaws (4 hunger, 2 dagar) |
 
 **Ympat äpple (flora3):** en **Apple Scion** (bönder nivå 4: 2 för 8 Copper Coin) ympas på en planterad Wild Apple Sapling:
 högerklicka plantan med kvisten och **en kniv i andra handen**. Den blir en **Apple Sapling** (samma tillväxt) som växer till ett

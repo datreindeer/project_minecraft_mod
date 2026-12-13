@@ -1,0 +1,372 @@
+{
+  "variants": {
+    "age=0": [
+      {
+        "model": "mechanical:block/carob_leaves"
+      },
+      {
+        "model": "mechanical:block/carob_leaves",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_2"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_3"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_3",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_4"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_4",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_4",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_4",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_5"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_5",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_5",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_5",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_6"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_6",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_6",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_6",
+        "y": 270
+      }
+    ],
+    "age=1": [
+      {
+        "model": "mechanical:block/carob_leaves_blossom"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_2"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_3"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_3",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_4"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_4",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_4",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_4",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_5"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_5",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_5",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_5",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_6"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_6",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_6",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_blossom_6",
+        "y": 270
+      }
+    ],
+    "age=2": [
+      {
+        "model": "mechanical:block/carob_leaves_unripe"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_2"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_3"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_3",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_4"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_4",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_4",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_4",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_5"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_5",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_5",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_5",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_6"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_6",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_6",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_unripe_6",
+        "y": 270
+      }
+    ],
+    "age=3": [
+      {
+        "model": "mechanical:block/carob_leaves_ripe"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_2"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_3"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_3",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_4"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_4",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_4",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_4",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_5"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_5",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_5",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_5",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_6"
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_6",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_6",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/carob_leaves_ripe_6",
+        "y": 270
+      }
+    ]
+  }
+}

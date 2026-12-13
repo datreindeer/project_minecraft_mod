@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "sawn_planks",
+  "ingredients": [
+    "#mechanical:lime_logs",
+    "#mechanical:saws"
+  ],
+  "result": {
+    "id": "mechanical:lime_planks",
+    "count": 4
+  }
+}

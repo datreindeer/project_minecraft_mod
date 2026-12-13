@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_logs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:pawpaw_logs"
+          }
+        ]
+      }
+    },
+    "has_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:pawpaw_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_logs",
+      "has_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mechanical:pawpaw_planks",
+      "mechanical:pawpaw_wood",
+      "mechanical:stripped_pawpaw_wood",
+      "mechanical:pawpaw_slab",
+      "mechanical:pawpaw_stairs",
+      "mechanical:pawpaw_fence",
+      "mechanical:pawpaw_fence_gate",
+      "mechanical:pawpaw_door",
+      "mechanical:pawpaw_trapdoor",
+      "mechanical:pawpaw_button",
+      "mechanical:pawpaw_pressure_plate"
+    ]
+  }
+}

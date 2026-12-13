@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/avocado_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/avocado_planks"
+    },
+    "type=top": {
+      "model": "mechanical:block/avocado_slab_top"
+    }
+  }
+}

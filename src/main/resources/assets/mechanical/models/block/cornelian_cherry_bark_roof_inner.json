@@ -1,0 +1,7 @@
+{
+  "parent": "mechanical:block/bark_roof_inner",
+  "textures": {
+    "top": "mechanical:block/cornelian_cherry_bark_roof",
+    "under": "mechanical:block/stripped_cornelian_cherry_log"
+  }
+}

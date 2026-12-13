@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/pawpaw_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/pawpaw_planks"
+    },
+    "type=top": {
+      "model": "mechanical:block/pawpaw_slab_top"
+    }
+  }
+}

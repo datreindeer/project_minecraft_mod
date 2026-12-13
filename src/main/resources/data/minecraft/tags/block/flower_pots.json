@@ -30,6 +30,17 @@
     "mechanical:potted_almond_sapling",
     "mechanical:potted_pomegranate_sapling",
     "mechanical:potted_apple_sapling",
-    "mechanical:potted_moonwood_sapling"
+    "mechanical:potted_moonwood_sapling",
+    "mechanical:potted_fig_sapling",
+    "mechanical:potted_sour_cherry_sapling",
+    "mechanical:potted_persimmon_sapling",
+    "mechanical:potted_damson_sapling",
+    "mechanical:potted_mango_sapling",
+    "mechanical:potted_pistachio_sapling",
+    "mechanical:potted_avocado_sapling",
+    "mechanical:potted_lime_sapling",
+    "mechanical:potted_carob_sapling",
+    "mechanical:potted_cornelian_cherry_sapling",
+    "mechanical:potted_pawpaw_sapling"
   ]
 }

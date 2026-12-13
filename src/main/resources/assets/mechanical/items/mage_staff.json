@@ -297,6 +297,83 @@
                     "type": "minecraft:model",
                     "model": "mechanical:item/staff/icon/lower_moonwood"
                   }
+                },
+                {
+                  "when": "fig",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_fig"
+                  }
+                },
+                {
+                  "when": "sour_cherry",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_sour_cherry"
+                  }
+                },
+                {
+                  "when": "persimmon",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_persimmon"
+                  }
+                },
+                {
+                  "when": "damson",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_damson"
+                  }
+                },
+                {
+                  "when": "mango",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_mango"
+                  }
+                },
+                {
+                  "when": "pistachio",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_pistachio"
+                  }
+                },
+                {
+                  "when": "avocado",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_avocado"
+                  }
+                },
+                {
+                  "when": "lime",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_lime"
+                  }
+                },
+                {
+                  "when": "carob",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_carob"
+                  }
+                },
+                {
+                  "when": "cornelian_cherry",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_cornelian_cherry"
+                  }
+                },
+                {
+                  "when": "pawpaw",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/lower_pawpaw"
+                  }
                 }
               ],
               "fallback": {
@@ -587,6 +664,83 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "mechanical:item/staff/icon/upper_moonwood"
+                  }
+                },
+                {
+                  "when": "fig",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_fig"
+                  }
+                },
+                {
+                  "when": "sour_cherry",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_sour_cherry"
+                  }
+                },
+                {
+                  "when": "persimmon",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_persimmon"
+                  }
+                },
+                {
+                  "when": "damson",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_damson"
+                  }
+                },
+                {
+                  "when": "mango",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_mango"
+                  }
+                },
+                {
+                  "when": "pistachio",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_pistachio"
+                  }
+                },
+                {
+                  "when": "avocado",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_avocado"
+                  }
+                },
+                {
+                  "when": "lime",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_lime"
+                  }
+                },
+                {
+                  "when": "carob",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_carob"
+                  }
+                },
+                {
+                  "when": "cornelian_cherry",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_cornelian_cherry"
+                  }
+                },
+                {
+                  "when": "pawpaw",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/upper_pawpaw"
                   }
                 }
               ],
@@ -1709,6 +1863,83 @@
                 "type": "minecraft:model",
                 "model": "mechanical:item/staff/held/lower_moonwood"
               }
+            },
+            {
+              "when": "fig",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_fig"
+              }
+            },
+            {
+              "when": "sour_cherry",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_sour_cherry"
+              }
+            },
+            {
+              "when": "persimmon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_persimmon"
+              }
+            },
+            {
+              "when": "damson",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_damson"
+              }
+            },
+            {
+              "when": "mango",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_mango"
+              }
+            },
+            {
+              "when": "pistachio",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_pistachio"
+              }
+            },
+            {
+              "when": "avocado",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_avocado"
+              }
+            },
+            {
+              "when": "lime",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_lime"
+              }
+            },
+            {
+              "when": "carob",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_carob"
+              }
+            },
+            {
+              "when": "cornelian_cherry",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_cornelian_cherry"
+              }
+            },
+            {
+              "when": "pawpaw",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/lower_pawpaw"
+              }
             }
           ],
           "fallback": {
@@ -1999,6 +2230,83 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "mechanical:item/staff/held/upper_moonwood"
+              }
+            },
+            {
+              "when": "fig",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_fig"
+              }
+            },
+            {
+              "when": "sour_cherry",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_sour_cherry"
+              }
+            },
+            {
+              "when": "persimmon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_persimmon"
+              }
+            },
+            {
+              "when": "damson",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_damson"
+              }
+            },
+            {
+              "when": "mango",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_mango"
+              }
+            },
+            {
+              "when": "pistachio",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_pistachio"
+              }
+            },
+            {
+              "when": "avocado",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_avocado"
+              }
+            },
+            {
+              "when": "lime",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_lime"
+              }
+            },
+            {
+              "when": "carob",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_carob"
+              }
+            },
+            {
+              "when": "cornelian_cherry",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_cornelian_cherry"
+              }
+            },
+            {
+              "when": "pawpaw",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/upper_pawpaw"
               }
             }
           ],

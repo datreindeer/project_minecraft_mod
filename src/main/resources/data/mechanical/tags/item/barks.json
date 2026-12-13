@@ -39,6 +39,17 @@
     "mechanical:apricot_bark",
     "mechanical:almond_bark",
     "mechanical:pomegranate_bark",
-    "mechanical:moonwood_bark"
+    "mechanical:moonwood_bark",
+    "mechanical:fig_bark",
+    "mechanical:sour_cherry_bark",
+    "mechanical:persimmon_bark",
+    "mechanical:damson_bark",
+    "mechanical:mango_bark",
+    "mechanical:pistachio_bark",
+    "mechanical:avocado_bark",
+    "mechanical:lime_bark",
+    "mechanical:carob_bark",
+    "mechanical:cornelian_cherry_bark",
+    "mechanical:pawpaw_bark"
   ]
 }

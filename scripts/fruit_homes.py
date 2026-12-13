@@ -55,6 +55,17 @@ HOMES = {
     "pomegranate_badlands": BADLANDS,
     "date_palm_oasis": DESERT,
     "date_palm_desert": DESERT,
+    "fig_gorge": MARBLE,
+    "sour_cherry_woods": WOODS,
+    "persimmon_savanna": SAVANNA,
+    "damson_plains": PLAINS,
+    "mango_jungle": mc("jungle", "bamboo_jungle"),
+    "avocado_jungle_edge": mc("sparse_jungle"),
+    "lime_jungle": mc("sparse_jungle", "bamboo_jungle"),
+    "pistachio_badlands": BADLANDS,
+    "carob_gorge": MARBLE + mc("windswept_savanna"),
+    "cornelian_cherry_karst": KARST + HAZEL,
+    "pawpaw_waterside": FEN,
     # hazel (tree and shrub; Hazel Meadow's clumps are its own feature in gen_biomes.py)
     "hazel_shrub": HAZEL,
     # berry bushes (gen_data.py, gen_flora.py)

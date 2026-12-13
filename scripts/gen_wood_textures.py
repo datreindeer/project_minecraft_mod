@@ -1392,6 +1392,344 @@ def flowering_moonwood_leaves(p):
         put(img, cx, cy, (255, 255, 250)); put(img, cx + 1, cy + 1, MOON_GLOW[2])
     return img
 
+# ------------------------------------------------------------------ the far orchard: fig, sour cherry, persimmon, damson, mango,
+# pistachio, avocado, lime, carob, cornelian cherry, pawpaw (orchard_table.py). "wood" comes from MUTED below.
+def far(stripped, lo, hi, leaf, bark, metal):
+    D, S, M, L, H = leaf
+    return dict(wood=None, stripped_base=f"stripped_{stripped}_log", stripped_range=(lo, hi), leaf=dict(D=D, S=S, M=M, L=L, H=H),
+                bark=bark, metal=metal)
+
+BRASS, IRON = ((150, 110, 40), (214, 174, 76)), ((46, 46, 48), (132, 132, 136))
+SPECIES.update({
+    "fig": far("birch", 1.5, 6.4, [(30, 58, 24), (44, 80, 30), (62, 104, 38), (86, 128, 48), (124, 164, 66)],
+               [(92, 90, 84), (112, 110, 102), (132, 129, 120), (148, 145, 136), (164, 161, 152), (182, 179, 170)], IRON),
+    "sour_cherry": far("cherry", 1.3, 6.2, [(24, 54, 24), (34, 72, 28), (48, 94, 34), (68, 116, 42), (100, 146, 60)],
+                       [(38, 28, 28), (56, 42, 40), (76, 58, 54), (98, 76, 68), (120, 96, 84), (146, 120, 104)], BRASS),
+    "persimmon": far("dark_oak", 1.4, 6.4, [(26, 54, 26), (40, 76, 30), (58, 100, 38), (82, 124, 46), (120, 156, 62)],
+                     [(18, 16, 16), (32, 28, 27), (48, 42, 40), (64, 57, 53), (82, 74, 68), (102, 93, 85)], BRASS),
+    "damson": far("cherry", 1.2, 6.0, [(30, 50, 32), (44, 68, 40), (58, 88, 48), (78, 108, 60), (110, 136, 80)],
+                  [(32, 28, 36), (48, 42, 52), (66, 58, 68), (84, 75, 84), (104, 93, 100), (128, 116, 120)], IRON),
+    "mango": far("jungle", 1.3, 6.3, [(14, 44, 26), (22, 62, 32), (34, 84, 38), (52, 108, 46), (100, 146, 62)],
+                 [(30, 24, 20), (48, 39, 32), (68, 56, 46), (88, 74, 61), (108, 92, 76), (132, 114, 95)], BRASS),
+    "pistachio": far("oak", 1.4, 6.3, [(44, 62, 34), (62, 84, 44), (82, 106, 54), (106, 130, 66), (142, 162, 90)],
+                     [(58, 56, 52), (80, 77, 71), (102, 98, 90), (122, 117, 108), (142, 137, 126), (164, 158, 146)], IRON),
+    "avocado": far("birch", 1.3, 6.2, [(18, 46, 22), (28, 66, 28), (42, 88, 34), (62, 112, 40), (104, 150, 58)],
+                   [(46, 46, 36), (64, 64, 50), (84, 83, 66), (102, 101, 82), (120, 118, 98), (142, 139, 118)], IRON),
+    "lime": far("birch", 1.5, 6.4, [(16, 42, 22), (26, 62, 28), (40, 84, 34), (60, 108, 44), (110, 152, 66)],
+                [(58, 62, 42), (80, 85, 60), (102, 108, 78), (122, 128, 96), (142, 147, 114), (166, 170, 136)], IRON),
+    "carob": far("dark_oak", 1.5, 6.5, [(24, 46, 24), (36, 64, 30), (50, 84, 36), (70, 104, 44), (102, 130, 58)],
+                 [(34, 26, 22), (52, 40, 33), (72, 57, 46), (92, 74, 60), (112, 92, 75), (136, 114, 94)], BRASS),
+    "cornelian_cherry": far("acacia", 1.3, 6.2, [(40, 66, 30), (54, 88, 36), (72, 110, 42), (96, 134, 50), (132, 164, 68)],
+                            [(62, 52, 34), (86, 73, 48), (110, 95, 62), (132, 116, 78), (154, 138, 96), (178, 164, 118)], IRON),
+    "pawpaw": far("oak", 1.5, 6.4, [(34, 62, 28), (50, 86, 34), (70, 112, 40), (96, 138, 50), (136, 170, 68)],
+                  [(54, 46, 40), (74, 64, 55), (94, 82, 71), (112, 99, 86), (130, 116, 101), (150, 136, 119)], BRASS),
+})
+
+def bark_fig(p):
+    """smooth pale elephant-grey bark, creased into short wrinkles round the trunk, a few round knobs"""
+    b = p["bark"]; img = smooth_bark("fig", b, 0.35, 0.85); r = random.Random("fig_wrinkle")
+    for y0 in (2, 6, 9, 13):
+        x = r.randrange(16)
+        for seg in range(3):
+            n = r.randint(3, 6)
+            for k in range(n):
+                y = y0 + (1 if 0 < k < n - 1 else 0)          # a crease sags in its middle
+                put(img, x + k, y, b[0] if k % 4 == 1 else b[1]); put(img, x + k, y + 1, b[5])
+            x += n + r.randint(2, 4)
+    return scatter(img, "fig_knob", 2, {1: b[5], 2: b[3], 3: b[0]},
+                   [[(0, 0, 1), (1, 0, 2), (0, 1, 2), (1, 1, 3), (0, 2, 3), (1, 2, 3)]], 7)
+
+def bark_sour_cherry(p):
+    """greyer and duller than the sweet cherry: short broken lenticel bars and splits showing rusty inner bark"""
+    b = p["bark"]; img = smooth_bark("sour_cherry", b, 0.25, 0.8)
+    dashes(img, "scherry_l", 9, {1: (168, 146, 128), 2: b[0]}, 4)
+    return scatter(img, "scherry_split", 3, {1: (146, 76, 48), 2: b[0]}, [[(0, 0, 1), (0, 1, 1), (0, 2, 1), (1, 0, 2), (1, 1, 2), (1, 2, 2)]], 6)
+
+def bark_persimmon(p):
+    """the persimmon's alligator hide: near-black small square blocks, each lit on top"""
+    return plates("persimmon_blocks", p["bark"], 20, 0.95, 0.75, (2.0, 2.4))
+
+def bark_damson(p):
+    """dark purplish-grey bark with fine upright cracks and pale lichen specks"""
+    b = p["bark"]; img = smooth_bark("damson", b, 0.25, 0.85)
+    scatter(img, "damson_crack", 9, {1: b[0], 2: b[5]}, [[(0, 0, 1), (0, 1, 1), (0, 2, 1), (1, 1, 2), (1, 2, 2)], [(0, 0, 1), (0, 1, 1), (1, 0, 2)]], 4)
+    return scatter(img, "damson_lichen", 3, {1: (150, 158, 120), 2: (112, 122, 92)}, [[(0, 0, 1), (1, 0, 2)], [(0, 0, 2)]], 6)
+
+def bark_pistachio(p):
+    """rough ash-grey bark in small tilted scales"""
+    img = plates("pistachio_scales", calm(p["bark"], 0.15), 17, 0.55, 0.5, (1.6, 2.8))
+    return scatter(img, "pistachio_knot", 2, {1: p["bark"][0], 2: p["bark"][5]},
+                   [[(0, 0, 1), (1, 0, 1), (0, -1, 2), (1, -1, 2)]], 8)
+
+def bark_avocado(p):
+    """grey-green bark, finely split by short corky cracks"""
+    b = p["bark"]; img = smooth_bark("avocado", b, 0.35, 0.8)
+    scatter(img, "avocado_cork", 14, {1: b[0], 2: (150, 132, 100), 3: b[5]},
+            [[(0, 0, 1), (0, 1, 1), (1, 0, 2), (0, -1, 3)], [(0, 0, 1), (1, 0, 3)], [(0, 0, 1), (0, 1, 1), (0, 2, 1), (1, 1, 2)]], 3)
+    return img
+
+def bark_carob(p):
+    """an old carob's thick bark: a few big rounded slabs with deep cracks between, rusty where a slab came away"""
+    img = plates("carob_slabs", p["bark"], 7, 0.65, 0.8, (1.6, 2.8))
+    return scatter(img, "carob_rust", 4, {1: (142, 82, 52), 2: (114, 62, 40)}, [[(0, 0, 1), (1, 0, 1), (0, 1, 2), (1, 1, 2)], [(0, 0, 1), (0, 1, 2)]], 5,
+                   opaque_only=True)
+
+def bark_cornelian_cherry(p):
+    """yellow-grey bark flaking off in small curls, fawn underneath"""
+    img = plates("cornel_flakes", calm(p["bark"], 0.3), 15, 0.8, 0.4, (2.0, 2.4))
+    return scatter(img, "cornel_curl", 7, {1: (214, 188, 138), 2: (160, 120, 82), 3: (62, 50, 34)},
+                   [[(0, 0, 1), (1, 0, 1), (0, 1, 3), (1, 1, 2)], [(0, 0, 1), (0, 1, 2), (0, 2, 3)]], 4)
+
+def bark_pawpaw(p):
+    """smooth thin grey-brown bark with pale blotches and little warts"""
+    b = p["bark"]; img = smooth_bark("pawpaw", b, 0.35, 0.75)
+    scatter(img, "pawpaw_blotch", 4, {1: (170, 164, 140), 2: (150, 142, 120)},
+            [[(0, 0, 1), (1, 0, 1), (2, 0, 2), (0, 1, 2), (1, 1, 1), (1, 2, 2)], [(0, 0, 2), (1, 0, 1), (1, 1, 2)]], 6)
+    return scatter(img, "pawpaw_wart", 8, {1: (176, 156, 128), 2: b[0]}, [[(0, 0, 1), (0, 1, 2)]], 4)
+
+BARK.update({"fig": bark_fig, "sour_cherry": bark_sour_cherry, "persimmon": bark_persimmon, "damson": bark_damson,
+             "mango": lambda p: furrowed("mango", calm(p["bark"], 0.2), 4, 0, 1.4), "pistachio": bark_pistachio,
+             "avocado": bark_avocado, "lime": lambda p: citrus_bark("lime", p, 4), "carob": bark_carob,
+             "cornelian_cherry": bark_cornelian_cherry, "pawpaw": bark_pawpaw})
+
+LEAF_SPRITES.update({
+    "fig": [["L.L.L", "LHLHM", ".MMM.", "..S.."], [".L.", "LHM", ".S."]],               # lobed hands
+    "sour_cherry": [[".L.", "LHM", "MMS"], ["LM", "MS"]],
+    "persimmon": [[".LL.", "LHMM", "LMMS", ".SS."], [".L.", "LHM", ".S."]],             # broad and glossy
+    "damson": [[".L.", "LHS", ".S."], ["LM", "MS"]],
+    "mango": [["L...", "LH..", ".MM.", "..MS", "...S"], ["...L", "..HL", ".MM.", "SM..", "S..."]],  # long blades
+    "pistachio": [["LH.LM", "MS.MS", "..S.."], [".L.", "LHM", ".S."]],
+    "avocado": [["..LL", ".LHM", "LMMS", "MSS."], ["LL.", "LHM", ".MS"]],
+    "lime": [[".L.", "LHM", ".S."], ["LH", "MS"]],
+    "carob": [["LM.LM", "MS.MS", "..S..", "LM.LM", "MS.MS"], ["LM.LM", "MS.MS"]],     # paired round leaflets
+    "cornelian_cherry": [[".L.", "LHM", "LMS", ".S."], ["LM.", "LHS", ".S."]],
+    "pawpaw": [["LLLL.", "LHHMS", ".LMMS", "..MS.", "...S."], [".LL", "LHM", ".MS"]],   # big, widest at the tip
+})
+
+SAPLINGS.update({
+    "fig": ([(7, 11, 3, 8, 2), (8, 10, 13, 7, 2), (7, 9, 7, 5, 2)], [(0, 0, 5), (0, 11, 4), (0, 5, 1), (1, 3, 9)], 5, 12),
+    "sour_cherry": ([(7, 10, 4, 6, 1), (8, 9, 11, 5, 1), (7, 8, 8, 4, 1)],
+                    [(0, 3, 4), (0, 9, 3), (0, 6, 1), (1, 2, 7), (1, 12, 6), (1, 9, 7)], 4, 12),
+    "persimmon": ([(7, 10, 4, 8, 2), (8, 8, 11, 6, 2)], [(0, 1, 6), (0, 10, 4), (0, 5, 0), (1, 9, 1), (1, 2, 3)], 3, 12),
+    "damson": ([(7, 10, 4, 4, 1), (8, 10, 11, 3, 1)], [(0, 2, 2), (0, 10, 1), (1, 4, 6), (1, 10, 5), (0, 6, 4), (1, 3, 9)], 4, 12),
+    "mango": ([(7, 9, 4, 6, 1), (8, 8, 11, 5, 1)], [(0, 1, 4), (1, 10, 3), (0, 4, 0), (1, 7, 0), (0, 2, 8), (1, 11, 8)], 3, 12),
+    "pistachio": ([(7, 11, 3, 7, 2), (8, 10, 12, 6, 2), (7, 7, 6, 4, 2)], [(0, 0, 4), (0, 10, 3), (0, 4, 1), (1, 9, 1), (1, 1, 8)], 3, 12),
+    "avocado": ([(7, 9, 5, 6, 1), (8, 7, 10, 4, 1)], [(0, 2, 4), (0, 9, 2), (1, 5, 0), (1, 10, 6), (1, 4, 8), (0, 7, 1)], 2, 12),
+    "lime": ([(7, 11, 4, 9, 1), (8, 10, 11, 8, 1), (7, 9, 6, 6, 1)],
+             [(0, 2, 7), (1, 4, 4), (0, 9, 6), (1, 10, 4), (0, 6, 3), (1, 12, 9), (0, 4, 9)], 5, 12),
+    "carob": ([(7, 10, 3, 6, 2), (8, 9, 12, 5, 2)], [(0, 0, 2), (0, 10, 1), (1, 5, 6), (0, 5, 2)], 4, 11),
+    "cornelian_cherry": ([(6, 14, 3, 6, 2), (9, 14, 12, 5, 2), (7, 9, 7, 4, 2)],
+                         [(0, 2, 4), (0, 10, 3), (0, 6, 1), (1, 3, 8), (1, 10, 8)], 4, 12),
+    "pawpaw": ([(7, 6, 6, 4, 2)], [(0, 1, 3), (0, 9, 2), (0, 3, 7), (0, 8, 7), (1, 6, 1)], 3, 12),
+})
+
+DOORS.update({
+    # fig: a window cut like a fig leaf, plain boards below
+    "fig": _door([P12, "pppp.pp.pppp", "ppp..pp..ppp", "p..p....p..p", "p..........p", "pp........pp", "p..........p",
+                  "ppp......ppp", "pppppp.ppppp", P12, "qqqqqqqqqqqq", "cccccccccccc"],
+                 ("qqqqqqqqqqq", "ccccccccccc"), ["qqqqqqqqqqqq", "qqqqqqqqqqqq", "cccccccccccc"] * 4),
+    # sour cherry: two round peeps like a pair of cherries, crossed braces below
+    "sour_cherry": _door([P12, "ppppp44ppppp", "pppp4pp4pppp", "ppp4pppp4ppp", "p..4pppp4..p", "....pppppp..", "....pppp....",
+                          "p..pppppp..p", P12, P12, "444444444444", "333333333333"],
+                         ("ppppppppppp", "44444444444"),
+                         ["5ppppppppp5p", "p5pppppppp5p", "pp5pppppp5pp", "ppp5pppp5ppp", "pppp5pp5pppp", "ppppp55ppppp",
+                          "pppp5pp5pppp", "ppp5pppp5ppp", "pp5pppppp5pp", "p5pppppppp5p", "444444444444", "333333333333"]),
+    # persimmon: a lattice of nine square panes over two framed panels
+    "persimmon": _door([P12] + ["pp..p..p..pp", "pp..p..p..pp", "pppppppppppp"] * 3 + [P12] * 2,
+                       ("ppppppppppp", "p5553pp5553"), ["p5ll2pp5ll2p"] * 4 + ["p3222pp3222p", P12, "p5553pp5553p"]
+                       + ["p5ll2pp5ll2p"] * 4 + ["p3222pp3222p"]),
+    # damson: two pointed lancets
+    "damson": _door([P12, "pp.pppppp.pp", "p...pppp...p", "p...pppp...p", "p...pppp...p", "p...pppp...p", "p...pppp...p",
+                     "pp44pppp44pp", P12, "pdpdpdpdpdpd", P12, P12],
+                    ("ppppppppppp", "pdpdpdpdpdp"), ["pdpdpddpdpdp"] * 5 + ["444444444444", "333333333333"] + ["pdpdpddpdpdp"] * 5),
+    # mango: a rising sun fan, then deep raised panel
+    "mango": _door([P12, "pppp....pppp", "pp..p..p..pp", "p...p..p...p", "p.p..pp..p.p", "p..p.pp.p..p", "444444444444",
+                    "333333333333", P12, "p5555555553p", "p5llllllll2p", "p5llllllll2p"],
+                   ("p5llllllll2", "p3222222222"), [P12, "p5555555553p"] + PANEL * 8 + ["p3222222222p", P12]),
+    # pistachio: three small ovals stepping down the door
+    "pistachio": _door([P12, "pp..pppppppp", "p....ppppppp", "pp..pppppppp", P12, "ppppp..ppppp", "pppp....pppp", "ppppp..ppppp", P12,
+                        "pppppppp..pp", "ppppppp....p", "pppppppp..pp"],
+                       ("ppppppppppp", "44444444444"), ["pppdppppdppp"] * 12),
+    # avocado: one tall oval light
+    "avocado": _door([P12, "ppppp..ppppp", "pppp....pppp", "ppp......ppp", "ppp......ppp", "ppp......ppp", "ppp......ppp",
+                      "pppp....pppp", "ppppp..ppppp", P12, "qqqqqqqqqqqq", "cccccccccccc"],
+                     ("qqqqqqqqqqq", "ccccccccccc"), ["qqqqqqqqqqqq", "qqqqqqqqqqqq", "cccccccccccc"] * 4),
+    # lime: a garden trellis of diagonal laths
+    "lime": _door([P12, "pp.p.pp.p.pp", "ppp.pppp.ppp", "pp.p.pp.p.pp", "p.ppp..ppp.p", "pp.p.pp.p.pp", "ppp.pppp.ppp", "pp.p.pp.p.pp",
+                   "444444444444", P12, P12, P12],
+                  ("ppppppppppp", "p5555555553"), ["p5llllllll2p"] * 11 + ["p3222222222p"]),
+    # carob: a heavy farm door, two cross rails and a little square peep
+    "carob": _door([P12, "555555555555", "333333333333", "pppppppppppp", "pppp....pppp", "pppp....pppp", "pppp....pppp", "pppppppppppp",
+                    "pppppppppppp", "555555555555", "333333333333", P12],
+                   ("qqqqqqqqqqq", "ccccccccccc"), ["pdpppdpppdpp"] * 4 + ["555555555555", "333333333333"] + ["pdpppdpppdpp"] * 6),
+    # cornelian cherry: two diamonds one above the other
+    "cornelian_cherry": _door([P12, "ppppp..ppppp", "pppp....pppp", "ppp......ppp", "pppp....pppp", "ppppp..ppppp", "ppppp..ppppp",
+                               "pppp....pppp", "ppp......ppp", "pppp....pppp", "ppppp..ppppp", P12],
+                              ("ppppppppppp", "44444444444"), ["ppp4pppp4ppp"] * 12),
+    # pawpaw: stepped lights widening downwards, like the tree's tiers
+    "pawpaw": _door([P12, "ppppp..ppppp", "ppppp..ppppp", P12, "pppp....pppp", "pppp....pppp", P12, "pp........pp", "pp........pp",
+                     P12, "444444444444", "333333333333"],
+                    ("ppppppppppp", "p5553pp5553"), ["p5dd2pp5dd2p"] * 11 + ["p3222pp3222p"]),
+})
+TRAPDOORS.update({
+    "fig": [P12, "pppp.pp.pppp", "ppp..pp..ppp", "p..p....p..p", "p..........p", "pp........pp", "pp........pp", "p..........p",
+            "ppp......ppp", "pppp....pppp", "pppppp.ppppp", P12],
+    "sour_cherry": [P12, "p..pppppp..p", "....pppp....", "....pppp....", "p..pppppp..p", P12, P12, "p..pppppp..p", "....pppp....",
+                    "....pppp....", "p..pppppp..p", P12],
+    "persimmon": [P12] + ["pp..p..p..pp", "pp..p..p..pp", P12] * 3 + [P12] * 2,
+    "damson": ["pp.pppppp.pp", "p...pppp...p", "p...pppp...p", "p...pppp...p", "p...pppp...p", "pppppppppppp"] * 2,
+    "mango": [P12, "pppp....pppp", "pp..p..p..pp", "p...p..p...p", "p.p..pp..p.p", "p..p.pp.p..p", "p..p.pp.p..p", "p.p..pp..p.p",
+              "p...p..p...p", "pp..p..p..pp", "pppp....pppp", P12],
+    "pistachio": ["pp..pppppppp", "p....pp..ppp", "pp..pp....pp", "pppppppp..pp", "ppp..ppppppp", "pp....pp..pp", "ppp..pp....p",
+                  "pppppppp..pp", "pp..pppppppp", "p....pp..ppp", "pp..pp....pp", "pppppppp..pp"],
+    "avocado": [P12, "pppp....pppp", "ppp......ppp", "pp........pp", "pp........pp", "pp........pp", "pp........pp", "pp........pp",
+                "pp........pp", "ppp......ppp", "pppp....pppp", P12],
+    "lime": ["pp.p.pp.p.pp", "ppp.pppp.ppp", "pp.p.pp.p.pp", "p.ppp..ppp.p"] * 3,
+    "carob": ["pdpppdpppdpp", "555555555555", "333333333333", "pdpppdpppdpp", "pppp....pppp", "pppp....pppp", "pppp....pppp",
+              "pppp....pppp", "pdpppdpppdpp", "555555555555", "333333333333", "pdpppdpppdpp"],
+    "cornelian_cherry": [P12, "pp.pppppp.pp", "p...pppp...p", ".....pp.....", "p...pppp...p", "pp.pppppp.pp", "pp.pppppp.pp",
+                         "p...pppp...p", ".....pp.....", "p...pppp...p", "pp.pppppp.pp", P12],
+    "pawpaw": [P12, "ppppp..ppppp", "ppppp..ppppp", P12, "pppp....pppp", "pppp....pppp", P12, "pp........pp", "pp........pp", P12,
+               "444444444444", "333333333333"],
+}
+)
+ITEM_DOORS.update({
+    "fig": _item_door(["pp..pp", "p....p", "......", "p....p", "pp.ppp", "cccccc"], ["qqqqqq", "cccccc", "qqqqqq", "cccccc", "qqqqqq"]),
+    "sour_cherry": _item_door(["pppppp", ".pppp.", ".p44p.", "pppppp", "pppppp", "444444"], ["5pppp5", "p5pp5p", "pp55pp", "p5pp5p", "5pppp5"]),
+    "persimmon": _item_door(["pppppp", "p.p.p.", "pppppp", "p.p.p.", "pppppp", "p.p.p."], ["5l25l2"] * 4 + ["322322"]),
+    "damson": _item_door(["pppppp", "p.pp.p", "p.pp.p", "p.pp.p", "p4pp4p", "pdpdpd"], ["pdppdp", "444444", "pdppdp", "pdppdp", "pdppdp"]),
+    "mango": _item_door(["pp..pp", "p.pp.p", ".pppp.", "444444", "pppppp", "5llll2"], ["5llll2"] * 4 + ["322222"]),
+    "pistachio": _item_door(["p..ppp", "pppppp", "pp..pp", "pppppp", "ppp..p", "pppppp"], ["pdppdp"] * 5),
+    "avocado": _item_door(["pp..pp", "p....p", "p....p", "p....p", "pp..pp", "cccccc"], ["qqqqqq", "cccccc", "qqqqqq", "cccccc", "qqqqqq"]),
+    "lime": _item_door(["p.pp.p", "pp..pp", "pp..pp", "p.pp.p", "444444", "pppppp"], ["5llll2"] * 4 + ["322222"]),
+    "carob": _item_door(["555555", "pppppp", "pp..pp", "pp..pp", "pppppp", "555555"], ["pdppdp", "555555", "pdppdp", "pdppdp", "pdppdp"]),
+    "cornelian_cherry": _item_door(["pp..pp", "p....p", "pp..pp", "pp..pp", "p....p", "pp..pp"], ["p4pp4p"] * 5),
+    "pawpaw": _item_door(["pp..pp", "pppppp", "p....p", "pppppp", "......", "444444"], ["5l25l2"] * 4 + ["322322"]),
+})
+
+
+def far_orchard_items():
+    """the far orchard's fruit at 16x16: one bold shape each, lit from the upper left, so none is mistaken for another"""
+    out = {}
+    G, GD = ((150, 200, 90), (60, 110, 40), (90, 150, 56)), ((96, 150, 60), (30, 70, 28), (56, 108, 40))
+    # figs: a whole purple fig with its neck and stalk, and a half showing the rosy seeded flesh
+    img = new()
+    FG = ((204, 152, 190), (146, 80, 132), (106, 50, 104), (68, 28, 72), (38, 14, 44))
+    body(img, 10.4, 8.4, 4.2, 5.2, FG, 201, 0.06, 0.65)
+    px(img, [(10, 2), (10, 3), (11, 1)], (112, 134, 62))
+    for y in (7, 8, 9, 10, 11): put(img, 12 - (y > 9), y, FG[0 if y < 9 else 1])       # a rib down the skin
+    body(img, 5.4, 10.8, 4.4, 4.4, FG, 202, 0.0, 0.5)
+    for x, y in ellipse(5.4, 11.3, 3.3, 3.3): put(img, x, y, (238, 222, 190))          # pale pith
+    for x, y in ellipse(5.4, 11.4, 2.4, 2.4): put(img, x, y, (206, 72, 90) if (x + y) % 2 else (238, 130, 126))
+    px(img, [(5, 11), (4, 12), (6, 12)], (250, 206, 130))                                 # seeds
+    out["figs"] = img
+    # sour cherries: bright translucent red, a trio on long stalks (lighter and longer-stalked than the sweet)
+    img = new()
+    SC = ((255, 214, 200), (250, 88, 66), (220, 30, 34), (160, 10, 30), (92, 4, 22))
+    for x0, y0 in ((3, 10), (8, 12), (13, 9)): line(img, x0, y0, 8, 2, (128, 148, 62))
+    for cx, cy, sd in ((3.4, 11.0, 211), (12.8, 10.2, 212), (8.0, 12.8, 213)):
+        body(img, cx, cy, 2.7, 2.5, SC, sd)
+        put(img, int(cx - 1), int(cy - 1), (255, 238, 232))
+    leaf(img, 9, 3, 1, -1, 4, *G)
+    out["sour_cherries"] = img
+    # persimmon: one big flat-round orange fruit under its four-lobed leathery calyx
+    img = new()
+    PS = ((255, 220, 140), (250, 154, 36), (232, 112, 16), (176, 72, 10), (104, 38, 6))
+    body(img, 8.0, 9.6, 6.6, 5.4, PS, 221)
+    for x, y in ((4, 4), (5, 4), (5, 5), (6, 5), (7, 4), (8, 4), (7, 5), (8, 5), (9, 5), (10, 4), (11, 4), (10, 5), (7, 6), (8, 6), (6, 6), (12, 3), (3, 3)):
+        put(img, x, y, (128, 138, 62) if y < 5 else (90, 100, 44))
+    px(img, [(8, 3), (8, 2)], STALK)
+    px(img, [(4, 8), (5, 7), (4, 9)], (255, 232, 170))
+    out["persimmons"] = img
+    # damsons: three small oval blue-black plums with a pale bloom on the shoulder
+    img = new()
+    DM = ((190, 200, 236), (104, 100, 166), (64, 52, 116), (38, 26, 76), (18, 12, 42))
+    for cx, cy, sd in ((11.0, 6.4, 231), (4.8, 8.8, 232), (10.0, 11.8, 233)):
+        body(img, cx, cy, 2.8, 3.6, DM, sd)
+        px(img, [(int(cx - 2), int(cy - 1)), (int(cx - 1), int(cy - 2))], (150, 162, 210))
+    line(img, 5, 5, 8, 1, STALK); line(img, 11, 3, 8, 1, STALK)
+    leaf(img, 8, 2, -1, -1, 4, *GD)
+    out["damsons"] = img
+    # mango: a big leaning kidney, green at the stalk through gold to a red cheek
+    img = new()
+    MG = ((255, 240, 150), (254, 200, 50), (240, 160, 30), (180, 104, 20), (108, 56, 12))
+    body(img, 8.4, 8.2, 5.0, 5.4, MG, 241)
+    body(img, 6.6, 10.6, 4.4, 4.0, MG, 242)
+    for x, y in ellipse(10.8, 8.4, 3.2, 4.2):   # the red cheek, in two soft rings
+        if img.getpixel((x, y))[:3] in MG[1:3]:
+            put(img, x, y, (222, 70, 40) if math.hypot(x + 0.5 - 11.6, y + 0.5 - 8.4) < 2.4 else (242, 124, 36))
+    for x, y in ellipse(7.0, 4.6, 2.2, 1.8):
+        if img.getpixel((x, y))[:3] in MG[1:3]: put(img, x, y, (152, 178, 56))
+    px(img, [(8, 2), (8, 1)], STALK)
+    leaf(img, 9, 3, 1, -1, 5, *GD)
+    px(img, [(5, 8), (5, 9), (6, 7)], (255, 250, 200))
+    out["mangoes"] = img
+    # pistachios: two tan shells gaping along their length, the green kernel showing, and one nut in its rosy husk
+    img = new()
+    P = dict(o=(92, 70, 44), d=(170, 138, 94), t=(214, 188, 140), h=(248, 232, 196), g=(130, 170, 54), G=(182, 210, 90),
+             v=(120, 70, 100), r=(188, 92, 84), R=(232, 146, 122), W=(252, 204, 180), k=(104, 44, 44), s=STALK)
+    stamp(img, ["................", "...........ss...", "..........ks....", ".........kRRk...", "....oo..kRWRrk..", "...ohto.kRRRrk..",
+                "..ohtGgokrRrrk..", "..ohtGgdokrrk...", ".ohtGggtdokk....", ".ohtGgvtdo.oo...", ".ohtGvtddoohto..", ".ohttttddohtGto.",
+                "..ottddddohtGgdo", "...oddddohtGgtdo", "....oooo.ohtttdo", "..........oddoo."], 0, 0, P, wrap=False)
+    out["pistachios"] = img
+    # avocado: a halved one, pale green-gold flesh round the big brown stone, and a whole dark pear behind
+    img = new()
+    SK = ((132, 150, 80), (84, 100, 46), (60, 74, 34), (38, 48, 24), (20, 28, 12))
+    body(img, 11.0, 7.4, 3.8, 5.6, SK, 261, 0.25, 0.55)
+    body(img, 6.2, 9.2, 5.2, 6.2, SK, 262, 0.1, 0.55)
+    for x, y in ellipse(6.2, 9.4, 4.0, 5.0):
+        if y < 6 and abs(x + 0.5 - 6.2) > 1.6 + (y - 4) * 0.8: continue
+        d = math.hypot((x + 0.5 - 6.2) / 4.0, (y + 0.5 - 9.4) / 5.0)
+        put(img, x, y, (236, 236, 150) if d < 0.6 else (198, 214, 100) if d < 0.85 else (132, 168, 62))
+    body(img, 6.2, 10.8, 2.3, 2.4, ((214, 162, 112), (168, 112, 70), (130, 80, 46), (96, 56, 32), (70, 40, 22)), 263)
+    put(img, 5, 9, (242, 208, 166))
+    px(img, [(11, 1), (11, 2)], STALK)
+    out["avocados"] = img
+    # limes: a whole lime and a slice with its wheel of segments
+    img = new()
+    LM = ((240, 252, 164), (180, 218, 56), (140, 186, 34), (98, 142, 22), (58, 92, 12))
+    body(img, 10.2, 6.6, 4.6, 4.4, LM, 271, 0.1)
+    px(img, [(14, 4), (15, 4)], LM[3])
+    for x, y in ellipse(6.0, 10.6, 5.2, 5.0): put(img, x, y, (96, 144, 26))
+    for x, y in ellipse(6.0, 10.6, 4.2, 4.0): put(img, x, y, (240, 250, 206))
+    for x, y in ellipse(6.0, 10.6, 3.2, 3.0): put(img, x, y, (188, 224, 82))
+    for x, y in ((6, 8), (6, 9), (6, 11), (6, 12), (6, 13), (3, 10), (4, 10), (5, 10), (7, 10), (8, 10), (6, 10)): put(img, x, y, (240, 250, 206))
+    put(img, 8, 4, (255, 255, 220))
+    out["limes"] = img
+    # carob pods: two long flat dark-brown pods, curved, each seed a swelling
+    img = new()
+    C = dict(o=(36, 16, 8), d=(72, 38, 22), m=(112, 64, 36), l=(154, 98, 56), h=(200, 146, 92), s=(110, 130, 56))
+    rows = ["................", ".........ss.....", "........os......", "......oolhoo....", ".....ohlmddo....", "....olmmdooo....",
+            "...ohlmdooolhoo.", "...olmdo.ohlmddo", "..ohlmo.olmmdoo.", "..olmdo.ohmddo..", ".ohlmo..olmdo...", ".olmdo.ohlmo....",
+            ".ohmdo.olmdo....", "..omdoohlmo.....", "...oo.oldo......", ".......oo......."]
+    stamp(img, rows, 0, 0, C, wrap=False)
+    out["carobs"] = img
+    # cornelian cherries: glossy scarlet long drops in a bunch on short stalks
+    img = new()
+    CN = ((255, 196, 180), (240, 56, 48), (196, 14, 34), (128, 4, 32), (70, 0, 22))
+    for x0, y0 in ((4, 6), (8, 8), (12, 6)): line(img, x0, y0, 8, 2, (112, 122, 52))
+    for cx, cy, sd in ((3.8, 9.0, 281), (12.0, 9.2, 282), (8.0, 11.6, 283)):
+        body(img, cx, cy, 2.4, 3.6, CN, sd)
+        px(img, [(int(cx - 1), int(cy - 2)), (int(cx - 1), int(cy - 1))], (255, 206, 196))
+        put(img, int(cx), int(cy + 3), (90, 40, 20))
+    leaf(img, 8, 3, 1, -1, 4, *G)
+    leaf(img, 7, 3, -1, -1, 4, *G)
+    out["cornelian_cherries"] = img
+    # pawpaws: two fat yellow-green oblong fruits freckled brown, one cut to the custard and black seeds
+    img = new()
+    PW = ((244, 244, 168), (198, 204, 88), (164, 172, 64), (112, 116, 42), (68, 70, 24))
+    body(img, 10.8, 7.2, 3.6, 5.6, PW, 291, 0.12)
+    body(img, 6.0, 9.8, 4.6, 5.6, PW, 292, 0.04)
+    for x, y in ellipse(6.0, 9.9, 3.4, 4.4):
+        put(img, x, y, (255, 224, 122) if math.hypot(x + 0.5 - 6.0, y + 0.5 - 9.9) < 2.6 else (250, 240, 170))
+    for x, y in ((5, 8), (7, 9), (5, 11), (6, 12)):
+        put(img, x, y, (58, 30, 16)); put(img, x, y - 1, (140, 88, 46))
+    px(img, [(12, 9), (11, 11), (10, 4)], (120, 90, 40))
+    px(img, [(9, 2), (9, 1), (10, 0)], STALK)
+    out["pawpaws"] = img
+    for name, im in out.items(): save(im, f"item/{name}.png")
+
+
 # ------------------------------------------------------------------ assemble
 _rims = {}
 def rim(name, x, y): return _rims[name].getpixel((x, y))[:3]
@@ -1409,7 +1747,9 @@ MUTED = dict(
     clementine=(196, 162, 106), bitter_orange=(184, 166, 118), walnut=(108, 80, 60), chestnut=(146, 118, 79),
     quince=(188, 154, 118), peach=(170, 112, 88), apricot=(178, 122, 78), almond=(188, 162, 128),
     pomegranate=(170, 140, 98), mulberry=(164, 128, 70), rowan=(182, 148, 128), bird_cherry=(170, 142, 102),
-    olive=(168, 146, 104), date_palm=(174, 146, 102))
+    olive=(168, 146, 104), date_palm=(174, 146, 102), fig=(180, 164, 126), sour_cherry=(162, 112, 98), persimmon=(112, 86, 82),
+    damson=(122, 80, 96), mango=(178, 134, 78), pistachio=(160, 140, 80), avocado=(182, 132, 112), lime=(196, 194, 132),
+    carob=(124, 76, 62), cornelian_cherry=(186, 132, 108), pawpaw=(148, 148, 108))
 for _n, _c in MUTED.items():
     SPECIES[_n]["wood"] = [shade(_c, f) for f in (0.51, 0.65, 0.79, 0.9, 1.0, 1.09, 1.18)]
 # these had black iron bars or studs on their doors: wood instead
@@ -1418,9 +1758,9 @@ for _n in ("chestnut", "olive", "bitter_orange", "pomegranate", "peach"):
 
 # board heights (gap included) per wood: what tells planks apart besides the colour
 NARROW, WIDE, MIXED = (4, 4, 4, 4), (8, 8), (5, 3, 5, 3)
-BOARDS = {n: WIDE for n in ("walnut", "ash", "linden", "yew", "mulberry", "beech", "plum")}
-BOARDS.update({n: MIXED for n in ("pine", "wild_apple", "pear", "quince", "willow", "apricot", "almond", "olive", "alder")})
-KNOTTY = ("pine", "yew", "wild_apple", "walnut", "olive")
+BOARDS = {n: WIDE for n in ("walnut", "ash", "linden", "yew", "mulberry", "beech", "plum", "fig", "carob", "pawpaw")}
+BOARDS.update({n: MIXED for n in ("pine", "wild_apple", "pear", "quince", "willow", "apricot", "almond", "olive", "alder", "persimmon", "pistachio", "mango")})
+KNOTTY = ("pine", "yew", "wild_apple", "walnut", "olive", "fig", "carob", "cornelian_cherry")
 
 def muted_planks(name, p):
     W = p["wood"]; r = random.Random(name + "_planks"); img = new(); y = 0
@@ -1566,6 +1906,7 @@ for nm in ("moonwood_leaves", "flowering_moonwood_leaves"):
     save(glow, f"block/{nm}_glow.png")
 extras()
 orchard_items()
+far_orchard_items()
 
 if prev:
     S, per = 8, 11

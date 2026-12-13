@@ -30,6 +30,17 @@
     "mechanical:almond_planks",
     "mechanical:pomegranate_planks",
     "mechanical:bog_oak_planks",
-    "mechanical:moonwood_planks"
+    "mechanical:moonwood_planks",
+    "mechanical:fig_planks",
+    "mechanical:sour_cherry_planks",
+    "mechanical:persimmon_planks",
+    "mechanical:damson_planks",
+    "mechanical:mango_planks",
+    "mechanical:pistachio_planks",
+    "mechanical:avocado_planks",
+    "mechanical:lime_planks",
+    "mechanical:carob_planks",
+    "mechanical:cornelian_cherry_planks",
+    "mechanical:pawpaw_planks"
   ]
 }

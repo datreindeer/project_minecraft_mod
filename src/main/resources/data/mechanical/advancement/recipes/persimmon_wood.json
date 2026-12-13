@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_logs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:persimmon_logs"
+          }
+        ]
+      }
+    },
+    "has_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:persimmon_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_logs",
+      "has_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mechanical:persimmon_planks",
+      "mechanical:persimmon_wood",
+      "mechanical:stripped_persimmon_wood",
+      "mechanical:persimmon_slab",
+      "mechanical:persimmon_stairs",
+      "mechanical:persimmon_fence",
+      "mechanical:persimmon_fence_gate",
+      "mechanical:persimmon_door",
+      "mechanical:persimmon_trapdoor",
+      "mechanical:persimmon_button",
+      "mechanical:persimmon_pressure_plate"
+    ]
+  }
+}

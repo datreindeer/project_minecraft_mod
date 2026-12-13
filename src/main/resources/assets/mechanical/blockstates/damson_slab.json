@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/damson_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/damson_planks"
+    },
+    "type=top": {
+      "model": "mechanical:block/damson_slab_top"
+    }
+  }
+}

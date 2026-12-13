@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_logs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:lime_logs"
+          }
+        ]
+      }
+    },
+    "has_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:lime_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_logs",
+      "has_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mechanical:lime_planks",
+      "mechanical:lime_wood",
+      "mechanical:stripped_lime_wood",
+      "mechanical:lime_slab",
+      "mechanical:lime_stairs",
+      "mechanical:lime_fence",
+      "mechanical:lime_fence_gate",
+      "mechanical:lime_door",
+      "mechanical:lime_trapdoor",
+      "mechanical:lime_button",
+      "mechanical:lime_pressure_plate"
+    ]
+  }
+}

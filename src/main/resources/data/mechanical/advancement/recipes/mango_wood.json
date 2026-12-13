@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_logs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:mango_logs"
+          }
+        ]
+      }
+    },
+    "has_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:mango_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_logs",
+      "has_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mechanical:mango_planks",
+      "mechanical:mango_wood",
+      "mechanical:stripped_mango_wood",
+      "mechanical:mango_slab",
+      "mechanical:mango_stairs",
+      "mechanical:mango_fence",
+      "mechanical:mango_fence_gate",
+      "mechanical:mango_door",
+      "mechanical:mango_trapdoor",
+      "mechanical:mango_button",
+      "mechanical:mango_pressure_plate"
+    ]
+  }
+}

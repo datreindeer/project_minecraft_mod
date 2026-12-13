@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/pistachio_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/pistachio_planks"
+    },
+    "type=top": {
+      "model": "mechanical:block/pistachio_slab_top"
+    }
+  }
+}

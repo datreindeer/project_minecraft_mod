@@ -102,6 +102,18 @@ public final class Trees {
         FRUIT_KINDS.put("apricot", new Fruit("apricots", new int[] {1, 3, 0, 0}, food(2, 0.3F)));
         FRUIT_KINDS.put("almond", new Fruit("almonds", new int[] {1, 2, 3, 0}, food(2, 0.6F)));
         FRUIT_KINDS.put("pomegranate", new Fruit("pomegranates", new int[] {0, 1, 3, 0}, food(3, 0.3F)));       // red flowers in summer
+        // ---- the far orchard: fig to pawpaw, each in its home biomes (scripts/fruit_homes.py) ----
+        FRUIT_KINDS.put("fig", new Fruit("figs", new int[] {0, 2, 3, 0}, food(3, 0.3F)));                        // no blossom to see
+        FRUIT_KINDS.put("sour_cherry", new Fruit("sour_cherries", new int[] {1, 3, 0, 0}, food(1, 0.1F)));       // early summer, sharp
+        FRUIT_KINDS.put("persimmon", new Fruit("persimmons", new int[] {0, 1, 3, 0}, food(4, 0.3F)));            // flowers in summer
+        FRUIT_KINDS.put("damson", new Fruit("damsons", new int[] {1, 2, 3, 0}, food(2, 0.2F)));
+        FRUIT_KINDS.put("mango", new Fruit("mangoes", new int[] {1, 3, 3, 0}, food(4, 0.4F)));                   // evergreen
+        FRUIT_KINDS.put("pistachio", new Fruit("pistachios", new int[] {1, 2, 3, 0}, food(2, 0.6F)));
+        FRUIT_KINDS.put("avocado", new Fruit("avocados", new int[] {1, 2, 3, 3}, food(3, 0.8F)));                // evergreen, rich
+        FRUIT_KINDS.put("lime", new Fruit("limes", new int[] {1, 2, 3, 3}, food(1, 0.1F)));                      // evergreen, sour
+        FRUIT_KINDS.put("carob", new Fruit("carobs", new int[] {0, 2, 3, 1}, food(2, 0.4F)));                    // evergreen, flowers in winter
+        FRUIT_KINDS.put("cornelian_cherry", new Fruit("cornelian_cherries", new int[] {1, 2, 3, 0}, food(1, 0.2F))); // yellow in early spring
+        FRUIT_KINDS.put("pawpaw", new Fruit("pawpaws", new int[] {1, 2, 3, 0}, food(4, 0.4F)));
     }
     public static final Map<String, DeferredItem<Item>> FRUITS = new LinkedHashMap<>();
     static {
@@ -114,8 +126,9 @@ public final class Trees {
         return new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build();
     }
 
-    /** Saplings that take only in a warm biome (citrus and pomegranate: frost-tender); almond, peach and apricot grow anywhere. Before WOODS: wood() reads it. */
-    public static final java.util.Set<String> WARM_ONLY = java.util.Set.of("bitter_orange", "lemon", "clementine", "pomegranate");
+    /** Saplings that take only in a warm biome (citrus, pomegranate, fig, mango, avocado, lime, carob: frost-tender); almond, peach and apricot grow anywhere. Before WOODS: wood() reads it. */
+    public static final java.util.Set<String> WARM_ONLY = java.util.Set.of("bitter_orange", "lemon", "clementine", "pomegranate",
+            "fig", "mango", "avocado", "lime", "carob");
 
     public static final Map<String, Wood> WOODS = Map.ofEntries(
             Map.entry("aspen", wood("aspen", MapColor.SAND, MapColor.COLOR_LIGHT_GRAY)),
@@ -148,6 +161,17 @@ public final class Trees {
             Map.entry("apricot", wood("apricot", MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_BROWN)),
             Map.entry("almond", wood("almond", MapColor.TERRACOTTA_WHITE, MapColor.COLOR_GRAY)),
             Map.entry("pomegranate", wood("pomegranate", MapColor.TERRACOTTA_YELLOW, MapColor.COLOR_GRAY)),
+            Map.entry("fig", wood("fig", MapColor.SAND, MapColor.COLOR_LIGHT_GRAY)),
+            Map.entry("sour_cherry", wood("sour_cherry", MapColor.TERRACOTTA_PINK, MapColor.TERRACOTTA_BROWN)),
+            Map.entry("persimmon", wood("persimmon", MapColor.TERRACOTTA_GRAY, MapColor.COLOR_BLACK)),
+            Map.entry("damson", wood("damson", MapColor.TERRACOTTA_PURPLE, MapColor.TERRACOTTA_GRAY)),
+            Map.entry("mango", wood("mango", MapColor.TERRACOTTA_YELLOW, MapColor.COLOR_BROWN)),
+            Map.entry("pistachio", wood("pistachio", MapColor.TERRACOTTA_YELLOW, MapColor.COLOR_LIGHT_GRAY)),
+            Map.entry("avocado", wood("avocado", MapColor.TERRACOTTA_WHITE, MapColor.TERRACOTTA_GRAY)),
+            Map.entry("lime", wood("lime", MapColor.SAND, MapColor.TERRACOTTA_LIGHT_GREEN)),
+            Map.entry("carob", wood("carob", MapColor.TERRACOTTA_RED, MapColor.TERRACOTTA_BLACK)),
+            Map.entry("cornelian_cherry", wood("cornelian_cherry", MapColor.TERRACOTTA_PINK, MapColor.TERRACOTTA_YELLOW)),
+            Map.entry("pawpaw", wood("pawpaw", MapColor.TERRACOTTA_LIGHT_GREEN, MapColor.TERRACOTTA_GRAY)),
             // magic: a very rare tree anywhere in the overworld (gen_trees.py), silver bark and violet leaves shedding motes of light
             Map.entry("moonwood", wood("moonwood", MapColor.QUARTZ, MapColor.COLOR_LIGHT_GRAY)));
 
@@ -266,7 +290,7 @@ public final class Trees {
             protected boolean mayPlaceOn(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
                 return super.mayPlaceOn(state, level, pos) || state.is(net.minecraft.tags.BlockTags.SAND);
             }
-        } : WARM_ONLY.contains(w) ? p -> new SaplingBlock(grower, p) { // citrus, pomegranate: grow only in a warm biome
+        } : WARM_ONLY.contains(w) ? p -> new SaplingBlock(grower, p) { // frost-tender (WARM_ONLY): grow only in a warm biome
             @Override
             public void advanceTree(ServerLevel level, BlockPos pos, BlockState state, net.minecraft.util.RandomSource random) {
                 if (warmEnoughForCitrus(level, pos)) super.advanceTree(level, pos, state, random);

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "mechanical:pistachio_planks"
+  ],
+  "result": {
+    "id": "mechanical:pistachio_button"
+  }
+}

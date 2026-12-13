@@ -1,0 +1,7 @@
+{
+  "parent": "mechanical:block/stump",
+  "textures": {
+    "side": "mechanical:block/pistachio_log",
+    "top": "mechanical:block/pistachio_log_top"
+  }
+}

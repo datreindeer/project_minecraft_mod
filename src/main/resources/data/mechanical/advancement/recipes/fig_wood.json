@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_logs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:fig_logs"
+          }
+        ]
+      }
+    },
+    "has_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:fig_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_logs",
+      "has_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mechanical:fig_planks",
+      "mechanical:fig_wood",
+      "mechanical:stripped_fig_wood",
+      "mechanical:fig_slab",
+      "mechanical:fig_stairs",
+      "mechanical:fig_fence",
+      "mechanical:fig_fence_gate",
+      "mechanical:fig_door",
+      "mechanical:fig_trapdoor",
+      "mechanical:fig_button",
+      "mechanical:fig_pressure_plate"
+    ]
+  }
+}

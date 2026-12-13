@@ -1,0 +1,52 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": "minecraft:soil_beneath_tree",
+  "decorators": [],
+  "foliage_placer": {
+    "type": "mechanical:lobe_foliage_placer",
+    "radius": 2,
+    "offset": 0,
+    "up": 2,
+    "down": 2,
+    "ragged": 0.2,
+    "hang": 0,
+    "tiers": false
+  },
+  "ignore_vines": true,
+  "foliage_provider": {
+    "id": "mechanical:avocado_leaves",
+    "properties": {
+      "distance": "7",
+      "persistent": "false",
+      "waterlogged": "false"
+    }
+  },
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size"
+  },
+  "trunk_placer": {
+    "type": "mechanical:limbed_trunk_placer",
+    "base_height": 4,
+    "height_rand_a": 2,
+    "height_rand_b": 0,
+    "limbs": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 3
+    },
+    "length": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 1,
+      "max_inclusive": 2
+    },
+    "rise": 1.2,
+    "leader": 4,
+    "flare": false
+  },
+  "trunk_provider": {
+    "id": "mechanical:avocado_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

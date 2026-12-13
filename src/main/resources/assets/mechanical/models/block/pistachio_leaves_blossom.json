@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mechanical:block/pistachio_leaves_blossom",
+    "north": "mechanical:block/pistachio_leaves_blossom_3",
+    "east": "mechanical:block/pistachio_leaves_blossom",
+    "south": "mechanical:block/pistachio_leaves_blossom_2",
+    "west": "mechanical:block/pistachio_leaves_blossom_4",
+    "up": "mechanical:block/pistachio_leaves_blossom_4",
+    "down": "mechanical:block/pistachio_leaves_blossom_3"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

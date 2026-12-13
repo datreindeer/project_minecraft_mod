@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_logs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:damson_logs"
+          }
+        ]
+      }
+    },
+    "has_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:damson_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_logs",
+      "has_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mechanical:damson_planks",
+      "mechanical:damson_wood",
+      "mechanical:stripped_damson_wood",
+      "mechanical:damson_slab",
+      "mechanical:damson_stairs",
+      "mechanical:damson_fence",
+      "mechanical:damson_fence_gate",
+      "mechanical:damson_door",
+      "mechanical:damson_trapdoor",
+      "mechanical:damson_button",
+      "mechanical:damson_pressure_plate"
+    ]
+  }
+}

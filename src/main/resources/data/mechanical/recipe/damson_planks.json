@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#mechanical:damson_logs"
+  ],
+  "result": {
+    "id": "mechanical:damson_planks",
+    "count": 2
+  }
+}

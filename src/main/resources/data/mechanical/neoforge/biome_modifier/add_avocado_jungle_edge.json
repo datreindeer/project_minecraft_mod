@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:sparse_jungle"
+  ],
+  "features": "mechanical:avocado_jungle_edge",
+  "step": "vegetal_decoration"
+}

@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mechanical:block/avocado_leaves_unripe",
+    "north": "mechanical:block/avocado_leaves_unripe",
+    "east": "mechanical:block/avocado_leaves_unripe_3",
+    "south": "mechanical:block/avocado_leaves_unripe_4",
+    "west": "mechanical:block/avocado_leaves_unripe_4",
+    "up": "mechanical:block/avocado_leaves_unripe_2",
+    "down": "mechanical:block/avocado_leaves_unripe_3"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

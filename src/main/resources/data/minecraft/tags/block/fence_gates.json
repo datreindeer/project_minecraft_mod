@@ -30,6 +30,17 @@
     "mechanical:almond_fence_gate",
     "mechanical:pomegranate_fence_gate",
     "mechanical:bog_oak_fence_gate",
-    "mechanical:moonwood_fence_gate"
+    "mechanical:moonwood_fence_gate",
+    "mechanical:fig_fence_gate",
+    "mechanical:sour_cherry_fence_gate",
+    "mechanical:persimmon_fence_gate",
+    "mechanical:damson_fence_gate",
+    "mechanical:mango_fence_gate",
+    "mechanical:pistachio_fence_gate",
+    "mechanical:avocado_fence_gate",
+    "mechanical:lime_fence_gate",
+    "mechanical:carob_fence_gate",
+    "mechanical:cornelian_cherry_fence_gate",
+    "mechanical:pawpaw_fence_gate"
   ]
 }

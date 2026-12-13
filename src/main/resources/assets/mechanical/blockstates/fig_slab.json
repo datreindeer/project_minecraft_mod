@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/fig_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/fig_planks"
+    },
+    "type=top": {
+      "model": "mechanical:block/fig_slab_top"
+    }
+  }
+}

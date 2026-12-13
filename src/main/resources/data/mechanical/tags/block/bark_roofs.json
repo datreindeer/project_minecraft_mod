@@ -39,6 +39,17 @@
     "mechanical:apricot_bark_roof",
     "mechanical:almond_bark_roof",
     "mechanical:pomegranate_bark_roof",
-    "mechanical:moonwood_bark_roof"
+    "mechanical:moonwood_bark_roof",
+    "mechanical:fig_bark_roof",
+    "mechanical:sour_cherry_bark_roof",
+    "mechanical:persimmon_bark_roof",
+    "mechanical:damson_bark_roof",
+    "mechanical:mango_bark_roof",
+    "mechanical:pistachio_bark_roof",
+    "mechanical:avocado_bark_roof",
+    "mechanical:lime_bark_roof",
+    "mechanical:carob_bark_roof",
+    "mechanical:cornelian_cherry_bark_roof",
+    "mechanical:pawpaw_bark_roof"
   ]
 }

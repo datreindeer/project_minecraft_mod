@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_logs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:avocado_logs"
+          }
+        ]
+      }
+    },
+    "has_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:avocado_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_logs",
+      "has_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mechanical:avocado_planks",
+      "mechanical:avocado_wood",
+      "mechanical:stripped_avocado_wood",
+      "mechanical:avocado_slab",
+      "mechanical:avocado_stairs",
+      "mechanical:avocado_fence",
+      "mechanical:avocado_fence_gate",
+      "mechanical:avocado_door",
+      "mechanical:avocado_trapdoor",
+      "mechanical:avocado_button",
+      "mechanical:avocado_pressure_plate"
+    ]
+  }
+}

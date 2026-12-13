@@ -1,0 +1,8 @@
+{
+  "parent": "mechanical:block/rough_log_piece_3",
+  "textures": {
+    "particle": "mechanical:block/persimmon_log",
+    "side": "mechanical:block/persimmon_log",
+    "end": "mechanical:block/persimmon_log_top"
+  }
+}

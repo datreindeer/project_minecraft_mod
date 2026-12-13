@@ -38,7 +38,8 @@ public final class Regen {
     static final List<String> FLORA = List.of("white_currant_thicket", "gooseberry_thicket", "cranberry_thicket", "grape_vine", "wild_maize_patch");
     /** The orchard's trees: every placed feature mechanical:&lt;tree&gt;_* except the sapling's *_checked. */
     static final List<String> TREES = List.of("pear", "sweet_cherry", "lemon", "clementine", "walnut", "chestnut", "quince", "mulberry",
-            "medlar", "peach", "apricot", "almond", "pomegranate");
+            "medlar", "peach", "apricot", "almond", "pomegranate",
+            "fig", "sour_cherry", "persimmon", "damson", "mango", "pistachio", "avocado", "lime", "carob", "cornelian_cherry", "pawpaw");
 
     /** The features of {@link #features} this chunk has. */
     public static final Supplier<AttachmentType<List<String>>> DONE = Mechanical.ATTACHMENTS.register("regen_done", () -> AttachmentType

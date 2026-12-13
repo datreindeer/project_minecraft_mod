@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "mechanical:block/persimmon_planks",
+    "side": "mechanical:block/persimmon_planks",
+    "top": "mechanical:block/persimmon_planks"
+  }
+}

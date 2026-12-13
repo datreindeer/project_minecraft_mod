@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "mechanical:marble_gorge",
+    "minecraft:windswept_savanna"
+  ],
+  "features": "mechanical:carob_gorge",
+  "step": "vegetal_decoration"
+}

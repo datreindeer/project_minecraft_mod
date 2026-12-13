@@ -59,6 +59,17 @@
       "mechanical:almond_log_from_rough_logs",
       "mechanical:pomegranate_log_from_rough_logs",
       "mechanical:moonwood_log_from_rough_logs",
+      "mechanical:fig_log_from_rough_logs",
+      "mechanical:sour_cherry_log_from_rough_logs",
+      "mechanical:persimmon_log_from_rough_logs",
+      "mechanical:damson_log_from_rough_logs",
+      "mechanical:mango_log_from_rough_logs",
+      "mechanical:pistachio_log_from_rough_logs",
+      "mechanical:avocado_log_from_rough_logs",
+      "mechanical:lime_log_from_rough_logs",
+      "mechanical:carob_log_from_rough_logs",
+      "mechanical:cornelian_cherry_log_from_rough_logs",
+      "mechanical:pawpaw_log_from_rough_logs",
       "mechanical:crafting_table_from_rough_logs"
     ]
   }

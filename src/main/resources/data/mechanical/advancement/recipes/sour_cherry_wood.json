@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_logs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:sour_cherry_logs"
+          }
+        ]
+      }
+    },
+    "has_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:sour_cherry_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_logs",
+      "has_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mechanical:sour_cherry_planks",
+      "mechanical:sour_cherry_wood",
+      "mechanical:stripped_sour_cherry_wood",
+      "mechanical:sour_cherry_slab",
+      "mechanical:sour_cherry_stairs",
+      "mechanical:sour_cherry_fence",
+      "mechanical:sour_cherry_fence_gate",
+      "mechanical:sour_cherry_door",
+      "mechanical:sour_cherry_trapdoor",
+      "mechanical:sour_cherry_button",
+      "mechanical:sour_cherry_pressure_plate"
+    ]
+  }
+}

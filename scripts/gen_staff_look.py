@@ -43,7 +43,7 @@ JAVA = ROOT / "src/main/java/com/mechanical"
 
 WOODS = re.findall(r'"([a-z_]+)"', re.search(r"List<String> WOODS = List\.of\((.*?)\);", (JAVA / "Mechanical.java").read_text(encoding="utf-8"), re.S).group(1))
 ELEMENTS = {k.lower(): int(c, 16) for k, c in re.findall(r"([A-Z]+)\(0x([0-9A-F]{6}), (?:true|false)\)", (JAVA / "magic/Element.java").read_text(encoding="utf-8"))}
-assert len(WOODS) == 40 and "moonwood" in WOODS, WOODS
+assert len(WOODS) == 51 and "moonwood" in WOODS, WOODS
 assert len(ELEMENTS) == 19, ELEMENTS
 # a Flawless Opal's second element is drawn from these (StaffStats.OPAL_SECONDS)
 OPAL_SECONDS = ["fire", "water", "ice", "earth", "wind", "lightning", "nature", "light", "shadow", "death", "blood"]

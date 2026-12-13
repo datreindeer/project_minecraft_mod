@@ -390,6 +390,116 @@
           }
         ]
       }
+    },
+    "has_39": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:fig_bark"
+          }
+        ]
+      }
+    },
+    "has_40": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:sour_cherry_bark"
+          }
+        ]
+      }
+    },
+    "has_41": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:persimmon_bark"
+          }
+        ]
+      }
+    },
+    "has_42": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:damson_bark"
+          }
+        ]
+      }
+    },
+    "has_43": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:mango_bark"
+          }
+        ]
+      }
+    },
+    "has_44": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:pistachio_bark"
+          }
+        ]
+      }
+    },
+    "has_45": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:avocado_bark"
+          }
+        ]
+      }
+    },
+    "has_46": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:lime_bark"
+          }
+        ]
+      }
+    },
+    "has_47": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:carob_bark"
+          }
+        ]
+      }
+    },
+    "has_48": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:cornelian_cherry_bark"
+          }
+        ]
+      }
+    },
+    "has_49": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:pawpaw_bark"
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -509,6 +619,39 @@
     ],
     [
       "has_38"
+    ],
+    [
+      "has_39"
+    ],
+    [
+      "has_40"
+    ],
+    [
+      "has_41"
+    ],
+    [
+      "has_42"
+    ],
+    [
+      "has_43"
+    ],
+    [
+      "has_44"
+    ],
+    [
+      "has_45"
+    ],
+    [
+      "has_46"
+    ],
+    [
+      "has_47"
+    ],
+    [
+      "has_48"
+    ],
+    [
+      "has_49"
     ]
   ],
   "display": {

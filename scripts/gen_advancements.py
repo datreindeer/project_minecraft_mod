@@ -3019,9 +3019,10 @@ ORCHARD_FRUITS = [f for f, _ in ORCHARD_FRUIT.values()]
 TABS["food"][1].extend([
     ("orchard_fruit", "tree_fruit", "pears", T, "The Orchard",
      "Pick fruit from an orchard tree: Pear, Sweet Cherry, Walnut, Chestnut, Quince, Medlar or Mulberry in the temperate woods and "
-     "meadows; Peach, Apricot, Almond, Lemon, Clementine or Pomegranate in the warm south", has(*ORCHARD_FRUITS)),
+     "meadows; Peach, Apricot, Almond, Lemon, Clementine or Pomegranate in the warm south. Sour Cherry, Damson, Cornelian Cherry, "
+     "Pawpaw, Persimmon, Fig, Carob, Pistachio, Mango, Avocado and Lime grow wild too", has(*ORCHARD_FRUITS)),
     ("orchard_all", "orchard_fruit", "pomegranates", C, "Every Tree in the Orchard",
-     "Gather the fruit of all thirteen orchard trees. Lemon, Clementine and Pomegranate saplings take only in a warm land",
+     "Gather the fruit of all twenty-four orchard trees. Citrus, Pomegranate, Fig, Mango, Avocado and Carob saplings take only in a warm land",
      has_all(*ORCHARD_FRUITS)),
     ("roasted_chestnuts", "orchard_fruit", "roasted_chestnuts", T, "Chestnuts Roasting",
      "Roast Chestnuts on a Campfire or a Fire Pit: raw they are hard and dry, roasted sweet and filling", has("roasted_chestnuts")),

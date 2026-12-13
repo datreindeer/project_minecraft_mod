@@ -29,6 +29,17 @@
     "mechanical:apricot_log",
     "mechanical:almond_log",
     "mechanical:pomegranate_log",
-    "mechanical:moonwood_log"
+    "mechanical:moonwood_log",
+    "mechanical:fig_log",
+    "mechanical:sour_cherry_log",
+    "mechanical:persimmon_log",
+    "mechanical:damson_log",
+    "mechanical:mango_log",
+    "mechanical:pistachio_log",
+    "mechanical:avocado_log",
+    "mechanical:lime_log",
+    "mechanical:carob_log",
+    "mechanical:cornelian_cherry_log",
+    "mechanical:pawpaw_log"
   ]
 }

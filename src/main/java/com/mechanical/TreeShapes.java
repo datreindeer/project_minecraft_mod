@@ -15,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
@@ -52,6 +53,11 @@ public final class TreeShapes {
             "moonwood_trunk_placer", () -> new TrunkPlacerType<>(MoonwoodTrunkPlacer.CODEC));
     public static final DeferredHolder<FoliagePlacerType<?>, FoliagePlacerType<MoonwoodFoliagePlacer>> MOONWOOD_FOLIAGE = FOLIAGE_PLACERS.register(
             "moonwood_foliage_placer", () -> new FoliagePlacerType<>(MoonwoodFoliagePlacer.CODEC));
+
+    public static final DeferredHolder<TrunkPlacerType<?>, TrunkPlacerType<LimbedTrunkPlacer>> LIMBED = TRUNK_PLACERS.register(
+            "limbed_trunk_placer", () -> new TrunkPlacerType<>(LimbedTrunkPlacer.CODEC));
+    public static final DeferredHolder<FoliagePlacerType<?>, FoliagePlacerType<LobeFoliagePlacer>> LOBE = FOLIAGE_PLACERS.register(
+            "lobe_foliage_placer", () -> new FoliagePlacerType<>(LobeFoliagePlacer.CODEC));
 
     public static void init(IEventBus modEventBus) {
         TRUNK_PLACERS.register(modEventBus);
@@ -428,7 +434,7 @@ public final class TreeShapes {
         }
 
         /** One limb: walks out from {@code base} along a curve, face-connected log by log; may fork once. */
-        private void limb(WorldGenLevel level, BiConsumer<BlockPos, BlockState> trunkSetter, RandomSource random, TreeFeature tree,
+        protected void limb(WorldGenLevel level, BiConsumer<BlockPos, BlockState> trunkSetter, RandomSource random, TreeFeature tree,
                           List<FoliagePlacer.FoliageAttachment> crowns, BlockPos base, double angle, double rise, int length, boolean mayFork) {
             double x = base.getX() + 0.5, y = base.getY() + 0.5, z = base.getZ() + 0.5;
             double turn = (random.nextDouble() - 0.5) * 0.5;
@@ -522,6 +528,139 @@ public final class TreeShapes {
         @Override
         public int foliageHeight(RandomSource random, int treeHeight, TreeFeature tree) {
             return 4;
+        }
+
+        @Override
+        protected boolean shouldSkipLocation(RandomSource random, int dx, int y, int dz, int currentRadius, boolean doubleTrunk) {
+            return false;
+        }
+    }
+
+    /**
+     * The fruit trees' trunk (fig, mango, carob ... scripts/gen_trees.py): a bole, then {@code limbs} crooked limbs
+     * (the moonwood's) spread round its top, each climbing {@code rise} per step out; {@code leader} logs carry the trunk
+     * on above the fork (0: the bole just splits), {@code flare} thickens the foot of an old bole.
+     */
+    public static class LimbedTrunkPlacer extends MoonwoodTrunkPlacer {
+        public static final MapCodec<LimbedTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(i -> trunkPlacerParts(i)
+                .and(IntProviders.codec(1, 6).fieldOf("limbs").forGetter(p -> p.limbs))
+                .and(IntProviders.codec(1, 8).fieldOf("length").forGetter(p -> p.length))
+                .and(Codec.floatRange(0, 2).fieldOf("rise").forGetter(p -> p.rise))
+                .and(Codec.intRange(0, 8).fieldOf("leader").forGetter(p -> p.leader))
+                .and(Codec.BOOL.fieldOf("flare").forGetter(p -> p.flare))
+                .apply(i, LimbedTrunkPlacer::new));
+        private final IntProvider limbs, length;
+        private final float rise;
+        private final int leader;
+        private final boolean flare;
+
+        public LimbedTrunkPlacer(int baseHeight, int heightRandA, int heightRandB, IntProvider limbs, IntProvider length, float rise,
+                                 int leader, boolean flare) {
+            super(baseHeight, heightRandA, heightRandB);
+            this.limbs = limbs;
+            this.length = length;
+            this.rise = rise;
+            this.leader = leader;
+            this.flare = flare;
+        }
+
+        @Override
+        protected TrunkPlacerType<?> type() {
+            return LIMBED.get();
+        }
+
+        @Override
+        public List<FoliagePlacer.FoliageAttachment> placeTrunk(WorldGenLevel level, BiConsumer<BlockPos, BlockState> trunkSetter, RandomSource random,
+                                                                int treeHeight, BlockPos origin, TreeFeature tree) {
+            placeBelowTrunkBlock(level, trunkSetter, random, origin.below(), tree);
+            List<FoliagePlacer.FoliageAttachment> crowns = new ArrayList<>();
+            for (int y = 0; y < treeHeight + leader; y++) placeLog(level, trunkSetter, random, origin.above(y), tree);
+            if (flare) {
+                Direction d = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+                for (Direction side : List.of(d, d.getClockWise()))
+                    placeLog(level, trunkSetter, random, origin.relative(side), tree, MoonwoodTrunkPlacer::barkAllRound);
+            }
+            if (leader > 0) crowns.add(new FoliagePlacer.FoliageAttachment(origin.above(treeHeight + leader - 1), 0, false));
+            BlockPos fork = origin.above(treeHeight - 1);
+            int count = limbs.sample(random);
+            double start = random.nextDouble() * Math.PI * 2;
+            for (int i = 0; i < count; i++) {
+                double angle = start + i * Math.PI * 2 / count + (random.nextDouble() - 0.5) * 0.7;
+                limb(level, trunkSetter, random, tree, crowns, fork, angle, rise, length.sample(random), false);
+            }
+            return crowns;
+        }
+    }
+
+    /**
+     * A leaf lobe round a log: {@code radius} wide, reaching {@code up} above and {@code down} below it, its rim broken by
+     * {@code ragged}, with strands up to {@code hang} long. {@code tiers}: only every second layer, each wider than the one
+     * above (the pawpaw's whorls). No leaf is more than 5 steps from the lobe's log, so none decays.
+     */
+    public static class LobeFoliagePlacer extends FoliagePlacer {
+        public static final MapCodec<LobeFoliagePlacer> CODEC = RecordCodecBuilder.mapCodec(i -> foliagePlacerParts(i)
+                .and(Codec.intRange(0, 4).fieldOf("up").forGetter(p -> p.up))
+                .and(Codec.intRange(0, 4).fieldOf("down").forGetter(p -> p.down))
+                .and(Codec.floatRange(0, 1).fieldOf("ragged").forGetter(p -> p.ragged))
+                .and(Codec.intRange(0, 4).fieldOf("hang").forGetter(p -> p.hang))
+                .and(Codec.BOOL.fieldOf("tiers").forGetter(p -> p.tiers))
+                .apply(i, LobeFoliagePlacer::new));
+        private final int up, down, hang;
+        private final float ragged;
+        private final boolean tiers;
+
+        public LobeFoliagePlacer(IntProvider radius, IntProvider offset, int up, int down, float ragged, int hang, boolean tiers) {
+            super(radius, offset);
+            this.up = up;
+            this.down = down;
+            this.ragged = ragged;
+            this.hang = hang;
+            this.tiers = tiers;
+        }
+
+        @Override
+        protected FoliagePlacerType<?> type() {
+            return LOBE.get();
+        }
+
+        @Override
+        protected void createFoliage(WorldGenLevel level, FoliageSetter foliageSetter, RandomSource random, TreeFeature tree, int treeHeight,
+                                     FoliageAttachment attachment, int foliageHeight, int leafRadius, int offset) {
+            BlockPos origin = attachment.pos().above(offset);
+            int r = Math.max(1, leafRadius + Math.min(0, attachment.radiusOffsetXZ()));
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            List<BlockPos> under = new ArrayList<>();
+            for (int dy = up; dy >= -down; dy--) { // top down, so every leaf has its way back to the log placed before the tips
+                if (tiers && ((up - dy) & 1) == 1) {
+                    tryPlaceLeaf(level, foliageSetter, random, tree, pos.setWithOffset(origin, 0, dy, 0));
+                    continue;
+                }
+                double wide = tiers ? Math.min(r, 1 + (up - dy) / 2) + 0.4
+                        : (r + 0.4) * Math.sqrt(Math.max(0, 1 - Math.pow(dy / ((dy >= 0 ? up : down) + 0.7), 2)));
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        // a tiered crown hangs round the trunk itself, so only the way sideways counts there
+                        if (Math.abs(dx) + Math.abs(dz) + (tiers ? 0 : Math.abs(dy)) > 5) continue;
+                        double d = Math.sqrt(dx * dx + dz * dz);
+                        if (d > wide || d > wide - 0.8 && random.nextFloat() < ragged) continue;
+                        if (tryPlaceLeaf(level, foliageSetter, random, tree, pos.setWithOffset(origin, dx, dy, dz)) && dy == -down && d >= 1)
+                            under.add(pos.immutable());
+                    }
+                }
+            }
+            for (BlockPos u : under) {
+                if (hang == 0 || random.nextInt(3) != 0) continue;
+                pos.set(u);
+                for (int k = 1 + random.nextInt(hang); k > 0; k--) {
+                    pos.move(Direction.DOWN);
+                    if (pos.distManhattan(origin) > 5 || !tryPlaceLeaf(level, foliageSetter, random, tree, pos)) break;
+                }
+            }
+        }
+
+        @Override
+        public int foliageHeight(RandomSource random, int treeHeight, TreeFeature tree) {
+            return up + down;
         }
 
         @Override

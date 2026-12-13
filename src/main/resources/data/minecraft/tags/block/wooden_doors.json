@@ -30,6 +30,17 @@
     "mechanical:almond_door",
     "mechanical:pomegranate_door",
     "mechanical:bog_oak_door",
-    "mechanical:moonwood_door"
+    "mechanical:moonwood_door",
+    "mechanical:fig_door",
+    "mechanical:sour_cherry_door",
+    "mechanical:persimmon_door",
+    "mechanical:damson_door",
+    "mechanical:mango_door",
+    "mechanical:pistachio_door",
+    "mechanical:avocado_door",
+    "mechanical:lime_door",
+    "mechanical:carob_door",
+    "mechanical:cornelian_cherry_door",
+    "mechanical:pawpaw_door"
   ]
 }

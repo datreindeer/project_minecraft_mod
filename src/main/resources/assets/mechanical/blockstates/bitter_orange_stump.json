@@ -339,6 +339,94 @@
       "apply": {
         "model": "mechanical:block/moonwood_upright_log"
       }
+    },
+    {
+      "when": {
+        "log": "41"
+      },
+      "apply": {
+        "model": "mechanical:block/fig_upright_log"
+      }
+    },
+    {
+      "when": {
+        "log": "42"
+      },
+      "apply": {
+        "model": "mechanical:block/sour_cherry_upright_log"
+      }
+    },
+    {
+      "when": {
+        "log": "43"
+      },
+      "apply": {
+        "model": "mechanical:block/persimmon_upright_log"
+      }
+    },
+    {
+      "when": {
+        "log": "44"
+      },
+      "apply": {
+        "model": "mechanical:block/damson_upright_log"
+      }
+    },
+    {
+      "when": {
+        "log": "45"
+      },
+      "apply": {
+        "model": "mechanical:block/mango_upright_log"
+      }
+    },
+    {
+      "when": {
+        "log": "46"
+      },
+      "apply": {
+        "model": "mechanical:block/pistachio_upright_log"
+      }
+    },
+    {
+      "when": {
+        "log": "47"
+      },
+      "apply": {
+        "model": "mechanical:block/avocado_upright_log"
+      }
+    },
+    {
+      "when": {
+        "log": "48"
+      },
+      "apply": {
+        "model": "mechanical:block/lime_upright_log"
+      }
+    },
+    {
+      "when": {
+        "log": "49"
+      },
+      "apply": {
+        "model": "mechanical:block/carob_upright_log"
+      }
+    },
+    {
+      "when": {
+        "log": "50"
+      },
+      "apply": {
+        "model": "mechanical:block/cornelian_cherry_upright_log"
+      }
+    },
+    {
+      "when": {
+        "log": "51"
+      },
+      "apply": {
+        "model": "mechanical:block/pawpaw_upright_log"
+      }
     }
   ]
 }

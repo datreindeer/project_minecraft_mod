@@ -10,12 +10,12 @@ import json
 import random
 from pathlib import Path
 from fruit_homes import HOMES
-from orchard_table import ORCHARD, ORCHARD_FRUIT
+from orchard_table import WOOD_TAIL, ORCHARD_FRUIT
 
 ROOT = Path(__file__).resolve().parent.parent / "src/main/resources"
 A, D = ROOT / "assets/mechanical", ROOT / "data"
 ALL_TREES = ["aspen", "alder", "beech", "linden", "willow", "ash", "hazel", "pine", "yew", "rowan", "bird_cherry", "wild_apple", "plum", "olive",
-             "date_palm", "bitter_orange"] + ORCHARD + ["moonwood"]
+             "date_palm", "bitter_orange"] + WOOD_TAIL
 
 
 def w(path, obj):
@@ -153,6 +153,41 @@ tree_feature("almond", trunk("minecraft:straight_trunk_placer", 3, 2),
 tree_feature("pomegranate", trunk("mechanical:multi_stem_trunk_placer", 2, 1, 1),
              {"type": "minecraft:random_spread_foliage_placer", "radius": 2, "offset": 0, "foliage_height": 2, "leaf_placement_attempts": 20})
 
+# ---- the far orchard: our limbed trunk and leaf lobes (TreeShapes), each tree its own habit ----
+def limbed(base, rand, limbs, length, rise, leader=0, flare=False):
+    return {**trunk("mechanical:limbed_trunk_placer", base, rand), "limbs": uniform(*limbs), "length": uniform(*length), "rise": rise,
+            "leader": leader, "flare": flare}
+
+
+def lobe(radius, up, down, ragged, hang=0, tiers=False):
+    return {"type": "mechanical:lobe_foliage_placer", "radius": radius, "offset": 0, "up": up, "down": down, "ragged": ragged,
+            "hang": hang, "tiers": tiers}
+
+
+ROOMY = {"type": "minecraft:two_layers_feature_size", "upper_size": 2}
+# fig: splits just off the ground into long, nearly level limbs: low, wide, sprawling
+tree_feature("fig", limbed(2, 1, (3, 4), (3, 3), 0.6, leader=2), lobe(2, 2, 1, 0.3), ROOMY)
+# sour cherry: a short smooth bole under one small round head with drooping twigs
+tree_feature("sour_cherry", trunk("minecraft:straight_trunk_placer", 3, 1), lobe(2, 2, 1, 0.25, hang=2))
+# persimmon: a straight upright trunk and a tall, closed, egg-shaped crown
+tree_feature("persimmon", trunk("minecraft:straight_trunk_placer", 6, 2), lobe(3, 3, 2, 0.15, hang=1))
+# damson: a bole forking into two steep arms round a leader, three small crowns at different heights
+tree_feature("damson", limbed(3, 1, (2, 2), (2, 2), 0.9, leader=4), lobe(2, 2, 1, 0.3))
+# mango: the big one: a tall bole, four rising limbs and a leader under a deep, dense dome
+tree_feature("mango", limbed(4, 2, (4, 4), (3, 3), 0.8, leader=3), lobe(3, 2, 1, 0.1, hang=1), ROOMY)
+# pistachio: a short bole with two or three crooked arms carrying flat, open plates
+tree_feature("pistachio", limbed(2, 1, (2, 3), (3, 4), 0.75), lobe(3, 1, 0, 0.45), ROOMY)
+# avocado: tall and narrow, a column of leaf on short upward limbs
+tree_feature("avocado", limbed(4, 2, (2, 3), (1, 2), 1.2, leader=4), lobe(2, 2, 2, 0.2))
+# lime: a low many-limbed bush of a tree, leaves almost to the ground
+tree_feature("lime", limbed(3, 0, (3, 4), (1, 2), 0.75, leader=2), lobe(2, 1, 1, 0.2))
+# carob: a massive flared bole, heavy level limbs and a broad dome, flat underneath
+tree_feature("carob", limbed(4, 1, (4, 5), (3, 4), 0.35, leader=2, flare=True), lobe(3, 2, 0, 0.15), ROOMY)
+# cornelian cherry: a thicket-like small tree of several thin stems, rounded heads
+tree_feature("cornelian_cherry", trunk("mechanical:multi_stem_trunk_placer", 3, 1, 1), lobe(2, 2, 1, 0.3))
+# pawpaw: a slim straight pole with flat whorls of big leaves in tiers, narrow on top
+tree_feature("pawpaw", trunk("minecraft:straight_trunk_placer", 6, 2), lobe(3, 1, 4, 0.2, tiers=True))
+
 # moonwood (magic, Trees.MoonwoodLog/MoonwoodLeaves; shape in TreeShapes.MoonwoodTrunkPlacer/MoonwoodFoliagePlacer): a bole flared
 # at the foot with roots along the ground, limbs that climb out on curves and fork, irregular rounded crowns with ragged
 # undersides and trailing strands; one leaf in six blossoming (flowering_moonwood_leaves); violet litter and moonwort beneath
@@ -226,9 +261,20 @@ FRUIT_PLACEMENTS = {
     "almond_karst": ("almond", rarity(8)),
     "apricot_karst": ("apricot", rarity(10)),
     "peach_savanna": ("peach", rarity(30)),
+    "fig_gorge": ("fig", weighted((0, 1), (1, 1))),  # like the olive: most tries land on bare marble
+    "sour_cherry_woods": ("sour_cherry", rarity(14)),
+    "persimmon_savanna": ("persimmon", rarity(30)),
+    "damson_plains": ("damson", rarity(14)),
+    "mango_jungle": ("mango", rarity(6)),
+    "avocado_jungle_edge": ("avocado", rarity(5)),
+    "lime_jungle": ("lime", rarity(8)),
+    "pistachio_badlands": ("pistachio", rarity(10), [FIRM_GROUND]),
+    "carob_gorge": ("carob", rarity(8)),
+    "cornelian_cherry_karst": ("cornelian_cherry", rarity(10)),
+    "pawpaw_waterside": ("pawpaw", rarity(8), [NEAR_WATER]),
 }
 TREE_PLACEMENTS.update({name: (x, freq, HOMES[name], *extra) for name, (x, freq, *extra) in FRUIT_PLACEMENTS.items()})
-ANY_GROUND.add("pomegranate_badlands")  # badlands ground is red sand and terracotta: any firm ground
+ANY_GROUND |= {"pomegranate_badlands", "pistachio_badlands"}  # badlands ground is red sand and terracotta: any firm ground
 for name, (x, freq, biomes, *extra) in TREE_PLACEMENTS.items():
     extra = extra[0] if extra else []
     w(D / f"mechanical/worldgen/placed_feature/{name}.json", {"feature": f"mechanical:{x}", "placement": [
@@ -374,6 +420,12 @@ tag_add(D / "mechanical/tags/item/basket_storable.json", "mechanical:roasted_che
 # dried on the rack like dates (into Dried Berries)
 tag_add(D / "mechanical/tags/item/dryable_berries.json", "mechanical:sweet_cherries", "mechanical:mulberries", "mechanical:apricots")
 tag_add(D / "mechanical/tags/item/dryable_berries.json", "mechanical:rowan_berries", "mechanical:bird_cherries", "mechanical:wild_plums", "mechanical:dates")
+# the far orchard: pawpaws, figs, mangoes and sour cherries are soft, damsons and cornels three days, thick skins ten; nuts and pods keep
+tag_add(D / "mechanical/tags/item/perishes_2_days.json", "mechanical:figs", "mechanical:sour_cherries", "mechanical:pawpaws")
+tag_add(D / "mechanical/tags/item/perishes_3_days.json", "mechanical:damsons", "mechanical:cornelian_cherries", "mechanical:persimmons", "mechanical:mangoes")
+tag_add(D / "mechanical/tags/item/perishes_10_days.json", "mechanical:avocados", "mechanical:limes")
+tag_add(D / "mechanical/tags/item/dryable_berries.json", "mechanical:figs", "mechanical:sour_cherries", "mechanical:persimmons", "mechanical:damsons",
+        "mechanical:mangoes", "mechanical:cornelian_cherries")
 # ---- flowering moonwood leaves: the moonwood leaves' blockstate, models, loot and tags under their own name ----
 for rel in ("assets/mechanical/blockstates/{}.json", "assets/mechanical/items/{}.json",
             "data/mechanical/loot_table/blocks/{}.json"):

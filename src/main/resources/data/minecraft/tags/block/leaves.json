@@ -33,6 +33,17 @@
     "mechanical:moonleaf",
     "mechanical:moonleaf_bloom",
     "mechanical:moonwood_leaves",
-    "mechanical:flowering_moonwood_leaves"
+    "mechanical:flowering_moonwood_leaves",
+    "mechanical:fig_leaves",
+    "mechanical:sour_cherry_leaves",
+    "mechanical:persimmon_leaves",
+    "mechanical:damson_leaves",
+    "mechanical:mango_leaves",
+    "mechanical:pistachio_leaves",
+    "mechanical:avocado_leaves",
+    "mechanical:lime_leaves",
+    "mechanical:carob_leaves",
+    "mechanical:cornelian_cherry_leaves",
+    "mechanical:pawpaw_leaves"
   ]
 }

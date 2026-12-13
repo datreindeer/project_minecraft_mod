@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_right",
+  "textures": {
+    "bottom": "mechanical:block/carob_door_bottom",
+    "top": "mechanical:block/carob_door_top"
+  }
+}

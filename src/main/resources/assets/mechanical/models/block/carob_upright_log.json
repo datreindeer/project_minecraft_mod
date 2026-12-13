@@ -1,0 +1,7 @@
+{
+  "parent": "mechanical:block/upright_log",
+  "textures": {
+    "side": "mechanical:block/carob_log",
+    "top": "mechanical:block/carob_log_top"
+  }
+}

@@ -30,6 +30,17 @@
     "mechanical:almond_slab",
     "mechanical:pomegranate_slab",
     "mechanical:bog_oak_slab",
-    "mechanical:moonwood_slab"
+    "mechanical:moonwood_slab",
+    "mechanical:fig_slab",
+    "mechanical:sour_cherry_slab",
+    "mechanical:persimmon_slab",
+    "mechanical:damson_slab",
+    "mechanical:mango_slab",
+    "mechanical:pistachio_slab",
+    "mechanical:avocado_slab",
+    "mechanical:lime_slab",
+    "mechanical:carob_slab",
+    "mechanical:cornelian_cherry_slab",
+    "mechanical:pawpaw_slab"
   ]
 }

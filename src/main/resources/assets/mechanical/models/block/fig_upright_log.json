@@ -1,0 +1,7 @@
+{
+  "parent": "mechanical:block/upright_log",
+  "textures": {
+    "side": "mechanical:block/fig_log",
+    "top": "mechanical:block/fig_log_top"
+  }
+}

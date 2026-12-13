@@ -39,6 +39,17 @@
     "mechanical:apricot_firewood",
     "mechanical:almond_firewood",
     "mechanical:pomegranate_firewood",
-    "mechanical:moonwood_firewood"
+    "mechanical:moonwood_firewood",
+    "mechanical:fig_firewood",
+    "mechanical:sour_cherry_firewood",
+    "mechanical:persimmon_firewood",
+    "mechanical:damson_firewood",
+    "mechanical:mango_firewood",
+    "mechanical:pistachio_firewood",
+    "mechanical:avocado_firewood",
+    "mechanical:lime_firewood",
+    "mechanical:carob_firewood",
+    "mechanical:cornelian_cherry_firewood",
+    "mechanical:pawpaw_firewood"
   ]
 }

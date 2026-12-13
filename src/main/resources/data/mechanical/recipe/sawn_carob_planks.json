@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "sawn_planks",
+  "ingredients": [
+    "#mechanical:carob_logs",
+    "#mechanical:saws"
+  ],
+  "result": {
+    "id": "mechanical:carob_planks",
+    "count": 4
+  }
+}

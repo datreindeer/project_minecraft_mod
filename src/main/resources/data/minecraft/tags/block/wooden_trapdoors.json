@@ -30,6 +30,17 @@
     "mechanical:almond_trapdoor",
     "mechanical:pomegranate_trapdoor",
     "mechanical:bog_oak_trapdoor",
-    "mechanical:moonwood_trapdoor"
+    "mechanical:moonwood_trapdoor",
+    "mechanical:fig_trapdoor",
+    "mechanical:sour_cherry_trapdoor",
+    "mechanical:persimmon_trapdoor",
+    "mechanical:damson_trapdoor",
+    "mechanical:mango_trapdoor",
+    "mechanical:pistachio_trapdoor",
+    "mechanical:avocado_trapdoor",
+    "mechanical:lime_trapdoor",
+    "mechanical:carob_trapdoor",
+    "mechanical:cornelian_cherry_trapdoor",
+    "mechanical:pawpaw_trapdoor"
   ]
 }

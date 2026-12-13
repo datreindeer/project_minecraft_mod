@@ -1,0 +1,70 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mechanical:block/cornelian_cherry_leaves_unripe",
+    "north": "mechanical:block/cornelian_cherry_leaves_unripe_3",
+    "east": "mechanical:block/cornelian_cherry_leaves_unripe_4",
+    "south": "mechanical:block/cornelian_cherry_leaves_unripe_2",
+    "west": "mechanical:block/cornelian_cherry_leaves_unripe_2",
+    "up": "mechanical:block/cornelian_cherry_leaves_unripe_4",
+    "down": "mechanical:block/cornelian_cherry_leaves_unripe"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "cullface": "north",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

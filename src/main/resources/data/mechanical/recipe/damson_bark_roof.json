@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B ",
+    "BB"
+  ],
+  "key": {
+    "B": "mechanical:damson_bark"
+  },
+  "result": {
+    "id": "mechanical:damson_bark_roof",
+    "count": 4
+  }
+}

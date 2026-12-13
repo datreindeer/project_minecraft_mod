@@ -30,6 +30,17 @@
     "mechanical:almond_stairs",
     "mechanical:pomegranate_stairs",
     "mechanical:bog_oak_stairs",
-    "mechanical:moonwood_stairs"
+    "mechanical:moonwood_stairs",
+    "mechanical:fig_stairs",
+    "mechanical:sour_cherry_stairs",
+    "mechanical:persimmon_stairs",
+    "mechanical:damson_stairs",
+    "mechanical:mango_stairs",
+    "mechanical:pistachio_stairs",
+    "mechanical:avocado_stairs",
+    "mechanical:lime_stairs",
+    "mechanical:carob_stairs",
+    "mechanical:cornelian_cherry_stairs",
+    "mechanical:pawpaw_stairs"
   ]
 }

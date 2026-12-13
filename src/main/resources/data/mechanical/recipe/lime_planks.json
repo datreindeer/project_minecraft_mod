@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#mechanical:lime_logs"
+  ],
+  "result": {
+    "id": "mechanical:lime_planks",
+    "count": 2
+  }
+}

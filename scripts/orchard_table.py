@@ -15,6 +15,20 @@ ORCHARD_FRUIT = {
     "apricot": ("apricots", "Apricots"),
     "almond": ("almonds", "Almonds"),
     "pomegranate": ("pomegranates", "Pomegranates"),
+    # the far orchard
+    "fig": ("figs", "Figs"),
+    "sour_cherry": ("sour_cherries", "Sour Cherries"),
+    "persimmon": ("persimmons", "Persimmons"),
+    "damson": ("damsons", "Damsons"),
+    "mango": ("mangoes", "Mangoes"),
+    "pistachio": ("pistachios", "Pistachios"),
+    "avocado": ("avocados", "Avocados"),
+    "lime": ("limes", "Limes"),
+    "carob": ("carobs", "Carob Pods"),
+    "cornelian_cherry": ("cornelian_cherries", "Cornelian Cherries"),
+    "pawpaw": ("pawpaws", "Pawpaws"),
 }
 ORCHARD = list(ORCHARD_FRUIT)
-EVERGREEN = ["lemon", "clementine"]  # no bare winter look (SeasonalFoliage.DECIDUOUS leaves them out)
+# the woods after the flora ones, in Mechanical.WOODS order: moonwood came between the first 13 orchard trees and the rest
+WOOD_TAIL = ORCHARD[:13] + ["moonwood"] + ORCHARD[13:]
+EVERGREEN = ["lemon", "clementine", "mango", "avocado", "lime", "carob"]  # no bare winter look (SeasonalFoliage.DECIDUOUS leaves them out)

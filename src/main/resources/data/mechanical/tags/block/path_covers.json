@@ -59,6 +59,17 @@
     "mechanical:apricot_leaf_litter",
     "mechanical:almond_leaf_litter",
     "mechanical:pomegranate_leaf_litter",
-    "mechanical:moonwood_leaf_litter"
+    "mechanical:moonwood_leaf_litter",
+    "mechanical:fig_leaf_litter",
+    "mechanical:sour_cherry_leaf_litter",
+    "mechanical:persimmon_leaf_litter",
+    "mechanical:damson_leaf_litter",
+    "mechanical:mango_leaf_litter",
+    "mechanical:pistachio_leaf_litter",
+    "mechanical:avocado_leaf_litter",
+    "mechanical:lime_leaf_litter",
+    "mechanical:carob_leaf_litter",
+    "mechanical:cornelian_cherry_leaf_litter",
+    "mechanical:pawpaw_leaf_litter"
   ]
 }

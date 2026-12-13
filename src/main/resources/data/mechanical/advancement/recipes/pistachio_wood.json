@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_logs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:pistachio_logs"
+          }
+        ]
+      }
+    },
+    "has_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:pistachio_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_logs",
+      "has_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mechanical:pistachio_planks",
+      "mechanical:pistachio_wood",
+      "mechanical:stripped_pistachio_wood",
+      "mechanical:pistachio_slab",
+      "mechanical:pistachio_stairs",
+      "mechanical:pistachio_fence",
+      "mechanical:pistachio_fence_gate",
+      "mechanical:pistachio_door",
+      "mechanical:pistachio_trapdoor",
+      "mechanical:pistachio_button",
+      "mechanical:pistachio_pressure_plate"
+    ]
+  }
+}

@@ -234,6 +234,7 @@ public final class Kitchen {
     private static final Ing MEAT = of("#mechanical:smokable_meat");
     private static final Ing APPLE = of("mechanical:crab_apple", "minecraft:apple");
     private static final Ing HONEY = of("mechanical:wild_honey", "minecraft:honey_bottle");
+    private static final Ing CHERRY = of("mechanical:sweet_cherries", "mechanical:sour_cherries");
     private static final Ing EGG = of("#mechanical:eggs");
     private static final Ing MILK = of("minecraft:milk_bucket", "mechanical:bronze_milk_bucket");
     private static final Ing HERB = of("#mechanical:culinary_herbs");
@@ -247,7 +248,8 @@ public final class Kitchen {
             new Dish("nettle_soup", Tool.POT, 0, List.of(of("mechanical:nettle_stalks"), of("mechanical:nettle_stalks"), ALLIUM), NETTLE_SOUP, 3),
             new Dish("root_pottage", Tool.POT, 0, List.of(ROOT, ROOT, ALLIUM), ROOT_POTTAGE, 3),
             new Dish("berry_mash", Tool.POT, 0, List.of(of("#mechanical:dryable_berries"), of("#mechanical:dryable_berries"),
-                    of("mechanical:hazelnuts", "mechanical:beechnuts", "mechanical:walnuts", "mechanical:almonds", "mechanical:chestnuts")), BERRY_MASH, 2),
+                    of("mechanical:hazelnuts", "mechanical:beechnuts", "mechanical:walnuts", "mechanical:almonds", "mechanical:chestnuts",
+                    "mechanical:pistachios")), BERRY_MASH, 2),
             new Dish("herbal_tea", Tool.POT, 0, List.of(of("mechanical:chamomile_flowers", "mechanical:mint_leaves", "mechanical:yarrow_leaves",
                     "mechanical:meadowsweet_flowers")), HERBAL_TEA, 2),
             new Dish("frost_lily_tea", Tool.POT, 0, List.of(of("mechanical:frost_lily")), FROST_LILY_TEA, 2),
@@ -263,8 +265,7 @@ public final class Kitchen {
                     of("mechanical:bitter_oranges"), HONEY), BITTER_ORANGE_MARMALADE, 2),
             new Dish("quince_paste", Tool.POT, 1, List.of(of("mechanical:quinces"), of("mechanical:quinces"), of("mechanical:quinces"), HONEY),
                     QUINCE_PASTE, 2),
-            new Dish("cherry_jam", Tool.POT, 1, List.of(of("mechanical:sweet_cherries"), of("mechanical:sweet_cherries"), of("mechanical:sweet_cherries"),
-                    HONEY), CHERRY_JAM, 2),
+            new Dish("cherry_jam", Tool.POT, 1, List.of(CHERRY, CHERRY, CHERRY, HONEY), CHERRY_JAM, 2),
             new Dish("sloe_jam", Tool.POT, 1, List.of(of("mechanical:sloes"), of("mechanical:sloes"), of("mechanical:sloes"), HONEY), SLOE_JAM, 2),
             new Dish("flatbread", Tool.PAN, 1, List.of(of("mechanical:dough")), FLATBREAD, 2),
             new Dish("oatcakes", Tool.PAN, 1, List.of(of("mechanical:oat_grain"), of("mechanical:oat_grain"), HONEY), OATCAKES, 3),

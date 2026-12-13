@@ -28,6 +28,12 @@
     "mechanical:black_currants",
     "mechanical:white_currants",
     "mechanical:gooseberries",
-    "mechanical:cranberries"
+    "mechanical:cranberries",
+    "mechanical:figs",
+    "mechanical:sour_cherries",
+    "mechanical:persimmons",
+    "mechanical:damsons",
+    "mechanical:mangoes",
+    "mechanical:cornelian_cherries"
   ]
 }
