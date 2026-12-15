@@ -224,6 +224,10 @@ public final class SpawnMonument {
         if (at == null) at = site(level, level.getRespawnData().pos());
         BlockPos c = establish(level, at.getX(), at.getZ());
         Mechanical.LOGGER.info("World spawn monument built at {}", c);
+        if (!MainQuestSetting.enabled) { // classic.mainquest=false: the monument only, no Eldrin, Lindholt or Ashford
+            com.mechanical.LoadStatus.clear();
+            return;
+        }
         Mechanical.LOGGER.info("Eldrin's house built at {}", EldrinHouse.establishNear(level, c));
         com.mechanical.LoadStatus.set("lindholt");
         Mechanical.LOGGER.info("Lindholt built at {}", Lindholt.establishNear(level, c));
