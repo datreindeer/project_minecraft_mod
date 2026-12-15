@@ -123,10 +123,24 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
             BlockPos column = base.offset(o.getX() + direction.getStepX() * o.getY(), 0, o.getZ() + direction.getStepZ() * o.getY());
             landLeaves(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column), state);
         }
-        if (!logOffsets.isEmpty() && !(windfall && com.mechanical.worldgen.StormFelling.lie(level, base, direction, logOffsets, logStates)))
+        if (!logOffsets.isEmpty() && !ClassicSettings.treefell && !windfall) landAsRoughLogs(level, base, logOffsets, logStates);
+        else if (!logOffsets.isEmpty() && !(windfall && com.mechanical.worldgen.StormFelling.lie(level, base, direction, logOffsets, logStates)))
             FelledLogEntity.land(level, base, direction, logOffsets, logStates, stop);
         level.playSound(null, base.relative(direction, 3), SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 2.0F, 0.5F);
         discard();
+    }
+
+    /** classic.treefell=false: every log block comes down as Rough Logs where it would have lain (no Felled Log entity). */
+    private void landAsRoughLogs(ServerLevel level, BlockPos base, List<BlockPos> logOffsets, List<BlockState> logStates) {
+        for (int i = 0; i < logOffsets.size(); i++) {
+            BlockPos o = logOffsets.get(i);
+            BlockPos column = base.offset(o.getX() + direction.getStepX() * o.getY(), 0, o.getZ() + direction.getStepZ() * o.getY());
+            BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+            Block block = logStates.get(i).getBlock();
+            String wood = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath().replace("stripped_", "").replace("_log", "").replace("_wood", "");
+            var rough = Mechanical.ROUGH_LOGS.get(wood);
+            Block.popResource(level, at, rough != null ? new ItemStack(rough.get(), ClassicSettings.ROUGH_LOGS_PER_LOG) : new ItemStack(block));
+        }
     }
 
     private void landLeaves(ServerLevel level, BlockPos ground, BlockState leaves) {

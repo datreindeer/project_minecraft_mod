@@ -384,6 +384,7 @@ public final class WardLine {
     }
 
     static @Nullable WardLine compute(long seed, MultiNoiseBiomeSource source, Climate.Sampler sampler) {
+        if (!MainQuestSetting.enabled) return null; // no Warded Wood in this world, so no wall (every caller takes null as "none")
         long start = System.currentTimeMillis();
         double[] raw = new double[RAYS];
         IntStream.range(0, RAYS).parallel().forEach(i -> raw[i] = edge(source, sampler, angle(i)));

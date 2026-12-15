@@ -50,7 +50,7 @@ public final class RouterValues {
         double c = col.coast / 25000.0; // back to the continent noise value (WorldShape.sample)
         // the spawn forest's edge wanders by up to a third of its radius, so it is no circle
         double r = Math.sqrt(col.x * col.x + col.z * col.z) * (1 + 0.33 * shape.edgeNoise(col.x, col.z));
-        double spawn = 1 - WorldShape.smooth(SPAWN_CORE, SPAWN_FADE, r);
+        double spawn = com.mechanical.worldgen.MainQuestSetting.enabled ? 1 - WorldShape.smooth(SPAWN_CORE, SPAWN_FADE, r) : 0;
         // mountain biomes follow the real ground: peaks only high up, mountain sides on the slopes below
         double mb = m * WorldShape.smooth(110, 245, h);
         return switch (kind) {

@@ -1251,6 +1251,10 @@ Minecrafts mobtak är höjt för landdjur (10 → 50) och monster (70 → 140) (
 På en dedikerad server kan värdena ändras i `server.properties` (kräver omstart): `mechanical-creature-cap=50`,
 `mechanical-monster-cap=140`, `mechanical-restock-days=1`, `mechanical-restock-min-animals=8`.
 
+`classic.mainquest=true` (bara för nya världar): `false` ger en vanlig region-engine-värld utan The Warded Wood, The Old Ward och Wardens' Clearing (samma biomstorlekar, ingen spawnskog, huvudstaden finns kvar). Svaret sparas i världsmappen (`mechanical_main_quest.txt`) och gäller för alltid; en värld som redan finns behåller huvudquesten.
+
+`classic.treefell=true`: `false` låter ett fällt träd falla som vanligt, men stockarna blir Rough Logs direkt (1 per stock, yxan slits 1 per stock som alltid) i stället för Felled Log-entiteter.
+
 ### Vilda djur (skog)
 Spawnar i skogsbiomer (`#minecraft:is_forest`). Vilda förökar sig inte (tämjda gör det, se *Tämja vilda djur*). Alla har egna modeller och texturer, flådda
 texturer och fungerar med kroppar, styckning, blod och rädsla.
