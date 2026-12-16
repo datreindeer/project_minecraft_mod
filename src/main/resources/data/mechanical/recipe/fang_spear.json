@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  F",
+    "LR ",
+    "RC "
+  ],
+  "key": {
+    "F": "mechanical:mothers_fang",
+    "L": "mechanical:phantom_leather",
+    "R": "mechanical:tool_rod",
+    "C": "mechanical:cordage"
+  },
+  "result": {
+    "id": "mechanical:fang_spear"
+  }
+}

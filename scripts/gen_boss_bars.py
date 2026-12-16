@@ -564,6 +564,27 @@ def orn_mammoth(cv):
         cv.px(int(c[i][0]) - 2, int(c[i][1]), "9a8864", 200)
 
 
+def orn_phantom(cv):
+    """The Mother Phantom's bone mask with a wing raised behind it."""
+    r = STYLES["phantom"]["frame"]
+    bone = Ramp("3a3448", "7a7280", "b8ada4", "e4dcc4", "fffaea")
+    for tip, seed in (((1, 14), 3), ((7, 4), 4), ((17, 1), 5)):  # finger bones, skin hung between them
+        cv.paint(poly([(CX + 8, 22), tip, (tip[0] + 8, tip[1] + 5), (CX + 10, 16)]), hexc("332873"))
+    for tip, seed in (((1, 14), 3), ((7, 4), 4), ((17, 1), 5)):
+        bevel(cv, curve([(CX + 6, 22), ((CX + tip[0]) / 2 + 2, tip[1] + 3), tip], 3, 1), r, noise=0.1, seed=seed)
+    horn = [(CX + 4, 22), (CX + 12, 14), (CX + 16, 6)]
+    bevel(cv, curve(horn, 5, 1), bone, noise=0.1, seed=6)
+    skull = poly([(CX - 9, 22), (CX - 3, 17), (CX + 7, 18), (CX + 10, 26), (CX + 5, 33), (CX - 2, 34), (CX - 12, 33), (CX - 14, 28)])
+    bevel(cv, skull, bone, noise=0.2, seed=7, thick=2)
+    for x, n in ((CX - 12, 7), (CX - 8, 4), (CX - 4, 3)):        # fangs
+        bevel(cv, curve([(x, 33), (x, 33 + n // 2), (x + 1, 33 + n)], 3, 1), bone, noise=0.05, seed=x)
+    cv.paint(poly([(CX - 6, 23), (CX + 2, 22), (CX + 1, 27), (CX - 4, 27)]), hexc("0c0a1c"))
+    glow(cv, CX - 2, 25, 5, "66d84a", 120)
+    for x, y, c in ((CX - 3, 24, "b4ff66"), (CX - 2, 24, "f2ffd0"), (CX - 2, 25, "b4ff66"), (CX - 1, 25, "66d84a")):
+        cv.px(x, y, c)
+    cv.px(CX - 12, 28, "0c0a1c")
+
+
 def orn_worm(cv):
     r = STYLES["lindworm"]["frame"]
     for x0, y0, x1, y1 in ((CX + 4, 19, CX - 5, 2), (CX - 1, 17, CX - 14, 7), (CX + 9, 17, CX + 8, 1)):
@@ -638,6 +659,8 @@ STYLES = {
                     inset=Ramp("0c0804", "1a120a", "2a1c12"), gem=GEM_TUSK, material=mat_fur, orn=orn_mammoth, spikes=0, noise=0.35),
     "lindworm": dict(seed=8, frame=Ramp("041208", "0c3016", "186a26", "34a038", "78d850"), plate=Ramp("041608", "0e3c1a", "1c7a2c", "3cb040", "98ec60"),
                      inset=Ramp("010802", "041408", "08240e"), gem=GEM_VENOM, material=mat_scales, orn=orn_worm, spikes=4),
+    "phantom": dict(seed=10, frame=Ramp("10122c", "252e62", "3f4e94", "6a7cbb", "b4c2ea"), plate=Ramp("12142e", "29336a", "4d5da2", "7f90cc", "ccd6f4"),
+                    inset=Ramp("06061a", "0e0e2c", "181840"), gem=GEM_GREEN, material=mat_scales, orn=orn_phantom, spikes=3),
     "plain": dict(seed=9, frame=Ramp("101216", "30343c", "565c68", "8890a0", "c4cad8"), plate=Ramp("121418", "343840", "5a606c", "8c94a4", "c8ceda"),
                   inset=Ramp("040506", "0c0e12", "181a20"), gem=GEM_BLUE, material=mat_steel, orn=orn_plain, spikes=0),
 }
@@ -726,6 +749,14 @@ def fill_array(name):
         v = 0.4 + 0.45 * vprof(h, 1, -0.3) + 0.25 * (strand - 0.5) + 0.1 * (fine - 0.5)
         r = Ramp("4a3220", "7a5a3c", "a88a64", "d0b890", "eee0c0", "fffaec")
         return r.at(v, xs, ys)
+    if name == "phantom":  # wing skin: finger bones slanting through it, a green vein here and there
+        bone = np.abs(((xs + ys * 0.8) % 26.5) - 13) < 0.9
+        vein = np.abs(fbm(w, h, 16, 3, 21) - 0.5) < 0.02
+        v = 0.42 + 0.3 * (big - 0.5) + 0.26 * vprof(h, 1, 0) + 0.1 * (fine - 0.5)
+        v = np.where(bone, v + 0.22, v)
+        out = Ramp("160f3c", "2c2268", "4a3c9c", "6c68c8", "9aa8ee", "d4e0ff").at(v, xs, ys)
+        out[vein & ~bone] = hexc("7cf07a")
+        return out
     if name == "lindworm":
         rows = ys // 4
         cx = (xs + (rows % 2) * 4) % 8
@@ -745,7 +776,7 @@ def back_array(name):
     xs, ys = grid(w, h)
     fine = fbm(w, h, 30, 4, 7)
     tint = {"surt": "2a0600", "frost": "081c34", "sunless": "0a0014", "gate": "1c0a06", "elkwight": "0a1606", "deer": "1e1004", "mammoth": "1c120a",
-            "lindworm": "04140a", "plain": "141414"}[name]
+            "lindworm": "04140a", "phantom": "0a0a24", "plain": "141414"}[name]
     t = hexc(tint)
     v = (0.55 + 0.5 * (fine - 0.5) + 0.25 * vprof(h, 1, 0))[..., None]
     out = t * v

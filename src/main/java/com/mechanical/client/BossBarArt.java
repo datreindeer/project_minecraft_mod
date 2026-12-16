@@ -27,7 +27,7 @@ final class BossBarArt {
     static final int LINE = 48;
     private static final int W = 256, H = 44, WX = 22, WY = 21, WW = 212, WH = 12, CAP = 19;
 
-    private enum Look { SURT, FROST, SUNLESS, GATE, ELKWIGHT, DEER, MAMMOTH, LINDWORM, PLAIN }
+    private enum Look { SURT, FROST, SUNLESS, GATE, ELKWIGHT, DEER, MAMMOTH, LINDWORM, PHANTOM, PLAIN }
 
     /** Per boss: texture prefix, name colour and shadow, fill scroll speed (px per tick), trail tint, sheen colour. */
     private record Style(String tex, int name, int shadow, float scroll, int trail, int sheen) {
@@ -48,6 +48,7 @@ final class BossBarArt {
     private static final Style DEER = new Style("deer", 0xFFFFE9A8, 0xFF3A2008, 0, 0xFFFFE078, 0xFFFFF0B8);
     private static final Style MAMMOTH = new Style("mammoth", 0xFFF5EEDF, 0xFF2A1C10, 0.08F, 0xFFFFE8C8, 0xFFFFFFFF);
     private static final Style WORM = new Style("lindworm", 0xFFD0F890, 0xFF04200A, 0, 0xFFD0FF80, 0xFFE8FFB0);
+    private static final Style PHANTOM = new Style("phantom", 0xFFC8D4FF, 0xFF0C0E2C, 0.12F, 0xFFA8B8FF, 0xFFD8FFD0);
     private static final Style PLAIN = new Style("plain", 0xFFFFFFFF, 0xFF101010, 0, 0xFFFFFFFF, 0xFFFFFFFF);
 
     /** What the client remembers of one bar: when it appeared, the trail of lost health and when it was last hit. */
@@ -72,6 +73,7 @@ final class BossBarArt {
             case "giant_deer" -> Look.DEER;
             case "woolly_mammoth" -> Look.MAMMOTH;
             case "lindworm" -> Look.LINDWORM;
+            case "mother_phantom" -> Look.PHANTOM;
             default -> Look.PLAIN;
         };
     }
@@ -86,6 +88,7 @@ final class BossBarArt {
             case DEER -> DEER;
             case MAMMOTH -> MAMMOTH;
             case LINDWORM -> WORM;
+            case PHANTOM -> PHANTOM;
             case PLAIN -> PLAIN;
         };
     }

@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:wilderness/mother_phantom",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:fang_spear"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:fang_spear"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.fang_spear.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.fang_spear.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

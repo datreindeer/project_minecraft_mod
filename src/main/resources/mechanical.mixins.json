@@ -73,6 +73,8 @@
     "EnchantmentHelperMixin",
     "InventoryMenuMixin",
     "SlotAccessor",
+    "PhantomAccessor",
+    "MobSunBurnMixin",
     "MerchantMenuAccessor",
     "ItemEntityMixin",
     "ProjectileWeaponItemMixin",

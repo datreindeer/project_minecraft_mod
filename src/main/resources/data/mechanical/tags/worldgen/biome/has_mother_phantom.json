@@ -1,0 +1,19 @@
+{
+  "values": [
+    "#minecraft:is_mountain",
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:snowy_plains",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "mechanical:slate_highlands",
+    "mechanical:hazel_meadow",
+    "mechanical:mammoth_steppe",
+    "mechanical:glacial_moraine",
+    "mechanical:chalk_downs",
+    "mechanical:gypsum_flats",
+    "mechanical:limestone_karst"
+  ]
+}

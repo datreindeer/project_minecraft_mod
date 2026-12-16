@@ -362,7 +362,7 @@ public class CarcassEntity extends HeavyLoad implements IEntityWithComplexSpawn 
 
     /** Flat fliers (the phantom) rest on their belly instead of lying on the side. */
     public boolean liesFlat() {
-        return animal == EntityTypes.PHANTOM;
+        return animal == EntityTypes.PHANTOM || animal == com.mechanical.hostile.HostileMobs.MOTHER_PHANTOM.get();
     }
 
     /** Lying on its side: a square as long as the animal was tall or wide, as high as it was wide. The renderer centres the body on it. */

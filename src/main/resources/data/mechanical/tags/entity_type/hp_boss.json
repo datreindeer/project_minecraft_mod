@@ -10,6 +10,7 @@
     {"id": "mechanical:elkwight", "required": false},
     {"id": "mechanical:woolly_mammoth", "required": false},
     {"id": "mechanical:lindworm", "required": false},
+    {"id": "mechanical:mother_phantom", "required": false},
     "minecraft:ender_dragon",
     "minecraft:wither"
   ]

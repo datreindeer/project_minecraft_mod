@@ -31,7 +31,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * Dev only (like LogShots): with a file {@code bossshots.flag} in the game directory (its first line: an output folder),
  * the client opens the world "BossShots", builds a platform at y 200 and takes screenshots (boss_*.png) of the Elkwight
  * from the front and side, in each attack's telegraph pose, his glowing eyes at night, his carcass, the heavy axe and the
- * two trophies; then it quits. Does nothing without the flag file.
+ * two trophies; then it quits. With "mother" on the flag's second line: the Mother Phantom instead (mother_*.png). Does nothing without the flag file.
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class BossShots {
@@ -43,6 +43,8 @@ public final class BossShots {
     private static final List<Step> steps = new ArrayList<>();
     private static Vec3 base;
     private static Elkwight boss;
+    private static boolean motherOnly;
+    private static com.mechanical.hostile.MotherPhantom mother;
 
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
@@ -54,7 +56,9 @@ public final class BossShots {
                     stage = -2;
                     return;
                 }
-                out = new File(Files.readAllLines(flag.toPath()).get(0).trim());
+                List<String> lines = Files.readAllLines(flag.toPath());
+                motherOnly = lines.size() > 1 && lines.get(1).trim().equals("mother");
+                out = new File(lines.get(0).trim());
                 out.mkdirs();
                 stage = 0;
             }
@@ -77,7 +81,8 @@ public final class BossShots {
                 if (ticks < 100) return;
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 server.execute(BossShots::setup);
-                plan();
+                if (motherOnly) motherPlan();
+                else plan();
                 stage = 2;
                 ticks = 0;
                 return;
@@ -163,6 +168,58 @@ public final class BossShots {
         }));
     }
 
+    private static void motherPlan() {
+        steps.add(new Step(null, 80, () -> look(base.add(0.5, 3.4, -9.5), 0, -5)));
+        steps.add(new Step("mother_front", 30, () -> {}));
+        steps.add(new Step("mother_quarter", 30, () -> look(base.add(-5.5, 5.4, -6.0), -42, 3)));
+        steps.add(new Step("mother_spit", 30, () -> {
+            mother.setAction(com.mechanical.hostile.MotherPhantom.SPIT);
+            look(base.add(-3.5, 4.4, -7.0), -25, -5);
+        }));
+        steps.add(new Step("mother_warn", 30, () -> {
+            mother.setAction(com.mechanical.hostile.MotherPhantom.WARN);
+            look(base.add(-5.0, 2.0, -9.5), -27, -18);
+        }));
+        steps.add(new Step("mother_dive", 30, () -> {
+            mother.setAction(com.mechanical.hostile.MotherPhantom.DIVE);
+            mother.setXRot(45);
+            look(base.add(-9.5, 4.0, 0.5), -90, 0);
+        }));
+        steps.add(new Step("mother_shadow", 30, () -> {
+            mother.setAction(com.mechanical.hostile.MotherPhantom.FLY);
+            mother.snapTo(base.x, base.y + 12, base.z, 180, 0);
+            look(base.add(-9.5, 3.0, -9.5), -45, 18);
+        }));
+        steps.add(new Step("mother_grounded", 40, () -> {
+            mother.snapTo(base.x, base.y, base.z, 180, 0);
+            mother.setAction(com.mechanical.hostile.MotherPhantom.GROUNDED);
+            look(base.add(-5.5, 2.4, -7.0), -38, 12);
+        }));
+        steps.add(new Step("mother_brood", 70, () -> { // a real fight, with a golem for prey: her flight, the brood, the fangs
+            ServerLevel level = player().level();
+            var golem = net.minecraft.world.entity.EntityTypes.IRON_GOLEM.create(level, EntitySpawnReason.COMMAND);
+            golem.snapTo(base.x, base.y, base.z, 180, 0);
+            golem.setNoAi(true);
+            level.addFreshEntity(golem);
+            mother.snapTo(base.x, base.y + 14, base.z + 10, 180, 0);
+            mother.setAction(com.mechanical.hostile.MotherPhantom.FLY);
+            mother.setNoAi(false);
+            mother.setTarget(golem);
+            look(base.add(0.5, 0.2, -13.0), 0, -35);
+        }));
+        for (int i = 1; i <= 36; i++) steps.add(new Step("mother_fight" + i, 12, () -> look(base.add(0.5, 0.2, -13.0), 0, -22)));
+        steps.add(new Step("mother_spear", 40, () -> player().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.item.ItemStack(com.mechanical.hostile.HostileMobs.FANG_SPEAR.get()))));
+        steps.add(new Step("mother_carcass", 60, () -> {
+            ServerLevel level = player().level();
+            CarcassEntity body = CarcassEntity.of(level, mother);
+            body.setPos(base);
+            mother.discard();
+            level.addFreshEntity(body);
+            look(base.add(-5.0, 4.5, -5.0), -45, 35);
+        }));
+    }
+
     private static ServerPlayer player() {
         return Minecraft.getInstance().getSingleplayerServer().getPlayerList().getPlayers().get(0);
     }
@@ -191,6 +248,13 @@ public final class BossShots {
         cmd("forceload add " + (x - 16) + " " + (z - 16) + " " + (x + 16) + " " + (z + 16));
         cmd("fill " + (x - 14) + " 199 " + (z - 14) + " " + (x + 14) + " 199 " + (z + 14) + " grass_block");
         cmd("fill " + (x - 14) + " 200 " + (z - 14) + " " + (x + 14) + " 212 " + (z + 14) + " air");
+        if (motherOnly) {
+            mother = com.mechanical.hostile.HostileMobs.MOTHER_PHANTOM.get().create(level, EntitySpawnReason.COMMAND);
+            mother.snapTo(base.x, base.y + 5, base.z, 180, 0);
+            mother.setNoAi(true);
+            level.addFreshEntity(mother);
+            return;
+        }
         boss = Elkwights.ELKWIGHT.get().create(level, EntitySpawnReason.COMMAND);
         boss.setPos(base);
         boss.setYRot(180);

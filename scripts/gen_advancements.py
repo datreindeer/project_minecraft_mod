@@ -2377,6 +2377,12 @@ TABS["wilderness"][1].extend([
     ("bone_charm", "elkwight", "bone_charm", T, "Bone Charm",
      "Carve a Bone Charm from 3 Elkwight Bones, Cordage and a Gold Nugget. Worn in the Charm slot: two more hearts",
      has("bone_charm")),
+    ("mother_phantom", "phantom_leather", "mother_phantom_spawn_egg", C, "Orphan Maker",
+     "Kill a Mother Phantom: she hunts by day over mountains and open plains, far from where you first woke, with a brood that does not "
+     "burn. Run sideways from her fangs, step aside when she dives, and strike while she lies on the ground",
+     killed({"minecraft:entity_type": "mechanical:mother_phantom"})),
+    ("fang_spear", "mother_phantom", "fang_spear", G, "Her Own Medicine",
+     "Butcher the Mother's Fang from her body and bind it to two Tool Rods with Phantom Leather and Cordage: the Fang Spear", has("fang_spear")),
     ("elkwight_antler_crown", "elkwight", "elkwight_antler_crown", T, "Crowned",
      "Hang the Elkwight Antler Crown on a wall", placed("elkwight_antler_crown")),
 ])
@@ -2688,7 +2694,7 @@ HUNT_GROUPS = {  # entity id -> group; animals not listed land in "more_game" (b
     "deer": ["roe_deer", "red_deer", "reindeer", "moose", "giant_deer"],
     "big_game": ["aurochs", "wild_horse", "mouflon", "wild_boar", "minecraft:cow", "minecraft:mooshroom", "minecraft:pig", "minecraft:sheep", "steppe_bison", "musk_ox", "ibex", "chamois", "saiga", "onager", "water_buffalo", "tapir", "orangutan", "gazelle", "ostrich", "aardvark", "minecraft:camel", "minecraft:llama", "minecraft:trader_llama", "minecraft:goat", "minecraft:hoglin", "wild_camel", "bighorn_sheep", "wisent"],
     "ice_age": ["woolly_mammoth", "woolly_rhino"],
-    "predators": ["elkwight", "grey_wolf", "cave_lion", "brown_bear", "minecraft:phantom", "wolverine", "lynx", "gloson", "cave_bear", "cave_hyena", "leopard", "tiger", "saltwater_crocodile", "cheetah", "spotted_hyena", "pine_marten", "marmot", "wild_cat", "mole", "field_vole", "adder", "grass_snake", "desert_lizard", "tortoise", "desert_scorpion", "fennec_fox", "sand_viper", "rattlesnake", "minecraft:bat", "minecraft:fox", "minecraft:ocelot", "minecraft:armadillo", "minecraft:frog", "puma", "minecraft:polar_bear", "minecraft:panda", "minecraft:wolf", "polar_bear", "snow_leopard", "siberian_tiger"],
+    "predators": ["elkwight", "mother_phantom", "grey_wolf", "cave_lion", "brown_bear", "minecraft:phantom", "wolverine", "lynx", "gloson", "cave_bear", "cave_hyena", "leopard", "tiger", "saltwater_crocodile", "cheetah", "spotted_hyena", "pine_marten", "marmot", "wild_cat", "mole", "field_vole", "adder", "grass_snake", "desert_lizard", "tortoise", "desert_scorpion", "fennec_fox", "sand_viper", "rattlesnake", "minecraft:bat", "minecraft:fox", "minecraft:ocelot", "minecraft:armadillo", "minecraft:frog", "puma", "minecraft:polar_bear", "minecraft:panda", "minecraft:wolf", "polar_bear", "snow_leopard", "siberian_tiger"],
     "waters": ["seal", "walrus", "pike", "sturgeon", "beaver", "otter", "minecraft:turtle"],
     "underground": ["giant_centipede", "vittra", "troll", "lindworm", "cavern_spider", "cave_salamander"],
 }
@@ -2703,7 +2709,7 @@ GROUP_INFO = {  # id -> (icon, title, description)
     "birds": ("minecraft:feather", "Fowl", "Pluck and butcher game birds"),
     "more_game": ("game_meat_scraps", "More Game", "Butcher the rest of the wild"),
 }
-CHALLENGE = {"ember_enderman", "elkwight", "tiger", "saltwater_crocodile", "giant_deer", "cave_lion", "brown_bear", "polar_bear", "snow_leopard", "siberian_tiger", "woolly_mammoth", "woolly_rhino", "walrus", "cave_bear", "troll", "lindworm", "wisent"}
+CHALLENGE = {"ember_enderman", "mother_phantom", "elkwight", "tiger", "saltwater_crocodile", "giant_deer", "cave_lion", "brown_bear", "polar_bear", "snow_leopard", "siberian_tiger", "woolly_mammoth", "woolly_rhino", "walrus", "cave_bear", "troll", "lindworm", "wisent"}
 
 
 def _args(src, start):

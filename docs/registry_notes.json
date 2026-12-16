@@ -12103,5 +12103,18 @@
   "avocado_flatbread": {
     "text": "Avokadobröd: [[flatbread]] + 2 [[avocados]] + [[limes]] eller [[lemons]] i [[mortar_and_pestle]] (stålåldern) → 2. 8 hunger, håller 1 dag. Advancement **Green Bread**.",
     "category": "food"
+  },
+  "mothers_fang": {
+    "text": "Mother's Fang: en lång, krökt huggtand. Ligger alltid i kroppen efter en [[entity:mother_phantom]] (styckas ut). Blir huvudet på en [[fang_spear]]."
+  },
+  "fang_spear": {
+    "text": "[[mothers_fang]] + 2 [[tool_rod]] + [[phantom_leather]] + [[cordage]]. Ett spjut med stålspjutets skada och tempo men hälften så lång livslängd (1100). Lagas med Phantom Leather.",
+    "category": "tools"
+  },
+  "entity:mother_phantom": {
+    "text": "Mother Phantom: en miniboss på **dagen** (boss bar), en uråldrig phantom med dödskallemask, horn och 8–9 meters vingspann. Jagar över berg och öppna slätter, minst 1000 block från världens mitt, aldrig två inom 256 block. 150 hp. Har med sig 6–8 phantoms som **inte brinner** så länge hon lever; när hon dör fattar de eld. **Phantom Fangs:** gapet öppnas och lyser, sedan 5 huggtänder (6–7 skada), spring åt sidan. **Dykning:** hon stannar i luften och skriker, låser platsen och dyker (12 skada); missar hon ligger hon på marken i 4 sekunder. Under halva livet: 8 huggtänder och fler dykningar. Når hon dig inte på en minut ger hon upp. Kroppen styckas: 4–6 [[raw_phantom_hide]], 2–4 Phantom Membrane och alltid en [[mothers_fang]]."
+  },
+  "mother_phantom_spawn_egg": {
+    "text": "Skapar en [[entity:mother_phantom]] med sina ungar (kreativt)."
   }
 }

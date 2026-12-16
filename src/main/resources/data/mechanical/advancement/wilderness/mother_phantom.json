@@ -1,0 +1,37 @@
+{
+  "parent": "mechanical:wilderness/phantom_leather",
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "mechanical:mother_phantom"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:mother_phantom_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.mother_phantom.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.mother_phantom.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

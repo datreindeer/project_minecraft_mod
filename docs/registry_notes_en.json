@@ -12109,5 +12109,18 @@
   "avocado_flatbread": {
     "text": "Avocado Flatbread: [[flatbread]] + 2 [[avocados]] + [[limes]] or [[lemons]] in the [[mortar_and_pestle]] (Steel Age) → 2. 8 hunger, keeps 1 day. Advancement **Green Bread**.",
     "category": "food"
+  },
+  "mothers_fang": {
+    "text": "Mother's Fang: a long, curved fang. Always in the body of a [[entity:mother_phantom]] (butcher it). Becomes the head of a [[fang_spear]]."
+  },
+  "fang_spear": {
+    "text": "[[mothers_fang]] + 2 [[tool_rod]] + [[phantom_leather]] + [[cordage]]. A spear with the Steel Spear's damage and pace but half its durability (1100). Repaired with Phantom Leather.",
+    "category": "tools"
+  },
+  "entity:mother_phantom": {
+    "text": "Mother Phantom: a mini boss of the **day** (boss bar), an ancient phantom with a skull mask, horns and a wingspan of 8-9 metres. Hunts over mountains and open plains, at least 1000 blocks from the middle of the world, never two within 256 blocks. 150 health. Brings 6-8 phantoms that **do not burn** while she lives; when she dies they catch fire. **Phantom Fangs:** her mouth opens and glows, then 5 fangs (6-7 damage), run sideways. **Dive:** she stops in the air and screams, locks the spot and dives (12 damage); if she misses she lies on the ground for 4 seconds. Under half health: 8 fangs and more dives. If she cannot reach you for a minute she gives up. Her body is butchered: 4-6 [[raw_phantom_hide]], 2-4 Phantom Membrane and always one [[mothers_fang]]."
+  },
+  "mother_phantom_spawn_egg": {
+    "text": "Spawns a [[entity:mother_phantom]] with her brood (creative)."
   }
 }

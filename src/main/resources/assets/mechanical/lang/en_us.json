@@ -10381,5 +10381,16 @@
   "advancements.mechanical.iron_age.fruit_wine.title": "Fruit Wine",
   "advancements.mechanical.iron_age.fruit_wine.description": "Ferment four Damsons, Sour or Cornelian Cherries, Saskatoons, Pineapples or Passion Fruit in a Fermenting Barrel",
   "advancements.mechanical.steel_age.avocado_flatbread.title": "Green Bread",
-  "advancements.mechanical.steel_age.avocado_flatbread.description": "Mash two Avocados with a Lime or Lemon onto Flatbread in the Mortar and Pestle"
+  "advancements.mechanical.steel_age.avocado_flatbread.description": "Mash two Avocados with a Lime or Lemon onto Flatbread in the Mortar and Pestle",
+  "entity.mechanical.mother_phantom": "Mother Phantom",
+  "entity.mechanical.phantom_fang": "Phantom Fang",
+  "item.mechanical.mothers_fang": "Mother's Fang",
+  "item.mechanical.fang_spear": "Fang Spear",
+  "item.mechanical.mother_phantom_spawn_egg": "Mother Phantom Spawn Egg",
+  "advancements.mechanical.wilderness.mother_phantom.title": "Orphan Maker",
+  "advancements.mechanical.wilderness.mother_phantom.description": "Kill a Mother Phantom: she hunts by day over mountains and open plains, far from where you first woke, with a brood that does not burn. Run sideways from her fangs, step aside when she dives, and strike while she lies on the ground",
+  "advancements.mechanical.wilderness.fang_spear.title": "Her Own Medicine",
+  "advancements.mechanical.wilderness.fang_spear.description": "Butcher the Mother's Fang from her body and bind it to two Tool Rods with Phantom Leather and Cordage: the Fang Spear",
+  "advancements.mechanical.hunting.mother_phantom.title": "Mother Phantom",
+  "advancements.mechanical.hunting.mother_phantom.description": "Butcher a Mother Phantom: Rotten Flesh, Raw Phantom Hide, Mother's Fang, Phantom Membrane"
 }
