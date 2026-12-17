@@ -71,7 +71,7 @@ public final class Medieval {
         return this;
     }
 
-    private void put(int x, int y, int z, String spec) {
+    void put(int x, int y, int z, String spec) {
         if (!swap.isEmpty()) {
             int cut = spec.indexOf('[');
             String to = swap.get(cut < 0 ? spec : spec.substring(0, cut));
@@ -101,7 +101,7 @@ public final class Medieval {
     }
 
     /** Weathered masonry: darker, mossier and rougher near the ground. */
-    private void stone(int x, int y, int z) {
+    void stone(int x, int y, int z) {
         int n = noise(x + origin.getX(), y, z + origin.getZ());
         String s;
         if (style == Style.DESERT) s = y <= 1 ? n < 60 ? "sandstone" : n < 82 ? "cut_sandstone" : "smooth_sandstone"
@@ -1387,11 +1387,11 @@ public final class Medieval {
 
     // ---- the planned town (docs/villages-plan.md, "Planstaden"): the Capital's house kit and its furniture ----
 
-    private BlockPos world(int x, int y, int z) {
+    BlockPos world(int x, int y, int z) {
         return origin.offset(new BlockPos(x, y, z).rotate(rotation));
     }
 
-    private void set(int x, int y, int z, BlockState s) {
+    void set(int x, int y, int z, BlockState s) {
         BlockPos p = world(x, y, z);
         BlockState st = s.rotate(rotation);
         if (st.getBlock() instanceof com.mechanical.capital.CapitalBlocks.AshlarBlock) st = com.mechanical.capital.CapitalBlocks.AshlarBlock.at(st, p);
@@ -1399,7 +1399,7 @@ public final class Medieval {
         blocks.put(p, st);
     }
 
-    private boolean clear(int x, int y, int z) {
+    boolean clear(int x, int y, int z) {
         BlockPos p = world(x, y, z);
         BlockState s = blocks.get(p);
         return (s == null || s.isAir()) && !kept.contains(p);
@@ -2139,7 +2139,7 @@ public final class Medieval {
     private static final String ASHLAR = "mechanical:rampart_ashlar_weathered", COPING = "mechanical:rampart_coping", SLATE = "mechanical:royal_slate";
     private static final String[] GLASS = {"light_blue", "yellow", "red", "light_blue", "white", "green"};
 
-    private void ashlar(int x, int y, int z) {
+    void ashlar(int x, int y, int z) {
         put(x, y, z, y <= 0 ? "mechanical:rampart_ashlar_mossy" : ASHLAR);
     }
 
