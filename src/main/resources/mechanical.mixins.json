@@ -90,6 +90,7 @@
     "MobCategoryMixin",
     "DedicatedServerPropertiesMixin",
     "PrepareLevelsMixin",
+    "ServerMainMixin",
     "RandomStateSeedMixin"
   ]
 }

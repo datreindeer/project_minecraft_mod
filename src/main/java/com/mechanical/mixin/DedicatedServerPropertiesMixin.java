@@ -27,5 +27,6 @@ public abstract class DedicatedServerPropertiesMixin extends Settings<DedicatedS
         AnimalSettings.restockMinAnimals = Math.max(0, get("mechanical-restock-min-animals", 8));
         com.mechanical.ClassicSettings.treefell = get("classic.treefell", true);
         com.mechanical.worldgen.MainQuestSetting.settle(java.nio.file.Path.of(get("level-name", "world")), get("classic.mainquest", true));
+        com.mechanical.dashboard.Dashboard.loadingData();
     }
 }

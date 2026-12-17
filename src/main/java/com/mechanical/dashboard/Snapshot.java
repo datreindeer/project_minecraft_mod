@@ -1,6 +1,15 @@
 package com.mechanical.dashboard;
 
+import java.io.IOException;
+import java.lang.management.ManagementFactory;
+import java.nio.file.FileVisitResult;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayDeque;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -13,6 +22,7 @@ import java.util.stream.Collectors;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.mechanical.BloodMoon;
 import com.mechanical.Calendar;
 import com.mechanical.CampAge;
 import com.mechanical.FirePit;
@@ -27,13 +37,20 @@ import com.mechanical.people.Neighbours;
 import com.mechanical.people.Settlements;
 import com.mechanical.people.Tribe;
 import com.mechanical.worldgen.TribeVillageStructure;
+import com.sun.management.OperatingSystemMXBean;
 
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.fml.ModList;
 
 /** The dashboard's JSON, built on the server thread (Dashboard rebuilds it every second) so the HTTP threads only hand out finished strings. */
@@ -50,29 +67,144 @@ public final class Snapshot {
         start = System.currentTimeMillis();
     }
 
+    /** Every ten seconds of the last hour, oldest first: [time, tps, mspt, players, memory MB, the server's CPU %]. */
+    private static final Deque<String> HISTORY = new ArrayDeque<>();
+    private static final int HISTORY_KEPT = 360;
+    static volatile String history = "[]";
+    private static long sampled;
+
     public static Json build(MinecraftServer server) {
+        if (System.currentTimeMillis() - sampled >= 10_000) {
+            sampled = System.currentTimeMillis();
+            float mspt = mspt(server);
+            HISTORY.addLast("[" + System.currentTimeMillis() + "," + tps(server, mspt) + "," + tenth(mspt) + "," + server.getPlayerList().getPlayerCount()
+                    + "," + usedMb() + "," + percent(OS.getProcessCpuLoad()) + "]");
+            if (HISTORY.size() > HISTORY_KEPT) HISTORY.removeFirst();
+            history = "[" + String.join(",", HISTORY) + "]";
+        }
         return new Json(status(server), players(server), tribes(server), map(server), npcTribes(server));
     }
 
+    private static final OperatingSystemMXBean OS = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
+
+    private static float tenth(double v) {
+        return Math.round(v * 10) / 10f;
+    }
+
+    /** A load of 0..1 as percent; a system that cannot tell says less than 0, which counts as 0. */
+    private static float percent(double load) {
+        return tenth(Math.max(0, load) * 100);
+    }
+
+    private static float mspt(MinecraftServer server) {
+        return server.getAverageTickTimeNanos() / 1_000_000f;
+    }
+
+    private static float tps(MinecraftServer server, float mspt) {
+        return tenth(Math.min(server.tickRateManager().tickrate(), 1000f / Math.max(mspt, 0.001f)));
+    }
+
+    private static long usedMb() {
+        Runtime rt = Runtime.getRuntime();
+        return (rt.totalMemory() - rt.freeMemory()) >> 20;
+    }
+
+    /** The world folder's size and the disk's free space in bytes (-1 until measured), measured in the background every ten minutes. */
+    private static volatile long worldBytes = -1, freeBytes = -1;
+    private static long measured;
+
+    private static void measure(MinecraftServer server) {
+        long now = System.currentTimeMillis();
+        if (now - measured < 10 * 60_000) return;
+        measured = now;
+        Path root = server.getWorldPath(LevelResource.ROOT);
+        Util.nonCriticalIoPool().execute(() -> {
+            long[] sum = {0};
+            try {
+                Files.walkFileTree(root, new SimpleFileVisitor<>() {
+                    @Override
+                    public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+                        sum[0] += attributes.size();
+                        return FileVisitResult.CONTINUE;
+                    }
+
+                    @Override
+                    public FileVisitResult visitFileFailed(Path file, IOException e) {
+                        return FileVisitResult.CONTINUE; // saved over or removed meanwhile
+                    }
+                });
+                freeBytes = Files.getFileStore(root).getUsableSpace();
+                worldBytes = sum[0];
+            } catch (IOException e) {
+                Mechanical.LOGGER.warn("Mechanical dashboard: could not measure the world folder", e);
+            }
+        });
+    }
+
     public static String status(MinecraftServer server) {
+        measure(server);
         JsonObject o = new JsonObject();
         var info = ModList.get().getModContainerById(Mechanical.MODID).orElseThrow().getModInfo();
         o.addProperty("name", info.getDisplayName());
         o.addProperty("version", info.getVersion().toString());
         o.addProperty("uptimeSec", (System.currentTimeMillis() - start) / 1000);
-        float mspt = server.getAverageTickTimeNanos() / 1_000_000f;
-        o.addProperty("tps", Math.round(Math.min(server.tickRateManager().tickrate(), 1000f / Math.max(mspt, 0.001f)) * 10) / 10f);
-        o.addProperty("mspt", Math.round(mspt * 10) / 10f);
+        float mspt = mspt(server);
+        o.addProperty("tps", tps(server, mspt));
+        o.addProperty("tpsGoal", tenth(server.tickRateManager().tickrate()));
+        o.addProperty("mspt", tenth(mspt));
+        o.addProperty("msptMax", tenth(java.util.Arrays.stream(server.getTickTimesNanos()).max().orElse(0) / 1e6));
         o.addProperty("online", server.getPlayerList().getPlayerCount());
         o.addProperty("max", server.getMaxPlayers());
-        Runtime rt = Runtime.getRuntime();
-        o.addProperty("memUsedMb", (rt.totalMemory() - rt.freeMemory()) >> 20);
-        o.addProperty("memMaxMb", rt.maxMemory() >> 20);
+        o.addProperty("memUsedMb", usedMb());
+        o.addProperty("memMaxMb", Runtime.getRuntime().maxMemory() >> 20);
+        o.addProperty("cpu", percent(OS.getProcessCpuLoad()));
+        o.addProperty("cpuAll", percent(OS.getCpuLoad()));
+        o.addProperty("cores", OS.getAvailableProcessors());
+        o.addProperty("threads", ManagementFactory.getThreadMXBean().getThreadCount());
+        o.addProperty("worldBytes", worldBytes);
+        o.addProperty("freeBytes", freeBytes);
+        o.addProperty("minecraft", SharedConstants.getCurrentVersion().name());
+        o.addProperty("neoforge", ModList.get().getModContainerById("neoforge").orElseThrow().getModInfo().getVersion().toString());
+        o.addProperty("java", Runtime.version().toString());
+        o.addProperty("os", OS.getName());
+        o.addProperty("world", server.getWorldData().getLevelName());
+        o.addProperty("port", server.getPort());
+        o.addProperty("difficulty", server.getWorldData().getDifficulty().name().toLowerCase(java.util.Locale.ROOT));
+        o.addProperty("gameMode", server.getDefaultGameType().getName());
+        o.addProperty("onlineMode", server.usesAuthentication());
+        o.addProperty("whitelist", server.isUsingWhitelist());
+        o.addProperty("viewDistance", server.getPlayerList().getViewDistance());
+        o.addProperty("simulationDistance", server.getPlayerList().getSimulationDistance());
+        ServerLevel overworld = server.overworld();
+        o.addProperty("weather", overworld.isThundering() ? "thunder" : overworld.isRaining() ? "rain" : "clear");
+        o.addProperty("bloodMoon", BloodMoon.isActive(overworld));
         int chunks = 0, entities = 0;
+        JsonArray dims = new JsonArray();
+        Map<EntityType<?>, Integer> creatures = new HashMap<>();
         for (ServerLevel level : server.getAllLevels()) {
-            chunks += level.getChunkSource().getLoadedChunksCount();
-            entities += (int) java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(), false).count();
+            int c = level.getChunkSource().getLoadedChunksCount(), n = 0;
+            for (Entity e : level.getAllEntities()) {
+                n++;
+                if (e instanceof Mob) creatures.merge(e.getType(), 1, Integer::sum);
+            }
+            chunks += c;
+            entities += n;
+            JsonObject d = new JsonObject();
+            d.addProperty("id", level.dimension().identifier().toString());
+            d.addProperty("players", level.players().size());
+            d.addProperty("chunks", c);
+            d.addProperty("entities", n);
+            dims.add(d);
         }
+        o.add("dims", dims);
+        JsonArray common = new JsonArray();
+        creatures.entrySet().stream().sorted(Map.Entry.<EntityType<?>, Integer>comparingByValue().reversed()).limit(8).forEach(e -> {
+            JsonObject c = new JsonObject();
+            c.addProperty("name", Words.of(e.getKey().getDescription()));
+            c.addProperty("count", e.getValue());
+            common.add(c);
+        });
+        o.add("creatures", common);
         o.addProperty("loadedChunks", chunks);
         o.addProperty("entities", entities);
         long clock = Calendar.overworldClock(server).map(c -> server.clockManager().getInstance(c).totalTicks()).orElse(0L);
@@ -87,48 +219,15 @@ public final class Snapshot {
     }
 
     public static String players(MinecraftServer server) {
-        Clans clans = Clans.get(server);
-        JsonArray out = new JsonArray();
-        Set<UUID> online = new HashSet<>();
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            online.add(p.getUUID());
-            JsonObject o = new JsonObject();
-            o.addProperty("uuid", p.getUUID().toString());
-            o.addProperty("name", p.getGameProfile().name());
-            o.addProperty("online", true);
-            o.addProperty("x", Math.round(p.getX() * 10) / 10.0);
-            o.addProperty("y", Math.round(p.getY() * 10) / 10.0);
-            o.addProperty("z", Math.round(p.getZ() * 10) / 10.0);
-            o.addProperty("yaw", Math.round(p.getYRot()));
-            o.addProperty("dim", p.level().dimension().identifier().toString());
-            o.addProperty("health", p.getHealth());
-            o.addProperty("food", p.getFoodData().getFoodLevel());
-            o.addProperty("ping", p.connection.latency());
-            addTribe(o, clans.clanOf(p.getUUID()));
-            out.add(o);
-        }
-        for (Clans.Clan c : clans.all())
-            for (Clans.Member m : c.members()) {
-                if (online.contains(m.id())) continue;
-                JsonObject o = new JsonObject();
-                o.addProperty("uuid", m.id().toString());
-                o.addProperty("name", m.name());
-                o.addProperty("online", false);
-                o.addProperty("lastSeenDay", m.lastSeenDay());
-                addTribe(o, c);
-                out.add(o);
-            }
-        return out.toString();
+        return Profiles.list(server).toString();
     }
 
-    private static void addTribe(JsonObject o, Clans.Clan c) {
-        if (c == null) o.add("tribe", JsonNull.INSTANCE);
-        else o.addProperty("tribe", c.name());
+    static String hex(DyeColor c) {
+        return String.format("#%06x", c.getTextureDiffuseColor() & 0xFFFFFF);
     }
 
-    /** Readable tribe name without lang files (a dedicated server has none of the mod's), as the lang line "%s Tribe" makes it. */
     private static String tribeName(Tribe t) {
-        return t.oak() ? "Children of the Oak" : com.mechanical.people.TribeNames.get(t.id) + " Tribe";
+        return Words.of(t.name());
     }
 
     public static String tribes(MinecraftServer server) {
@@ -138,7 +237,7 @@ public final class Snapshot {
             JsonObject o = new JsonObject();
             o.addProperty("id", c.id().toString());
             o.addProperty("name", c.name());
-            o.addProperty("colour", String.format("#%06x", DyeColor.byId(c.colour()).getTextureDiffuseColor() & 0xFFFFFF));
+            o.addProperty("colour", hex(DyeColor.byId(c.colour())));
             o.addProperty("age", WorldAge.AGES[c.age()]);
             if (c.pit().isEmpty()) o.add("pit", JsonNull.INSTANCE);
             else {
@@ -234,7 +333,7 @@ public final class Snapshot {
         o.addProperty("id", id.toString());
         o.addProperty("mapId", mapId);
         o.addProperty("name", tribeName(t));
-        o.addProperty("colour", String.format("#%06x", t.baseColour().getTextureDiffuseColor() & 0xFFFFFF));
+        o.addProperty("colour", hex(t.baseColour()));
         o.addProperty("kind", kind);
         o.addProperty("temperament", t.temperament.name().toLowerCase(java.util.Locale.ROOT));
         o.addProperty("specialty", t.specialty.id());
@@ -416,7 +515,6 @@ public final class Snapshot {
         JsonObject o = new JsonObject();
         JsonArray players = new JsonArray();
         for (ServerPlayer p : seen == null ? overworld.players() : List.<ServerPlayer>of()) {
-            Faces.want(server, p.getGameProfile());
             JsonObject j = new JsonObject();
             j.addProperty("uuid", p.getUUID().toString());
             j.addProperty("name", p.getGameProfile().name());
@@ -445,7 +543,7 @@ public final class Snapshot {
             JsonObject t = new JsonObject();
             t.addProperty("id", c.id().toString());
             t.addProperty("name", c.name());
-            t.addProperty("colour", String.format("#%06x", DyeColor.byId(c.colour()).getTextureDiffuseColor() & 0xFFFFFF));
+            t.addProperty("colour", hex(DyeColor.byId(c.colour())));
             t.add("rings", json(own ? rings(c) : Outline.of(land)));
             t.addProperty("chunks", land.size());
             // the pit is in the overworld here (other dimensions were skipped); its force-loaded square is a fixed 5x5, cheap to outline each time
@@ -484,7 +582,7 @@ public final class Snapshot {
             JsonObject j = new JsonObject();
             j.addProperty("id", "npc:" + (seen == null ? v.centre.asLong() : npc.size())); // the centre may be unexplored: never in a player's id
             j.addProperty("name", tribeName(t));
-            j.addProperty("colour", String.format("#%06x", t.baseColour().getTextureDiffuseColor() & 0xFFFFFF));
+            j.addProperty("colour", hex(t.baseColour()));
             j.add("rings", json(land == null ? NPC_OUTLINES.computeIfAbsent(v.centre.atY(vr), c -> Outline.of(circle(v.centre, vr))) : Outline.of(land)));
             j.add("label", point(land == null || seen.at(v.centre.getX(), v.centre.getZ()) ? new int[] {v.centre.getX(), v.centre.getZ()} : label(land)));
             npc.add(j);
@@ -499,7 +597,7 @@ public final class Snapshot {
             JsonObject j = new JsonObject();
             j.addProperty("id", "camp:" + (seen == null ? s.centre.asLong() : npc.size())); // the centre may be unexplored: never in a player's id
             j.addProperty("name", tribeName(t));
-            j.addProperty("colour", String.format("#%06x", t.baseColour().getTextureDiffuseColor() & 0xFFFFFF));
+            j.addProperty("colour", hex(t.baseColour()));
             j.add("rings", json(land == null ? CAMP_OUTLINES.computeIfAbsent(s.centre.atY(r), c -> Outline.of(circle(s.centre, r))) : Outline.of(land)));
             j.add("label", point(land == null || seen.at(s.centre.getX(), s.centre.getZ()) ? new int[] {s.centre.getX(), s.centre.getZ()} : label(land)));
             npc.add(j);

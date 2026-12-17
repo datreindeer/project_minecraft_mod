@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Server dashboard</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 2 4 4 5-1-4 0-8 1-11z' fill='%23e2683c'/%3E%3C/svg%3E">
+<link rel="icon" href="logo.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="starting">
 <header class="top">
   <div class="brand">
-    <svg class="flame" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 2 4 4 5-1-4 0-8 1-11z"/><path class="core" d="M16 15c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-5 0 1 1 2 2 2 0-2 0-3 0-5z"/></svg>
+    <img src="logo.png" alt="" width="40" height="40">
     <h1><span id="mod-name">Jackt – Ages of Man</span> <span id="mod-version" class="version"></span></h1>
   </div>
   <nav class="tabs" aria-label="Sections">
@@ -20,45 +20,85 @@
     <a href="#npc" data-tab="npc">NPC Tribes</a>
     <a href="#map" data-tab="map">Map</a>
   </nav>
-  <p class="live" id="live" role="status"><span class="dot"></span><span id="live-text">Connecting</span></p>
+  <p class="live busy" id="live" role="status"><span class="dot"></span><span id="live-text">Connecting</span><span id="live-numbers"></span></p>
 </header>
 
-<div class="strip" id="strip" aria-label="Server at a glance"></div>
+<p class="notice" id="notice" role="status" hidden></p>
 
 <main>
+  <section class="boot" id="boot" aria-labelledby="boot-title">
+    <svg class="fire" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="19" r="15"/><path class="flame" d="M16 3c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 1 3 2 4 4 5-1-4 0-8 1-11z"/><path class="core" d="M16 15c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-5 0 1 1 2 2 2 0-2 0-3 0-5z"/><path class="logs" d="M7 30L25 27M7 27l18 3"/></svg>
+    <h2 id="boot-title">Connecting</h2>
+    <p id="boot-detail"></p>
+    <div class="boot-bar" id="boot-bar"><i></i></div>
+    <ol id="boot-steps"></ol>
+    <p id="boot-time"></p>
+  </section>
+
   <section id="overview" class="tab" aria-labelledby="overview-h">
     <h2 id="overview-h" class="sr">Overview</h2>
     <div class="overview">
-      <article class="card year">
-        <svg id="wheel" viewBox="-120 -120 240 240" role="img" aria-label="The year"></svg>
-        <div class="year-text">
+      <article class="card hero">
+        <svg id="sky" viewBox="0 0 1200 340" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg>
+        <div class="hero-text">
           <p class="date" id="date">—</p>
           <p class="sub" id="date-sub"></p>
+          <dl id="sky-facts"></dl>
         </div>
       </article>
+      <article class="card year"><svg id="wheel" viewBox="-120 -120 240 240" role="img" aria-label="The year"></svg></article>
       <div class="stats" id="stats"></div>
-      <article class="card spark">
-        <header><h3>Ticks per second</h3><span class="note" id="tps-note"></span></header>
-        <svg id="tps-spark" preserveAspectRatio="none" viewBox="0 0 300 70"></svg>
-        <p class="axis"><span>An hour ago</span><span>Now</span></p>
+      <div class="charts" id="charts"></div>
+      <article class="card part">
+        <h3>Online now</h3>
+        <ul class="people" id="online-now"></ul>
+        <h3>Highest total level</h3>
+        <ol class="people" id="top-players"></ol>
       </article>
-      <article class="card spark">
-        <header><h3>Players online</h3><span class="note" id="pl-note"></span></header>
-        <svg id="pl-spark" preserveAspectRatio="none" viewBox="0 0 300 70"></svg>
-        <p class="axis"><span>An hour ago</span><span>Now</span></p>
+      <article class="card part">
+        <h3>Latest events <span class="note">Since the server started</span></h3>
+        <ul class="activity" id="activity" tabindex="0" aria-label="Latest events"></ul>
       </article>
+      <article class="card part">
+        <h3>Loaded now</h3>
+        <table class="plain"><thead><tr><th>World</th><th class="num">Players</th><th class="num">Chunks</th><th class="num">Entities</th></tr></thead><tbody id="dims"></tbody></table>
+        <h3>Most common creatures</h3>
+        <ul class="bars" id="creatures"></ul>
+      </article>
+      <article class="card part details"><h3>Server</h3><dl id="details"></dl></article>
     </div>
   </section>
 
   <section id="players" class="tab" aria-labelledby="players-h">
-    <h2 id="players-h" class="tab-title">Players</h2>
-    <div class="table-wrap">
-      <table class="players">
-        <thead><tr><th>Name</th><th>Tribe</th><th>Position</th><th>Health</th><th>Food</th><th class="num">Ping</th><th>Last seen</th></tr></thead>
-        <tbody id="player-rows"></tbody>
-      </table>
+    <div id="players-list">
+      <div class="tab-head">
+        <h2 id="players-h" class="tab-title">Players</h2>
+        <span class="note" id="player-count"></span>
+        <input type="search" id="player-search" class="search" placeholder="Search name or tribe" aria-label="Search players" autocomplete="off">
+        <select id="player-sort" aria-label="Sort players">
+          <option value="online">Online first</option><option value="level">Highest level</option><option value="time">Most played</option><option value="name">Name</option>
+        </select>
+      </div>
+      <div class="player-cards" id="player-cards"></div>
+      <p class="empty" id="players-empty" hidden></p>
     </div>
-    <p class="empty" id="players-empty" hidden>Nobody here yet. Players show up when they log in or join a tribe.</p>
+    <div id="player" hidden>
+      <a class="back" href="#players">← All players</a>
+      <p class="empty" id="player-wait" role="status"></p>
+      <header class="card profile"><div data-part="face"></div><div data-part="who"></div><dl data-part="numbers"></dl></header>
+      <div class="sheet">
+        <div>
+          <article class="card part" data-part="vitals"></article>
+          <article class="card part" data-part="worn"></article>
+          <article class="card part" data-part="advancements"></article>
+        </div>
+        <div>
+          <article class="card part" data-part="skills"></article>
+          <div class="pair"><article class="card part" data-part="relations"></article><article class="card part" data-part="general"></article></div>
+          <div class="lists" data-part="lists"></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="tribes" class="tab" aria-labelledby="tribes-h">

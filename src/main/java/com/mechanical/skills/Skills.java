@@ -89,6 +89,7 @@ public final class Skills {
         // FakePlayers have no connection
         if (!(p instanceof FakePlayer)) PacketDistributor.sendToPlayer(p, new SkillPayload(s, amount, after > before ? after : 0));
         if (after > before && !(p instanceof FakePlayer)) {
+            if (after / 10 > before / 10) com.mechanical.dashboard.Activity.milestone(p, s, after);
             award(p, "stone_age/skill_level_up");
             if (after >= 50) award(p, "stone_age/skill_50");
             if (after >= 100) award(p, "stone_age/skill_100");

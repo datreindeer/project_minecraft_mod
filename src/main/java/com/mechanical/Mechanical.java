@@ -455,6 +455,7 @@ public class Mechanical {
             .build());
 
     public Mechanical(IEventBus modEventBus, net.neoforged.fml.ModContainer container) {
+        com.mechanical.dashboard.Dashboard.enter("loading_mods");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, ClientConfig.SPEC);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.LOCAL, ServerConfig.SPEC);
         com.mechanical.wildlife.Wildlife.init();

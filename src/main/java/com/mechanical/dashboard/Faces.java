@@ -11,6 +11,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,7 +25,7 @@ import net.minecraft.server.MinecraftServer;
 
 /**
  * Players' faces for the web map (/faces/&lt;uuid&gt;.png): cut here from the skin Mojang hosts, so the page never has to
- * ask another site and no player id leaves for one. No skin (offline mode, download failed): no face, the page keeps its dot.
+ * ask another site; only Mojang is asked, about its own players. No skin (offline mode, download failed): no face, the page keeps its dot.
  */
 final class Faces {
     /** Where Mojang keeps skins; nothing else is ever fetched. */
@@ -36,6 +37,9 @@ final class Faces {
 
     private static final Map<UUID, Face> FACES = new ConcurrentHashMap<>();
     private static volatile HttpClient client;
+    /** When each player who is away was last looked up at Mojang, and the names that came back. */
+    private static final Map<UUID, Long> ASKED = new ConcurrentHashMap<>();
+    private static final Map<UUID, String> NAMES = new ConcurrentHashMap<>();
 
     private Faces() {}
 
@@ -45,7 +49,30 @@ final class Faces {
         return face == null ? null : face.png;
     }
 
-    /** Server thread: fetches this player's face in the background unless it is here already or just failed. */
+    /** The name Mojang gave for a player looked up by {@link #wantAway}, or null. Any thread. */
+    static String name(UUID player) {
+        return NAMES.get(player);
+    }
+
+    /** The face of a player who is away: their skin's address comes from Mojang's profile, asked in the background. */
+    static void wantAway(MinecraftServer server, UUID id) {
+        if (id.version() != 4 || png(id) != null) return; // other ids were made up by a server in offline mode, Mojang has no such player
+        long now = System.currentTimeMillis();
+        if (now - ASKED.getOrDefault(id, 0L) < RETRY_MS) return;
+        ASKED.put(id, now);
+        net.minecraft.util.Util.nonCriticalIoPool().execute(() -> {
+            try {
+                server.services().profileResolver().fetchById(id).ifPresent(profile -> {
+                    NAMES.put(id, profile.name());
+                    want(server, profile);
+                });
+            } catch (RuntimeException e) {
+                LogUtils.getLogger().warn("Mechanical map: no profile for {} ({})", id, e.toString());
+            }
+        });
+    }
+
+    /** Any thread: fetches this player's face in the background unless it is here already or just failed. */
     static void want(MinecraftServer server, GameProfile profile) {
         var skin = server.services().sessionService().getTextures(profile).skin();
         if (skin == null) return;
@@ -89,7 +116,10 @@ final class Faces {
         BufferedImage face = new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = face.createGraphics();
         g.drawImage(skin.getSubimage(8, 8, 8, 8), 0, 0, null);
-        g.drawImage(skin.getSubimage(40, 8, 8, 8), 0, 0, null);
+        BufferedImage hat = skin.getSubimage(40, 8, 8, 8);
+        // old skins without see-through pixels have no hat: the game drops one that covers everything, and so must we, or the face is black
+        boolean covers = Arrays.stream(hat.getRGB(0, 0, 8, 8, null, 0, 8)).allMatch(p -> p >>> 24 == 255);
+        if (skin.getHeight() == 64 || !covers) g.drawImage(hat, 0, 0, null);
         g.dispose();
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ImageIO.write(face, "png", out);

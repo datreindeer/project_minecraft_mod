@@ -136,11 +136,60 @@ public final class DashboardTest {
                 if (h.getLevel().getChunkSource().getChunkNow(cx, cz) != null)
                     check(h, loaded.contains(ChunkPos.pack(cx, cz)), "loaded chunk " + cx + "," + cz + " is queued at start");
             }
+        profiles(h);
+        check(h, JsonParser.parseString(Dashboard.state()).getAsJsonObject().get("state").getAsString().equals("online"), "a running server is online");
         outlines(h);
         villages(h);
         mapColours(h);
         failingWritesStayBounded(h);
         h.succeed();
+    }
+
+    /** A player who is away is listed and told of in full from their files, a broken file still gives a card, and a live player reads the same way. */
+    private static void profiles(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        UUID id = UUID.nameUUIDFromBytes("dashboard test".getBytes()), broken = UUID.nameUUIDFromBytes("dashboard broken".getBytes()); // not version 4: Mojang is never asked
+        java.nio.file.Path dir = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_DATA_DIR);
+        java.nio.file.Path file = dir.resolve(id + ".dat"), bad = dir.resolve(broken + ".dat");
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(), new com.mojang.authlib.GameProfile(UUID.randomUUID(), "dashboard"));
+        try {
+            player.setData(com.mechanical.skills.Skills.XP.get(), java.util.Map.of("mining", com.mechanical.skills.Skills.xpForLevel(10)));
+            player.setData(com.mechanical.people.Tribe.REPUTATION, java.util.Map.of(com.mechanical.people.Tribe.OAK.toString(), 40));
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK));
+            var saved = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, server.registryAccess());
+            player.saveWithoutId(saved);
+            Files.createDirectories(dir);
+            net.minecraft.nbt.NbtIo.writeCompressed(net.minecraft.nbt.NbtUtils.addCurrentDataVersion(saved.buildResult()), file);
+            Files.writeString(bad, "not a player");
+
+            int total = com.mechanical.skills.Skill.values().length + 9; // level 1 in all, 10 in mining
+            JsonObject card = null, badCard = null;
+            for (var e : JsonParser.parseString(Snapshot.players(server)).getAsJsonArray()) {
+                if (e.getAsJsonObject().get("uuid").getAsString().equals(id.toString())) card = e.getAsJsonObject();
+                if (e.getAsJsonObject().get("uuid").getAsString().equals(broken.toString())) badCard = e.getAsJsonObject();
+            }
+            check(h, card != null && !card.get("online").getAsBoolean() && card.has("lastSeen"), "a player who is away is listed");
+            check(h, card.get("totalLevel").getAsInt() == total && card.get("bestSkill").getAsString().equals("Mining"), "with their levels: " + card);
+            check(h, badCard != null && !badCard.has("totalLevel"), "a file that cannot be read still gives a bare card");
+            check(h, Profiles.detail(server, UUID.nameUUIDFromBytes("nobody".getBytes())) == null, "nobody has no page");
+            for (String json : List.of(Profiles.detail(server, id), Profiles.detail(server, player.getUUID(), player))) {
+                JsonObject d = JsonParser.parseString(json).getAsJsonObject();
+                check(h, d.get("totalLevel").getAsInt() == total && d.getAsJsonArray("skills").size() == com.mechanical.skills.Skill.values().length, "the page has every skill");
+                JsonObject oak = d.getAsJsonArray("standings").get(0).getAsJsonObject();
+                check(h, oak.get("name").getAsString().equals("Children of the Oak") && oak.get("value").getAsInt() == 40, "and the standings, named in English: " + oak);
+                check(h, d.getAsJsonObject("worn").get("hand").getAsString().equals("minecraft:stick"), "and what is in hand");
+                check(h, d.getAsJsonObject("advancements").has("stone_age") && d.getAsJsonObject("stats").has("custom"), "and the advancements and stats");
+            }
+        } catch (java.io.IOException e) {
+            throw h.assertionException("dashboard: " + e);
+        } finally {
+            try {
+                Files.deleteIfExists(file);
+                Files.deleteIfExists(bad);
+            } catch (java.io.IOException e) {
+                // a test world: thrown away anyway
+            }
+        }
     }
 
     /** A tribe village with one hunter living in it shows in /api/npc-tribes: loaded, counted by role, with the test tribe's standing. */
@@ -300,6 +349,11 @@ public final class DashboardTest {
             javax.imageio.ImageIO.write(skin, "png", bytes);
             var face = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(Faces.cut(bytes.toByteArray())));
             check(h, face.getWidth() == 8 && face.getRGB(0, 0) == 0xFFFF0000 && face.getRGB(1, 0) == 0xFF0000FF, "the face with the hat over it");
+            var old = new java.awt.image.BufferedImage(64, 32, java.awt.image.BufferedImage.TYPE_INT_RGB); // no see-through pixels: its black hat is none
+            old.setRGB(8, 8, 0xFFFF0000);
+            bytes.reset();
+            javax.imageio.ImageIO.write(old, "png", bytes);
+            check(h, javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(Faces.cut(bytes.toByteArray()))).getRGB(0, 0) == 0xFFFF0000, "an old skin's face is not hidden by its solid hat");
             check(h, Faces.cut(new byte[] {1, 2, 3}) == null, "junk is no face");
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);

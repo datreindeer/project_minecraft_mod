@@ -1,10 +1,12 @@
-// Server dashboard: polls /api/* every 2 s and draws Overview, Players, Tribes, NPC Tribes and the live map. No libraries.
+// Server dashboard: follows the server from boot to stop (/api/state), polls /api/* every 2 s and draws Overview, Players, Tribes, NPC Tribes and the live map. No libraries.
 "use strict";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : "";
 const fmt = (n, d = 0) => n == null || isNaN(n) ? "—" : Number(n).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+/** "minecraft:oak_log" to "Oak log". */
+const pretty = id => cap(String(id ?? "").replace(/^[^:]*:/, "").replace(/[_/.]/g, " "));
 /** Assigns HTML only when it changed, so the 2 s refresh keeps keyboard focus and hover on unchanged rows and cards. */
 const setHTML = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } };
 /** Tribe colours go into CSS and canvas styles: accept only #rrggbb, anything else becomes ash. */
@@ -14,18 +16,24 @@ const SEASONS = ["spring", "summer", "autumn", "winter"];
 const MONTHS = ["thaw", "sowing", "blossom", "midsun", "haymonth", "reaping", "leaffall", "hunting", "frostfall", "deepwinter", "wolfmoon", "snowmelt"];
 const HOUR = 3600e3;
 
-const data = { status: {}, players: [], tribes: [], npc: [], map: {} };
-const history = []; // {t, tps, online}, last hour, page memory only
+const data = { state: {}, status: {}, players: [], tribes: [], npc: [], map: {}, history: [], activity: [] };
+let lastAnswer = 0; // when the world last gave its numbers
 
 /* ---------- tabs ---------- */
 const TABS = ["overview", "players", "tribes", "npc", "map"];
+/** The open player's uuid ("#players/<uuid>"), or null. */
+const openPlayer = () => (location.hash.match(/^#players\/([0-9a-f-]{36})$/i) || [])[1] || null;
 function showTab() {
-  const tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+  const first = location.hash.slice(1).split("/")[0], tab = TABS.includes(first) ? first : "overview";
   for (const t of TABS) $(t).classList.toggle("open", t === tab);
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (tab === "map") map.resize();
+  renderPlayers();
 }
-window.addEventListener("hashchange", showTab);
+window.addEventListener("hashchange", () => {
+  showTab();
+  if (openPlayer()) { scrollTo(0, 0); loadDetail(); }
+});
 /** Shows the map at once (hashchange fires later), so the canvas has its size before we centre or fit it. */
 function openMap() {
   location.hash = "#map";
@@ -36,41 +44,42 @@ function openMap() {
 async function get(path) {
   // A hung request must fail (and reach poll's catch/finally), or polling would stop for good.
   const r = await fetch(path, { cache: "no-store", signal: AbortSignal.timeout(5000) });
-  if (!r.ok) throw new Error(path + " " + r.status);
+  if (!r.ok) throw Object.assign(new Error(path + " " + r.status), { status: r.status });
   return r.json();
 }
+const isUp = () => data.state.state === "online" || data.state.state === "stopping";
 
 async function poll() {
   try {
-    const [status, players, tribes, mapData, npc] = await Promise.all(["/api/status", "/api/players", "/api/tribes", "/api/map", "/api/npc-tribes"].map(get));
-    // Right after start the server answers {} / [] until its first snapshot: keep the shapes the page expects.
-    data.status = status && typeof status === "object" ? status : {};
-    data.players = Array.isArray(players) ? players : [];
-    data.tribes = Array.isArray(tribes) ? tribes : [];
-    data.map = mapData && typeof mapData === "object" ? mapData : {};
-    data.npc = Array.isArray(npc) ? npc : [];
-    for (const t of [...data.tribes, ...(data.map.tribes || []), ...data.npc]) t.colour = colour(t.colour);
-    if (data.status.tps != null) {
-      const now = Date.now();
-      history.push({ t: now, tps: data.status.tps, online: data.status.online });
-      while (history.length && history[0].t < now - HOUR) history.shift();
-    }
-    setLive(true, data.status.tps == null ? "Waiting for the first numbers" : "Live");
-    render();
+    data.state = await get("/api/state").catch(() => ({ state: "offline" }));
+    if (isUp()) await pollWorld();
+    renderState();
   } catch (e) {
-    setLive(false, "No answer from the server");
+    console.warn(e); // stopped between two answers: the next round tells
   } finally {
-    setTimeout(poll, 2000); // next poll only after this one ends, so a slow server never gets overlapping rounds
+    setTimeout(poll, isUp() ? 2000 : 1000); // next poll only after this one ends, so a slow server never gets overlapping rounds
   }
 }
 
-function setLive(ok, text) {
-  $("live").className = "live " + (ok ? "ok" : "bad");
-  $("live-text").textContent = text;
+async function pollWorld() {
+  const list = v => Array.isArray(v) ? v : [], object = v => v && typeof v === "object" ? v : {};
+  const [status, players, tribes, mapData, npc, history, activity] =
+    await Promise.all(["status", "players", "tribes", "map", "npc-tribes", "history", "activity"].map(p => get("/api/" + p)));
+  if (data.status.version && status.version && status.version !== data.status.version) return location.reload(); // the server came back as a newer version: so should its page
+  data.status = object(status);
+  data.players = list(players);
+  data.tribes = list(tribes);
+  data.map = object(mapData);
+  data.npc = list(npc);
+  data.history = list(history);
+  data.activity = list(activity);
+  for (const t of [...data.tribes, ...(data.map.tribes || []), ...data.npc]) t.colour = colour(t.colour);
+  lastAnswer = Date.now();
+  render();
+  loadDetail();
 }
 
 function render() {
-  renderHeader();
   renderOverview();
   renderPlayers();
   renderTribes();
@@ -78,61 +87,158 @@ function render() {
   map.setData(data.map);
 }
 
-/* ---------- header and strip ---------- */
-const tpsClass = t => t == null ? "" : t >= 19 ? "good" : t >= 15 ? "warn" : "bad";
-const gb = mb => mb == null ? "—" : (mb / 1024).toFixed(1);
+/* ---------- what the server is doing ---------- */
+const STATES = {
+  booting: "Booting", loading_mods: "Loading mods", loading_data: "Loading data", creating_world: "Creating world", loading_world: "Loading world",
+  online: "Online", stopping: "Stopping", offline: "Offline",
+};
+const tpsClass = s => s.tps == null ? "" : s.tps >= s.tpsGoal * .95 ? "good" : s.tps >= s.tpsGoal * .75 ? "warn" : "bad";
+const clock = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
 
-function renderHeader() {
-  const s = data.status;
+function renderState() {
+  const st = data.state.state || "offline", s = data.status, up = isUp(), starting = !up && st !== "offline";
+  const silent = data.state.silentSec > 5; // the page answers but the game does not: a long tick
+  $("live").className = "live " + (st === "online" && !silent ? "ok" : st === "offline" ? "bad" : "busy");
+  $("live-text").textContent = silent ? `Busy for ${clock(data.state.silentSec)}` : STATES[st] || cap(st);
+  setHTML($("live-numbers"), st === "online" && !silent && s.tps != null ? `<b>${fmt(s.online)}</b>/${fmt(s.max)} players<i></i><b class="${tpsClass(s)}">${fmt(s.tps, 1)}</b> TPS` : "");
   if (s.name) $("mod-name").textContent = s.name;
   $("mod-version").textContent = s.version ? "v" + s.version : "";
-  if (s.name) document.title = s.name + " server";
-  const parts = [
-    ["TPS", `<b class="${tpsClass(s.tps)}">${fmt(s.tps, 1)}</b>`],
-    ["MSPT", `<b>${fmt(s.mspt, 1)}</b>`],
-    ["Players", `<b>${fmt(s.online)}/${fmt(s.max)}</b>`],
-    ["Memory", `<b>${gb(s.memUsedMb)}/${gb(s.memMaxMb)} GB</b>`],
-    ["Day", `<b>${fmt(s.day)} ${esc(cap(s.season))}</b>`],
-  ];
-  setHTML($("strip"), parts.map(([k, v]) => `<span>${k}${v}</span>`).join(""));
+  document.title = (up ? "" : (STATES[st] || st) + " · ") + (s.name || "Jackt") + " server";
+
+  // Starting, or nothing has ever been heard: the start screen. Gone after having been up: the last numbers stay, under a notice.
+  const bare = starting || !lastAnswer && !up;
+  document.body.classList.toggle("starting", bare);
+  document.body.classList.toggle("stale", !bare && st === "offline");
+  $("notice").hidden = bare || st === "online";
+  if (!$("notice").hidden) $("notice").textContent = st === "stopping" ? "The server is stopping and saving the world."
+    : `The server is offline. These are its last numbers, from ${new Date(lastAnswer).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}. The page picks up again by itself.`;
+  if (bare) renderBoot(st);
+}
+
+function renderBoot(st) {
+  const off = st === "offline";
+  const world = st === "creating_world" ? ["creating_world", "Creating world", "A new world is being made, this takes longest"] : ["loading_world", "Loading world", "Opening the saved world"];
+  const steps = [["booting", "Booting", "Java and Minecraft start"], ["loading_mods", "Loading mods", "Items, blocks and creatures"],
+    ["loading_data", "Loading data", "Recipes, loot and world rules"], world, ["online", "Online", "Open for players"]];
+  const at = steps.findIndex(x => x[0] === st);
+  $("boot").classList.toggle("off", off);
+  $("boot-title").textContent = STATES[st] || cap(st);
+  $("boot-detail").textContent = off ? "No answer from the server. This page opens by itself when it starts." : data.state.detail || (steps[at] || [])[2] || "";
+  const part = data.state.total > 0 ? data.state.done / data.state.total : null;
+  $("boot-bar").hidden = off;
+  $("boot-bar").classList.toggle("known", part != null);
+  $("boot-bar").firstElementChild.style.width = part == null ? "" : (part * 100).toFixed(0) + "%";
+  setHTML($("boot-steps"), off ? "" : steps.map(([, name, what], i) =>
+    `<li class="${i < at ? "done" : i === at ? "now" : ""}" ${i === at ? `aria-current="step"` : ""}><b>${name}</b><span>${i < at ? "Done" : i === at ? clock(data.state.forSec || 0) : what}</span></li>`).join(""));
+  $("boot-time").textContent = off ? "" : `${clock(data.state.bootSec || 0)} since the server was started`;
 }
 
 /* ---------- overview ---------- */
-function uptime(sec) {
+const gb = mb => mb == null ? "—" : (mb / 1024).toFixed(1);
+const size = b => b == null || b < 0 ? "Measuring" : b < 1e9 ? fmt(b / 1e6) + " MB" : fmt(b / 1e9, 1) + " GB";
+/** "3 d 4 h", "4 h 12 min", "12 min". */
+function span(sec) {
   if (sec == null) return "—";
   const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
-  return d ? `${d}<small>d</small> ${h}<small>h</small>` : h ? `${h}<small>h</small> ${m}<small>min</small>` : `${m}<small>min</small>`;
+  return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
 }
+function ago(t) {
+  const s = (Date.now() - t) / 1000;
+  return s < 60 ? "just now" : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : s < 30 * 86400 ? `${Math.floor(s / 86400)} d ago`
+    : new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+const bar = (pct, cls = "") => `<span class="bar ${cls}"><i style="width:${Math.max(0, Math.min(100, pct || 0)).toFixed(1)}%"></i></span>`;
+const dimName = id => ({ "minecraft:overworld": "Overworld", "minecraft:the_nether": "Nether", "minecraft:the_end": "End" })[id] || pretty(id);
+
+/* Faces come from the server, which fetches skins in the background: one that is not there yet shows the initial and is asked for again a few times. */
+const faceTry = {};
+function faceMissing(img) {
+  const id = img.dataset.id, n = faceTry[id] || 0;
+  img.remove();
+  if (n < 5) setTimeout(() => faceTry[id] = n + 1, 5000 * (n + 1));
+}
+document.addEventListener("error", e => { if (e.target.matches?.(".face img")) faceMissing(e.target); }, true);
+const face = p => `<span class="face" aria-hidden="true"><b>${esc(p.name[0])}</b><img data-id="${esc(p.uuid)}" src="/faces/${esc(p.uuid)}.png?${faceTry[p.uuid] || 0}" alt=""></span>`;
 
 function renderOverview() {
   const s = data.status;
-  const mem = s.memMaxMb ? Math.min(100, s.memUsedMb / s.memMaxMb * 100) : 0;
-  const tiles = [
-    { label: "Ticks per second", value: fmt(s.tps, 1), cls: tpsClass(s.tps), hint: "20 is full speed" },
-    { label: "Milliseconds per tick", value: fmt(s.mspt, 1), cls: s.mspt == null ? "" : s.mspt <= 40 ? "" : s.mspt <= 50 ? "warn" : "bad", hint: "Average; 50 ms is the limit" },
-    { label: "Players online", value: `${fmt(s.online)}<small>of ${fmt(s.max)}</small>` },
-    { label: "Memory", value: `${gb(s.memUsedMb)}<small>of ${gb(s.memMaxMb)} GB</small>`, bar: mem },
-    { label: "Loaded chunks", value: fmt(s.loadedChunks), hint: "All dimensions" },
-    { label: "Entities", value: fmt(s.entities), hint: "Mobs, items and more" },
-    { label: "World age", value: s.worldAge ? esc(cap(s.worldAge)) + " Age" : "—", hint: "The furthest any tribe has come" },
-    { label: "Uptime", value: uptime(s.uptimeSec), hint: "Since the server started" },
-  ];
-  setHTML($("stats"), tiles.map(t => `<article class="card stat"><p class="label">${t.label}</p><p class="value ${t.cls || ""}">${t.value}</p>` +
-    (t.bar != null ? `<div class="bar"><i style="width:${t.bar.toFixed(1)}%"></i></div>` : t.hint ? `<p class="hint">${t.hint}</p>` : "") + `</article>`).join(""));
-
   const mi = MONTHS.indexOf(s.month);
-  if (mi >= 0 && s.dayOfMonth) {
-    $("date").textContent = `${s.dayOfMonth} ${cap(s.month)}, year ${s.year}`;
-    $("date-sub").textContent = `${cap(s.season)}, ${s.time}. Day ${fmt(s.day)} of the world.`;
-  }
+  drawSky(s);
+  $("date").textContent = mi >= 0 && s.dayOfMonth ? `${s.dayOfMonth} ${cap(s.month)}, year ${s.year}` : "—";
+  $("date-sub").textContent = s.time ? `${s.time}, ${s.season}. ${s.bloodMoon ? "The blood moon is up" : { clear: "Clear sky", rain: "Rain", thunder: "Thunderstorm" }[s.weather] || ""}.` : "";
+  setHTML($("sky-facts"), [["World day", fmt(s.day)], ["World age", s.worldAge ? cap(s.worldAge) + " Age" : "—"], ["Up for", span(s.uptimeSec)]]
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join(""));
   drawWheel(mi >= 0 ? mi * 30 + (s.dayOfMonth || 1) - 1 : null, s);
 
-  const tpsHist = history.map(h => h.tps);
-  spark($("tps-spark"), "tps", 20, "#93b06c", 20);
-  $("tps-note").textContent = tpsHist.length ? `Now ${fmt(s.tps, 1)}, lowest ${fmt(Math.min(...tpsHist), 1)}` : "";
-  const most = Math.max(0, ...history.map(h => h.online || 0));
-  spark($("pl-spark"), "online", Math.max(1, most), "#d6a44e");
-  $("pl-note").textContent = history.length ? `Now ${fmt(s.online)}, most ${fmt(most)}` : "";
+  const pct = (a, b) => b ? a / b * 100 : 0;
+  setHTML($("stats"), [
+    { label: "Ticks per second", value: fmt(s.tps, 1), cls: tpsClass(s), hint: s.tpsGoal === 10 && !s.online ? "Half speed while empty" : `${fmt(s.tpsGoal, 0)} is full speed`, bar: pct(s.tps, s.tpsGoal) },
+    { label: "Time per tick", value: `${fmt(s.mspt, 1)}<small>ms</small>`, cls: s.mspt > 50 ? "bad" : s.mspt > 40 ? "warn" : "", hint: `Slowest lately ${fmt(s.msptMax, 1)}, limit 50`, bar: pct(s.mspt, 50) },
+    { label: "Players online", value: `${fmt(s.online)}<small>of ${fmt(s.max)}</small>`, hint: `${fmt(data.players.length)} have played here`, bar: pct(s.online, s.max) },
+    { label: "Memory", value: `${gb(s.memUsedMb)}<small>of ${gb(s.memMaxMb)} GB</small>`, hint: `${fmt(pct(s.memUsedMb, s.memMaxMb))}% in use`, bar: pct(s.memUsedMb, s.memMaxMb) },
+    { label: "Processor", value: `${fmt(s.cpu)}<small>%</small>`, hint: `Whole machine ${fmt(s.cpuAll)}%`, bar: s.cpu },
+    { label: "World on disk", value: s.worldBytes >= 0 ? size(s.worldBytes).replace(/ (\w+)$/, "<small>$1</small>") : "—", hint: s.freeBytes >= 0 ? `${size(s.freeBytes)} free` : "Measuring" },
+  ].map(t => `<article class="card stat"><p class="label">${t.label}</p><p class="value ${t.cls || ""}">${t.value}</p>${t.bar == null ? "" : bar(t.bar)}<p class="hint">${t.hint}</p></article>`).join(""));
+
+  for (const c of CHARTS) drawChart(c);
+
+  const online = data.players.filter(p => p.online).sort((a, b) => a.name.localeCompare(b.name));
+  setHTML($("online-now"), online.map(p => `<li><a href="#players/${esc(p.uuid)}">${face(p)}<span><b>${esc(p.name)}</b><small>${p.tribe ? esc(p.tribe) : "No tribe"}</small></span><span class="end">${esc(dimName(p.dim))}</span></a></li>`).join("")
+    || `<li class="none">Nobody is online right now.</li>`);
+  const top = data.players.filter(p => p.totalLevel).sort((a, b) => b.totalLevel - a.totalLevel).slice(0, 5);
+  setHTML($("top-players"), top.map((p, i) => `<li><a href="#players/${esc(p.uuid)}"><i class="place">${i + 1}</i>${face(p)}<span><b>${esc(p.name)}</b><small>${span(p.playTicks / 20)} played</small></span><span class="end"><b>${fmt(p.totalLevel)}</b></span></a></li>`).join("")
+    || `<li class="none">No players yet.</li>`);
+
+  setHTML($("activity"), data.activity.map(a => `<li class="${esc(a.kind)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${EVENTS[a.kind] || EVENTS.join}"/></svg><a href="#players/${esc(a.uuid)}">${esc(a.text)}</a><time>${ago(a.t)}</time></li>`).join("")
+    || `<li class="none">Nothing has happened since the server started.</li>`);
+
+  setHTML($("dims"), (s.dims || []).map(d => `<tr><td>${esc(dimName(d.id))}</td><td class="num">${fmt(d.players)}</td><td class="num">${fmt(d.chunks)}</td><td class="num">${fmt(d.entities)}</td></tr>`).join("")
+    + `<tr class="sum"><td>All</td><td class="num">${fmt(s.online)}</td><td class="num">${fmt(s.loadedChunks)}</td><td class="num">${fmt(s.entities)}</td></tr>`);
+  setHTML($("creatures"), bars(s.creatures?.map(c => [c.name, c.count]) || []) || `<li class="none">No creatures are loaded.</li>`);
+
+  const yes = v => v ? "On" : "Off";
+  setHTML($("details"), [
+    ["World", s.world], ["Difficulty", cap(s.difficulty)], ["Game mode", cap(s.gameMode)], ["View distance", `${fmt(s.viewDistance)} chunks`], ["Simulation distance", `${fmt(s.simulationDistance)} chunks`],
+    ["Player tribes", fmt(data.tribes.length)], ["NPC tribes", fmt(data.npc.length)], ["Port", s.port], ["Account check", yes(s.onlineMode)], ["Whitelist", yes(s.whitelist)],
+    ["Mod", s.version], ["Minecraft", s.minecraft], ["NeoForge", s.neoforge], ["Java", s.java], ["System", s.os], ["Processor cores", fmt(s.cores)], ["Threads", fmt(s.threads)],
+  ].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v ?? "—")}</dd></div>`).join(""));
+}
+
+const EVENTS = {
+  join: "M2 8h8M7 5l3 3-3 3M12 2v12", leave: "M14 8H6M9 5L6 8l3 3M2 2v12", death: "M4 13V10.5A5 5 0 1 1 12 10.5V13ZM6 7.5v.1M10 7.5v.1M8 10.5V13",
+  advancement: "M8 2l1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3 4.3 13.3l.8-4.1L2 6.3l4.2-.5Z", skill: "M3 13V9M8 13V6M13 13V3",
+};
+
+/** A list of names with a bar each, the longest first; every bar against the biggest. */
+const bars = pairs => pairs.map(([name, n]) => `<li><span>${esc(name)}</span><b>${fmt(n)}</b>${bar(n / pairs[0][1] * 100)}</li>`).join("");
+
+/* The sky over the camp right now: colours by the world's clock, hills by its season, and its weather. */
+const SKY = [[0, "#0b0f1d", "#1b2036"], [4.5, "#141a30", "#3a2f45"], [6.5, "#3f4f74", "#d98a55"], [9, "#4c7796", "#b9c6b4"], [16, "#477090", "#c8bd97"], [18.5, "#3b3f63", "#d9683c"], [20.5, "#151a30", "#4a2f3f"], [24, "#0b0f1d", "#1b2036"]];
+const HILLS = { spring: ["#4f6450", "#36492f", "#1f2b1a"], summer: ["#53684a", "#3c5229", "#222f17"], autumn: ["#6b5743", "#6b4325", "#33200f"], winter: ["#8794a0", "#a9b4bc", "#55616b"] };
+const mix = (a, b, f) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - f) + parseInt(b.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
+const STARS = Array.from({ length: 70 }, (_, i) => [i * 397 % 1200, i * 211 % 190, i % 5 ? 1 : 1.8]);
+
+function drawSky(s) {
+  const [hh, mm] = (s.time || "12:00").split(":").map(Number), hour = hh + mm / 60;
+  const i = SKY.findIndex(k => k[0] > hour), a = SKY[i - 1], b = SKY[i], f = (hour - a[0]) / (b[0] - a[0]);
+  const grey = s.weather && s.weather !== "clear" ? .45 : 0;
+  const top = mix(mix(a[1], b[1], f), "#2b3038", grey), low = mix(mix(a[2], b[2], f), "#4a4f55", grey);
+  const day = hour >= 6 && hour < 19, t = day ? (hour - 6) / 13 : ((hour + 24 - 19) % 24) / 11; // the sun's or the moon's way over the sky
+  const x = 560 + t * 560, y = 190 - Math.sin(t * Math.PI) * 130, dark = day ? Math.max(0, .35 - Math.sin(t * Math.PI) * .6) : .62;
+  const hills = HILLS[s.season] || HILLS.summer, orb = day ? "#ffe2a0" : s.bloodMoon ? "#d8402c" : "#e8ecf4";
+  const ridge = (c, d, k) => `<path d="${d}" fill="${mix(mix(c, low, k), "#0b0d14", dark)}"/>`;
+  setHTML($("sky"), `<defs><linearGradient id="sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".8" stop-color="${low}"/></linearGradient>
+    <radialGradient id="orb-g"><stop offset="0" stop-color="${orb}" stop-opacity=".55"/><stop offset="1" stop-color="${orb}" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1200" height="340" fill="url(#sky-g)"/>
+    ${day || grey ? "" : STARS.map(([sx, sy, r]) => `<circle cx="${sx}" cy="${sy}" r="${r}" fill="#fff" opacity=".7"/>`).join("")}
+    <g opacity="${grey ? .35 : 1}"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="90" fill="url(#orb-g)"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${day ? 22 : 18}" fill="${orb}"/></g>
+    ${ridge(hills[0], "M0 235 L110 190 L210 222 L340 150 L450 205 L560 170 L690 225 L820 160 L930 208 L1050 165 L1200 215 V340 H0Z", .35)}
+    ${ridge(hills[1], "M0 262 C150 225 260 280 420 258 C560 238 680 285 830 262 C970 240 1080 270 1200 246 V340 H0Z", .12)}
+    ${ridge(hills[2], "M0 305 C220 280 420 312 640 298 C860 284 1020 312 1200 292 V340 H0Z", 0)}
+    <g class="camp"><path d="M870 297 L896 250 L922 297Z M930 299 L950 264 L972 299Z" fill="${mix("#8a6a45", "#0b0d14", dark * .8)}"/><path d="M889 297 L896 272 L904 297Z" fill="${mix("#3b2a1c", "#0b0d14", dark * .5)}"/>
+      <circle cx="996" cy="290" r="${day ? 26 : 60}" fill="url(#fire-g)"/><path class="fire" d="M996 276c2 5 6 8 6 14a6 6 0 0 1-12 0c0-4 2-5 3-8 1 2 1 2 2 3 0-3 0-6 1-9z" fill="#f0883e"/></g>
+    <defs><radialGradient id="fire-g"><stop offset="0" stop-color="#ff9a45" stop-opacity=".6"/><stop offset="1" stop-color="#ff9a45" stop-opacity="0"/></radialGradient></defs>
+    ${grey ? `<g class="rain ${s.season === "winter" ? "snow" : ""}">${STARS.map(([sx, sy]) => `<path d="M${sx} ${sy * 1.7 - 20} l-5 16"/>`).join("")}</g>` : ""}`);
 }
 
 const SEASON_COLOURS = ["#93b06c", "#d6a44e", "#c26a3c", "#9fb4bd"];
@@ -173,59 +279,181 @@ function drawWheel(doy, s) {
   $("wheel").setAttribute("aria-label", doy == null ? "The year" : `Day ${doy + 1} of 360, ${s.season}`);
 }
 
-/** Sparkline over the last hour: x is time, so gaps (page closed, server down) stay visible as straight runs. */
-function spark(svg, key, top, colour, ref) {
-  const now = Date.now(), W = 300, H = 70, pad = 4;
-  const x = t => (W * (t - (now - HOUR)) / HOUR).toFixed(1);
-  const y = v => (H - pad - (H - 2 * pad) * Math.min(1, (v || 0) / top)).toFixed(1);
-  let out = `<defs><linearGradient id="g-${key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colour}" stop-opacity=".35"/><stop offset="1" stop-color="${colour}" stop-opacity="0"/></linearGradient></defs>`;
-  out += `<line x1="0" x2="${W}" y1="${H - pad}" y2="${H - pad}" stroke="#4a3e31" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
-  if (ref) out += `<line x1="0" x2="${W}" y1="${y(ref)}" y2="${y(ref)}" stroke="#a8997f" stroke-dasharray="3 4" stroke-width="1" opacity=".5" vector-effect="non-scaling-stroke"/>`;
-  if (history.length) {
-    const pts = history.map(h => `${x(h.t)},${y(h[key])}`);
-    if (history.length === 1) pts.push(`${W},${y(history[0][key])}`);
-    out += `<path d="M${pts[0].split(",")[0]},${H - pad} L${pts.join(" L")} L${pts[pts.length - 1].split(",")[0]},${H - pad}Z" fill="url(#g-${key})"/>`;
-    out += `<polyline points="${pts.join(" ")}" fill="none" stroke="${colour}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+/* Line charts of the last hour: one measure each, x is time (so a gap stays visible), and a crosshair that reads out the nearest sample. */
+const CHARTS = [
+  { id: "tps", title: "Ticks per second", col: 1, unit: "", d: 1, top: () => 20, note: v => `Lowest ${fmt(Math.min(...v), 1)}` },
+  { id: "mspt", title: "Time per tick", col: 2, unit: " ms", d: 1, top: v => Math.max(50, ...v), note: v => `Highest ${fmt(Math.max(...v), 1)} ms` },
+  { id: "pl", title: "Players online", col: 3, unit: "", d: 0, top: v => Math.max(4, ...v), note: v => `Most ${fmt(Math.max(...v))}` },
+  { id: "mem", title: "Memory", col: 4, unit: " GB", d: 1, scale: 1 / 1024, top: () => (data.status.memMaxMb || 4096) / 1024, note: v => `Highest ${fmt(Math.max(...v), 1)} GB` },
+];
+$("charts").innerHTML = CHARTS.map(c => `<article class="card chart" id="chart-${c.id}"><header><h3>${c.title}</h3><span class="note"></span></header>
+  <div class="plot"><span class="max"></span><svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img"></svg><i class="cross" hidden></i><span class="tip" hidden></span></div>
+  <p class="axis"><span>An hour ago</span><span>Now</span></p></article>`).join("");
+for (const c of CHARTS) {
+  const plot = $("chart-" + c.id).querySelector(".plot"), cross = plot.querySelector(".cross"), tip = plot.querySelector(".tip");
+  plot.addEventListener("pointermove", e => {
+    const r = plot.getBoundingClientRect(), t = Date.now() - HOUR + (e.clientX - r.left) / r.width * HOUR;
+    const h = data.history.reduce((best, x) => !best || Math.abs(x[0] - t) < Math.abs(best[0] - t) ? x : best, null);
+    if (!h) return;
+    const at = Math.max(0, Math.min(1, (h[0] - Date.now() + HOUR) / HOUR)) * 100;
+    cross.style.left = tip.style.left = at + "%";
+    tip.style.transform = `translateX(${-at}%)`;
+    tip.textContent = `${new Date(h[0]).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}  ${fmt(h[c.col] * (c.scale || 1), c.d)}${c.unit}`;
+    cross.hidden = tip.hidden = false;
+  });
+  plot.addEventListener("pointerleave", () => cross.hidden = tip.hidden = true);
+}
+
+function drawChart(c) {
+  const el = $("chart-" + c.id), now = Date.now(), W = 300, H = 80, values = data.history.map(h => h[c.col] * (c.scale || 1));
+  const top = c.top(values), x = t => (W * Math.max(0, t - now + HOUR) / HOUR).toFixed(1), y = v => (H - 1 - (H - 4) * Math.min(1, v / top)).toFixed(1);
+  el.querySelector(".note").textContent = values.length ? c.note(values) : "Collecting";
+  el.querySelector(".max").textContent = fmt(top, top % 1 ? 1 : 0) + c.unit;
+  let out = `<path class="grid" d="M0 ${y(top)}H${W}M0 ${y(top / 2)}H${W}M0 ${H - 1}H${W}"/>`;
+  if (values.length) {
+    const pts = data.history.map((h, i) => `${x(h[0])} ${y(values[i])}`);
+    pts.push(`${W} ${y(values.at(-1))}`);
+    out += `<path class="area" d="M${pts[0].split(" ")[0]} ${H - 1}L${pts.join("L")}V${H - 1}Z"/><path class="line" d="M${pts.join("L")}"/>`;
   }
+  const svg = el.querySelector("svg");
   setHTML(svg, out);
+  svg.setAttribute("aria-label", values.length ? `${c.title} in the last hour, now ${fmt(values.at(-1), c.d)}${c.unit}. ${c.note(values)}` : c.title);
 }
 
 /* ---------- players ---------- */
 const tribeByName = name => data.tribes.find(t => t.name === name);
-
-function meter(kind, v, max) {
-  if (v == null) return `<span class="dim">—</span>`;
-  return `<span class="meter ${kind}"><span class="bar"><i style="width:${Math.max(0, Math.min(100, v / max * 100)).toFixed(0)}%"></i></span>${fmt(v, v % 1 ? 1 : 0)}</span>`;
-}
+const tribeTag = name => name ? `<span class="swatch" style="background:${esc(tribeByName(name)?.colour || "#a8997f")}"></span>${esc(name)}` : `<span class="dim">No tribe</span>`;
+const SORTS = {
+  online: (a, b) => b.online - a.online || (b.lastSeen || 0) - (a.lastSeen || 0),
+  level: (a, b) => (b.totalLevel || 0) - (a.totalLevel || 0),
+  time: (a, b) => (b.playTicks || 0) - (a.playTicks || 0),
+  name: () => 0,
+};
+const cards = new Map(); // uuid -> its card: kept between refreshes, so focus stays and faces do not blink
 
 function renderPlayers() {
-  const rows = [...data.players].sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name));
-  $("players-empty").hidden = rows.length > 0;
-  const focused = document.activeElement?.closest?.("#player-rows tr")?.dataset.uuid; // rows change most polls (position, ping): keep focus by player
-  setHTML($("player-rows"), rows.map(p => {
-    const t = p.tribe ? tribeByName(p.tribe) : null;
-    const onMap = p.online && p.dim === OVERWORLD;
-    const dim = p.online && p.dim !== OVERWORLD ? `<span class="dim-tag">${esc(cap((p.dim || "").replace(/^minecraft:/, "").replace(/_/g, " ")))}</span>` : "";
-    return `<tr data-uuid="${esc(p.uuid)}" class="${onMap ? "go" : ""} ${p.online ? "" : "away"}" ${onMap ? `tabindex="0" data-x="${p.x}" data-z="${p.z}" title="Show on the map"` : ""}>
-      <td><span class="who"><span class="pip ${p.online ? "on" : ""}" aria-label="${p.online ? "online" : "offline"}"></span>${esc(p.name)}</span></td>
-      <td>${p.tribe ? `<span class="swatch" style="background:${esc(t ? t.colour : "#a8997f")}"></span>${esc(p.tribe)}` : `<span class="dim">No tribe</span>`}</td>
-      <td>${p.online ? `${fmt(p.x)}, ${fmt(p.y)}, ${fmt(p.z)}${dim}` : "—"}</td>
-      <td>${p.online ? meter("health", p.health, 20) : "—"}</td>
-      <td>${p.online ? meter("food", p.food, 20) : "—"}</td>
-      <td class="num">${p.online ? fmt(p.ping) + " ms" : "—"}</td>
-      <td>${p.online ? "Now" : p.lastSeenDay != null ? "Day " + fmt(p.lastSeenDay) : "—"}</td></tr>`;
-  }).join(""));
-  if (focused) [...$("player-rows").rows].find(r => r.dataset.uuid === focused && r.tabIndex >= 0)?.focus({ preventScroll: true });
+  const open = openPlayer();
+  $("players-list").hidden = !!open;
+  $("player").hidden = !open;
+  if (open) return renderDetail(open);
+  const q = $("player-search").value.trim().toLowerCase(), all = data.players;
+  const shown = all.filter(p => !q || (p.name + " " + (p.tribe || "")).toLowerCase().includes(q)).sort((a, b) => SORTS[$("player-sort").value](a, b) || a.name.localeCompare(b.name));
+  $("player-count").textContent = all.length ? `${fmt(all.filter(p => p.online).length)} online, ${fmt(all.length)} in all` : "";
+  $("players-empty").hidden = shown.length > 0;
+  $("players-empty").textContent = all.length ? "No player matches the search." : "Nobody has played here yet.";
+  const keep = new Set(shown.map(p => p.uuid));
+  for (const [id, el] of cards) if (!keep.has(id)) { el.remove(); cards.delete(id); }
+  shown.forEach((p, i) => {
+    let el = cards.get(p.uuid);
+    if (!el) {
+      el = document.createElement("a");
+      el.href = "#players/" + p.uuid;
+      el.innerHTML = `<div></div><div class="player-body"></div>`;
+      cards.set(p.uuid, el);
+    }
+    el.className = "card player" + (p.online ? " on" : "");
+    setHTML(el.firstElementChild, face(p));
+    setHTML(el.lastElementChild, `<h3>${esc(p.name)}</h3><p class="tribe-line">${tribeTag(p.tribe)}</p>
+      <p class="level"><b>${fmt(p.totalLevel)}</b><span>total level</span></p>
+      ${p.online ? `<div class="vitals">${vital("Health", p.health, p.maxHealth || 20, "health")}${vital("Food", p.food, 20, "food")}</div>`
+        : `<p class="best">${p.bestSkill ? `Best at ${esc(p.bestSkill)}, level ${fmt(p.bestLevel)}` : "No skill trained yet"}</p>`}
+      <dl><div><dt>Played</dt><dd>${span(p.playTicks == null ? null : p.playTicks / 20)}</dd></div><div><dt>Deaths</dt><dd>${fmt(p.deaths)}</dd></div><div><dt>Kills</dt><dd>${fmt(p.kills)}</dd></div></dl>
+      <p class="seen">${p.online ? `<span class="pip on"></span>Online in ${esc(dimName(p.dim))}<span class="end">${fmt(p.ping)} ms</span>` : `<span class="pip"></span>${p.lastSeen ? "Seen " + ago(p.lastSeen) : "Offline"}`}</p>`);
+    if ($("player-cards").children[i] !== el) $("player-cards").insertBefore(el, $("player-cards").children[i] || null);
+  });
+}
+$("player-search").addEventListener("input", renderPlayers);
+$("player-sort").addEventListener("change", renderPlayers);
+
+const vital = (name, v, max, cls) => `<div class="vital"><span>${name}</span><b>${fmt(v, v % 1 ? 1 : 0)}</b>${bar(v / max * 100, cls)}</div>`;
+
+/* One player in full. */
+let detail = null, detailMissing = null, asking = null;
+const unfolded = new Set(); // stat lists shown whole
+async function loadDetail() {
+  const id = openPlayer(), card = data.players.find(p => p.uuid === id);
+  if (!id || !isUp() || asking === id || detail?.uuid === id && !card?.online && !detail.online) return; // somebody who is away does not change
+  asking = id;
+  try {
+    const d = await get("/api/player/" + id);
+    if (openPlayer() !== id) return;
+    detail = d;
+    detailMissing = null;
+  } catch (e) {
+    if (e.status === 404) detailMissing = id;
+  } finally {
+    if (asking === id) asking = null;
+  }
+  if (openPlayer() === id) renderDetail(id);
 }
 
-function goPlayer(el) {
-  const tr = el.closest("tr.go");
-  if (!tr) return;
-  openMap();
-  map.centre(+tr.dataset.x, +tr.dataset.z, 4);
+const SKILL_ICONS = {
+  smithing: "iron_smithing_hammer", mining: "steel_pickaxe", farming: "bronze_hoe", fishing: "bone_hook_fishing_rod", slaughter: "iron_knife", woodcutting: "steel_axe", gold_smithing: "gold_ring",
+  cooking: "cooked_haunch", hunting: "bronze_spear", masonry: "iron_chisel", leatherworking: "leather_satchel", fletching: "bronze_arrow", magic: "elders_staff", monster_hunting: "troll_tusk_knife",
+  trading: "gold_coin_3", husbandry: "bronze_milk_bucket", herblore: "marmot_salve", faith: "spirit_mask", archery: "horn_bow", melee: "steel_sword", defense: "steel_chestplate",
+};
+const STAT_LISTS = { mined: "Blocks mined", crafted: "Items made", used: "Items used", broken: "Tools worn out", picked_up: "Picked up", dropped: "Dropped", killed: "Creatures killed", killed_by: "Killed by" };
+const SLOTS = { hand: "In hand", offhand: "Off hand", head: "Head", chest: "Chest", legs: "Legs", feet: "Feet", cloak: "Cloak", neck: "Neck", back: "Back", ring_1: "Ring", ring_2: "Ring", hip: "Hip", hip_2: "Hip", charm: "Charm" };
+
+/** A general stat as [name, text]: distances are counted in cm, times in ticks and damage in tenths. */
+function generalStat([id, n]) {
+  const key = id.replace(/^[^:]*:/, "");
+  if (key.endsWith("_one_cm")) return [pretty(key.slice(0, -7)) + " distance", n < 1e5 ? fmt(n / 100) + " m" : fmt(n / 1e5, 1) + " km"];
+  if (/time/.test(key)) return [pretty(key), span(n / 20)];
+  if (key.startsWith("damage_")) return [pretty(key), fmt(n / 10, 1)];
+  return [pretty(key), fmt(n)];
 }
-$("player-rows").addEventListener("click", e => goPlayer(e.target));
-$("player-rows").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goPlayer(e.target); } });
+
+function renderDetail(id) {
+  const el = $("player"), d = detail?.uuid === id ? detail : null;
+  if (!d) {
+    for (const part of el.querySelectorAll("[data-part]")) setHTML(part, "");
+    $("player-wait").hidden = false;
+    $("player-wait").textContent = detailMissing === id ? "Nobody with this id has played here." : "Fetching the player";
+    return;
+  }
+  $("player-wait").hidden = true;
+  const put = (part, html) => setHTML(el.querySelector(`[data-part="${part}"]`), html);
+  const section = (title, note, body) => `<h3>${title}${note ? `<span class="note">${note}</span>` : ""}</h3>${body}`;
+  put("face", face(d));
+  const t = d.tribe ? tribeByName(d.tribe) : null;
+  put("who", `<h2>${esc(d.name)}</h2><p><span class="pip ${d.online ? "on" : ""}"></span>${d.online ? `Online, ${fmt(d.ping)} ms` : d.lastSeen ? `Offline, seen ${ago(d.lastSeen)}` : "Offline"}<i></i>${tribeTag(d.tribe)}${d.rank ? `, ${esc(d.rank)}` : ""}<i></i>${esc(cap(d.gameMode))}</p>`);
+  put("numbers", [["Total level", fmt(d.totalLevel)], ["Played", span((d.playTicks || 0) / 20)], ["Kills", fmt(d.kills)], ["Deaths", fmt(d.deaths)]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join(""));
+  put("vitals", section("Condition", d.online ? "" : "When they left", `<div class="vitals">${vital("Health", d.health, d.maxHealth || 20, "health")}${vital("Food", d.food, 20, "food")}${vital("Sanity", Math.round(d.sanity), 100)}${vital("Warmth", Math.round(d.warmth), 100)}${vital("Faith", Math.round(d.faith), 100)}</div>
+    ${d.mana == null ? "" : `<p class="line">Mana<b>${fmt(d.mana)}</b></p>`}
+    ${d.dim ? `<p class="line">${d.online ? "Is at" : "Left at"}<b>${fmt(d.x)}, ${fmt(d.y)}, ${fmt(d.z)}</b></p><p class="line">Where<b>${esc(dimName(d.dim))}</b></p>` : ""}
+    ${d.dim === OVERWORLD ? `<button type="button" class="button" data-x="${d.x}" data-z="${d.z}">Show on the map</button>` : ""}`));
+  const worn = Object.entries(SLOTS).filter(([k]) => d.worn[k]);
+  put("worn", section("Wearing", "", worn.length ? worn.map(([k, name]) => `<p class="line">${name}<b>${esc(pretty(d.worn[k]))}</b></p>`).join("") : `<p class="none">Nothing worn or held.</p>`));
+  put("skills", section("Skills", `${fmt(d.totalLevel)} levels in all`, `<ul class="skills">${[...d.skills].sort((a, b) => b.level - a.level || b.xp - a.xp).map(s =>
+    `<li title="${fmt(s.xp)} XP${s.next ? `, ${fmt(s.next - s.xp)} to level ${s.level + 1}` : ", highest level"}"><img src="/icons/${SKILL_ICONS[s.key] || s.key}.png" alt=""><span>${esc(s.name)}</span><b>${s.level}</b>${bar(s.next ? (s.xp - s.from) / (s.next - s.from) * 100 : 100)}</li>`).join("")}</ul>`));
+  const rel = [...d.standings].sort((a, b) => b.value - a.value);
+  put("relations", section("Relations", d.tribe ? "Shared by the whole tribe" : "", `${d.bonds.length ? `<p class="bonds">${d.bonds.map(b => `<span>${esc(b)}</span>`).join("")}</p>` : ""}
+    ${t && t.members.length > 1 ? `<p class="line">Tribe mates<b>${t.members.filter(m => m.name !== d.name).map(m => esc(m.name)).join(", ")}</b></p>` : ""}
+    ${rel.length ? `<ul class="relations">${rel.map(r => `<li><span><span class="swatch" style="background:${colour(r.colour)}"></span>${esc(r.name)}</span><small>${esc(r.standing)}</small><b>${r.value > 0 ? "+" : ""}${fmt(r.value)}</b>
+      <span class="swing"><i class="${r.value < 0 ? "neg" : "pos"}" style="width:${Math.min(50, Math.abs(r.value) / 2)}%"></i></span></li>`).join("")}</ul>` : `<p class="none">Has not met any tribe yet.</p>`}`));
+  const adv = Object.entries(d.advancements), sum = i => adv.reduce((n, [, v]) => n + v[i], 0);
+  put("advancements", section("Advancements", `${fmt(sum(0))} of ${fmt(sum(1))}`, `<ul class="bars">${adv.map(([k, [n, all]]) => `<li><span>${esc(pretty(k))}</span><b>${fmt(n)} / ${fmt(all)}</b>${bar(n / all * 100)}</li>`).join("")}</ul>`));
+  put("general", section("General", "", `<dl class="general">${Object.entries(d.stats.custom || {}).map(generalStat).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>`));
+  put("lists", Object.entries(STAT_LISTS).map(([key, title]) => {
+    const pairs = Object.entries(d.stats[key] || {}).map(([k, n]) => [pretty(k), n]).sort((a, b) => b[1] - a[1]);
+    if (!pairs.length) return "";
+    const whole = unfolded.has(key);
+    return `<article class="card part">${section(title, fmt(pairs.reduce((n, p) => n + p[1], 0)), `<ul class="bars">${bars(whole ? pairs : pairs.slice(0, 8))}</ul>${pairs.length > 8 ? `<button type="button" class="button" data-list="${key}" aria-expanded="${whole}">${whole ? "Show fewer" : `Show all ${fmt(pairs.length)}`}</button>` : ""}`)}</article>`;
+  }).join(""));
+}
+$("player").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b?.dataset.list) {
+    const key = b.dataset.list;
+    if (!unfolded.delete(key)) unfolded.add(key);
+    renderDetail(openPlayer());
+    $("player").querySelector(`[data-list="${key}"]`)?.focus({ preventScroll: true });
+  } else if (b?.dataset.x) {
+    openMap();
+    map.centre(+b.dataset.x, +b.dataset.z, 4);
+  }
+});
 
 /* ---------- tribes ---------- */
 function renderTribes() {
