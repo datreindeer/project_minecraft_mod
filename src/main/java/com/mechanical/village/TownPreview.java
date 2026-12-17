@@ -29,6 +29,7 @@ public final class TownPreview {
 
     static {
         PLANS.put("church", Medieval::parishChurch);
+        PLANS.put("castle", m -> TownCastle.build(m, 1));
     }
 
     private TownPreview() {}
