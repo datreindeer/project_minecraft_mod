@@ -14,12 +14,13 @@ import com.mechanical.Mechanical;
  */
 public final class MainQuestSetting {
     /** Read by the worldgen (RouterValues, WardLine); true everywhere but a dedicated server that turned it off. */
-    public static volatile boolean enabled = true;
+    public static volatile boolean enabled = !BareWorld.ON;
 
     private MainQuestSetting() {}
 
     /** Settles {@link #enabled} for the world folder {@code world}, given server.properties' value. */
     public static void settle(Path world, boolean wanted) {
+        wanted &= !BareWorld.ON;
         Path file = world.resolve("mechanical_main_quest.txt");
         boolean on = wanted;
         try {

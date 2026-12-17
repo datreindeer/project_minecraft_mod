@@ -187,6 +187,7 @@ public final class CapitalRing {
 
     /** The Capital of the world being generated, made once per world; null where there is none (not the overworld, no roads). */
     static @Nullable CapitalRing of(WorldGenLevel level) {
+        if (com.mechanical.worldgen.BareWorld.ON) return null;
         BlockPos site = CapitalSite.centre(level);
         if (site == null) return null;
         CapitalRing r = current;
