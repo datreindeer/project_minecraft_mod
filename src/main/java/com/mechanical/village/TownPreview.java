@@ -32,6 +32,13 @@ public final class TownPreview {
         PLANS.put("windmill", m -> TownFarms.windmill(m, 1));
         PLANS.put("watermill", m -> TownFarms.watermill(m, 1, false));
         PLANS.put("sawmill", m -> TownFarms.watermill(m, 1, true));
+        PLANS.put("barn", m -> TownFarms.barn(m, 1));
+        PLANS.put("cowhouse", m -> TownFarms.cowhouse(m, 1));
+        PLANS.put("henhouse", m -> TownFarms.henhouse(m, 1));
+        PLANS.put("sheepfold", m -> TownFarms.sheepfold(m, 1));
+        PLANS.put("farmhouse0", m -> TownFarms.farmhouse(m, 1, 0));
+        PLANS.put("farmhouse1", m -> TownFarms.farmhouse(m, 2, 1));
+        PLANS.put("farmhouse2", m -> TownFarms.farmhouse(m, 3, 2));
     }
 
     private TownPreview() {}
