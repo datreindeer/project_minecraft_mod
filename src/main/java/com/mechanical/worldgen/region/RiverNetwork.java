@@ -427,8 +427,9 @@ final class RiverNetwork {
         Capital c = capital;
         if (c == null) synchronized (this) {
             if ((c = capital) == null) {
-                c = findCapital();
-                c.lay(c.base != Integer.MIN_VALUE ? c.base : shapeBase(c));
+                boolean none = com.mechanical.worldgen.BareWorld.ON;
+                c = none ? new Capital(com.mechanical.worldgen.BareWorld.NOWHERE, com.mechanical.worldgen.BareWorld.NOWHERE) : findCapital();
+                c.lay(none ? (int) WorldShape.SEA : c.base != Integer.MIN_VALUE ? c.base : shapeBase(c));
                 capital = c;
             }
         }

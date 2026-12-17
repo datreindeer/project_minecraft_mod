@@ -262,7 +262,7 @@ final class RoadNetwork {
             for (int gx = Math.floorDiv(cx0, spacing); gx <= Math.floorDiv(cx1, spacing); gx++)
                 for (int gz = Math.floorDiv(cz0, spacing); gz <= Math.floorDiv(cz1, spacing); gz++) {
                     ChunkPos p = sp.placement.getPotentialStructureChunk(world.state.getLevelSeed(), gx * spacing, gz * spacing);
-                    if (p.x() < cx0 || p.x() > cx1 || p.z() < cz0 || p.z() > cz1) continue;
+                    if (p.x() < cx0 || p.x() > cx1 || p.z() < cz0 || p.z() > cz1 || BareWorld.beyondRoads(p.getMiddleBlockX(), p.getMiddleBlockZ())) continue;
                     wanted.add(Map.entry(s, p));
                 }
         }
@@ -418,7 +418,7 @@ final class RoadNetwork {
         List<Port> ports = new ArrayList<>();
         for (int[] g : com.mechanical.capital.CapitalRing.roadEnds(com.mechanical.capital.CapitalRing.FULL_RADIUS)) {
             int x = best[0] + g[0], z = best[1] + g[1];
-            ports.add(new Port(x, z, g[2], g[3], Math.max(walk(x, z), world.gen.getSeaLevel())));
+            ports.add(new Port(x, z, g[2], g[3], BareWorld.ON ? world.gen.getSeaLevel() : Math.max(walk(x, z), world.gen.getSeaLevel())));
         }
         return new Place(Trails.mix(seed * 31 + 24), "capital", Kind.CAPITAL, best[0], best[1], List.copyOf(ports), null, CAPITAL_REACH, null);
     }
@@ -427,6 +427,7 @@ final class RoadNetwork {
 
     /** Square i,j's hub. */
     Optional<Place> hub(int i, int j) {
+        if (BareWorld.beyondRoads(i * HUB + HUB / 2, j * HUB + HUB / 2)) return Optional.empty();
         return once(hubs, ChunkPos.pack(i, j), () -> findHub(i, j));
     }
 

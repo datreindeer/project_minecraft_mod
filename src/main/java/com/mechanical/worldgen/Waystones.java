@@ -185,6 +185,7 @@ public final class Waystones {
 
     /** Pair of ends per (seed, region), in chunk coordinates {ax, az, bx, bz}; empty when the region has none. */
     private static final Map<Key, int[]> PAIRS = new ConcurrentHashMap<>();
+    private static final Map<Key, int[]> TRIED = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> USED = new ConcurrentHashMap<>();
 
     private record Key(long seed, int rx, int rz) {}
@@ -211,9 +212,25 @@ public final class Waystones {
      * stone in The Warded Wood only leads to another inside it; null gives the pairs of worlds before v0.415.0.
      */
     static int[] pair(long seed, ChunkGenerator generator, RandomState randomState, int rx, int rz, @org.jspecify.annotations.Nullable WardLine ward) {
-        RandomSource r = RandomSource.create(seed ^ rx * 341873128712L ^ rz * 132897987541L ^ 0x57415953544F4E45L);
         BiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(randomState);
         int qy = QuartPos.fromBlock(generator.getSeaLevel());
+        int[] t = tries(seed, rx, rz);
+        for (int i = 0; i < t.length; i += 4) {
+            int ax = t[i], az = t[i + 1], bx = t[i + 2], bz = t[i + 3];
+            if (ward != null && ward.inside(ax * 16 + 8, az * 16 + 8) != ward.inside(bx * 16 + 8, bz * 16 + 8)) continue;
+            if (land(biomes, ax, az, qy) && land(biomes, bx, bz, qy)) return new int[] {ax, az, bx, bz};
+        }
+        return new int[0];
+    }
+
+    /** The places a region's pair is tried at, in order, four numbers each {ax, az, bx, bz}: from the seed alone, the land not looked at. */
+    private static int[] tries(long seed, int rx, int rz) {
+        return TRIED.computeIfAbsent(new Key(seed, rx, rz), k -> drawTries(seed, rx, rz));
+    }
+
+    private static int[] drawTries(long seed, int rx, int rz) {
+        RandomSource r = RandomSource.create(seed ^ rx * 341873128712L ^ rz * 132897987541L ^ 0x57415953544F4E45L);
+        java.util.stream.IntStream.Builder out = java.util.stream.IntStream.builder();
         for (int i = 0; i < TRIES; i++) {
             int ax = rx * REGION_CHUNKS + 8 + r.nextInt(REGION_CHUNKS - 16), az = rz * REGION_CHUNKS + 8 + r.nextInt(REGION_CHUNKS - 16);
             double angle = r.nextDouble() * Math.PI * 2, d = MIN + 32 + r.nextDouble() * (MAX - MIN - 64);
@@ -221,10 +238,9 @@ public final class Waystones {
             int bz = Math.floorDiv(az * 16 + 8 + (int) Math.round(Math.sin(angle) * d), 16);
             double dist = 16 * Math.hypot(bx - ax, bz - az);
             if (dist < MIN || dist > MAX) continue;
-            if (ward != null && ward.inside(ax * 16 + 8, az * 16 + 8) != ward.inside(bx * 16 + 8, bz * 16 + 8)) continue;
-            if (land(biomes, ax, az, qy) && land(biomes, bx, bz, qy)) return new int[] {ax, az, bx, bz};
+            out.add(ax).add(az).add(bx).add(bz);
         }
-        return new int[0];
+        return out.build().toArray();
     }
 
     /** Takes down a stone of an old pair that crossed the Old Ward: stone, pylons and Watcher go, the dais stays as a bare ruin. */
@@ -260,6 +276,11 @@ public final class Waystones {
         int rx0 = Math.floorDiv(cx, REGION_CHUNKS), rz0 = Math.floorDiv(cz, REGION_CHUNKS);
         for (int rx = rx0 - REACH; rx <= rx0 + REACH; rx++) {
             for (int rz = rz0 - REACH; rz <= rz0 + REACH; rz++) {
+                // asked for every new chunk: a pair's land is looked at (whole region maps, far away) only where this chunk was drawn for it
+                int[] t = tries(seed, rx, rz);
+                boolean drawn = false;
+                for (int i = 0; i < t.length && !drawn; i += 2) drawn = t[i] == cx && t[i + 1] == cz;
+                if (!drawn) continue;
                 int[] p = pair(seed, generator, randomState, rx, rz);
                 if (p.length == 0) continue;
                 if (p[0] == cx && p[1] == cz) return new int[] {p[2], p[3]};

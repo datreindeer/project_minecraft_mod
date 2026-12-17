@@ -178,7 +178,7 @@ public final class SpawnMonument {
 
     /** Shot harness worlds (named *Shots) stage their own scenes at spawn; game tests build theirs in their own areas. */
     static boolean builtByItself(MinecraftServer server) {
-        return !(server instanceof net.minecraft.gametest.framework.GameTestServer) && !server.getWorldData().getLevelName().endsWith("Shots")
+        return !BareWorld.ON && !(server instanceof net.minecraft.gametest.framework.GameTestServer) && !server.getWorldData().getLevelName().endsWith("Shots")
                 && System.getenv("MECHANICAL_NOSPAWNRUIN") == null;
     }
 
