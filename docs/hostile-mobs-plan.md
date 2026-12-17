@@ -15,12 +15,13 @@ Kod: `hostile/`, klient `client/hostile/`, data och texturer `scripts/gen_mother
   öppen himmel. Varje minut 1 på 40 per spelare, aldrig två inom 256 block. Hon kommer flygande med ett skri.
 - **150 liv**, boss bar, 8–9 block mellan vingspetsarna, skugga på marken under henne.
 - **Ungarna:** 6–8 vanliga phantoms som inte brinner så länge hon lever. De cirklar runt henne; högst 2 (fas 2: 3) anfaller
-  samtidigt. När hon dör fattar de eld.
+  samtidigt. Då och då (i snitt var tolfte sekund) föder hon en ny, aldrig fler än 8 samtidigt. När hon dör fattar de eld.
 - **Phantom Fangs:** gapet öppnas och lyser (1,2 s), sedan 5 spjut (fas 2: 8), 6–7 skada styck. De siktar på där man står, så
   man undviker genom att springa åt sidan. Missar sitter i marken i 4 s.
 - **Dykning:** hon stannar i luften och skriker (1,5 s), låser platsen och dyker (12 skada). Missar hon ligger hon på marken
   i 4 s (fas 2: 3 s): chansen för närstrid. Fas 1: var tredje attack. Fas 2 (under halva livet): varannan.
-- Når hon inte spelaren på en minut (inomhus, under tak) ger hon upp och flyger iväg.
+- Hon **despawnar aldrig** (bara Peaceful tar bort henne). Når hon inte spelaren på en minut (inomhus, under tak) flyger hon
+  tillbaka till sin jaktmark och anfaller igen när hon ser någon inom 64 block.
 - **Loot (kroppen styckas):** Raw Phantom Hide, Phantom Membrane och alltid en **Mother's Fang** → **Fang Spear**.
 
 ## 2. Bandits

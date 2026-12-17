@@ -44,7 +44,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The Mother Phantom (docs/hostile-mobs-plan.md): a mini boss of the day, a phantom three times the size that wheels over a
  * player with a brood of 6-8 ordinary phantoms. While she lives they do not burn (mixin.MobSunBurnMixin); when she dies they
- * catch fire. She spits volleys of {@link PhantomFang}s at where her prey stands, and stoops on it: both after a clear
+ * catch fire. Now and then she hatches a new one, up to {@link #BROOD_MAX}. She never despawns: prey she cannot reach she
+ * leaves for the place she came to, and hunts again from there. She spits volleys of {@link PhantomFang}s at where her prey stands, and stoops on it: both after a clear
  * warning. A stoop that misses leaves her on the ground for a few seconds, the chance for a sword. Under half health she
  * spits more, stoops oftener and sends more of the brood at once. No Monster: the night's rules (fear of fire, stalking,
  * torches) are for walkers. Drawn by client.hostile.MotherPhantomClient.
@@ -54,6 +55,8 @@ public class MotherPhantom extends Mob implements Enemy {
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(MotherPhantom.class, EntityDataSerializers.INT);
     static final String BROOD_TAG = "mechanical.mother_brood";
     static final int BROOD_MIN = 6, BROOD_MAX = 8;
+    /** A new one of the brood: each second 1 in this many, while there are fewer than {@link #BROOD_MAX}. */
+    static final int HATCH_ONE_IN = 12;
     static final double RING = 13, ABOVE = 12, HUNT_RANGE = 64, LOSE_RANGE = 96, BROOD_RANGE = 96;
     /** Spit: mouth open, then one fang every {@link #FANG_EVERY} ticks. Stoop: hanging in the air, the aim locked for the last {@link #LOCK} ticks. */
     static final int SPIT_WIND = 24, FANG_EVERY = 4, WARN_TICKS = 30, LOCK = 8, DIVE_MAX = 50, GIVE_UP = 1200;
@@ -119,15 +122,26 @@ public class MotherPhantom extends Mob implements Enemy {
         hatched = true;
         int n = BROOD_MIN + getRandom().nextInt(BROOD_MAX - BROOD_MIN + 1);
         for (int i = 0; i < n; i++) {
-            Phantom p = EntityTypes.PHANTOM.create(level, EntitySpawnReason.MOB_SUMMONED);
-            if (p == null) continue;
             float a = Mth.TWO_PI * i / n;
-            BlockPos at = BlockPos.containing(getX() + Mth.cos(a) * 5, getY() + 1 + i % 3, getZ() + Mth.sin(a) * 5);
-            p.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, getYRot(), 0);
-            p.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.MOB_SUMMONED, null);
-            p.addTag(BROOD_TAG);
-            level.addFreshEntity(p);
+            young(level, BlockPos.containing(getX() + Mth.cos(a) * 5, getY() + 1 + i % 3, getZ() + Mth.sin(a) * 5));
         }
+    }
+
+    private void young(ServerLevel level, BlockPos at) {
+        Phantom p = EntityTypes.PHANTOM.create(level, EntitySpawnReason.MOB_SUMMONED);
+        if (p == null) return;
+        p.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, getYRot(), 0);
+        p.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.MOB_SUMMONED, null);
+        p.addTag(BROOD_TAG);
+        level.addFreshEntity(p);
+    }
+
+    /** One more of the brood, out of her own body, unless it is full. */
+    void hatchOne(ServerLevel level) {
+        if (brood().size() >= BROOD_MAX) return;
+        young(level, blockPosition());
+        level.sendParticles(ParticleTypes.POOF, getX(), getY(), getZ(), 15, 0.8, 0.4, 0.8, 0.03);
+        cry(SoundEvents.PHANTOM_FLAP, 3, 1.2F);
     }
 
     /** Those with nothing to do wheel round her; now and then she sends one more at her prey. */
@@ -176,12 +190,15 @@ public class MotherPhantom extends Mob implements Enemy {
             setTarget(null);
             target = null;
         }
-        if (target == null && unseen < GIVE_UP && tickCount % 20 == 0
+        if (target == null && tickCount % 20 == 0
                 && level.getNearestPlayer(this, HUNT_RANGE) instanceof Player p && prey(p) && hasLineOfSight(p)) {
             hunt(p);
             target = getTarget();
         }
-        if (tickCount % 20 == 0) lead(target);
+        if (tickCount % 20 == 0) {
+            if (action() == FLY && getRandom().nextInt(HATCH_ONE_IN) == 0) hatchOne(level);
+            lead(target);
+        }
         actionTicks++;
         switch (action()) {
             case SPIT -> spit(level, target);
@@ -198,7 +215,10 @@ public class MotherPhantom extends Mob implements Enemy {
         wheel(target, 0.65);
         if (target == null) return;
         if (!hasLineOfSight(target)) {
-            if (++unseen >= GIVE_UP) setTarget(null); // under a roof too long: off she goes, for good
+            if (++unseen >= GIVE_UP) { // under a roof too long: back home, until she sees someone again
+                unseen = 0;
+                setTarget(null);
+            }
             return;
         }
         unseen = 0;
@@ -209,10 +229,6 @@ public class MotherPhantom extends Mob implements Enemy {
     }
 
     private void wheel(LivingEntity target, double speed) {
-        if (unseen >= GIVE_UP) { // leaving: straight on and up until she is far enough to despawn
-            steer(position().add(Vec3.directionFromRotation(0, getYRot()).scale(20)).add(0, 8, 0), speed);
-            return;
-        }
         Vec3 mid = target != null ? target.position() : home.subtract(0, ABOVE, 0);
         double a = Math.atan2(getZ() - mid.z, getX() - mid.x) + 0.45;
         double x = mid.x + Math.cos(a) * RING, z = mid.z + Math.sin(a) * RING;
@@ -347,6 +363,12 @@ public class MotherPhantom extends Mob implements Enemy {
         };
     }
 
+    /** She stays until she is killed (only peaceful takes her away). */
+    @Override
+    public boolean requiresCustomPersistence() {
+        return true;
+    }
+
     /** Whoever hits her becomes her prey, also after she gave up on one she could not reach. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
@@ -364,7 +386,7 @@ public class MotherPhantom extends Mob implements Enemy {
         if (!level().isClientSide()) orphan();
     }
 
-    /** Gone for good without dying (despawned, peaceful): the brood goes with her. Unloading keeps them. */
+    /** Gone for good without dying (peaceful): the brood goes with her. Unloading keeps them. */
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide() && reason == RemovalReason.DISCARDED) orphan();

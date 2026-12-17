@@ -33,7 +33,8 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Game tests for the Mother Phantom: her brood hatches, does not burn at noon and burns once she is dead, and she leaves a body
+ * Game tests for the Mother Phantom: she never despawns; her brood hatches, is made whole again up to its cap,
+ * does not burn at noon and burns once she is dead, and she leaves a body
  * with the fang; a fang strikes what she spits at, never her own; a stoop strikes what stands on the spot, and lands her on the
  * ground when it has moved, from where she takes off again. An Iron Golem stands in for the player.
  */
@@ -84,6 +85,13 @@ public final class MotherPhantomTest {
             List<Phantom> brood = m.brood();
             h.assertTrue(brood.size() >= MotherPhantom.BROOD_MIN && brood.size() <= MotherPhantom.BROOD_MAX, "a brood of 6-8: " + brood.size());
             h.assertTrue(brood.stream().noneMatch(Phantom::isOnFire), "they do not burn while she lives");
+            h.assertTrue(m.requiresCustomPersistence(), "she never despawns");
+            brood.forEach(Phantom::discard);
+            m.hatchOne(level);
+            h.assertTrue(m.brood().size() == 1, "a new one hatches: " + m.brood().size());
+            for (int i = 0; i < 20; i++) m.hatchOne(level);
+            brood = m.brood();
+            h.assertTrue(brood.size() == MotherPhantom.BROOD_MAX, "never more than the cap: " + brood.size());
             m.kill(level);
             h.assertTrue(brood.stream().allMatch(p -> p.isOnFire() && !MotherPhantom.isBrood(p)), "they catch fire when she dies");
             h.assertTrue(Butchery.yieldFor(m.getType()).inner().stream().anyMatch(e -> e.item().get() == HostileMobs.MOTHERS_FANG.get() && e.chance() == 1),
