@@ -49,6 +49,16 @@ public final class TownPreview {
         PLANS.put("fishhut", m -> TownFarms.fishHut(m, 1));
         PLANS.put("beeyard", m -> TownFarms.beeYard(m, 1));
         PLANS.put("stonecircle", m -> TownFarms.stoneCircle(m, 1));
+        PLANS.put("guild_magic", m -> TownWorks.guild(m, 0, 1));
+        PLANS.put("guild_archery", m -> TownWorks.guild(m, 1, 2));
+        PLANS.put("guild_melee", m -> TownWorks.guild(m, 2, 3));
+        PLANS.put("mage_tower", m -> TownWorks.mageTower(m, 1));
+        PLANS.put("smithy", m -> TownWorks.smithy(m, 1));
+        PLANS.put("tannery", m -> TownWorks.tannery(m, 1));
+        PLANS.put("weavers", m -> TownWorks.weavers(m, 1));
+        PLANS.put("potter", m -> TownWorks.potter(m, 1));
+        PLANS.put("carpenter", m -> TownWorks.carpenter(m, 1));
+        PLANS.put("bathhouse", m -> TownWorks.bathhouse(m, 1));
     }
 
     private TownPreview() {}
@@ -68,7 +78,7 @@ public final class TownPreview {
                 PLANS.get(name).accept(m.at(BlockPos.ZERO, Rotation.NONE));
                 unreached(m, name);
                 write(Path.of("preview_" + name + ".json"), m.blocks);
-                Mechanical.LOGGER.info("Town preview {}: {} blocks", name, m.blocks.size());
+                Mechanical.LOGGER.info("Town preview {}: {} blocks, posts nobody can walk to from the street: {}", name, m.blocks.size(), lost(m));
             } catch (RuntimeException | IOException e) {
                 Mechanical.LOGGER.error("Town preview {} failed", name, e);
                 failed++;
@@ -126,6 +136,15 @@ public final class TownPreview {
             if (m.unreached(starts, p -> p.getY() < 0).containsAll(at)) Mechanical.LOGGER.warn("Town preview {}: unreached {}", name, post);
             m.landings.removeAll(at);
         }
+    /** The posts that cannot be walked to from before the building's front left corner, on level ground. */
+    private static java.util.List<String> lost(Medieval m) {
+        Map<BlockPos, String> jobs = new LinkedHashMap<>();
+        for (Medieval.Post p : m.posts) {
+            jobs.put(p.at(), p.job());
+            if (p.job().startsWith("bed_")) m.homes.put(p.at(), new Medieval.Home(java.util.List.of(p.at()), java.util.List.of()));
+            else m.landings.add(p.at());
+        }
+        return m.unreached(java.util.List.of(new BlockPos(0, 0, -2)), p -> p.getY() == -1).stream().map(p -> jobs.get(p) + " " + p.toShortString()).toList();
     }
 
     static void write(Path file, Map<BlockPos, BlockState> blocks) throws IOException {
