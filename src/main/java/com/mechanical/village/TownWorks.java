@@ -1055,8 +1055,8 @@ final class TownWorks {
             box(m, x, -3, 1, x, -2, 1, d.wall);
             m.put(x, -1, 1, "cobblestone");
         }
-        m.part(7, 2, 1, "street_wall_lantern", N, 0);
-        m.part(11, 3, 1, "lindholt_wall_hide", N, 0);
+        m.part(10, 2, 1, "street_wall_lantern", N, 0);
+        m.part(8, 2, 1, "lindholt_wall_hide", N, 0);
         m.part(12, 0, 1, "lindholt_hide_trunk", N, 0);
         // the yard
         for (int x = 0; x <= 5; x++)
@@ -1112,7 +1112,7 @@ final class TownWorks {
     static void weavers(Medieval m, long seed) {
         Dress d = new Dress(M + "rampart_ashlar_weathered", COPING, M + "capital_roof_tiles_green", "dark_oak", "dark_oak", 2, true, false);
         int[] main = {EAVE, 0, 1};
-        int ridge = house(m, d, 1, 11, 3, 9, 2, true, EAVE, "wbb", "bwb", "bb", "bb", "bbb", "bwb", "bwb", "bwb");
+        int ridge = house(m, d, 1, 11, 3, 9, 2, true, EAVE, "wbb", "bbb", "wb", "wb", "bbb", "bwb", "bwb", "bwb");
         // the gallery
         for (int x = 1; x <= 11; x++) {
             boolean post = x == 1 || x == 4 || x == 8 || x == 11;
@@ -1127,8 +1127,8 @@ final class TownWorks {
                 m.put(x, 0, 1, d.cut);
                 post(m, x, 1, UP - 1, 1);
                 post(m, x, UP + 1, EAVE - 1, 1);
-                if (x < 11) for (int y : new int[] {UP - 1, EAVE - 1}) stair(m, x + 1, y, 1, d.wood, W, true);
-                if (x > 1) for (int y : new int[] {UP - 1, EAVE - 1}) stair(m, x - 1, y, 1, d.wood, E, true);
+                if (x < 11) stair(m, x + 1, UP - 1, 1, d.wood, W, true);
+                if (x > 1) stair(m, x - 1, UP - 1, 1, d.wood, E, true);
             } else m.part(x, UP + 1, 1, "rail", N, 2);
         }
         for (int x : new int[] {1, 11}) {
@@ -1137,11 +1137,13 @@ final class TownWorks {
         }
         wall(m, d, false, N, 3, 1, 11, UP, EAVE - UP, "wbb");
         for (int y : new int[] {2, UP + 1}) for (int x : new int[] {9, 10}) casement(m, x, y, 3, N, (x == 9) == (y == 2));
-        for (int x = 9; x <= 10; x++) slab(m, x, 1, 2, d.cut, true);
+        for (int x = 9; x <= 10; x++) {
+            slab(m, x, 1, 2, d.cut, true);
+            casement(m, x, 1, 9, S, x == 9); // under the stair's head
+        }
         door(m, 6, UP + 1, 3, N, "dark_oak");
-        int[] dyes = {1, 3, 2, 0, 1, 3, 2};
-        int hung = 0;
-        for (int x = 2; x <= 10; x++) if (x != 4 && x != 8) m.part(x, UP + 2, 1, "craft_cloth_line", N, dyes[hung++]);
+        for (int x = 2; x <= 10; x++) // long cloths, the line before the door bare
+            if (x != 4 && x != 8) for (int y = UP + (x == 6 ? 3 : 2); y <= UP + 3; y++) m.part(x, y, 1, "craft_cloth_line", N, x == 6 ? 0 : 1 + x % 3);
         box(m, 5, 0, 3, 7, 2, 3, d.cut);
         door(m, 6, 0, 3, N, "dark_oak");
         m.part(5, 2, 2, "craft_sign", N, 3);
@@ -1161,7 +1163,6 @@ final class TownWorks {
         for (int x = 2; x <= 3; x++) tall(m, x, 0, 8, "craft_cloth_bolts", N, 2);
         m.part(2, 0, 7, "craft_wool_baskets", E, 0);
         tall(m, 10, 0, 7, "craft_cloth_bolts", W, 2);
-        tall(m, 10, 0, 8, "craft_cloth_bolts", W, 2);
         tall(m, 8, 0, 7, "craft_skein_rack", N, 2);
         m.put(6, 4, 5, "lantern[hanging=true]");
         // the room over it, with the door out to the gallery
@@ -1258,7 +1259,7 @@ final class TownWorks {
     static void carpenter(Medieval m, long seed) {
         Dress d = new Dress(M + "rampart_ashlar_weathered", COPING, M + "market_shingle", "spruce", "spruce", 3, false, false);
         int[] main = {EAVE, 1, 1};
-        int ridge = house(m, d, 1, 14, 3, 9, 1, true, EAVE, "bbbb", "wbw", "bb", "bb", "bbwb", "wbcw", "bw", "bw");
+        int ridge = house(m, d, 1, 14, 3, 9, 1, true, EAVE, "bbbb", "wbb", "bb", "bb", "bbwb", "wbcw", "bw", "bw");
         stack(m, d, 13, 5, 1, UP + 3, ridge + 3);
         // the open front
         for (int x = 0; x <= 15; x++)
@@ -1291,8 +1292,6 @@ final class TownWorks {
         for (int x = 3; x <= 5; x++) casement(m, x, UP + 1, 1, N, x != 5);
         roof(m, d, false, 0, 6, 0, 8, EAVE, main);
         gable(m, d, false, N, 1, 0, 8, 1, 7, EAVE);
-        dormer(m, d, 10, main);
-        for (int x : new int[] {3, 9}) dormer(m, d, x, new int[] {EAVE, 10, -1});
         m.part(11, 2, 2, "craft_sign", N, 2);
         m.part(13, 2, 2, "street_wall_lantern", N, 0);
         m.part(14, 0, 2, "street_barrels", N, 1);
@@ -1360,9 +1359,18 @@ final class TownWorks {
             slab(m, x, 0, 1, d.cut, true);
         }
         for (int y = 0; y < UP; y++) for (int x : new int[] {7, 11}) m.put(x, y, 2, d.cut);
-        for (int x : new int[] {6, 12, 14}) {
+        m.put(9, 4, 1, "air");
+        for (int x : new int[] {7, 11, 14}) {
             box(m, x, -3, 1, x, 2, 1, d.wall);
             stair(m, x, 3, 1, d.cut, S, false);
+        }
+        for (int x = 10; x <= 11; x++) {
+            casement(m, x, 2, 10, S, x == 10);
+            slab(m, x, 1, 11, d.cut, true);
+        }
+        for (int x : new int[] {1, 5, 8, 13}) {
+            box(m, x, -3, 11, x, 2, 11, d.wall);
+            stair(m, x, 3, 11, d.cut, N, false);
         }
         // the porch
         for (int x = 1; x <= 5; x++) {
@@ -1403,7 +1411,7 @@ final class TownWorks {
         box(m, 12, 0, 5, 12, 1, 7, d.cut);
         for (int z = 5; z <= 7; z++) m.put(12, 2, z, d.cut + "_slab[type=bottom]");
         m.part(11, 1, 6, "temple_spout", W, 0);
-        for (int x : new int[] {8, 10}) m.post(x, 0, 4, "bath", S).post(x, 0, 8, "bath", N);
+        for (int x : new int[] {8, 10}) m.post(x, -1, 4, "bath", S).post(x, -1, 8, "bath", N);
         box(m, 5, 0, 3, 5, UP, 9, d.wall);
         box(m, 5, 0, 5, 5, 2, 7, d.cut);
         box(m, 5, 0, 6, 5, 1, 6, "air");
@@ -1416,7 +1424,7 @@ final class TownWorks {
         m.part(12, 0, 9, "temple_bucket", N, 0);
         m.part(12, 0, 3, "temple_stool", S, 0);
         for (int x : new int[] {8, 10}) m.part(x, 0, 9, "temple_bench", N, 0);
-        for (int x : new int[] {7, 9, 11}) tall(m, x, 2, 9, "temple_linen_hanging", N, 2);
+        for (int x : new int[] {8, 9}) tall(m, x, 2, 9, "temple_linen_hanging", N, 2);
         // the changing room
         for (int z = 4; z <= 8; z++) if (z != 6) m.part(2, 0, z, "temple_bath_bench", E, 0);
         for (int z = 4; z <= 8; z++) m.part(2, 1, z, "village_peg_rail", E, 0);
