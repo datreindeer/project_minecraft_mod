@@ -1,5 +1,8 @@
 package com.mechanical.village;
 
+import java.util.Comparator;
+import java.util.List;
+
 import com.mechanical.people.Tribe;
 
 import net.minecraft.core.BlockPos;
@@ -8,10 +11,12 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -25,12 +30,13 @@ import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.monster.Creeper;
+import com.mechanical.wildlife.night.MushroomMan;
 import net.minecraft.world.entity.npc.Npc;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
@@ -42,8 +48,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * A town guard (docs/villages-plan.md phase 2): a villager in a kettle helmet and the town's tabard, with a sword or a bow.
- * Walks the streets round his post, fights the monsters that come in (bowmen shoot creepers, swordsmen leave them be), and
- * goes for any player the town has turned hostile to (standing -40, {@link Tribe#HOSTILE}) or who hits him. His town is the
+ * Walks the streets round his post and fights the monsters and predators that come in: bow (on the wall, crossbow) for a foe
+ * far off, sword (at the gate, spear) for one close by, Mushroom Men only ever shot (they burst). Guards share out their foes ({@link #bestFoe})
+ * and while one holds a foe at arm's length the others shoot it ({@link #arm}). He goes for any player the town has turned hostile to (standing -40, {@link Tribe#HOSTILE}) or who hits him. His town is the
  * one he stands in when he first looks (Towns), kept from then on.
  */
 public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
@@ -54,6 +61,9 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
      * and goes back to his spot after a fight; WALL walks the wall walk to and fro between two ends with a crossbow.
      */
     public enum Duty { WATCH, SENTRY, WALL }
+
+    /** A foe nearer than DRAW is met with the blade; one farther off than SHOOT with the bow again. */
+    private static final double DRAW = 4, SHOOT = 8;
 
     private BlockPos post, end;
     private Duty duty = Duty.WATCH;
@@ -141,6 +151,10 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         return isHolding(s -> s.getItem() instanceof BowItem);
     }
 
+    boolean ranged() {
+        return bowman() || crossbowman();
+    }
+
     boolean crossbowman() {
         return isHolding(s -> s.getItem() instanceof net.minecraft.world.item.CrossbowItem);
     }
@@ -171,7 +185,13 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
-        goalSelector.addGoal(1, new com.mechanical.people.KeepAwayGoal(this, () -> (bowman() || crossbowman()) && duty != Duty.WALL));
+        goalSelector.addGoal(1, new com.mechanical.people.KeepAwayGoal(this, () -> ranged() && duty != Duty.WALL
+                && (getTarget() instanceof MushroomMan || held(getTarget()))) {
+            @Override
+            public boolean canContinueToUse() {
+                return ranged() && super.canContinueToUse(); // the blade is out: he stands and fights
+            }
+        });
         goalSelector.addGoal(2, new RangedBowAttackGoal<>(this, 1.0, 20, 15.0F) {
             @Override
             public boolean canUse() {
@@ -182,7 +202,12 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.15, true) {
             @Override
             public boolean canUse() {
-                return !bowman() && !crossbowman() && super.canUse();
+                return !ranged() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return !ranged() && super.canContinueToUse();
             }
         });
         goalSelector.addGoal(2, new StandGuardGoal());
@@ -198,10 +223,59 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, TownGuard.class, com.mechanical.people.Wizard.class).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (t, l) -> hostileTo((Player) t)));
-        // monsters: sentries meet what comes near their gate, wall crossbowmen what they can see below
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.Mob.class, 5, true, false,
-                (t, l) -> TownAlarm.isFoe(t) && (!(t instanceof Creeper) || bowman() || crossbowman())
-                        && (duty != Duty.SENTRY || t.distanceToSqr(this) < 14 * 14)));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false, null) {
+            @Override
+            protected void findTarget() {
+                target = bestFoe();
+            }
+        });
+    }
+
+    /** The guards near by, himself not counted. */
+    private List<TownGuard> mates() {
+        return level().getEntitiesOfClass(TownGuard.class, getBoundingBox().inflate(32), g -> g != this && g.isAlive());
+    }
+
+    /**
+     * The monster or predator to go for now, or null: one he sees, or (on the street watch) one a mate sees and fights.
+     * Sentries only meet what comes near their gate.
+     */
+    private Mob bestFoe() {
+        List<TownGuard> mates = mates();
+        return level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(getAttributeValue(Attributes.FOLLOW_RANGE)),
+                m -> m.isAlive() && TownAlarm.isFoe(m) && canAttack(m) && (duty != Duty.SENTRY || distanceToSqr(m) < 14 * 14)
+                        && (getSensing().hasLineOfSight(m) || duty == Duty.WATCH
+                                && mates.stream().anyMatch(g -> g.getTarget() == m && g.getSensing().hasLineOfSight(m))))
+                .stream().min(Comparator.comparingDouble(m -> reluctance(m, mates))).orElse(null);
+    }
+
+    /** Lowest for the foe to take first: the nearest, sooner if it is after somebody, later for each mate already on it. */
+    private double reluctance(LivingEntity foe, List<TownGuard> mates) {
+        LivingEntity prey = foe instanceof Mob m ? m.getTarget() : null;
+        double out = distanceTo(foe);
+        if (getLastHurtByMob() == foe || prey instanceof Player || prey != null && TownAlarm.people(prey)) out -= 4;
+        for (TownGuard g : mates) if (g.getTarget() == foe) out += 4;
+        return out;
+    }
+
+    /** A mate has this foe at arm's length. */
+    private boolean held(LivingEntity foe) {
+        return foe != null && mates().stream().anyMatch(g -> !g.ranged() && g.getTarget() == foe && g.distanceToSqr(foe) < DRAW * DRAW);
+    }
+
+    /**
+     * Takes the weapon that fits the foe: the blade close by, the bow farther off. The bow stays out for a Mushroom Man, for what is
+     * above or below him, and for a foe a mate holds that is not after him. With no foe, gate and wall guards take up their own.
+     */
+    private void arm() {
+        LivingEntity t = getTarget();
+        boolean shoot;
+        if (t == null) shoot = duty == Duty.WALL || duty == Duty.WATCH && ranged();
+        else if (t instanceof MushroomMan || Math.abs(t.getY() - getY()) > 2.5) shoot = true;
+        else if (!ranged()) shoot = distanceTo(t) > SHOOT;
+        else shoot = distanceTo(t) > DRAW || !(t instanceof Mob m && m.getTarget() == this) && held(t);
+        if (shoot != ranged()) setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(shoot ? duty == Duty.WALL ? Items.CROSSBOW : Items.BOW
+                : duty == Duty.SENTRY ? Items.IRON_SPEAR : Items.IRON_SWORD));
     }
 
     @Override
@@ -218,6 +292,14 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         }
         // a player who is no longer hostile (standing mended, or a quest) is let go
         if (getTarget() instanceof Player p && getLastHurtByMob() != p && !hostileTo(p)) setTarget(null);
+        if ((tickCount + getId()) % 10 == 0 && getTarget() != null) { // a foe that has come closer, or presses somebody harder
+            Mob foe = bestFoe();
+            if (foe != null && foe != getTarget()) {
+                List<TownGuard> mates = mates();
+                if (reluctance(foe, mates) < reluctance(getTarget(), mates) - 2) setTarget(foe); // not to and fro between two alike
+            }
+        }
+        if ((tickCount + getId()) % 5 == 0) arm();
         // a guard turns to greet the bearer of a Town Signet passing close by, now and then
         if (tickCount % 20 == 0 && getTarget() == null) {
             Player near = level.getNearestPlayer(this, 5);
@@ -340,13 +422,25 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         }
     }
 
+    /** His arrow or bolt: it flies past townsfolk, mates and players in the way. */
+    private AbstractArrow arrow(LivingEntity target, ItemStack item, float power, ItemStack bow) {
+        AbstractArrow arrow = new Arrow(level(), this, item, bow) {
+            @Override
+            protected boolean canHitEntity(Entity e) {
+                return super.canHitEntity(e) && (e == target || !(e instanceof Player) && !(e instanceof LivingEntity l && TownAlarm.people(l)));
+            }
+        };
+        arrow.setBaseDamageFromMob(power);
+        arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+        return arrow;
+    }
+
     @Override
     public void performRangedAttack(LivingEntity target, float power) {
         if (crossbowman()) { // a bolt flies flatter and harder than an arrow
             ItemStack bow = getMainHandItem();
             ItemStack bolt = new ItemStack(Items.ARROW);
-            AbstractArrow arrow = ProjectileUtil.getMobArrow(this, bolt, 1.6F, bow);
-            arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+            AbstractArrow arrow = arrow(target, bolt, 1.6F, bow);
             double dx = target.getX() - getX(), dy = target.getY(0.3333) - arrow.getY(), dz = target.getZ() - getZ();
             double dist = Math.sqrt(dx * dx + dz * dz);
             if (level() instanceof ServerLevel level) Projectile.spawnProjectileUsingShoot(arrow, level, bolt, dx, dy + dist * 0.12F, dz, 2.6F, 2.0F);
@@ -355,8 +449,7 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         }
         ItemStack bow = getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, item -> item instanceof BowItem));
         ItemStack arrowItem = new ItemStack(Items.ARROW);
-        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, arrowItem, power, bow);
-        arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+        AbstractArrow arrow = arrow(target, arrowItem, power, bow);
         double dx = target.getX() - getX(), dy = target.getY(0.3333) - arrow.getY(), dz = target.getZ() - getZ();
         double dist = Math.sqrt(dx * dx + dz * dz);
         if (level() instanceof ServerLevel level) Projectile.spawnProjectileUsingShoot(arrow, level, arrowItem, dx, dy + dist * 0.2F, dz, 1.6F, 4.0F);

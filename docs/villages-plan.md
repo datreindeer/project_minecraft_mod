@@ -129,7 +129,9 @@ Byggda 2026-11-30, **väntar på godkännande**. Kod: `village/Medieval.java` (b
 
 ## Defence and alarm (v0.330.0)
 
-- Guards and Wizards attack monsters, bosses of any class and anything going for people; whatever hurts a person is set on by those within 48 blocks.
+- Guards and Wizards attack monsters, bosses of any class, wild predators that are awake (hyenas, wolves, lions) and anything going for people, or a wild animal going for a player; whatever hurts a person is set on by those within 48 blocks.
+- Guards pick again twice a second: the nearest foe, sooner if it is after somebody, later for each guard already on it. Street guards also go for what another guard sees.
+- Guards change weapon by distance: blade under 4 blocks, bow (crossbow on the wall) beyond 8. Mushroom Men (they burst) and foes above or below are only shot. While one guard holds a foe up close the others shoot it, and their arrows fly past people.
 - A townsperson hurt by a mob raises the alarm: the nearest bell rings for 8 seconds and 4 reserve guards (2 with bows) turn out for 3 minutes. One alarm per town per 3 minutes. Advancement: To Arms!
 - Bowmen, crossbowmen (not on the wall walk) and Wizards back away from a foe closer than 7 blocks.
 

@@ -10,6 +10,7 @@ import com.mechanical.people.Tribe;
 import com.mechanical.people.Tribesperson;
 import com.mechanical.people.Wizard;
 import com.mechanical.wildlife.GiantDeer;
+import com.mechanical.wildlife.Predator;
 import com.mechanical.wildlife.WildAnimal;
 
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.BellBlock;
@@ -46,16 +46,21 @@ public final class TownAlarm {
 
     private static final Map<UUID, Alarm> ALARMS = new HashMap<>();
 
-    private static boolean people(LivingEntity e) {
+    static boolean people(LivingEntity e) {
         return e instanceof AbstractVillager || e instanceof TownGuard || e instanceof TownMayor || e instanceof TownWorker
                 || e instanceof Wizard || e instanceof Tribesperson;
     }
 
-    /** What guards and Wizards attack on sight: monsters and bosses of any class, and anything going for people. */
+    /**
+     * What guards and Wizards attack on sight: monsters and bosses of any class, wild predators that are awake, and anything
+     * going for people (a wild animal going for a player too).
+     */
     public static boolean isFoe(LivingEntity e) {
         if (e instanceof Player || people(e)) return false;
         if (e instanceof Mob m && m.getTarget() != null && people(m.getTarget())) return true;
         if (e instanceof WildAnimal a && (a.isBaby() || a instanceof GiantDeer d && d.isBroken())) return false;
+        if (e instanceof WildAnimal a && a.getTarget() instanceof Player) return true;
+        if (e instanceof Predator p && !p.isDozing() && !p.isTamed()) return true;
         return MonstersHuntPeople.hostile(e);
     }
 
@@ -63,7 +68,6 @@ public final class TownAlarm {
         for (Mob m : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(at).inflate(HEARD, 16, HEARD),
                 m -> m instanceof TownGuard || m instanceof Wizard)) {
             if (m.getTarget() != null && m.getTarget().isAlive()) continue;
-            if (foe instanceof Creeper && m instanceof TownGuard g && !g.bowman() && !g.crossbowman()) continue;
             m.setTarget(foe);
         }
     }
