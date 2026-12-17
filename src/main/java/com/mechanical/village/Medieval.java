@@ -635,7 +635,7 @@ public final class Medieval {
     public final java.util.List<BlockPos> banners = new java.util.ArrayList<>();
 
     /** A banner of the town's arms ({@code suffix}: "_banner[...]" or "_wall_banner[...]"). */
-    private void flag(int x, int y, int z, String suffix) {
+    void flag(int x, int y, int z, String suffix) {
         put(x, y, z, arms.field().getSerializedName() + suffix);
         banners.add(origin.offset(new BlockPos(x, y, z).rotate(rotation)));
     }
