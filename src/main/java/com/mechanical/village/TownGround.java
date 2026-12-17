@@ -1,0 +1,226 @@
+package com.mechanical.village;
+
+import com.mechanical.capital.CapitalBlocks;
+import com.mechanical.capital.CapitalBlocks.Paving;
+import com.mechanical.capital.CapitalFurniture;
+
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** What covers each column of a town land: turf and flowers, the paved roads, fields, gardens, graves, the brook and its bridges. */
+final class TownGround {
+    interface Put {
+        void at(int y, BlockState s);
+    }
+
+    private static final java.util.Map<String, BlockState> STATES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final BlockState GRASS = Blocks.GRASS_BLOCK.defaultBlockState();
+    private static final String[] CROPS = {"wheat[age=%d]", "carrots[age=%d]", "potatoes[age=%d]", "wheat[age=%d]", "beetroots[age=%d]", "wheat[age=%d]"};
+    private static final String[] FLOWERS = {"poppy", "dandelion", "oxeye_daisy", "cornflower", "azure_bluet", "allium", "lily_of_the_valley"};
+    private static final String[] HERBS = {"mechanical:wild_cabbage_plant", "mechanical:wild_leek_plant", "carrots[age=7]", "mechanical:wild_onion_plant", "potatoes[age=7]", "beetroots[age=3]",
+            "mechanical:wild_lettuce_plant"};
+
+    private final TownLand t;
+
+    TownGround(TownLand t) {
+        this.t = t;
+    }
+
+    static BlockState state(String spec) {
+        return STATES.computeIfAbsent(spec, k -> {
+            try {
+                return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, k, false).blockState();
+            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                throw new IllegalArgumentException(k, e);
+            }
+        });
+    }
+
+    private static boolean way(byte k) {
+        return k == TownLand.ROAD || k == TownLand.LANE || k == TownLand.SQUARE || k == TownLand.BRIDGE || k == TownLand.PATH || k == TownLand.COURT;
+    }
+
+    private boolean edge(int x, int z, byte k) {
+        for (Direction d : Direction.Plane.HORIZONTAL) if (t.kind(x + d.getStepX(), z + d.getStepZ()) != k && !way(t.kind(x + d.getStepX(), z + d.getStepZ()))) return true;
+        return false;
+    }
+
+    /** Whether a neighbouring cell is of another kind, or another field or garden. */
+    private boolean border(int x, int z) {
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) if (t.kind(x + dx, z + dz) != t.kind(x, z) || t.which(x + dx, z + dz) != t.which(x, z)) return true;
+        return false;
+    }
+
+    /** The blocks of column x, z (local) from its top block s up; {@code put} takes the world's y. */
+    void cover(int x, int z, int s, Put put) {
+        byte k = t.kind(x, z);
+        BlockPos at = new BlockPos(t.cx + x, s, t.cz + z);
+        double n = t.hash(x, z, 51), m = t.hash(x, z, 52);
+        boolean half = (t.half(x, z) & 1) == 1;
+        switch (k) {
+            case TownLand.ROAD, TownLand.LANE -> {
+                double past = Math.hypot(x, z) < 320 ? -20 : t.past(x, z);
+                boolean edge = edge(x, z, k);
+                if (past > 8 + 4 * t.noise(x, z, 4, 53)) { // outside the gates the road is trodden earth
+                    put.at(s, edge && n < 0.35 ? GRASS : state(n < 0.7 ? "mechanical:trodden_earth" : n < 0.85 ? "coarse_dirt" : "gravel"));
+                    return;
+                }
+                boolean lane = k == TownLand.LANE;
+                double wild = t.noise(x, z, 9, 54);
+                if (edge && n < (lane ? 0.45 : 0.16) + 0.3 * wild - 0.1) {
+                    put.at(s, m < 0.4 ? GRASS : state(m < 0.75 ? "mechanical:trodden_earth" : "gravel"));
+                    return;
+                }
+                int wear = t.noise(x, z, 12, 55) + n * 0.25 > (lane ? 0.78 : 0.92) || edge && n < 0.5 ? 2 : t.noise(x, z, 7, 56) + m * 0.3 > (lane ? 0.5 : 0.66) ? 1 : 0;
+                put.at(s, CapitalBlocks.paving(Paving.COBBLE, wear, at));
+                if (half) put.at(s + 1, CapitalBlocks.pavingSlab(Paving.COBBLE, wear, at));
+            }
+            case TownLand.PATH -> put.at(s, n < 0.4 ? CapitalBlocks.paving(Paving.FLAG, m < 0.5 ? 1 : 2, at) : n < 0.8 ? state("mechanical:trodden_earth") : state("gravel"));
+            case TownLand.SQUARE -> {
+                double[] c = t.turn(0, 94);
+                double ring = Math.hypot(x - c[0], z - c[1]);
+                int wear = t.noise(x, z, 9, 57) + n * 0.2 > 0.9 ? 2 : t.noise(x, z, 6, 58) + m * 0.2 > 0.65 ? 1 : 0;
+                boolean border = false;
+                for (Direction d : Direction.Plane.HORIZONTAL) border |= !way(t.kind(x + d.getStepX(), z + d.getStepZ()));
+                put.at(s, border || ring > 6.5 && ring < 7.6 ? CapitalBlocks.COPING.get().defaultBlockState() : CapitalBlocks.paving(ring <= 6.5 ? Paving.FLAG : Paving.FAN, wear, at));
+            }
+            case TownLand.COURT -> put.at(s, CapitalBlocks.paving(Paving.FLAG, n < 0.2 ? 2 : m < 0.4 ? 1 : 0, at));
+            case TownLand.WATER -> {
+                int w = t.water(x, z);
+                put.at(s, state(n < 0.6 ? "gravel" : n < 0.8 ? "clay" : "sand"));
+                for (int y = s + 1; y < w; y++) put.at(y, Blocks.WATER.defaultBlockState());
+                boolean bank = edge(x, z, k);
+                if (bank && t.noise(x, z, 5, 59) > 0.62) {
+                    put.at(w - 1, state("gravel")); // a shoal with reeds on it
+                    put.at(w - 2, state("gravel"));
+                    put.at(w, state("sugar_cane"));
+                    if (n < 0.6) put.at(w + 1, state("sugar_cane"));
+                } else if (t.noise(x, z, 4, 60) > 0.75 && n < 0.5) put.at(w, state("lily_pad"));
+            }
+            case TownLand.BRIDGE -> bridge(x, z, s, at, n, put);
+            case TownLand.FIELD -> field(x, z, s, n, m, put);
+            case TownLand.GARDEN -> {
+                if (border(x, z)) {
+                    put.at(s, GRASS);
+                    if (n > 0.07) put.at(s + 1, fence(x, z, s));
+                } else if (Math.floorMod(x + t.which(x, z), 3) == 0) put.at(s, state(n < 0.5 ? "mechanical:trodden_earth" : "coarse_dirt"));
+                else if (t.which(x, z) % 4 == 3) {
+                    put.at(s, GRASS);
+                    put.at(s + 1, state(n < 0.5 ? FLOWERS[(int) (m * FLOWERS.length)] : n < 0.7 ? "sweet_berry_bush[age=2]" : "short_grass"));
+                } else {
+                    String herb = HERBS[Math.floorMod(z / 2 + t.which(x, z) * 3, HERBS.length)];
+                    put.at(s, state("farmland[moisture=7]"));
+                    if (n < 0.9) put.at(s + 1, state(herb));
+                }
+            }
+            case TownLand.GRAVES -> {
+                put.at(s, GRASS);
+                if (border(x, z)) {
+                    boolean gap = nearWay(x, z, 3);
+                    if (!gap) put.at(s + 1, state(n < 0.5 ? "mossy_cobblestone_wall" : "cobblestone_wall"));
+                } else if (Math.floorMod(x, 4) == 0 && Math.floorMod(z, 4) == 0 && n < 0.8)
+                    put.at(s + 1, CapitalFurniture.of(m < 0.6 ? "cathedral_grave_marker" : m < 0.9 ? "cathedral_grave_cross" : "cathedral_grave_lantern", Direction.SOUTH, 0));
+                else if (n < 0.25) put.at(s + 1, state(m < 0.7 ? "short_grass" : m < 0.85 ? "fern" : "oxeye_daisy"));
+            }
+            case TownLand.PASTURE -> {
+                put.at(s, n < 0.06 ? state("coarse_dirt") : GRASS);
+                if (border(x, z)) put.at(s + 1, fence(x, z, s));
+                else if (n > 0.8) put.at(s + 1, state("short_grass"));
+            }
+            case TownLand.VINES -> {
+                int row = Math.floorMod(z, 4);
+                put.at(s, row == 0 ? state("coarse_dirt") : GRASS);
+                if (row == 0 && !border(x, z)) {
+                    if (Math.floorMod(x, 4) == 0) for (int y = 1; y <= 2; y++) put.at(s + y, state("spruce_fence"));
+                    else for (int y = 1; y <= 2; y++) if (y == 1 || n < 0.7) put.at(s + y, state("mechanical:grape_vine"));
+                }
+            }
+            case TownLand.ORCHARD -> {
+                put.at(s, GRASS);
+                if (border(x, z)) put.at(s + 1, fence(x, z, s));
+                else if (n < 0.3) put.at(s + 1, state(m < 0.85 ? "short_grass" : "dandelion"));
+            }
+            case TownLand.RING -> {
+                double p = t.past(x, z);
+                boolean beat = Math.abs(p + 8.5 + 1.5 * (t.noise(x, z, 14, 61) - 0.5)) < 1.1; // the guards' round
+                put.at(s, beat && n < 0.8 ? state(n < 0.55 ? "mechanical:trodden_earth" : "coarse_dirt") : GRASS);
+                if (!beat && m < 0.16) put.at(s + 1, state("short_grass"));
+            }
+            case TownLand.PLOT -> put.at(s, t.which(x, z) == 1 ? n < 0.25 ? state("coarse_dirt") : GRASS : state("dirt"));
+            default -> {
+                put.at(s, GRASS);
+                double patch = t.noise(x, z, 8, 62);
+                if (patch > 0.72 && n < 0.35) put.at(s + 1, state(FLOWERS[(int) (t.noise(x, z, 30, 63) * 0.999 * FLOWERS.length)]));
+                else if (n < 0.22) put.at(s + 1, state(m < 0.9 ? "short_grass" : m < 0.97 ? "fern" : "bush"));
+            }
+        }
+    }
+
+    private boolean nearWay(int x, int z, int r) {
+        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) if (way(t.kind(x + dx, z + dz))) return true;
+        return false;
+    }
+
+    /** A fence joined to the fences beside it that stand at its height: the neighbour may lie in a chunk not made yet. */
+    private BlockState fence(int x, int z, int s) {
+        BlockState f = Blocks.SPRUCE_FENCE.defaultBlockState();
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            int nx = x + d.getStepX(), nz = z + d.getStepZ();
+            if (t.kind(nx, nz) == t.kind(x, z) && t.which(nx, nz) == t.which(x, z) && border(nx, nz) && t.ground(nx, nz) - 1 == s)
+                f = f.setValue(CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(d), true);
+        }
+        return f;
+    }
+
+    private void field(int x, int z, int s, double n, double m, Put put) {
+        int w = t.which(x, z);
+        if (border(x, z)) { // a fence round it, open where a road is near
+            put.at(s, GRASS);
+            if (!nearWay(x, z, 3)) put.at(s + 1, n < 0.12 ? state("oak_leaves[persistent=true]") : fence(x, z, s));
+            return;
+        }
+        boolean along = (w & 1) == 0;
+        int u = along ? x : z, v = along ? z : x, row = Math.floorMod(v, 9);
+        if (row == 0) { // a balk of turf between the strips
+            put.at(s, n < 0.5 ? GRASS : state("mechanical:trodden_earth"));
+            if (n < 0.012) put.at(s + 1, state("hay_block"));
+            return;
+        }
+        boolean level = true;
+        for (Direction d : Direction.Plane.HORIZONTAL) level &= t.ground(x + d.getStepX(), z + d.getStepZ()) - 1 == s && t.kind(x + d.getStepX(), z + d.getStepZ()) == TownLand.FIELD;
+        if (row == 4 && Math.floorMod(u, 8) == 4 && level) {
+            put.at(s, Blocks.WATER.defaultBlockState());
+            return;
+        }
+        if (w % 7 == 6) { // lying fallow this year
+            put.at(s, n < 0.6 ? state("coarse_dirt") : GRASS);
+            if (n > 0.8) put.at(s + 1, state("short_grass"));
+            return;
+        }
+        String crop = CROPS[Math.floorMod(Math.floorDiv(v, 9) + w, CROPS.length)];
+        int age = 3 + (int) (t.noise(x, z, 12, 64) * 3.99 + m);
+        put.at(s, state("farmland[moisture=7]"));
+        put.at(s + 1, state(String.format(crop, crop.startsWith("beet") ? Math.min(3, age / 2) : Math.min(7, age))));
+    }
+
+    /** The bridge: cobbles over a low arch, a parapet of coped ashlar each side, solid where it runs out on the bank. */
+    private void bridge(int x, int z, int s, BlockPos at, double n, Put put) {
+        boolean parapet = t.which(x, z) == 1;
+        int w = t.water(x, z);
+        BlockState stone = CapitalBlocks.AshlarBlock.at(CapitalBlocks.ASHLAR.get().defaultBlockState(), at);
+        if (w != TownLand.NONE) {
+            put.at(w - 4, state("gravel"));
+            for (int y = w - 3; y < w; y++) put.at(y, Blocks.WATER.defaultBlockState());
+            for (int y = w; y < s; y++) put.at(y, Blocks.AIR.defaultBlockState());
+        }
+        put.at(s, parapet ? stone : CapitalBlocks.paving(Paving.COBBLE, n < 0.2 ? 2 : n < 0.5 ? 1 : 0, at));
+        if (parapet) put.at(s + 1, CapitalBlocks.AshlarBlock.at(CapitalBlocks.ASHLAR.get().defaultBlockState(), at.above()));
+        if (parapet) put.at(s + 2, CapitalBlocks.COPING_SLAB.get().defaultBlockState());
+    }
+}

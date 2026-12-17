@@ -32,6 +32,11 @@ public final class CapitalSite {
         return new BlockPos(c.x(), 0, c.z());
     }
 
+    /** Whether the world has the mod's road network, and with it the Capital and the town lands: the overworld, not a flat one. */
+    public static boolean hasRoads(WorldGenLevel level) {
+        return Trails.network(level, level.getLevel().getChunkSource().getGenerator()) != null;
+    }
+
     /**
      * Signed distance from x,z to the Capital's outline (Kingsreach, for PlaceTitles): negative inside. Null where the world
      * has no road network.
@@ -53,7 +58,11 @@ public final class CapitalSite {
             ServerLevel overworld = server == null ? null : server.overworld();
             if (overworld != null && overworld.getSeed() == seed) net = Trails.network(overworld, overworld.getChunkSource().getGenerator());
         }
-        return net == null || RoadNetwork.clearOfCapital(net.capital(), start);
+        if (net == null) return true;
+        var b = start.getBoundingBox();
+        BlockPos mid = b.getCenter();
+        return RoadNetwork.clearOfCapital(net.capital(), start)
+                && net.rivers.towns().near(mid.getX(), mid.getZ(), 16 + Math.hypot(b.getXSpan(), b.getZSpan()) / 2) == null;
     }
 
     /** The decorations that still run inside the Capital (CapitalFeature.keepsOut): the roads to its gates and the rivers. */

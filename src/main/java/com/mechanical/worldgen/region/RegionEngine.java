@@ -21,6 +21,7 @@ public final class RegionEngine {
     final long seed;
     final WorldShape shape;
     final RiverNetwork rivers;
+    private final TownSites towns;
     private final ConcurrentHashMap<Long, Entry> regions = new ConcurrentHashMap<>();
     private final AtomicLong clock = new AtomicLong();
 
@@ -30,10 +31,16 @@ public final class RegionEngine {
         this.seed = seed;
         this.shape = new WorldShape(seed);
         this.rivers = new RiverNetwork(shape, seed);
+        this.towns = new TownSites(shape, rivers, seed);
     }
 
     public static RegionEngine of(long seed) {
         return ENGINES.computeIfAbsent(seed, RegionEngine::new);
+    }
+
+    /** Where this seed's walled town lands stand. */
+    public TownSites towns() {
+        return towns;
     }
 
     RegionMap region(int rx, int rz) {
@@ -109,6 +116,7 @@ public final class RegionEngine {
         // the river channel at full resolution, from this region's rivers (they cover its kept band too)
         own.rivers.nearest(x, z, out.river);
         out.height = (float) rivers.capital().lay(x, z, out.height, out); // the land round the Capital laid to its walls
+        out.calm = Math.max(out.calm, towns.calm(x, z));
         out.ground = out.height;
         out.height = (float) RegionRivers.channel(out.height, out.river);
         out.x = x;

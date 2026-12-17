@@ -1,0 +1,135 @@
+package com.mechanical.village;
+
+import java.util.List;
+import java.util.Random;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+
+import com.mechanical.capital.CapitalKit;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Rotation;
+
+/** What stands in a town land: its landmarks and workplaces, its kinds of homes, and what is set out along its ways. */
+final class TownBuildings {
+    private static final Direction N = Direction.NORTH;
+
+    private TownBuildings() {}
+
+    /** The buildings with a place of their own on the map, the hardest to fit first. */
+    static void works(TownLand t, int[] h) {
+        int q = (int) (t.site.seed() >>> 8 & 0x7FFF);
+        var home = CapitalKit.Front.HOME;
+        var cart = CapitalKit.Front.CART;
+        var timber = CapitalKit.Style.TIMBER;
+        var stone = CapitalKit.Style.STONE;
+        t.place(new TownLand.Wish("church", 17, 25, 1, 8, Medieval::parishChurch), -112, 70, 10, 2, 34, h);
+        CapitalKit.Spec inn = spec(13, 10, 2, 4, false, 1, CapitalKit.UMBER, home, false, true, true, false, timber, q + 3);
+        kit(t, "inn", inn, -44, 82, 8, h, m -> m.innSigns(13).inn(inn, q + 3).piece(2, 0, -1, "street_bench", N).piece(10, 0, -1, "street_bench", N));
+        CapitalKit.Spec bakery = spec(11, 9, 1, 4, false, 1, CapitalKit.RED, CapitalKit.Front.SHOP, false, false, true, false, timber, q + 8);
+        kit(t, "bakehouse", bakery, 48, 80, 8, h, m -> m.label(5, 2, "Bakery").bakehouse(bakery, q + 8));
+        CapitalKit.Spec stable = spec(15, 9, 1, 5, false, 0, CapitalKit.UMBER, cart, false, false, false, false, timber, q + 5);
+        kit(t, "stable", stable, -66, 92, 8, h, m -> m.label(1, 2, "Stables").stables(stable, q + 5).piece(1, 0, -1, "street_hitching_post", N).piece(13, 0, -1, "street_hitching_post", N));
+        CapitalKit.Spec alms = spec(11, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, true, true, false, stone, q + 9);
+        kit(t, "almshouse", alms, -30, 200, 10, h, m -> m.label(1, 2, "Alms|House").almsHouse(alms, q + 9));
+        CapitalKit.Spec barn = spec(11, 17, 1, 5, true, 0, CapitalKit.UMBER, cart, true, false, false, false, timber, q + 7);
+        kit(t, "tithe_barn", barn, 50, -210, 12, h, m -> m.label(1, 2, "Tithe|Barn").titheBarn(barn, q + 7));
+        for (int[] g : new int[][] {{14, -312}, {14, 318}, {312, 26}, {-316, 14}}) { // the watch, a house by each gate
+            CapitalKit.Spec watch = spec(9, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, false, true, false, stone, q + 4 + g[0]);
+            kit(t, "watch", watch, g[0], g[1], 12, h, m -> m.label(1, 2, "Watch").watchHouse(watch, q + 4));
+        }
+    }
+
+    private static void kit(TownLand t, String name, CapitalKit.Spec k, int x, int z, int shift, int[] h, Consumer<Medieval> inside) {
+        t.place(new TownLand.Wish(name, k.w(), k.d(), 4, CapitalKit.doorX(k), m -> inside.accept(m.kit(k))), x, z, shift, 2, 16, h);
+    }
+
+    private static CapitalKit.Spec spec(int w, int d, int storeys, int ground, boolean gable, int jetty, int roof, CapitalKit.Front front, boolean hoist, boolean dormers,
+            boolean chimney, boolean rich, CapitalKit.Style style, long seed) {
+        return TownLand.spec(w, d, storeys, ground, gable, true, jetty, 1, roof, front, hoist, dormers, chimney, rich, style, seed);
+    }
+
+    /** A home drawn at random: 0 the town's timber houses, 1 country cottages, 2 the miners' of stone. */
+    static TownLand.Wish home(int look, Random r) {
+        int w = look == 0 ? 8 + r.nextInt(4) : 8 + r.nextInt(3), d = 8 + r.nextInt(look == 0 ? 3 : 2);
+        boolean gable = w <= 9 && r.nextInt(5) < 2;
+        int storeys = look == 0 ? r.nextInt(5) == 0 ? 2 : 1 : r.nextInt(3) == 0 ? 1 : 0;
+        int jetty = look != 0 || r.nextInt(3) == 0 ? 0 : 1;
+        int pitch = (gable ? w : d + jetty) <= 10 && r.nextBoolean() ? 2 : 1;
+        int roof = look == 1 ? CapitalKit.UMBER : look == 2 ? CapitalKit.SLATE : r.nextInt(20) < 10 ? CapitalKit.RED : r.nextInt(3) < 2 ? CapitalKit.SLATE : CapitalKit.UMBER;
+        CapitalKit.Style style = look == 2 ? CapitalKit.Style.STONE : look == 1 && r.nextInt(4) == 0 ? CapitalKit.Style.SHACK : CapitalKit.Style.TIMBER;
+        CapitalKit.Front front = look == 0 && w >= 8 && r.nextInt(5) == 0 ? CapitalKit.Front.SHOP : CapitalKit.Front.HOME;
+        long seed = r.nextLong();
+        CapitalKit.Spec k = TownLand.spec(w, d, storeys, 4, gable, look != 1 && r.nextInt(3) > 0, jetty, pitch, roof, front, false, look == 0 && !gable && w >= 9, true,
+                look == 0 && r.nextInt(10) < 3, style, seed);
+        int beds = 1 + r.nextInt(2);
+        return new TownLand.Wish("home", w, d, 4, CapitalKit.doorX(k), m -> m.kit(k).household(k, beds, (int) (seed & 0xFFFFF), false, look == 1));
+    }
+
+    /** The square's furniture, the lamps along the main roads, the wells, the churchyard's and the pasture's things. */
+    static void dress(TownLand t) {
+        int q = (int) (t.site.seed() >>> 4 & 0x7FFF);
+        double[] c = middle(t);
+        int sx = (int) c[0], sz = (int) c[1];
+        Rotation r = Rotation.values()[t.site.turn() & 3];
+        t.set(sx, sz, r, 4, Medieval::fountain);
+        for (int i = 0; i < 8; i++) {
+            int u = new int[] {-22, -14, 10, 18}[i % 4], v = i < 4 ? -11 : 10, n = i;
+            BlockPos p = new BlockPos(u, 0, v).rotate(r);
+            t.set(sx + p.getX(), sz + p.getZ(), i < 4 ? r.getRotated(Rotation.CLOCKWISE_180) : r, 6, m -> m.marketStall(0, 0, q + n));
+        }
+        for (int[] s : new int[][] {{-1, -6}, {-1, 6}}) {
+            BlockPos p = new BlockPos(s[0], 0, s[1]).rotate(r);
+            t.set(sx + p.getX(), sz + p.getZ(), r, 4, m -> m.run(0, 0, 0, 3, "street_bench", s[1] < 0 ? N : Direction.SOUTH));
+        }
+        for (int i = 0; i < 12; i++) {
+            double a = i * Math.PI / 6 + 0.26;
+            int x = sx + (int) Math.round(Math.cos(a) * ((t.site.turn() & 1) == 0 ? 30 : 19)), z = sz + (int) Math.round(Math.sin(a) * ((t.site.turn() & 1) == 0 ? 19 : 30)), n = i;
+            if (t.kind(x, z) != TownLand.SQUARE) continue;
+            if (i % 2 == 0) t.set(x, z, Rotation.NONE, 1, Medieval::lampPost);
+            else t.set(x, z, Rotation.NONE, 1, m -> m.piece(0, 0, 0, new String[] {"street_barrels", "street_crates", "street_sacks"}[n / 2 % 3], N));
+        }
+        // lamps by the main roads, on the grass at their edge, a side at a time
+        for (String road : List.of("south", "west", "east", "north", "church", "guild", "mills")) {
+            double[][] l = t.roads.get(road);
+            for (int i = 30, side = 1; i < l.length - 8; i += 44, side = -side) {
+                double dx = l[i + 4][0] - l[i - 4][0], dz = l[i + 4][1] - l[i - 4][1], n = Math.max(0.1, Math.hypot(dx, dz));
+                for (double off = 3; off <= 5; off++) {
+                    int x = (int) Math.round(l[i][0] - dz / n * side * off), z = (int) Math.round(l[i][1] + dx / n * side * off);
+                    if (t.kind(x, z) != TownLand.GRASS && t.kind(x, z) != TownLand.RING) continue;
+                    t.set(x, z, Rotation.NONE, 1, Medieval::lampPost);
+                    break;
+                }
+            }
+        }
+        for (int[] w : new int[][] {{-128, 128}, {114, 126}, {140, -208}, {222, 148}, {-118, -124}, {-84, 270}, {148, -60}, {-176, -30}}) {
+            double[] p = t.turn(w[0], w[1]);
+            spot(t, (int) p[0], (int) p[1], 3, (x, z) -> {
+                t.set(x, z, Rotation.NONE, 3, Medieval::well);
+                return true;
+            });
+        }
+    }
+
+    private static double[] middle(TownLand t) {
+        return t.turn(0, 94);
+    }
+
+    /** The first open spot round x, z with {@code room} of grass on every side. */
+    private static void spot(TownLand t, int x, int z, int room, BiFunction<Integer, Integer, Boolean> use) {
+        for (int s = 0; s < 16; s++)
+            for (int dx = -s; dx <= s; dx++)
+                for (int dz = -s; dz <= s; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != s || !t.clear(x + dx - room, z + dz - room, x + dx + room, z + dz + room, TownLand.GRASS)) continue;
+                    int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+                    for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
+                        lo = Math.min(lo, t.ground(x + dx + i, z + dz + j));
+                        hi = Math.max(hi, t.ground(x + dx + i, z + dz + j));
+                    }
+                    if (lo != hi) continue;
+                    use.apply(x + dx, z + dz);
+                    return;
+                }
+    }
+}

@@ -1,0 +1,147 @@
+package com.mechanical.village;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.jspecify.annotations.Nullable;
+
+import com.mechanical.Mechanical;
+import com.mechanical.worldgen.region.TownSites;
+import com.mojang.serialization.MapCodec;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+
+/**
+ * The walled town lands made with the world (docs/town-lands-plan.md): once per overworld chunk, in the last decoration
+ * step, that chunk's share of a {@link TownLand}: its ground shaped (holes and ravines filled, hills kept), then what
+ * covers it, its buildings, trees and wall. Placed by neoforge/biome_modifier/town_land.json.
+ */
+public final class TownLandFeature implements Feature {
+    public static final MapCodec<TownLandFeature> CODEC = MapCodec.unit(TownLandFeature::new);
+    private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+    /** Nothing grows by itself within this of the wall. */
+    private static final int CLEARED = 40;
+
+    @Override
+    public MapCodec<TownLandFeature> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+        ChunkPos c = ChunkPos.containing(origin);
+        TownSites.Site site = TownLands.site(level, c.getMiddleBlockX(), c.getMiddleBlockZ(), 12);
+        if (site == null) return false;
+        try {
+            build(level, TownLands.plan(level, site), c);
+            return true;
+        } catch (RuntimeException e) { // a broken house is no reason to stop the world
+            Mechanical.LOGGER.error("The town land at {} {} failed in chunk {}", site.x(), site.z(), c, e);
+            return false;
+        }
+    }
+
+    private static volatile @Nullable Set<PlacedFeature> surface;
+
+    /** Whether a decoration may not be placed at origin: nothing of the wild's grows or stands on a town's land. */
+    public static boolean keepsOut(WorldGenLevel level, PlacedFeature placed, BlockPos origin) {
+        ChunkPos c = ChunkPos.containing(origin);
+        int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
+        TownSites.Site site = TownLands.site(level, x, z, 12);
+        if (site == null || site.distance(x, z) > 340 && TownLands.plan(level, site).past(x - site.x(), z - site.z()) > CLEARED + 12) return false;
+        Set<PlacedFeature> s = surface;
+        if (s == null) surface = s = onLand(level);
+        return s.contains(placed);
+    }
+
+    private static Set<PlacedFeature> onLand(WorldGenLevel level) {
+        Set<PlacedFeature> out = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        Set<GenerationStep.Decoration> steps = java.util.EnumSet.of(GenerationStep.Decoration.LAKES, GenerationStep.Decoration.LOCAL_MODIFICATIONS,
+                GenerationStep.Decoration.SURFACE_STRUCTURES, GenerationStep.Decoration.FLUID_SPRINGS, GenerationStep.Decoration.VEGETAL_DECORATION,
+                GenerationStep.Decoration.TOP_LAYER_MODIFICATION);
+        for (var biome : level.getLevel().getChunkSource().getGenerator().getBiomeSource().possibleBiomes()) {
+            var by = biome.value().getGenerationSettings().features();
+            for (var step : steps) if (step.ordinal() < by.size()) by.get(step.ordinal()).forEach(f -> {
+                Feature type = f.value().feature().value();
+                if (!(type instanceof TownLandFeature) && !com.mechanical.worldgen.CapitalSite.runsInCapital(type)) out.add(f.value());
+            });
+        }
+        return out;
+    }
+
+    /** Writes the town's share of chunk c, into a chunk being generated or one already loaded. */
+    static void build(WorldGenLevel level, TownLand t, ChunkPos c) {
+        int x0 = c.getMinBlockX() - t.cx, z0 = c.getMinBlockZ() - t.cz;
+        boolean live = level.getChunk(c.x(), c.z()) instanceof LevelChunk;
+        Heightmap.Types floorMap = live ? Heightmap.Types.OCEAN_FLOOR : Heightmap.Types.OCEAN_FLOOR_WG, skyMap = live ? Heightmap.Types.WORLD_SURFACE : Heightmap.Types.WORLD_SURFACE_WG;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        TownGround ground = new TownGround(t);
+        List<BlockPos> set = new ArrayList<>();
+        for (int x = x0; x < x0 + 16; x++)
+            for (int z = z0; z < z0 + 16; z++) {
+                if (!TownLand.holds(x, z) || t.half(x, z) == Short.MIN_VALUE) continue;
+                int X = t.cx + x, Z = t.cz + z, wet = t.water(x, z), s = (wet == TownLand.NONE || t.kind(x, z) != TownLand.WATER ? t.ground(x, z) : wet - 3) - 1;
+                int top = level.getHeight(floorMap, X, Z) - 1, sky = level.getHeight(skyMap, X, Z) - 1;
+                boolean wild = t.kind(x, z) == TownLand.WILD;
+                if (wild && top == s && sky <= s + 2) continue;
+                BlockState soil = wild ? level.getBlockState(p.set(X, top, Z)) : null;
+                for (int y = sky; y > s; y--) if (!level.getBlockState(p.set(X, y, Z)).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                // up from the old ground, or three under a cut, so that no hole opens beneath it
+                for (int y = Math.min(top + 1, s - 3); y < s; y++) level.setBlock(p.set(X, y, Z), (y < s - 5 ? Blocks.STONE : Blocks.DIRT).defaultBlockState(), FLAGS);
+                if (soil != null && (soil.is(net.minecraft.tags.BlockTags.DIRT) || soil.is(Blocks.GRASS_BLOCK) || soil.is(Blocks.PODZOL) || soil.is(net.minecraft.tags.BlockTags.SAND))) {
+                    level.setBlock(p.set(X, s, Z), soil, FLAGS);
+                    continue;
+                }
+                ground.cover(x, z, s, (y, state) -> {
+                    level.setBlock(p.set(X, y, Z), state, FLAGS);
+                    if (y >= s) set.add(p.immutable());
+                });
+            }
+        List<TownLand.Building> here = t.touching(x0, z0, x0 + 15, z0 + 15);
+        List<TownLand.Drawn> drawn = new ArrayList<>();
+        for (TownLand.Building b : here) {
+            TownLand.Drawn d = t.drawn(b);
+            List<Map.Entry<BlockPos, BlockState>> mine = d.byChunk().get(c.pack());
+            drawn.add(d);
+            if (mine == null) continue;
+            for (var e : mine) {
+                level.setBlock(e.getKey(), e.getValue(), FLAGS);
+                set.add(e.getKey());
+            }
+        }
+        for (int[] tree : t.trees) {
+            if (tree[0] < x0 - 9 || tree[0] > x0 + 24 || tree[1] < z0 - 9 || tree[1] > z0 + 24) continue;
+            t.tree(tree, (x, y, z, s) -> {
+                if (x >> 4 != c.x() || z >> 4 != c.z()) return;
+                BlockState old = level.getBlockState(p.set(x, y, z));
+                if (s.getBlock() instanceof LeavesBlock ? old.isAir() : old.isAir() || old.canBeReplaced() || old.getBlock() instanceof LeavesBlock || y < t.ground(tree[0], tree[1])) level.setBlock(p, s, FLAGS);
+            });
+        }
+        // stair corners and the joints of panes, fences and walls, once everything stands
+        for (BlockPos at : set) {
+            BlockState old = level.getBlockState(at), shaped = Block.updateFromNeighbourShapes(old, level, at);
+            if (shaped != old && !shaped.isAir()) level.setBlock(at, shaped, FLAGS);
+        }
+        java.util.function.Predicate<BlockPos> inChunk = at -> at.getX() >> 4 == c.x() && at.getZ() >> 4 == c.z();
+        for (TownLand.Drawn d : drawn) {
+            d.plan().writeSigns(level, inChunk);
+            d.plan().dressBanners(level, inChunk);
+        }
+    }
+}
