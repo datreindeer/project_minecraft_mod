@@ -33,6 +33,20 @@ public final class Medieval {
     /** Block ids the style puts in place of the temperate ones the shared plans name (properties kept). */
     private final Map<String, String> swap = new java.util.HashMap<>();
 
+    /**
+     * A spot where one of the townsfolk works or sleeps: {@code job} names the work ("miller", "guard", "bed_soldier"), {@code at} is where
+     * they stand (a bed: its head block), {@code facing} what they look at from there.
+     */
+    public record Post(String job, BlockPos at, Direction facing) {}
+
+    public final java.util.List<Post> posts = new java.util.ArrayList<>();
+
+    /** Marks x, y, z (before the plot's turn) as a {@link Post}. */
+    public Medieval post(int x, int y, int z, String job, Direction facing) {
+        posts.add(new Post(job, world(x, y, z), rotation.rotate(facing)));
+        return this;
+    }
+
     private BlockPos origin = BlockPos.ZERO;
     private Rotation rotation = Rotation.NONE;
 
