@@ -29,6 +29,7 @@ public final class TownPreview {
 
     static {
         PLANS.put("church", Medieval::parishChurch);
+        PLANS.put("windmill", m -> TownFarms.windmill(m, 1));
     }
 
     private TownPreview() {}
@@ -42,6 +43,7 @@ public final class TownPreview {
             for (String name : want.split(",")) try {
                 Medieval m = new Medieval();
                 PLANS.get(name).accept(m.at(BlockPos.ZERO, Rotation.NONE));
+                unreached(m, name);
                 write(Path.of("preview_" + name + ".json"), m.blocks);
                 Mechanical.LOGGER.info("Town preview {}: {} blocks", name, m.blocks.size());
             } catch (RuntimeException | IOException e) {
@@ -50,6 +52,25 @@ public final class TownPreview {
             }
             Runtime.getRuntime().halt(failed);
         });
+    }
+
+    /** Names the posts nobody can walk to over the plain ground before the building's front. */
+    private static void unreached(Medieval m, String name) {
+        int x0 = m.blocks.keySet().stream().mapToInt(BlockPos::getX).min().orElse(0), x1 = m.blocks.keySet().stream().mapToInt(BlockPos::getX).max().orElse(0),
+                z0 = m.blocks.keySet().stream().mapToInt(BlockPos::getZ).min().orElse(0);
+        var starts = new java.util.ArrayList<BlockPos>();
+        for (int x = x0 - 1; x <= x1 + 1; x++) starts.add(new BlockPos(x, 0, z0 - 1));
+        for (Medieval.Post post : m.posts) { // a bed: from any cell beside its head or foot
+            var at = new java.util.ArrayList<BlockPos>();
+            if (!post.job().startsWith("bed_")) at.add(post.at());
+            else for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                at.add(post.at().relative(d));
+                at.add(post.at().relative(post.facing()).relative(d));
+            }
+            m.landings.addAll(at);
+            if (m.unreached(starts, p -> p.getY() < 0).containsAll(at)) Mechanical.LOGGER.warn("Town preview {}: unreached {}", name, post);
+            m.landings.removeAll(at);
+        }
     }
 
     static void write(Path file, Map<BlockPos, BlockState> blocks) throws IOException {
