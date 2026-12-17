@@ -65,7 +65,7 @@ public final class TownLandFeature implements Feature {
         ChunkPos c = ChunkPos.containing(origin);
         int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
         TownSites.Site site = TownLands.site(level, x, z, 12);
-        if (site == null || site.distance(x, z) > 340 && TownLands.plan(level, site).past(x - site.x(), z - site.z()) > CLEARED + 12) return false;
+        if (site == null || site.distance(x, z) > 340 && TownLands.plan(level, site).past(x - site.x(), z - site.z()) > CLEARED + 22) return false; // a tree whose chunk middle is nearer has its trunk on ground the land reshapes
         Set<PlacedFeature> s = surface;
         if (s == null) surface = s = onLand(level);
         return s.contains(placed);

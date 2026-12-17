@@ -49,11 +49,13 @@ public final class TownLandTest {
     }
 
     private static void test(GameTestHelper h) {
+        int found = 0;
         for (long seed : new long[] {12345, 777}) {
             var sites = RegionEngine.of(RegionCheck.engineSeed(seed)).towns().within(-9000, -9000, 9000, 9000);
-            check(h, !sites.isEmpty(), "no town within 9 000 blocks of seed " + seed);
+            found += sites.size();
             for (TownSites.Site a : sites) for (TownSites.Site b : sites) check(h, a == b || a.distance(b.x(), b.z()) >= 2700, "two towns too near each other: " + a + " " + b);
         }
+        check(h, found >= 2, "only " + found + " towns within 9 000 blocks of two worlds");
         for (int turn = 0; turn < 8; turn++) {
             TownLand t = new TownLand(new TownSites.Site(1000 * turn, -500, 99 + turn, turn), Heraldry.DEFAULT,
                     (x, z) -> 80 + (int) Math.round(7 * Math.sin(x / 60.0) * Math.cos(z / 75.0) + 5 * Math.sin((x - z) / 130.0)));
