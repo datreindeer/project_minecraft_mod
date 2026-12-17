@@ -30,6 +30,8 @@ public final class TownPreview {
     static {
         PLANS.put("church", Medieval::parishChurch);
         PLANS.put("windmill", m -> TownFarms.windmill(m, 1));
+        PLANS.put("watermill", m -> TownFarms.watermill(m, 1, false));
+        PLANS.put("sawmill", m -> TownFarms.watermill(m, 1, true));
     }
 
     private TownPreview() {}

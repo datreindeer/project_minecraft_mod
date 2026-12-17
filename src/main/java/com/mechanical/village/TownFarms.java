@@ -5,6 +5,8 @@ import static net.minecraft.core.Direction.NORTH;
 import static net.minecraft.core.Direction.SOUTH;
 import static net.minecraft.core.Direction.WEST;
 
+import com.mechanical.capital.CapitalBlocks;
+
 import net.minecraft.core.Direction;
 
 /**
@@ -105,10 +107,10 @@ public final class TownFarms {
         int[] under = new int[n];
         Direction up = alongX ? SOUTH : EAST;
         for (int i = 0, top = y; i <= (n - 1) / 2; i++) {
-            int step = i == 0 ? 0 : rise[(i - 1) % rise.length];
+            boolean ridge = n - 1 - i == i; // a half course over the topmost rows
+            int step = i == 0 ? 0 : ridge ? 1 : rise[(i - 1) % rise.length];
             top += step;
-            under[i] = under[n - 1 - i] = step > 1 ? top - step + 1 : top;
-            boolean ridge = n - 1 - i == i;
+            under[i] = under[n - 1 - i] = ridge ? top - 1 : step > 1 ? top - step + 1 : top;
             for (int a = a0; a <= a1; a++) {
                 boolean end = a == a0 || a == a1;
                 String k = end ? verge : tile;
@@ -116,13 +118,45 @@ public final class TownFarms {
                     int b = side == 0 ? b0 + i : b1 - i, x = alongX ? a : b, z = alongX ? b : a;
                     Direction in = side == 0 ? up : up.getOpposite();
                     for (int f = under[i]; f < top; f++) put(x, f, z, k);
-                    put(x, top, z, ridge ? k : stair(k, in, false));
+                    put(x, top, z, ridge ? k + "_slab" : stair(k, in, false));
                     if (end && i > 0) put(x, under[i] - 1, z, ridge ? k : stair(k, in.getOpposite(), true));
-                    if (ridge) put(x, top + 1, z, k + "_slab");
                 }
             }
         }
         return under;
+    }
+
+    /**
+     * n blocks of timber framing four high with its foot at y, from x,z along the axis: the Capital's bays, {@code bays} naming
+     * them in turn (0 a V, 1 a window, 2 curved braces). It looks {@code out}; a window bay gets its two casements.
+     */
+    private void frame(int x, int y, int z, int n, Direction out, int tint, int... bays) {
+        Direction.Axis axis = out.getClockWise().getAxis();
+        for (int i = 0; i < n; i++) {
+            int p = bays[i / 4 % bays.length], u = i % 4, fx = axis == Direction.Axis.X ? x + i : x, fz = axis == Direction.Axis.X ? z : z + i;
+            for (int v = 0; v < 4; v++) m.set(fx, y + 3 - v, fz, CapitalBlocks.TimberFrameBlock.of(tint, p, u, v, axis));
+            if (p == 1 && (u == 1 || u == 2)) window(fx, y + 1, fz, out);
+        }
+    }
+
+    /** The gable in the plane {@code at} under a roof drawn by {@link #roof} from b0 on: timber framing, or {@code kind} where one is given. */
+    private void gable(boolean alongX, int at, int b0, int[] under, int y, int tint, String kind) {
+        for (int i = 1; i < under.length - 1; i++)
+            for (int h = y; h < under[i]; h++) {
+                int x = alongX ? at : b0 + i, z = alongX ? b0 + i : at;
+                if (kind != null) put(x, h, z, kind);
+                else m.set(x, h, z, CapitalBlocks.TimberFrameBlock.of(tint, 2, i - 1, 3 - (h - y) % 4, alongX ? Direction.Axis.Z : Direction.Axis.X));
+            }
+    }
+
+    /** A hearth in the wall behind it, three wide along z at x, its back to {@code out}'s other side, stone above to y1 and a pot over it. */
+    private void hearth(int x, int y, int z, Direction out) {
+        Direction side = out.getCounterClockWise();
+        for (int k = -1; k <= 1; k++) {
+            int hx = x + (out.getAxis() == Direction.Axis.Z ? k : 0), hz = z + (out.getAxis() == Direction.Axis.X ? k : 0);
+            piece(hx, y, hz, "village_hearth", out, k == 0 ? 1 : side.getStepZ() + side.getStepX() == k ? 0 : 2);
+            piece(hx, y + 1, hz, "village_hearth", out, 3);
+        }
     }
 
     // ---- the windmill ----
@@ -302,5 +336,235 @@ public final class TownFarms {
         put(x, y, z, beam('z'));
         put(x, y, z - 1, "dark_oak_button[face=wall,facing=north]");
         for (int k = 1; k <= 3; k++) put(x, y, z + k, beam('z'));
+    }
+
+    // ---- the watermill ----
+
+    public static final int WATERMILL_W = 18, WATERMILL_D = 14;
+
+    /**
+     * The watermill on its brook: the bank at z 14, the undershot wheel at z 15 and 16 with its outer bearing at z 17. The
+     * grain mill is a stone and timber house of three floors with the gear, the stones and the bins; the sawmill an open
+     * boarded hall over the log on its carriage. Either way the household lives in the low wing at the left.
+     */
+    public static Medieval watermill(Medieval m, long seed, boolean saw) {
+        return new TownFarms(m, seed).watermill(saw);
+    }
+
+    private static final String TILES = "mechanical:capital_roof_tiles_umber";
+
+    private Medieval watermill(boolean saw) {
+        int cx = 11;
+        // the wing: one room under its own roof
+        rubble(1, -3, 5, 6, 3, 12);
+        box(2, -1, 6, 5, -1, 11, FLOOR);
+        air(2, 0, 6, 5, 3, 11);
+        int[] low = roof(true, 0, 6, 4, 13, 3, EVEN, TILES, OAK);
+        for (int i = 1; i < 9; i++) for (int h = 4; h < low[i]; h++) rubble(1, h, 4 + i);
+        rubble(0, -3, 7, 0, 3, 9); // the chimney breast outside, stepped in to the stack
+        rubble(0, 4, 8, 0, 8, 8);
+        for (int z = 7; z <= 9; z += 2) put(0, 4, z, stair("cobblestone", z == 7 ? SOUTH : NORTH, false));
+        put(0, 9, 8, "mechanical:capital_chimney_pot");
+        hearth(2, 0, 8, EAST);
+        door(3, 0, 5, "spruce", SOUTH, false);
+        put(3, -1, 4, COPING);
+        window(5, 1, 5, NORTH);
+        window(3, 1, 12, SOUTH);
+        piece(3, 0, 8, "cooking_pot", EAST, 0);
+        piece(2, 0, 6, "village_firewood", EAST, 0);
+        piece(5, 0, 7, "village_table", WEST, 0);
+        piece(5, 0, 8, "village_stool", NORTH, 0);
+        piece(5, 0, 6, "village_chair", SOUTH, 0);
+        lantern(4, 3, 8);
+        for (int z = 6; z <= 11; z++) put(4, 4, z, beam('z'));
+        String who = saw ? "sawyer" : "miller";
+        bed(2, 0, 11, SOUTH, "brown", who);
+        if (saw) bed(4, 0, 11, SOUTH, "gray", who);
+        else piece(4, 0, 11, "village_dresser", NORTH, 0);
+        if (saw) sawHall(cx);
+        else grainHouse(cx);
+        // the wheel: two rims, floats between and past them, eight arms; its axle into the house and out to a bearing in the brook
+        for (int dx = -4; dx <= 4; dx++)
+            for (int dy = -4; dy <= 4; dy++) {
+                double d = Math.hypot(dx, dy);
+                for (int z = 15; z <= 16; z++) {
+                    if (d >= 2.6 && d < 3.6) put(cx + dx, 1 + dy, z, OAK);
+                    else if (d >= 3.6 && d < 4.6 && (dx + dy) % 2 == 0) put(cx + dx, 1 + dy, z, "spruce_planks"); // the floats, every other cell
+                    else if (d > 0 && d < 2.6 && (dx == 0 || dy == 0 || Math.abs(dx) == Math.abs(dy)))
+                        put(cx + dx, 1 + dy, z, dx == 0 ? beam('y') : dy == 0 ? beam('x') : "dark_oak_fence");
+                }
+            }
+        for (int z = 12; z <= 17; z++) put(cx, 1, z, "stripped_dark_oak_log[axis=z]");
+        for (int x = cx - 1; x <= cx + 1; x += 2) post(x, -4, 1, 17);
+        for (int x = cx - 1; x <= cx + 1; x++) put(x, 0, 17, beam('x'));
+        return m;
+    }
+
+    private void grainHouse(int cx) {
+        // stone below, timber above leaning out over the yard, the bins in the roof
+        rubble(6, -3, 2, 16, 3, 13);
+        for (int x = 6; x <= 16; x += 10) for (int z = 2; z <= 13; z += 11) for (int y = 0; y <= 3; y++) put(x, y, z, COPING);
+        box(7, -1, 3, 15, -1, 12, "polished_andesite");
+        for (int x = 7; x <= 15; x++) for (int z = 3; z <= 12; z++) if (noise(x, 5, z) < 70) put(x, -1, z, "stone_bricks");
+        air(7, 0, 3, 15, 3, 12);
+        box(6, 4, 1, 16, 4, 13, FLOOR);
+        for (int x = 6; x <= 16; x++) for (int z : new int[] {1, 13}) put(x, 4, z, beam('x'));
+        for (int z = 2; z <= 12; z++) for (int x : new int[] {6, 16}) put(x, 4, z, beam('z'));
+        for (int x = 6; x <= 16; x += 2) put(x, 3, 1, "mechanical:library_bracket[facing=north]");
+        for (int z : new int[] {1, 13}) {
+            frame(6, 5, z, 4, z == 1 ? NORTH : SOUTH, 0, 1);
+            frame(13, 5, z, 4, z == 1 ? NORTH : SOUTH, 0, 1);
+            frame(10, 5, z, 3, z == 1 ? NORTH : SOUTH, 0, 0);
+        }
+        for (int x : new int[] {6, 16}) frame(x, 5, 1, 13, x == 6 ? WEST : EAST, 0, 2, 1, 2, 0);
+        for (int x : new int[] {6, 16}) for (int z : new int[] {1, 13}) post(x, 5, 8, z);
+        box(7, 9, 2, 15, 9, 12, FLOOR);
+        int[] under = roof(false, 0, 14, 5, 17, 8, STEEP, TILES, OAK);
+        for (int z : new int[] {1, 13}) gable(false, z, 5, under, 9, 0, null);
+        // the meal door under its hood, windows either side
+        door(cx, 0, 2, "dark_oak", SOUTH, false);
+        for (int x = cx - 1; x <= cx + 1; x++) for (int y = 0; y <= 2; y++) if (x != cx || y == 2) put(x, y, 2, COPING);
+        put(cx, -1, 1, COPING);
+        window(8, 1, 2, NORTH);
+        window(14, 1, 2, NORTH);
+        window(16, 1, 5, EAST);
+        window(16, 1, 9, EAST);
+        piece(cx + 2, 2, 1, "street_wall_lantern", NORTH, 0);
+        // the loading door and its hoist
+        for (int y = 10; y <= 11; y++) put(cx, y, 1, "spruce_trapdoor[open=true,facing=north]");
+        for (int z = 0; z <= 3; z++) put(cx, 13, z, beam('z'));
+        for (int y = 11; y <= 12; y++) put(cx, y, 0, "iron_chain");
+        piece(cx, 10, 0, "crate", NORTH, 0);
+        for (int x = cx - 2; x <= cx + 2; x += 4) window(x, 10, 13, SOUTH);
+        // the gear: pit wheel, wallower, upright shaft, the spur wheel under the bins, two pairs of stones
+        for (int dx = -2; dx <= 2; dx++) for (int dy = -1; dy <= 2; dy++) if (rim(dx, dy, 2, 3)) put(cx + dx, 1 + dy, 12, "stripped_oak_wood");
+        for (int y = 0; y <= 12; y++) put(cx, y, 10, "stripped_spruce_log");
+        for (int[] d : new int[][] {{-1, 10}, {1, 10}, {0, 11}, {0, 9}}) put(cx + d[0], 3, d[1], "stripped_oak_wood");
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (rim(dx, dz, 2, 3) || dx == 0 ^ dz == 0) put(cx + dx, 8, 10 + dz, rim(dx, dz, 2, 3) ? "stripped_oak_wood" : "spruce_fence");
+        for (int x : new int[] {8, 13}) {
+            for (int dx = 0; dx <= 1; dx++) for (int z = 10; z <= 11; z++) {
+                put(x + dx, 5, z, "polished_andesite");
+                if (z == 11) put(x + dx, 6, z, "polished_andesite_slab");
+            }
+            int in = x == 8 ? 9 : 13, out = x == 8 ? 8 : 14;
+            put(out, 6, 10, "hopper");
+            put(out, 7, 10, "spruce_fence");
+            put(out, 8, 10, "spruce_fence");
+            put(in, 6, 10, "spruce_fence");
+            put(in, 7, 10, "spruce_fence");
+            put(out, 3, 10, "spruce_trapdoor[half=top]");
+            piece(out, 0, 10, "craft_barrel_new", NORTH, 0); // the meal comes down into these
+        }
+        // stairs: up the west wall, then up the middle of the stone floor
+        for (int k = 0; k <= 4; k++) {
+            put(7, k, 4 + k, stair("spruce", SOUTH, false));
+            for (int y = 0; y < k; y++) put(7, y, 4 + k, "spruce_planks");
+            if (k < 4) put(7, 4, 4 + k, "air");
+            put(13, 5 + k, 3 + k, stair("spruce", SOUTH, false));
+            for (int y = 5; y < 5 + k; y++) put(13, y, 3 + k, "spruce_planks");
+            if (k < 4) put(13, 9, 3 + k, "air");
+        }
+        for (int z = 4; z <= 7; z++) put(8, 5, z, "spruce_fence");
+        for (int z = 3; z <= 6; z++) for (int x = 12; x <= 14; x += 2) put(x, 10, z, "spruce_fence");
+        door(6, 0, 10, "spruce", WEST, false); // through to the wing
+        // the stores
+        piece(9, 0, 3, "street_sacks", SOUTH, 0);
+        piece(13, 0, 3, "market_sack_barrow", SOUTH, 0);
+        piece(14, 0, 3, "sacks", SOUTH, 0);
+        for (int z = 4; z <= 12; z++) if (z % 4 != 1) piece(15, 0, z, z % 2 == 0 ? "sacks" : "street_sacks", WEST, z % 3);
+        piece(12, 0, 6, "market_weigh_table", NORTH, 0);
+        piece(8, 0, 12, "crate", NORTH, 0);
+        piece(7, 0, 12, "street_barrels", NORTH, 1);
+        piece(8, 5, 2, "crate", SOUTH, 0);
+        piece(9, 5, 2, "street_sacks", SOUTH, 1);
+        piece(7, 5, 12, "street_sacks", EAST, 2);
+        piece(15, 5, 4, "village_chest", WEST, 0);
+        piece(15, 5, 12, "sacks", WEST, 0);
+        for (int x = 9; x <= 13; x++) if (x != cx) piece(x, 10, 12, x % 2 == 0 ? "sacks" : "street_sacks", NORTH, x % 3);
+        piece(9, 10, 8, "sacks", EAST, 0);
+        piece(9, 10, 9, "street_sacks", EAST, 1);
+        piece(9, 10, 5, "crate", EAST, 0);
+        lantern(cx, 3, 6);
+        lantern(10, 8, 5);
+        lantern(12, 12, 9);
+        put(12, 13, 9, beam('x'));
+        m.post(9, 5, 9, "miller", SOUTH);
+        // the yard
+        piece(14, 0, 1, "street_sacks", NORTH, 0);
+        piece(15, 0, 1, "street_sacks", NORTH, 1);
+        piece(7, 0, 1, "street_handcart", NORTH, 3);
+    }
+
+    private void sawHall(int cx) {
+        rubble(6, -3, 4, 16, -1, 13);
+        for (int x = 7; x <= 15; x++) for (int z = 4; z <= 12; z++)
+            put(x, -1, z, Math.abs(x - cx) <= 1 + noise(x, 1, z) % 3 && z >= 5 ? "mechanical:arena_sand[kind=2]" : EARTH); // sawdust round the bench
+        rubble(6, 0, 13, 16, 1, 13);
+        box(7, 2, 13, 15, 5, 13, BOARDS);
+        box(6, 4, 5, 6, 5, 12, BOARDS);
+        for (int x : new int[] {6, 9, 13, 16}) {
+            post(x, 0, 5, 4);
+            for (int side = -1; side <= 1; side += 2)
+                if (x + side > 6 && x + side < 16) put(x + side, 5, 4, "mechanical:library_bracket[facing=" + (side < 0 ? "west" : "east") + "]");
+        }
+        for (int z : new int[] {4, 8, 13}) {
+            post(16, 0, 5, z);
+            post(6, 4, 5, z);
+            for (int x = 6; x <= 16; x++) put(x, 6, z, beam('x'));
+            for (int side = -1; side <= 1; side += 2)
+                if (z + side > 4 && z + side < 13) put(16, 5, z + side, "mechanical:library_bracket[facing=" + (side < 0 ? "north" : "south") + "]");
+        }
+        for (int z = 4; z <= 13; z++) for (int x : new int[] {6, 16}) put(x, 6, z, beam('z'));
+        int[] under = roof(false, 3, 14, 5, 17, 6, EVEN, SHINGLE, OAK);
+        for (int z : new int[] {4, 13}) {
+            gable(false, z, 5, under, 7, 0, BOARDS);
+            for (int x = cx - 1; x <= cx + 1; x++) for (int y = 8; y <= 9; y++) put(x, y, z, "mechanical:market_louvre");
+        }
+        for (int x = 9; x <= 13; x += 4) window(x, 3, 13, SOUTH);
+        // the log on its carriage, half sawn through, and the saw's frame over it, driven by a rocker from the crank
+        for (int z = 3; z <= 11; z++) put(cx, 0, z, z % 2 == 1 ? "spruce_slab[type=top]" : beam('z'));
+        for (int z = 3; z <= 7; z++) put(cx, 1, z, "spruce_log[axis=z]");
+        for (int z = 9; z <= 10; z++) put(cx, 1, z, "mechanical:pine_slab");
+        for (int x = cx - 2; x <= cx + 2; x += 4) post(x, 0, 4, 8);
+        for (int x = cx - 2; x <= cx + 2; x++) put(x, 5, 8, beam('x'));
+        for (int y = 1; y <= 4; y++) {
+            put(cx - 1, y, 8, "spruce_fence");
+            put(cx + 1, y, 8, "spruce_fence");
+            put(cx, y, 8, y == 4 ? "spruce_planks" : "iron_bars");
+        }
+        for (int z = 9; z <= 12; z++) put(cx, 5, z, beam('z'));
+        for (int y = 2; y <= 4; y++) put(cx, y, 12, "dark_oak_fence");
+        m.post(cx - 1, 0, 6, "sawyer", EAST);
+        m.post(cx + 1, 0, 5, "sawyer", WEST);
+        door(6, 0, 10, "spruce", WEST, false);
+        // sawn planks under the roof, tools, the next logs in the yard
+        for (int z = 10; z <= 12; z++) {
+            for (int x = 14; x <= 15; x++) for (int y = 0; y <= (z == 10 ? 0 : 1); y++) put(x, y, z, y == 0 ? "mechanical:pine_planks" : x == 14 ? "spruce_slab" : "mechanical:order_planks");
+        }
+        piece(8, 0, 12, "craft_plank_stack", NORTH, 0);
+        piece(9, 0, 12, "craft_plank_stack", NORTH, 1);
+        piece(7, 0, 12, "craft_tool_rack", NORTH, 0);
+        piece(7, 0, 8, "craft_workbench", EAST, 0);
+        piece(7, 0, 7, "craft_sawhorse", EAST, 0);
+        piece(15, 0, 6, "craft_grindstone", WEST, 0);
+        piece(15, 0, 5, "eastmarket_wood_shelf", WEST, 0);
+        lantern(8, 5, 8);
+        lantern(14, 5, 8);
+        logs(12, 0, 5, true);
+        for (int x = 6; x <= 8; x++) {
+            put(x, 0, 1, "mechanical:pine_planks");
+            put(x, 0, 2, "mechanical:pine_planks");
+            if (x > 6) put(x, 1, 2, "spruce_slab");
+        }
+    }
+
+    /** A pile of felled logs three wide and two high, n long from x,z along x or z. */
+    private void logs(int x, int z, int n, boolean alongX) {
+        for (int i = 0; i < n; i++)
+            for (int k = 0; k < 4; k++) {
+                int row = k == 3 ? 1 : k, y = k == 3 ? 1 : 0;
+                if (i == 0 && noise(x, k, z) < 40 || k == 3 && i == n - 1) continue; // not all the same length
+                put(alongX ? x + i : x + row, y, alongX ? z + row : z + i, (noise(k, x, z) < 50 ? "spruce_log" : "oak_log") + "[axis=" + (alongX ? "x" : "z") + "]");
+            }
     }
 }
