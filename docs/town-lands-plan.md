@@ -126,6 +126,7 @@ Allt finns på branchen `feat/town-lands`, i worktree `mm_wt/town-lands`. Inget 
 - De gamla byarnas strukturer genereras fortfarande. De tas bort när invånarna finns, annars blir världen utan bybor.
 - Inte sett i en spelklient: fällgaller som sänks, fanor med vapen, belysning på natten och hur det ser ut i snö.
 - Den mindre staden (450), de fattiga byarna och öken- och savannstil.
+- **Testsviten på branchen:** `tribe_downed` felar 3 av 3 gånger sedan kvällens ändringar (en kamrat ska skjuta en husk och resa upp en nedslagen; tiden tar slut med husken på 2 hp). `rune_brood` och `lindholt_village` felar redan på main. Orsaken är inte hittad.
 
 ## Öppet
 
