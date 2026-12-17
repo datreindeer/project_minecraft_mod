@@ -16,8 +16,8 @@ import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * The magic goods (docs/caplings-and-wizards-plan.md phase 5, docs/wizard-quest-plan.md): raw dusts and shards, four gems,
- * twelve runes (what they do: magic.Runes; which mobs drop them: magic.RuneDrops), the Runed Core and the Atlas Charm. Plain items
+ * The magic goods (docs/caplings-and-wizards-plan.md phase 5, docs/wizard-quest-plan.md): raw dusts and shards, five gems,
+ * thirteen runes (what they do: magic.Runes; which mobs drop them: magic.RuneDrops), the Runed Core and the Atlas Charm. Plain items
  * for now, sold by the Wizards (Wizard.sells) and kept for the magic to come. Art, models and lang: scripts/gen_magic_goods.py.
  */
 public final class MagicGoods {
@@ -32,6 +32,8 @@ public final class MagicGoods {
     public static final DeferredItem<Item> EMBERHEART = gem("emberheart");
     public static final DeferredItem<Item> DAWNSTONE = gem("dawnstone");
     public static final DeferredItem<Item> NIGHTGLASS = gem("nightglass");
+    /** Always one in the body of a Mother Phantom (hostile.HostileMobs), like the Rune of the Brood. */
+    public static final DeferredItem<Item> PHANTOM_EYE = gem("phantom_eye");
 
     public static final DeferredItem<Item> RUNE_OF_FLAME = rune("rune_of_flame");
     public static final DeferredItem<Item> RUNE_OF_FROST = rune("rune_of_frost");
@@ -45,6 +47,7 @@ public final class MagicGoods {
     public static final DeferredItem<Item> RUNE_OF_GRAVE = rune("rune_of_grave");
     public static final DeferredItem<Item> RUNE_OF_BLOOD = rune("rune_of_blood");
     public static final DeferredItem<Item> RUNE_OF_MIND = rune("rune_of_mind");
+    public static final DeferredItem<Item> RUNE_OF_BROOD = rune("rune_of_brood");
 
     /** A Runed Shard bound with both dusts (crafting table): the Order's fourth task, and later magic. */
     public static final DeferredItem<Item> RUNED_CORE = ITEMS.registerSimpleItem("runed_core", p -> p.rarity(Rarity.RARE));
@@ -57,9 +60,9 @@ public final class MagicGoods {
         }
     }, p -> p.stacksTo(1).rarity(Rarity.EPIC));
 
-    public static final List<DeferredItem<Item>> GEMS = List.of(SEERS_EYE, EMBERHEART, DAWNSTONE, NIGHTGLASS);
+    public static final List<DeferredItem<Item>> GEMS = List.of(SEERS_EYE, EMBERHEART, DAWNSTONE, NIGHTGLASS, PHANTOM_EYE);
     public static final List<DeferredItem<Item>> RUNES = List.of(RUNE_OF_FLAME, RUNE_OF_FROST, RUNE_OF_LIGHT, RUNE_OF_WARD,
-            RUNE_OF_STORM, RUNE_OF_GALE, RUNE_OF_STONE, RUNE_OF_GROWTH, RUNE_OF_SHADE, RUNE_OF_GRAVE, RUNE_OF_BLOOD, RUNE_OF_MIND);
+            RUNE_OF_STORM, RUNE_OF_GALE, RUNE_OF_STONE, RUNE_OF_GROWTH, RUNE_OF_SHADE, RUNE_OF_GRAVE, RUNE_OF_BLOOD, RUNE_OF_MIND, RUNE_OF_BROOD);
 
     private static DeferredItem<Item> gem(String name) {
         return ITEMS.registerSimpleItem(name, p -> p.rarity(Rarity.RARE));

@@ -54,7 +54,7 @@ TABLE = {"garnet": "blood", "carnelian": "earth", "agate": "nature", "jasper": "
          "sapphire": "ice", "peridot": "light", "fluorite": "lightning", "tourmaline": "earth", "bloodstone": "earth",
          "emerald": "water", "ruby": "blood", "diamond": "lightning", "moonstone": "arcane"}
 MAGIC = ["bleedstone", "flawless_bleedstone", "duskglass", "flawless_duskglass", "grave_onyx", "flawless_grave_onyx", "eyestone",
-         "flawless_eyestone", "seers_eye", "emberheart", "dawnstone", "nightglass", "starfall_shard"]
+         "flawless_eyestone", "seers_eye", "emberheart", "dawnstone", "nightglass", "starfall_shard", "phantom_eye"]
 
 Px = tuple
 
@@ -429,12 +429,14 @@ def magic_palette(name):
 
 
 MAGIC_SHAPE = {"bleedstone": "drop", "duskglass": "point", "grave_onyx": "slab", "eyestone": "cabochon", "seers_eye": "cabochon",
-               "emberheart": "round", "dawnstone": "oval", "nightglass": "octa", "starfall_shard": "marquise"}
+               "emberheart": "round", "dawnstone": "oval", "nightglass": "octa", "starfall_shard": "marquise", "phantom_eye": "cabochon"}
 MAGIC_MARKS = {"eyestone": {(1, 2): hx("101010"), (2, 2): hx("101010"), (1, 3): hx("101010"), (2, 3): hx("f0e060")},
                "seers_eye": {(1, 2): hx("2040a0"), (2, 2): hx("2040a0"), (1, 3): hx("102060"), (2, 3): hx("ffffff")},
                "grave_onyx": {(0, 3): hx("8a8a90"), (1, 3): hx("8a8a90"), (2, 3): hx("8a8a90"), (3, 3): hx("8a8a90")},
                "emberheart": {(1, 2): hx("fff0a0"), (2, 3): hx("ffd060")},
-               "nightglass": {(1, 2): hx("ffffff"), (2, 4): hx("c8d8ff")}}
+               "nightglass": {(1, 2): hx("ffffff"), (2, 4): hx("c8d8ff")},
+               "phantom_eye": {(0, 2): hx("3cb054"), (1, 2): hx("0c0a1c"), (2, 2): hx("f0ffb4"), (3, 2): hx("68ce54"), (0, 3): hx("2c8c54"),
+                               (1, 3): hx("0c0a1c"), (2, 3): hx("b8f66e"), (3, 3): hx("2c8c54")}}
 
 
 def stone(pal, shape, marks, flawless=False, rim=None, seed=0):
@@ -518,6 +520,7 @@ RUNES = {
     "rune_of_grave": dict(pal="20281c 9eb87c e8f2ce", icon=["DccD", "DccD", "DGcD"], sign=[".#.", "###", ".#.", ".#.", "###"]),
     "rune_of_blood": dict(pal="3c060c ce1e2e ff968e", icon=["DGcD", "DcGD", "DccD"], sign=[".#.", ".#.", "#.#", "#.#", ".#."]),
     "rune_of_mind": dict(pal="3a1640 e286e8 ffe6ff", icon=["DcGD", "DGGD", "DGcD"], sign=["##.", "..#", ".##", "#..", ".##"]),
+    "rune_of_brood": dict(pal="1a1840 7c70e8 beff8c", icon=["DGGD", "DcGD", "DGGD"], sign=["#.#", "#.#", "###", ".#.", ".#."]),
     "rune_of_ward": dict(pal="12381c 6ee064 ccffb8", icon=["DccD", "DGcD", "DGGD"], sign=[".#.", "###", ".#.", ".#.", ".#."]),
 }
 RUNE_TOP = 8

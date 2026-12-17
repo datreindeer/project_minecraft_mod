@@ -1447,6 +1447,13 @@
                     "type": "minecraft:model",
                     "model": "mechanical:item/staff/icon/stone_starfall_shard"
                   }
+                },
+                {
+                  "when": "phantom_eye",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/stone_phantom_eye"
+                  }
                 }
               ],
               "fallback": {
@@ -1558,6 +1565,13 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "mechanical:item/staff/icon/rune_rune_of_mind"
+                  }
+                },
+                {
+                  "when": "rune_of_brood",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/staff/icon/rune_rune_of_brood"
                   }
                 },
                 {
@@ -3013,6 +3027,13 @@
                 "type": "minecraft:model",
                 "model": "mechanical:item/staff/held/stone_starfall_shard"
               }
+            },
+            {
+              "when": "phantom_eye",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/stone_phantom_eye"
+              }
             }
           ],
           "fallback": {
@@ -3124,6 +3145,13 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "mechanical:item/staff/held/rune_rune_of_mind"
+              }
+            },
+            {
+              "when": "rune_of_brood",
+              "model": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/staff/held/rune_rune_of_brood"
               }
             },
             {

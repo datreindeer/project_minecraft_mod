@@ -5518,5 +5518,44 @@
         "volume": 1.0
       }
     ]
+  },
+  "spell.brood_call.cast": {
+    "subtitle": "subtitles.mechanical.spell.brood_call.cast",
+    "sounds": [
+      {
+        "name": "mechanical:spell/brood_call.cast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/brood_call.cast_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.brood_call.bite": {
+    "subtitle": "subtitles.mechanical.spell.brood_call.bite",
+    "sounds": [
+      {
+        "name": "mechanical:spell/brood_call.bite_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/brood_call.bite_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.brood_call.end": {
+    "subtitle": "subtitles.mechanical.spell.brood_call.end",
+    "sounds": [
+      {
+        "name": "mechanical:spell/brood_call.end_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/brood_call.end_2",
+        "volume": 1.0
+      }
+    ]
   }
 }

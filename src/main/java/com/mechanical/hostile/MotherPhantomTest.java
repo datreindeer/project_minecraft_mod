@@ -96,6 +96,8 @@ public final class MotherPhantomTest {
             h.assertTrue(brood.stream().allMatch(p -> p.isOnFire() && !MotherPhantom.isBrood(p)), "they catch fire when she dies");
             h.assertTrue(Butchery.yieldFor(m.getType()).inner().stream().anyMatch(e -> e.item().get() == HostileMobs.MOTHERS_FANG.get() && e.chance() == 1),
                     "her body always gives the fang");
+            for (var always : List.of(com.mechanical.people.MagicGoods.PHANTOM_EYE, com.mechanical.people.MagicGoods.RUNE_OF_BROOD))
+                h.assertTrue(Butchery.yieldFor(m.getType()).inner().stream().anyMatch(e -> e.item().get() == always.get() && e.chance() == 1), "and always " + always.getId());
             h.succeedWhen(() -> h.assertTrue(!level.getEntitiesOfClass(CarcassEntity.class, new AABB(m.blockPosition()).inflate(24)).isEmpty(), "she leaves a body"));
         });
     }

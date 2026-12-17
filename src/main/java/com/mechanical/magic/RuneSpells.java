@@ -50,6 +50,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
  * sun that flies out, hangs and lights the place, searing what fears the light. Warding: a shield that takes damage for the
  * caster. Novas: Thunderclap (thrown back and stunned), Veil (blinded), Blood Rite (paid in health). Zones ({@link SpellZone}):
  * Updraft (lifts caster and foes), Quake, Bramble Field (roots, poison), Withering Ground (saps health), Mind Snare (confuses).
+ * A summons: Brood Call ({@link BroodSpirit}).
  * They are drawn by client.SpellVisuals and client.RuneVisuals. They are not registered with Spells.register: that is for the staffs' base spells. No block is broken or lit.
  */
 @EventBusSubscriber(modid = MODID)
@@ -90,6 +91,9 @@ public final class RuneSpells {
     public static final Spell BRAMBLE_FIELD = new Spell("bramble_field", Element.NATURE, Spell.Type.ZONE, 16, 300, 0.75F, RuneSpells::zone);
     public static final Spell WITHERING_GROUND = new Spell("withering_ground", Element.DEATH, Spell.Type.ZONE, 16, 300, 0.75F, RuneSpells::zone);
     public static final Spell MIND_SNARE = new Spell("mind_snare", Element.MIND, Spell.Type.ZONE, 16, 300, 0.5F, RuneSpells::zone);
+    /** Damage is per bite; the first bite pays the XP. */
+    public static final Spell BROOD_CALL = new Spell("brood_call", Element.WIND, Spell.Type.SUMMON, 20, 600, 1.5F, RuneSpells::broodCall);
+    public static final int BROOD = 2, BROOD_MATCH = 3;
 
     static {
         SpellZone.Draw client = z -> SpellZone.clientDraw.draw(z);
@@ -102,7 +106,9 @@ public final class RuneSpells {
         SpellZone.KINDS.put("dawnflare", new SpellZone.Kind(FLARE_RADIUS, FLARE_RADIUS, FLARE_LIFE, FLARE_PERIOD, 15, RuneSpells::flareSear, RuneSpells::flareDraw));
     }
 
-    static void init() {}
+    static void init() {
+        BroodSpirit.init();
+    }
 
     // ---- Flame Burst ----
 
@@ -378,6 +384,16 @@ public final class RuneSpells {
         zone.hurt(level, e, zone.damage);
         BaseSpells.confuse(e, null, SNARE_DAZE);
         return true;
+    }
+
+    // ---- Brood Call ----
+
+    /** Two spirits of the Mother Phantom's brood hunt for the caster, three from a staff the rune fits. */
+    private static boolean broodCall(Spell.Cast c) {
+        BroodSpirit.call(c, Runes.fits(c.staff(), Runes.of(com.mechanical.people.MagicGoods.RUNE_OF_BROOD.get())) ? BROOD_MATCH : BROOD);
+        Spells.play(c.caster(), Spells.sound("brood_call.cast"), 1, 0.95F + c.level().getRandom().nextFloat() * 0.1F);
+        Spells.award(c.caster(), "wilderness/brood_call");
+        return false;
     }
 
     private RuneSpells() {}

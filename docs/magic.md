@@ -116,6 +116,7 @@ Skadan delas ut i pulser två gånger i sekunden.
 | Grave | Withering Ground | Death, Soul | 16 | 15 s | 0,75 / 0,5 s | 8 s, radie 3: suger liv |
 | Blood | Blood Rite | Blood | 4 HP | 12 s | 8 | Radie 4,5: Wither I 3 s |
 | Mind | Mind Snare | Mind | 16 mana | 15 s | 0,5 / 1 s | 5 s, radie 3: förvirrar |
+| Brood | Brood Call | Wind, Shadow, Soul | 20 | 30 s | 1,5 per bett | 2 andar (3 om runan passar) jagar i 15 s: den du tittar på, den du slåss med, den som är ute efter dig |
 
 Zoner (Updraft, Quake, Bramble, Withering, Mind Snare) läggs på marken där du tittar, upp till 14 block bort, och försvinner om du dör eller byter dimension.
 
@@ -156,6 +157,7 @@ Modet har tre egna, som färgas per spell: **glow** (kärnor, strålar, utbrott)
 | Bramble Field | Tornrankor i bågar | tinted leaves, block |
 | Withering Ground | Mörk pöl med benklor | soul, ash |
 | Mind Snare | Snurrande spiral i en bur av trådar | – |
+| Brood Call | Lysande genomskinliga små phantoms med glödspår | soul |
 
 Alla spells har egna ljudnamn (`mechanical:spell.<namn>.*`). Tills egna ljudfiler finns pekar de på vanilla-ljud.
 

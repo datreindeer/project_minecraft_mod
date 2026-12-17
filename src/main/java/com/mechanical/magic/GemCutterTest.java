@@ -104,11 +104,11 @@ public final class GemCutterTest {
         near(h, flawlessMagic.chance(), 12 + 10, "its chance: tier 4 x 1.2 + 10");
 
         // the magic gems in staffs (tier 4 x1.25), the elements
-        for (String name : List.of("bleedstone", "duskglass", "grave_onyx", "eyestone", "seers_eye", "emberheart", "dawnstone", "nightglass", "starfall_shard"))
+        for (String name : List.of("bleedstone", "duskglass", "grave_onyx", "eyestone", "seers_eye", "emberheart", "dawnstone", "nightglass", "starfall_shard", "phantom_eye"))
             h.assertTrue(StaffStats.row(item(name)) != null && StaffStats.row(item(name)).magic() && StaffStats.gem(item(name)) == null, name + " has a magic row");
         h.assertTrue(StaffStats.magicGem(item("duskglass")) == Element.SHADOW && StaffStats.row(item("duskglass")).second() == Element.RIFT
                 && StaffStats.magicGem(item("bleedstone")) == Element.RIFT && StaffStats.row(item("bleedstone")).second() == Element.BLOOD
-                && StaffStats.magicGem(item("grave_onyx")) == Element.SOUL && StaffStats.magicGem(item("nightglass")) == Element.MOON, "elements");
+                && StaffStats.magicGem(item("grave_onyx")) == Element.SOUL && StaffStats.magicGem(item("nightglass")) == Element.MOON && StaffStats.magicGem(item("phantom_eye")) == Element.WIND, "elements");
         near(h, StaffStats.base(StaffStats.row(item("bleedstone")))[0], 7 * 1.25, "a magic gem's power is tier 4 x1.25");
         Item oak = com.mechanical.Mechanical.ROUGH_LOGS.get("oak").get();
         StaffStats.Stats shadow = StaffStats.of(new StaffStats.Parts(oak, oak, item("duskglass"), arcane, StaffStats.ARCANE_BENCH, 1, 0), 1);
@@ -192,7 +192,7 @@ public final class GemCutterTest {
         // the staff benches: magic gems fit the Arcane one only
         StaffBenchMenu arcaneStaff = new StaffBenchMenu(4, inv, ContainerLevelAccess.NULL, StaffStats.ARCANE_BENCH, null);
         StaffBenchMenu noviceStaff = new StaffBenchMenu(5, inv, ContainerLevelAccess.NULL, StaffStats.NOVICE_BENCH, null);
-        for (String name : List.of("bleedstone", "flawless_bleedstone", "duskglass", "grave_onyx", "eyestone", "seers_eye", "emberheart", "dawnstone", "nightglass", "starfall_shard")) {
+        for (String name : List.of("bleedstone", "flawless_bleedstone", "duskglass", "grave_onyx", "eyestone", "seers_eye", "emberheart", "dawnstone", "nightglass", "starfall_shard", "phantom_eye")) {
             h.assertTrue(arcaneStaff.getSlot(StaffBenchMenu.GEM).mayPlace(new ItemStack(item(name))), "the Arcane staff bench takes " + name);
             h.assertTrue(!noviceStaff.getSlot(StaffBenchMenu.GEM).mayPlace(new ItemStack(item(name))), "the Novice staff bench refuses " + name);
         }

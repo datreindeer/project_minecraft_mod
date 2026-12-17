@@ -11327,7 +11327,7 @@
     "text": "Rune of Storm: en rundad stenplatta med en blixt inristad. Ristas på en staff i en stavbänk och ger Thunderclap, kastar bakåt och bedövar alla runt om (shift + högerklick). Säljs av trollkarlar, tappas sällan av Creeper, Drowned och Frost Giant."
   },
   "rune_of_gale": {
-    "text": "Rune of Gale: en rundad stenplatta med vindstråk inristad. Ristas på en staff i en stavbänk och ger Updraft, en virvel som lyfter både dig och fiender (shift + högerklick). Säljs av trollkarlar, tappas sällan av Phantom, Breeze, Dune Wraith och Gast."
+    "text": "Rune of Gale: en rundad stenplatta med vindstråk inristad. Ristas på en staff i en stavbänk och ger Updraft, en virvel som lyfter både dig och fiender (shift + högerklick). Säljs av trollkarlar, tappas sällan av Phantom, Breeze, Dune Wraith och Gast, oftare (15 %) av Mother Phantom."
   },
   "rune_of_stone": {
     "text": "Rune of Stone: en rundad stenplatta med ett berg inristad. Ristas på en staff i en stavbänk och ger Quake, skakande mark som skadar och bromsar (shift + högerklick). Säljs av trollkarlar, tappas sällan av Silverfish, Cave Spider, Troll och Runic Draugr."
@@ -12107,12 +12107,21 @@
   "mothers_fang": {
     "text": "Mother's Fang: en lång, krökt huggtand. Ligger alltid i kroppen efter en [[entity:mother_phantom]] (styckas ut). Blir huvudet på en [[fang_spear]]."
   },
+  "phantom_eye": {
+    "text": "Phantom Eye: Mother Phantoms öga, en magisk ädelsten som fortfarande lyser. Ligger alltid i kroppen efter en [[entity:mother_phantom]]. Sätts i en staff i **Castle Arcane Staff Bench**: elementet blir **Wind** (Gust) med en magisk gems starka stats. Den enda magiska gemen för Wind. Trollkarlar köper den för 3 Gold Coin."
+  },
+  "rune_of_brood": {
+    "text": "Rune of the Brood: en stenplatta med en phantom inristad. Finns bara i kroppen efter en [[entity:mother_phantom]] (3–5); trollkarlar köper den men säljer den inte. Ristas på en staff i en stavbänk och ger **Brood Call** (shift + högerklick, 20 mana, 30 s cooldown): två [[entity:brood_spirit]], tre om staffen är Wind, Shadow eller Soul."
+  },
+  "entity:brood_spirit": {
+    "text": "Brood Spirit: en liten genomskinlig ande i Mother Phantoms skepnad, kallad med en [[rune_of_brood]]. Jagar i 15 sekunder den du tittade på, sedan den du slog eller som slog dig, annars den mob som är ute efter dig. Dyker genom sitt byte ungefär varannan sekund (1,5 skada gånger staffens styrka). Utan byte kretsar den runt dig. Kan inte skadas, flyger genom väggar, rör aldrig dina tama djur. Ett nytt Brood Call skickar bort de gamla."
+  },
   "fang_spear": {
     "text": "[[mothers_fang]] + 2 [[tool_rod]] + [[phantom_leather]] + [[cordage]]. Ett spjut med stålspjutets skada och tempo men hälften så lång livslängd (1100). Lagas med Phantom Leather.",
     "category": "tools"
   },
   "entity:mother_phantom": {
-    "text": "Mother Phantom: en miniboss på **dagen** (boss bar), en uråldrig phantom med dödskallemask, horn och 8–9 meters vingspann. Jagar över berg och öppna slätter, minst 1000 block från världens mitt, aldrig två inom 256 block. 150 hp. Har med sig 6–8 phantoms som **inte brinner** så länge hon lever, och föder då och då en ny, aldrig fler än 8 samtidigt; när hon dör fattar de eld. **Phantom Fangs:** gapet öppnas och lyser, sedan 5 huggtänder (6–7 skada), spring åt sidan. **Dykning:** hon stannar i luften och skriker, låser platsen och dyker (12 skada); missar hon ligger hon på marken i 4 sekunder. Under halva livet: 8 huggtänder och fler dykningar. Hon **försvinner aldrig av sig själv**: når hon dig inte på en minut flyger hon tillbaka till sin jaktmark och anfaller igen när hon ser någon. Kroppen styckas: 4–6 [[raw_phantom_hide]], 2–4 Phantom Membrane och alltid en [[mothers_fang]]."
+    "text": "Mother Phantom: en miniboss på **dagen** (boss bar), en uråldrig phantom med dödskallemask, horn och 8–9 meters vingspann. Jagar över berg och öppna slätter, minst 1000 block från världens mitt, aldrig två inom 256 block. 150 hp. Har med sig 6–8 phantoms som **inte brinner** så länge hon lever, och föder då och då en ny, aldrig fler än 8 samtidigt; när hon dör fattar de eld. **Phantom Fangs:** gapet öppnas och lyser, sedan 5 huggtänder (6–7 skada), spring åt sidan. **Dykning:** hon stannar i luften och skriker, låser platsen och dyker (12 skada); missar hon ligger hon på marken i 4 sekunder. Under halva livet: 8 huggtänder och fler dykningar. Hon **försvinner aldrig av sig själv**: når hon dig inte på en minut flyger hon tillbaka till sin jaktmark och anfaller igen när hon ser någon. Kroppen styckas: 4–6 [[raw_phantom_hide]], 2–4 Phantom Membrane och alltid en [[mothers_fang]], en [[phantom_eye]] och 3–5 [[rune_of_brood]]. Dödar en spelare henne tappar hon i 15 % av fallen även en [[rune_of_gale]]."
   },
   "mother_phantom_spawn_egg": {
     "text": "Skapar en [[entity:mother_phantom]] med sina ungar (kreativt)."

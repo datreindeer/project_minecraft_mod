@@ -34,7 +34,7 @@ public final class WizardGoods {
     record Buy(Supplier<? extends Item> goods, int count, Supplier<? extends Item> coin, int coins, int uses) {}
 
     // ---- PRICES: edit here ----
-    /** Only the runes: everything a task asks for is found in the world (docs/wizard-quest-plan.md). */
+    /** Only the runes, but not the Rune of the Brood (that is the Mother Phantom's own): everything a task asks for is found in the world (docs/wizard-quest-plan.md). */
     static final List<Sell> SELL = List.of(
             new Sell(MagicGoods.RUNE_OF_FLAME, 1, 5, 3), new Sell(MagicGoods.RUNE_OF_FROST, 1, 5, 3),
             new Sell(MagicGoods.RUNE_OF_LIGHT, 1, 5, 3), new Sell(MagicGoods.RUNE_OF_WARD, 1, 5, 3),
@@ -53,6 +53,7 @@ public final class WizardGoods {
             new Buy(MagicGoods.UNCUT_SEERS_EYE, 1, Coins.SILVER_COIN, 6, 4), new Buy(MagicGoods.ATLAS_CHARM, 1, Coins.GOLD_COIN, 3, 1),
             new Buy(MagicGoods.SEERS_EYE, 1, Coins.GOLD_COIN, 1, 4), new Buy(MagicGoods.EMBERHEART, 1, Coins.GOLD_COIN, 1, 4),
             new Buy(MagicGoods.DAWNSTONE, 1, Coins.GOLD_COIN, 1, 4), new Buy(MagicGoods.NIGHTGLASS, 1, Coins.GOLD_COIN, 1, 4),
+            new Buy(MagicGoods.PHANTOM_EYE, 1, Coins.GOLD_COIN, 3, 2), new Buy(MagicGoods.RUNE_OF_BROOD, 1, Coins.GOLD_COIN, 3, 2),
             new Buy(MagicGoods.RUNE_OF_FLAME, 1, Coins.GOLD_COIN, 2, 3), new Buy(MagicGoods.RUNE_OF_FROST, 1, Coins.GOLD_COIN, 2, 3),
             new Buy(MagicGoods.RUNE_OF_LIGHT, 1, Coins.GOLD_COIN, 2, 3), new Buy(MagicGoods.RUNE_OF_WARD, 1, Coins.GOLD_COIN, 2, 3),
             new Buy(MagicGoods.RUNE_OF_STORM, 1, Coins.GOLD_COIN, 3, 2), new Buy(MagicGoods.RUNE_OF_GALE, 1, Coins.GOLD_COIN, 3, 2),

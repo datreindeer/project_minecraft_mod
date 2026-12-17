@@ -139,9 +139,9 @@ w(D / "mechanical/recipe/gem_bench.json", {"type": "minecraft:crafting_shaped", 
 flawless = sorted(q.stem for q in (TEX / "item").glob("flawless_*.png"))
 w(D / "mechanical/tags/item/gem_tools.json", {"values": [f"{ns}:{n}" for ns, n, *_ in TOOLS]})
 w(D / "mechanical/tags/item/flawless_gems.json", {"values": [M + n for n in flawless]})
-# magic gems fit the gem pocket but need a chisel that can work magic (none yet): the Rift's four and the Wizards' stones
+# magic gems fit the gem pocket but need a chisel that can work magic (none yet): the Rift's four, the Wizards' stones and the Phantom Eye
 MAGIC = ["flawless_bleedstone", "flawless_duskglass", "flawless_grave_onyx", "flawless_eyestone",
-         "seers_eye", "emberheart", "dawnstone", "nightglass", "starfall_shard"]
+         "seers_eye", "emberheart", "dawnstone", "nightglass", "starfall_shard", "phantom_eye"]
 w(D / "mechanical/tags/item/magic_gems.json", {"values": [M + n for n in MAGIC]})
 w(D / "mechanical/tags/item/chisels.json", {"values": [M + "bronze_chisel", M + "iron_chisel", M + "steel_chisel"]})
 

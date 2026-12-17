@@ -8,6 +8,7 @@ import java.util.List;
 
 import com.mechanical.Butchery;
 import com.mechanical.Mechanical;
+import com.mechanical.people.MagicGoods;
 import com.mechanical.village.TownGuard;
 import com.mechanical.worldgen.WardLine;
 
@@ -75,7 +76,8 @@ public final class HostileMobs {
         Butchery.alwaysCarcass(MOTHER_PHANTOM);
         Butchery.register(MOTHER_PHANTOM::get, new Butchery.Yield(() -> Items.ROTTEN_FLESH, 2, 4,
                 List.of(new Butchery.Extra(Mechanical.RAW_PHANTOM_HIDE, 1.0F, 4, 6)),
-                List.of(new Butchery.Extra(MOTHERS_FANG, 1.0F, 1, 1), new Butchery.Extra(() -> Items.PHANTOM_MEMBRANE, 1.0F, 2, 4))));
+                List.of(new Butchery.Extra(MOTHERS_FANG, 1.0F, 1, 1), new Butchery.Extra(MagicGoods.PHANTOM_EYE, 1.0F, 1, 1),
+                        new Butchery.Extra(MagicGoods.RUNE_OF_BROOD, 1.0F, 3, 5), new Butchery.Extra(() -> Items.PHANTOM_MEMBRANE, 1.0F, 2, 4))));
         MotherPhantomTest.init(modEventBus);
         DraugrTest.init(modEventBus);
         NightMagic.init();

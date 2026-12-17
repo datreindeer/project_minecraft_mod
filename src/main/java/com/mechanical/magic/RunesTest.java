@@ -54,7 +54,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Runes. "rune_second": Rune Thrift, the Runed Core's second slot (gates, switching, scraping, whose ammunition). "runes": the bench's rune pockets (level gate, a finished staff keeps all it has, scrape), old staffs without one,
  * the match numbers, ammunition (pouch before inventory, none left, permanent, creative), the Rune Pouch. "rune_spells": the
  * first four special spells and what they leave behind, and the zone's pulses, end and lost caster. "rune_spells_more": the
- * other eight, each zone's end, Blood Rite's price, and no block, caster or wolf harmed. "rune_drops": who carries runes.
+ * other eight, each zone's end, Blood Rite's price, and no block, caster or wolf harmed. "rune_brood": Brood Call's spirits. "rune_drops": who carries runes.
  */
 @EventBusSubscriber(modid = MODID)
 public final class RunesTest {
@@ -65,6 +65,7 @@ public final class RunesTest {
         TEST_FUNCTIONS.register("rune_second", () -> h -> guard(h, RunesTest::second));
         TEST_FUNCTIONS.register("rune_spells", () -> h -> guard(h, RunesTest::spells));
         TEST_FUNCTIONS.register("rune_spells_more", () -> h -> guard(h, RunesTest::moreSpells));
+        TEST_FUNCTIONS.register("rune_brood", () -> h -> guard(h, RunesTest::broodCall));
         TEST_FUNCTIONS.register("rune_drops", () -> h -> guard(h, RunesTest::drops));
     }
 
@@ -85,7 +86,7 @@ public final class RunesTest {
 
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
-        for (String name : List.of("runes", "rune_second", "rune_spells", "rune_spells_more", "rune_drops")) {
+        for (String name : List.of("runes", "rune_second", "rune_spells", "rune_spells_more", "rune_brood", "rune_drops")) {
             Identifier id = Identifier.fromNamespaceAndPath(MODID, name);
             var env = event.registerEnvironment(id, new TestEnvironmentDefinition.AllOf(List.of()));
             event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), TestArea.of(env, 40, true)));
@@ -586,6 +587,48 @@ public final class RunesTest {
         h.assertTrue(p.getHealth() == p.getMaxHealth(), "nothing harmed the caster");
         h.assertTrue(BlockPos.betweenClosedStream(from, to).map(level::getBlockState).toList().equals(blocks), "no block was changed");
         h.succeed();
+    }
+
+    /** Brood Call: two spirits (three when the rune fits) bite the one looked at and pay once, spare the wolf, are sent away by a new call, and go when their time is up. */
+    private static void broodCall(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = caster(h, 10);
+        p.getAbilities().instabuild = true;
+        var wolf = mob(h, EntityTypes.WOLF, 9.5, 5.5);
+        wolf.tame(p);
+        Item brood = MagicGoods.RUNE_OF_BROOD.get();
+        AABB area = new AABB(p.blockPosition()).inflate(20);
+        Mob foe = mob(h, EntityTypes.ZOMBIE, 8.5, 9.5);
+        int xp = magicXp(p);
+        h.assertTrue(cast(p, Runes.inscribe(staff(mod("ruby")), brood, true)) == InteractionResult.SUCCESS, "Brood Call casts");
+        List<BroodSpirit> two = level.getEntitiesOfClass(BroodSpirit.class, area);
+        h.assertTrue(two.size() == RuneSpells.BROOD && two.stream().allMatch(s -> s.prey() == foe), "two, after the one looked at: " + two.size());
+        cast(p, Runes.inscribe(staff(mod("phantom_eye")), brood, true));
+        List<BroodSpirit> three = level.getEntitiesOfClass(BroodSpirit.class, area);
+        h.assertTrue(three.size() == RuneSpells.BROOD_MATCH && two.stream().allMatch(BroodSpirit::isRemoved), "three from a Phantom Eye staff, and the first two are gone: " + three.size());
+        for (int n = 0; n < 60; n++) run(three);
+        h.assertTrue(foe.getHealth() < foe.getMaxHealth() && magicXp(p) - xp == Runes.CAST_XP, "they bite, paid once: " + foe.getHealth() + ", " + (magicXp(p) - xp));
+        foe.discard();
+        for (int n = 0; n < 60; n++) run(three);
+        h.assertTrue(three.stream().allMatch(s -> !s.isRemoved() && s.prey() == null && s.distanceTo(p) < 8), "no prey left: they keep watch over the caster");
+        Mob second = mob(h, EntityTypes.ZOMBIE, 8.5, 11.5);
+        second.setTarget(p);
+        for (int n = 0; n < 60; n++) run(three);
+        h.assertTrue(second.getHealth() < second.getMaxHealth(), "a mob that is after the caster is theirs too: " + second.getHealth());
+        h.assertTrue(wolf.getHealth() == wolf.getMaxHealth() && p.getHealth() == p.getMaxHealth(), "neither wolf nor caster is bitten");
+        for (int n = 0; n < BroodSpirit.LIFE; n++) run(three);
+        h.assertTrue(three.stream().allMatch(BroodSpirit::isRemoved), "their time is up");
+        second.discard();
+        wolf.discard();
+        h.succeed();
+    }
+
+    /** One tick of each, as the level would do it. */
+    private static void run(List<BroodSpirit> spirits) {
+        for (BroodSpirit s : spirits) if (!s.isRemoved()) {
+            s.tickCount++;
+            s.tick();
+        }
     }
 
     private static void drops(GameTestHelper h) {

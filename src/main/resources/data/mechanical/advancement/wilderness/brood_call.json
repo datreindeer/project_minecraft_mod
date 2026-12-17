@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/mother_phantom",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:rune_of_brood"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.brood_call.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.brood_call.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

@@ -105,7 +105,7 @@ public final class Spells {
                 "ember_stream.start", "ember_stream.loop", "rune.inscribe", "rune.scrape", "flame_burst.cast", "frost_nova.cast", "dawnflare.cast",
                 "dawnflare.impact", "dawnflare.end", "warding.cast", "warding.absorb", "warding.end", "thunderclap.cast", "updraft.cast", "updraft.loop",
                 "quake.cast", "quake.loop", "bramble_field.cast", "bramble_field.loop", "veil.cast", "withering_ground.cast", "withering_ground.loop",
-                "blood_rite.cast", "mind_snare.cast", "mind_snare.loop"))
+                "blood_rite.cast", "mind_snare.cast", "mind_snare.loop", "brood_call.cast", "brood_call.bite", "brood_call.end"))
             SOUNDS.put(name, SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MODID, "spell." + name)));
         BaseSpells.init();
     }

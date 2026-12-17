@@ -191,6 +191,7 @@ public final class StaffStats {
         magic("dawnstone", DAWN, LIGHT);
         magic("nightglass", MOON, SHADOW);
         magic("starfall_shard", CELESTIAL, LIGHT);
+        magic("phantom_eye", WIND, SHADOW);
     }
 
     /** The wood a rough log is of, if it has a row (all 40 do). */

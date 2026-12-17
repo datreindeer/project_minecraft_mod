@@ -159,6 +159,9 @@ SOUNDS = {
     "blood_rite.cast": [snd("block.honey_block.break")],
     "mind_snare.cast": [snd("entity.illusioner.prepare_mirror")],
     "mind_snare.loop": [snd("block.amethyst_block.resonate")],
+    "brood_call.cast": [snd("entity.phantom.ambient", 1.3, 1.0), snd("entity.phantom.swoop", 1.2, 1.0)],
+    "brood_call.bite": [snd("entity.phantom.bite", 1.4, 0.9)],
+    "brood_call.end": [snd("particle.soul_escape", 1.3, 1.0, 2)],
 }
 
 
@@ -218,7 +221,8 @@ SUBTITLES = {"mana_empty": "Magic runs dry", "interrupt": "Spell broken", "awake
              "withering_ground.loop": "Withering Ground groans",
              "blood_rite.cast": "Blood Rite bursts",
              "mind_snare.cast": "Mind Snare opens",
-             "mind_snare.loop": "Mind Snare warbles"}
+             "mind_snare.loop": "Mind Snare warbles", "brood_call.cast": "Brood answers the call", "brood_call.bite": "Brood Spirit bites",
+             "brood_call.end": "Brood Spirit fades"}
 # Frost Nova's ice on water (magic/SpellFrostBlock): looks like vanilla's frosted ice
 w(A / "blockstates/spell_frost.json", {"variants": {f"age={i}": {"model": f"minecraft:block/frosted_ice_{i}"} for i in range(4)}})
 merge(A / "lang/en_us.json", {
@@ -234,6 +238,7 @@ merge(A / "lang/en_us.json", {
     "spell.mechanical.thunderclap": "Thunderclap", "spell.mechanical.updraft": "Updraft", "spell.mechanical.quake": "Quake",
     "spell.mechanical.bramble_field": "Bramble Field", "spell.mechanical.veil": "Veil", "spell.mechanical.withering_ground": "Withering Ground",
     "spell.mechanical.blood_rite": "Blood Rite", "spell.mechanical.mind_snare": "Mind Snare",
+    "spell.mechanical.brood_call": "Brood Call", "entity.mechanical.brood_spirit": "Brood Spirit",
     "spell.mechanical.warding": "Warding", "entity.mechanical.spell_zone": "Spell", "block.mechanical.spell_frost": "Spell Frost",
     "spell.mechanical.dawnlight": "Dawnlight", "spell.mechanical.ember_stream": "Ember Stream",
     "tooltip.mechanical.staff.spell_health": "Spell: %s (%s health, %s s cooldown)",

@@ -2383,6 +2383,12 @@ TABS["wilderness"][1].extend([
      killed({"minecraft:entity_type": "mechanical:mother_phantom"})),
     ("fang_spear", "mother_phantom", "fang_spear", G, "Her Own Medicine",
      "Butcher the Mother's Fang from her body and bind it to two Tool Rods with Phantom Leather and Cordage: the Fang Spear", has("fang_spear")),
+    ("phantom_eye", "mother_phantom", "phantom_eye", G, "It Still Watches",
+     "Butcher the Phantom Eye from a Mother Phantom's body. A magic gem of the wind: set it in a staff at the Castle Arcane Staff Bench",
+     has("phantom_eye")),
+    ("brood_call", "mother_phantom", "rune_of_brood", C, "Foster Mother",
+     "Inscribe a Rune of the Brood, from a Mother Phantom's body, on a staff and cast Brood Call: spirits of her brood hunt for you. "
+     "One more comes to a Wind, Shadow or Soul staff", by_code()),
     ("elkwight_antler_crown", "elkwight", "elkwight_antler_crown", T, "Crowned",
      "Hang the Elkwight Antler Crown on a wall", placed("elkwight_antler_crown")),
 ])
@@ -2945,7 +2951,7 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
     ("archery_guild", "atlas_charm", "horn_bow", C, "On the Roll",
      "Reach Archery level 50 and join the Archery Guild: speak to its Guildmaster", by_code()),
     ("magic_gem", "arcane_dust", "seers_eye", G, "Eye of the Seer",
-     "Hold a magic gem: Seer's Eye, Emberheart, Dawnstone or Nightglass", has("seers_eye", "emberheart", "dawnstone", "nightglass")),
+     "Hold a magic gem: Seer's Eye, Emberheart, Dawnstone, Nightglass or Phantom Eye", has("seers_eye", "emberheart", "dawnstone", "nightglass", "phantom_eye")),
     # Fulgurite (worldgen/Fulgurite): lightning on sand at night, or the old ones in desert, badlands and beach sand
     ("nightglass", "magic_gem", "nightglass", C, "Glass of the Night Storm",
      "Find Nightglass in a Fulgurite: sand fused to black glass where lightning struck it at night (a lightning rod on sand works too). "

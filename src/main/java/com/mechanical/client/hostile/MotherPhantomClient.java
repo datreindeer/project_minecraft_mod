@@ -4,6 +4,7 @@ import com.mechanical.Mechanical;
 import com.mechanical.hostile.HostileMobs;
 import com.mechanical.hostile.MotherPhantom;
 import com.mechanical.hostile.PhantomFang;
+import com.mechanical.magic.BroodSpirit;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -14,6 +15,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
@@ -23,8 +25,11 @@ import net.minecraft.client.renderer.entity.state.PhantomRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -229,6 +234,63 @@ public final class MotherPhantomClient {
         }
     }
 
+    static class SpiritState extends State {
+        float shown;
+    }
+
+    /** A spirit of her brood (magic.BroodSpirit): her own shape a quarter the size, see-through and shining, with her burning eyes. */
+    static class SpiritRenderer extends EntityRenderer<BroodSpirit, SpiritState> {
+        private static final float SIZE = 0.34F, MIDDLE = 1.501F - 0.75F / SCALE;
+        private static final RenderType BODY = RenderTypes.entityTranslucentEmissive(id("textures/entity/hostile/brood_spirit.png"));
+        private final Model model;
+
+        SpiritRenderer(EntityRendererProvider.Context context) {
+            super(context);
+            model = new Model(context.bakeLayer(LAYER));
+        }
+
+        @Override
+        public SpiritState createRenderState() {
+            return new SpiritState();
+        }
+
+        /** Its wings reach far outside its little box. */
+        @Override
+        protected boolean affectedByCulling(BroodSpirit spirit) {
+            return false;
+        }
+
+        @Override
+        public void extractRenderState(BroodSpirit spirit, SpiritState state, float partial) {
+            super.extractRenderState(spirit, state, partial);
+            state.yRot = spirit.getYRot(partial);
+            state.xRot = spirit.getXRot(partial);
+            state.bank = spirit.bank(partial);
+            state.shown = spirit.shown(partial);
+            state.flapTime = state.ageInTicks * 2.2F + spirit.getId() * 7; // quicker wings than hers, each in its own time
+            state.lastAction = MotherPhantom.FLY;
+            state.action = MotherPhantom.DIVE;
+            state.blend = spirit.dive(partial);
+        }
+
+        @Override
+        public void submit(SpiritState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+            pose.pushPose();
+            pose.translate(0, 0.25F, 0);
+            pose.rotateDegrees(Axis.YP, 180 - state.yRot);
+            pose.rotateDegrees(Axis.XP, -state.xRot);
+            pose.rotateDegrees(Axis.ZP, state.bank);
+            pose.scale(-SIZE, -SIZE, SIZE); // model y points down
+            pose.translate(0, -MIDDLE, 0);
+            float body = state.shown * (0.85F + 0.1F * Mth.sin(state.flapTime * 0.07F)), glow = state.shown;
+            collector.submitModel(model, state, pose, BODY, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ARGB.white(body), null, state.outlineColor);
+            collector.order(1).submitModel(model, state, pose, GLOW, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                    ARGB.colorFromFloat(1, glow, glow, glow), null, state.outlineColor);
+            pose.popPose();
+            super.submit(state, pose, collector, camera);
+        }
+    }
+
     /** Vanilla's arrow shape on her fang's sheet, twice the size and a little lit, so a volley reads against the sky. */
     static class FangRenderer extends ArrowRenderer<PhantomFang, ArrowRenderState> {
         FangRenderer(EntityRendererProvider.Context context) {
@@ -263,6 +325,7 @@ public final class MotherPhantomClient {
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(HostileMobs.MOTHER_PHANTOM.get(), Renderer::new);
         event.registerEntityRenderer(HostileMobs.PHANTOM_FANG.get(), FangRenderer::new);
+        event.registerEntityRenderer(BroodSpirit.TYPE.get(), SpiritRenderer::new);
     }
 
     @SubscribeEvent

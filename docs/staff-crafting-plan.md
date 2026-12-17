@@ -157,6 +157,7 @@ Gemen ger stavens **element**. Styrkan följer samma rarity tiers som `gem-tools
 | Dawnstone | Dawn | Light | nej |
 | Nightglass | Moon | Shadow | nej |
 | Starfall Shard | Celestial | Light | nej |
+| Phantom Eye (Mother Phantom) | Wind | Shadow | nej |
 
 Duskglass är Shadow (ett grundelement, räknas utan MAGIC 50) med Rift som flawless-extra, så Shadow-staffen (Shade Bolt) går
 att göra. Wizards stenar har ingen flawless-form och kan inte skäras till en.

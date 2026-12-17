@@ -86,6 +86,9 @@ S = {
     "bramble_field.loop": ("Continuous creeping thorny vines: steady creaking wood and rustling leaves, seamless loop", 2.0),
     "withering_ground.loop": ("Continuous cursed ground: a low hollow groaning drone with a faint rattle and hiss, seamless loop", 2.0),
     "mind_snare.loop": ("Continuous hypnotic spell: a steady wobbling warbling hum, dreamy and dizzy, seamless loop", 2.0),
+    "brood_call.cast": ("Ghostly flying creatures summoned: a hollow airy swell with three distant eerie screeches and a rush of spectral wings, fantasy spell", 1.8),
+    "brood_call.bite": ("A ghost creature swooping and biting: a quick airy whoosh ending in a soft spectral snap, short", 0.7),
+    "brood_call.end": ("A small ghost dissolving: a soft breathy sigh fading into a faint shimmer, quiet", 1.0),
 }
 # vanilla-less test hook: python gen_spell_sfx.py name [name...] only makes those
 

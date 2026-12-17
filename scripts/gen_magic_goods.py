@@ -1,4 +1,4 @@
-"""The magic goods (people/MagicGoods.java): arcane dust (and its ember Superior kind), starfall shard, four gems, twelve runes,
+"""The magic goods (people/MagicGoods.java): arcane dust (and its ember Superior kind), starfall shard, five gems, thirteen runes,
 the Runed Core, the Atlas Charm. Writes the 16x16
 textures (hand-drawn pixel grids below), item models and item definitions, and lang. Any time before gen_block_items / gen_advancements.
 Run: python scripts/gen_magic_goods.py
@@ -19,7 +19,7 @@ NAMES = {"arcane_dust": "Arcane Dust", "starfall_shard": "Starfall Shard", "seer
          "rune_of_storm": "Rune of Storm", "rune_of_gale": "Rune of Gale", "rune_of_stone": "Rune of Stone", "rune_of_growth": "Rune of Growth",
          "rune_of_shade": "Rune of Shade", "rune_of_grave": "Rune of Grave", "rune_of_blood": "Rune of Blood", "rune_of_mind": "Rune of Mind",
          "superior_arcane_dust": "Superior Arcane Dust", "runed_core": "Runed Core", "uncut_seers_eye": "Uncut Seer's Eye",
-         "atlas_charm": "Atlas Charm"}
+         "atlas_charm": "Atlas Charm", "phantom_eye": "Phantom Eye", "rune_of_brood": "Rune of the Brood"}
 TOOLTIPS = {"tooltip.mechanical.atlas_charm.reach": "Worn as a charm: your map and minimap fill in twice as far round you"}
 
 # Hand-drawn 16x16 sprites: one char per pixel, '.' is transparent, every other char is looked up in the item's palette.
@@ -329,6 +329,43 @@ SPRITES["rune_of_blood"] = stone({"g": (78, 22, 26), "G": (206, 30, 46), "c": (2
                                   "mmmgmmm mmgGgmm mgGGGgm gGcGGrg gGcGGrg gGGGrrg mgrrrgm")
 SPRITES["rune_of_mind"] = stone({"g": (88, 48, 92), "G": (226, 134, 232), "c": (255, 230, 255)},
                                   "mGGGGGm ggggggG gGGGGgG GgggGgG GgccGgG GgggggG mGGGGGm")
+
+SPRITES["rune_of_brood"] = stone({"g": (44, 40, 84), "G": (124, 112, 232), "c": (190, 255, 140)},
+                                  "gmmmmmg GgmgmgG GGgGgGG gGcGcGg mgGGGgm mmgGgmm mmmGmmm")
+
+
+def phantom_eye():
+    """The Mother Phantom's eye: a ball of burning green with a slit, in a torn rim of her violet hide, a wisp of wind off it."""
+    cx, cy, rows = 7.5, 8.5, []
+    wisp = {(12, 2): "w", (13, 2): "v", (13, 3): "w", (12, 4): "w", (11, 3): "v", (14, 1): "v", (2, 13): "v", (1, 12): "v"}
+    torn = {(3, 4), (12, 5), (2, 11), (9, 2), (13, 9), (5, 14)}
+    for y in range(16):
+        row = ""
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            light = (cx - x + cy - y) / 8                      # from the upper left
+            if d < 4.1:
+                half = 1.0 if abs(y - cy) < 1.6 else .6 if abs(y - cy) < 2.7 else 0
+                if abs(x - cx) <= half:
+                    ch = "k"
+                elif (x, y) in ((5, 6), (5, 7), (6, 6)):
+                    ch = "s"
+                else:
+                    t = light + (4.1 - d) * .16
+                    ch = "y" if t > .75 else "l" if t > .4 else "m" if t > -.15 else "d" if t > -.6 else "e"
+            elif d < 5.1:
+                ch = "h" if light > .45 else "i" if light > -.3 else "o"
+            elif d < 5.9:
+                ch = "i" if light > .6 else "o"
+            else:
+                ch = "o" if (x, y) in torn else wisp.get((x, y), ".")
+            row += ch
+        rows.append(row)
+    return ({"k": (10, 12, 26), "s": (255, 255, 240), "y": (240, 255, 180), "l": (184, 246, 110), "m": (104, 206, 84), "d": (44, 140, 84),
+             "e": (22, 86, 78), "h": (134, 122, 196), "i": (84, 70, 146), "o": (38, 28, 74), "w": (206, 244, 232), "v": (140, 206, 200)}, rows)
+
+
+SPRITES["phantom_eye"] = phantom_eye()
 
 
 def draw(palette, rows):

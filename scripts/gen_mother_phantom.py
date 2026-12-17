@@ -406,6 +406,29 @@ def fang_flight():
     return im
 
 
+
+def spirit(skin):
+    """The Brood Spirit's skin (magic.BroodSpirit): hers as a ghost, thin dark wings with shining veins and bone. The grain of
+    her hide is smoothed out: so small and shining it would only flicker."""
+    ghost = ["2a2470", "4a44b0", "5f86d0", "86d2d4", "c2f4e2", "f4fff8"]
+    im = skin.copy()
+
+    def light(r, g, b):
+        return min(1, (r * .3 + g * .55 + b * .15) / 225) ** .8
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = im.getpixel((x, y))
+            if not a:
+                continue
+            t = light(r, g, b)
+            if t < .5:
+                near = [skin.getpixel((i, j)) for i in range(max(0, x - 2), min(im.width, x + 3)) for j in range(max(0, y - 2), min(im.height, y + 3))]
+                soft = [v for v in (light(*p[:3]) for p in near if p[3]) if v < .5]
+                t = sum(soft) / len(soft)
+            im.putpixel((x, y), (*ramp(ghost, t), round(a * (.46 + .5 * t))))
+    return im
+
+
 def spear(name):
     """The Flint Spear's shaft with her fang for a head (green at the point) and a binding of phantom hide."""
     im = Image.open(A / f"textures/item/flint_spear{name}.png").convert("RGBA")
@@ -498,6 +521,8 @@ if __name__ == "__main__":
     tex.mkdir(parents=True, exist_ok=True)
     skin.save(tex / "mother_phantom.png")
     glow.save(tex / "mother_phantom_glow.png")
+    ghost = spirit(skin)
+    ghost.save(tex / "brood_spirit.png")
     fang_flight().save(tex / "phantom_fang.png")
     grid(FANG_ITEM, INK).save(A / "textures/item/mothers_fang.png")
     spear("").save(A / "textures/item/fang_spear.png")
@@ -511,6 +536,9 @@ if __name__ == "__main__":
         shown.alpha_composite(glow)
         out = sys.argv[sys.argv.index("--preview") + 1]
         preview(parts, uv, SIZE, shown, glow, out, cell=(520, 420), title="Mother Phantom")
+        shown = ghost.copy()
+        shown.alpha_composite(glow)
+        preview(parts, uv, SIZE, shown, glow, out.replace(".png", "_spirit.png"), cell=(520, 420), title="Brood Spirit")
         sheet = Image.new("RGBA", (900, 280), (60, 64, 70, 255))
         for i, n in enumerate(("item/mothers_fang", "item/fang_spear", "item/fang_spear_in_hand", "item/mother_phantom_spawn_egg")):
             im = Image.open(A / f"textures/{n}.png").convert("RGBA")

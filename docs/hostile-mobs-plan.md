@@ -23,6 +23,8 @@ Kod: `hostile/`, klient `client/hostile/`, data och texturer `scripts/gen_mother
 - Hon **despawnar aldrig** (bara Peaceful tar bort henne). Når hon inte spelaren på en minut (inomhus, under tak) flyger hon
   tillbaka till sin jaktmark och anfaller igen när hon ser någon inom 64 block.
 - **Loot (kroppen styckas):** Raw Phantom Hide, Phantom Membrane och alltid en **Mother's Fang** → **Fang Spear**.
+- **Magi (v0.449.0):** alltid en **Phantom Eye** (magisk gem för Wind, bara Castle Arcane Staff Bench) och 3–5 **Rune of the Brood**
+  (Brood Call: 2–3 Brood Spirits jagar åt dig i 15 s, `magic/BroodSpirit.java`). 15 % chans på **Rune of Gale** när en spelare dödar henne.
 
 ## 2. Bandits
 Grupper om 3–5 längs vägar och i små läger, dag och natt: Bandit (yxa/klubba), Bandit Archer, ibland en Bandit Leader.

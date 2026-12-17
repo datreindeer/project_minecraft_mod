@@ -34,7 +34,7 @@ public final class RuneDrops {
     // ---- CHANCES: edit here (entity id, percent) ----
     static final List<Drop> DROPS = List.of(
             drop(MagicGoods.RUNE_OF_STORM, "minecraft:creeper", 1), drop(MagicGoods.RUNE_OF_STORM, "minecraft:drowned", 1), drop(MagicGoods.RUNE_OF_STORM, "mechanical:frost_giant", 15),
-            drop(MagicGoods.RUNE_OF_GALE, "minecraft:phantom", 4), drop(MagicGoods.RUNE_OF_GALE, "minecraft:breeze", 10), drop(MagicGoods.RUNE_OF_GALE, "mechanical:dune_wraith", 5), drop(MagicGoods.RUNE_OF_GALE, "mechanical:gast", 10),
+            drop(MagicGoods.RUNE_OF_GALE, "minecraft:phantom", 4), drop(MagicGoods.RUNE_OF_GALE, "minecraft:breeze", 10), drop(MagicGoods.RUNE_OF_GALE, "mechanical:dune_wraith", 5), drop(MagicGoods.RUNE_OF_GALE, "mechanical:gast", 10), drop(MagicGoods.RUNE_OF_GALE, "mechanical:mother_phantom", 15),
             drop(MagicGoods.RUNE_OF_STONE, "minecraft:silverfish", 1), drop(MagicGoods.RUNE_OF_STONE, "minecraft:cave_spider", 1), drop(MagicGoods.RUNE_OF_STONE, "mechanical:troll", 10), drop(MagicGoods.RUNE_OF_STONE, "mechanical:runic_draugr", 5),
             drop(MagicGoods.RUNE_OF_GROWTH, "minecraft:spider", 1), drop(MagicGoods.RUNE_OF_GROWTH, "minecraft:bogged", 3), drop(MagicGoods.RUNE_OF_GROWTH, "mechanical:jungle_spirit_mask", 10),
             drop(MagicGoods.RUNE_OF_SHADE, "minecraft:enderman", 2), drop(MagicGoods.RUNE_OF_SHADE, "mechanical:chain_wraith", 5), drop(MagicGoods.RUNE_OF_SHADE, "mechanical:mara", 6),

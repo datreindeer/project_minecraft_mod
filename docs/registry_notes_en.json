@@ -11333,7 +11333,7 @@
     "text": "Rune of Storm: a rounded stone slab with a lightning bolt carved into it. Inscribed on a staff at a staff bench it gives Thunderclap, which throws back and stuns all round (shift + right-click). Sold by Wizards, rarely dropped by Creepers, Drowned and Frost Giants."
   },
   "rune_of_gale": {
-    "text": "Rune of Gale: a rounded stone slab with streaks of wind carved into it. Inscribed on a staff at a staff bench it gives Updraft, a whirl that lifts both you and foes (shift + right-click). Sold by Wizards, rarely dropped by Phantoms, Breezes, Dune Wraiths and Gast."
+    "text": "Rune of Gale: a rounded stone slab with streaks of wind carved into it. Inscribed on a staff at a staff bench it gives Updraft, a whirl that lifts both you and foes (shift + right-click). Sold by Wizards, rarely dropped by Phantoms, Breezes, Dune Wraiths and Gast, more often (15 %) by the Mother Phantom."
   },
   "rune_of_stone": {
     "text": "Rune of Stone: a rounded stone slab with a mountain carved into it. Inscribed on a staff at a staff bench it gives Quake, shaking ground that harms and slows (shift + right-click). Sold by Wizards, rarely dropped by Silverfish, Cave Spiders, Trolls and Runic Draugr."
@@ -12113,12 +12113,21 @@
   "mothers_fang": {
     "text": "Mother's Fang: a long, curved fang. Always in the body of a [[entity:mother_phantom]] (butcher it). Becomes the head of a [[fang_spear]]."
   },
+  "phantom_eye": {
+    "text": "Phantom Eye: the Mother Phantom's eye, a magic gem that still glows. Always in the body of a [[entity:mother_phantom]]. Set in a staff at the **Castle Arcane Staff Bench** it gives the **Wind** element (Gust) with a magic gem's strong stats. The only magic gem for Wind. Wizards buy it for 3 Gold Coins."
+  },
+  "rune_of_brood": {
+    "text": "Rune of the Brood: a stone slab with a phantom carved into it. Found only in the body of a [[entity:mother_phantom]] (3-5); Wizards buy it but do not sell it. Inscribed on a staff at a staff bench it gives **Brood Call** (shift + right-click, 20 mana, 30 s cooldown): two [[entity:brood_spirit]], three if the staff is Wind, Shadow or Soul."
+  },
+  "entity:brood_spirit": {
+    "text": "Brood Spirit: a small see-through spirit in the Mother Phantom's likeness, called with a [[rune_of_brood]]. For 15 seconds it hunts the one you looked at, then whoever you struck or were struck by, else a mob that is after you. Dives through its prey about every other second (1.5 damage times the staff's strength). With no prey it circles you. Cannot be harmed, flies through walls, never touches your tamed animals. A new Brood Call sends the old ones away."
+  },
   "fang_spear": {
     "text": "[[mothers_fang]] + 2 [[tool_rod]] + [[phantom_leather]] + [[cordage]]. A spear with the Steel Spear's damage and pace but half its durability (1100). Repaired with Phantom Leather.",
     "category": "tools"
   },
   "entity:mother_phantom": {
-    "text": "Mother Phantom: a mini boss of the **day** (boss bar), an ancient phantom with a skull mask, horns and a wingspan of 8-9 metres. Hunts over mountains and open plains, at least 1000 blocks from the middle of the world, never two within 256 blocks. 150 health. Brings 6-8 phantoms that **do not burn** while she lives, and now and then hatches a new one, never more than 8 at once; when she dies they catch fire. **Phantom Fangs:** her mouth opens and glows, then 5 fangs (6-7 damage), run sideways. **Dive:** she stops in the air and screams, locks the spot and dives (12 damage); if she misses she lies on the ground for 4 seconds. Under half health: 8 fangs and more dives. She **never despawns**: if she cannot reach you for a minute she flies back to her hunting ground and attacks again when she sees someone. Her body is butchered: 4-6 [[raw_phantom_hide]], 2-4 Phantom Membrane and always one [[mothers_fang]]."
+    "text": "Mother Phantom: a mini boss of the **day** (boss bar), an ancient phantom with a skull mask, horns and a wingspan of 8-9 metres. Hunts over mountains and open plains, at least 1000 blocks from the middle of the world, never two within 256 blocks. 150 health. Brings 6-8 phantoms that **do not burn** while she lives, and now and then hatches a new one, never more than 8 at once; when she dies they catch fire. **Phantom Fangs:** her mouth opens and glows, then 5 fangs (6-7 damage), run sideways. **Dive:** she stops in the air and screams, locks the spot and dives (12 damage); if she misses she lies on the ground for 4 seconds. Under half health: 8 fangs and more dives. She **never despawns**: if she cannot reach you for a minute she flies back to her hunting ground and attacks again when she sees someone. Her body is butchered: 4-6 [[raw_phantom_hide]], 2-4 Phantom Membrane and always one [[mothers_fang]], one [[phantom_eye]] and 3-5 [[rune_of_brood]]. Killed by a player she also drops a [[rune_of_gale]] 15 % of the time."
   },
   "mother_phantom_spawn_egg": {
     "text": "Spawns a [[entity:mother_phantom]] with her brood (creative)."

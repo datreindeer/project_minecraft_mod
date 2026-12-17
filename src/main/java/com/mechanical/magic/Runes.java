@@ -90,6 +90,7 @@ public final class Runes {
         RUNES.put("rune_of_grave", new Rune(RuneSpells.WITHERING_GROUND, EnumSet.of(Element.DEATH, Element.SOUL)));
         RUNES.put("rune_of_blood", new Rune(RuneSpells.BLOOD_RITE, EnumSet.of(Element.BLOOD)));
         RUNES.put("rune_of_mind", new Rune(RuneSpells.MIND_SNARE, EnumSet.of(Element.MIND)));
+        RUNES.put("rune_of_brood", new Rune(RuneSpells.BROOD_CALL, EnumSet.of(Element.WIND, Element.SHADOW, Element.SOUL)));
     }
 
     static void init() {}
