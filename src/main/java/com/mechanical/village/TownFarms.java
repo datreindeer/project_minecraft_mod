@@ -1000,4 +1000,216 @@ public final class TownFarms {
         lantern(6, 8, 5);
         return m;
     }
+
+    // ---- the mine ----
+
+    public static final int MINE_W = 30, MINE_D = 26;
+
+    /** Smooth noise 0..1 with a grain of {@code size} blocks. */
+    private double wave(double x, double z, double size, int salt) {
+        double u = x / size, v = z / size;
+        int i = (int) Math.floor(u), j = (int) Math.floor(v);
+        u -= i;
+        v -= j;
+        u = u * u * (3 - 2 * u);
+        v = v * v * (3 - 2 * v);
+        return ((noise(i, salt, j) * (1 - u) + noise(i + 1, salt, j) * u) * (1 - v) + (noise(i, salt, j + 1) * (1 - u) + noise(i + 1, salt, j + 1) * u) * v) / 99;
+    }
+
+    /** Living rock: patches of stone, andesite and tuff, broken here and there. */
+    private void rock(int x, int y, int z) {
+        double w = wave(x + y * 0.7, z + y * 1.3, 4, 71);
+        int n = noise(x, y, z);
+        put(x, y, z, n < 12 ? "cobblestone" : n < 16 ? "mossy_cobblestone" : w < 0.33 ? "andesite" : w > 0.68 ? "tuff" : "stone");
+    }
+
+    private void rock(int x0, int y0, int z0, int x1, int y1, int z1) {
+        for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) rock(x, y, z);
+    }
+
+    /** How high the hill over the mine stands at x,z (0: bare ground): a crag over the adit at z 11, falling off to the sides and the back. */
+    private int hill(int x, int z) {
+        double side = Math.abs(x - 14.5) / (12.5 + 2 * wave(z, 3, 5, 72)), back = Math.max(0, (z - 17) / 8.5);
+        double front = Math.min(1, (z - 10.2 - 2.5 * wave(x, 0, 4, 73) * Math.min(1, Math.abs(x - 14) / 4.0)) / 2.6);
+        double h = 9 * (1 - Math.pow(side, 2.6) - Math.pow(back, 2.2)) * Math.min(1, 0.45 + 0.55 * front) - 2.2 * wave(x, z, 3.5, 74) + 0.6;
+        if (front <= 0) return 0;
+        if (x >= 11 && x <= 17 && z <= 14) h = Math.max(h, 5.6 + (z > 11 ? 1 : 0));
+        return (int) Math.max(0, Math.min(9, h));
+    }
+
+    /**
+     * The mine: a timbered adit into the crag the building itself raises, a gallery down eight blocks to a face with the ore
+     * showing, the rails out to the sorting shed, the pithead smith's lean-to and the spoil heap.
+     */
+    public static Medieval mineHead(Medieval m, long seed) {
+        return new TownFarms(m, seed).mineHead();
+    }
+
+    private Medieval mineHead() {
+        int[][] top = new int[MINE_W + 2][MINE_D + 2];
+        for (int x = 0; x < MINE_W; x++) for (int z = 0; z < MINE_D; z++) top[x + 1][z + 1] = hill(x, z);
+        for (int x = 0; x < MINE_W; x++)
+            for (int z = 0; z < MINE_D; z++) {
+                int h = top[x + 1][z + 1], low = Math.min(Math.min(top[x][z + 1], top[x + 2][z + 1]), Math.min(top[x + 1][z], top[x + 1][z + 2]));
+                for (int y = h > 0 ? -2 : 0; y < h; y++) rock(x, y, z);
+                if (h > 0 && h - low <= 2 && z > 11 && noise(x, 4, z) < 82) { // turf where it can hold on
+                    put(x, h - 1, z, "grass_block");
+                    int n = noise(x, 5, z);
+                    if (n < 22) put(x, h, z, "short_grass");
+                    else if (n < 28) put(x, h, z, "fern");
+                    else if (n < 31) put(x, h, z, "oxeye_daisy");
+                    else if (n < 35) put(x, h, z, "azalea");
+                } else if (h > 0 && h - low >= 2 && noise(x, 6, z) < 20) put(x, h, z, "cobblestone_slab");
+                else if (h == 0 && z < 13) { // the yard, trodden and strewn with chippings
+                    double w = wave(x, z, 4, 75) + (Math.abs(x - 14.5) < 3 ? 0.4 : 0);
+                    if (w > 0.45) put(x, -1, z, noise(x, 7, z) < 40 ? "gravel" : noise(x, 7, z) < 75 ? EARTH : "coarse_dirt");
+                }
+            }
+        gallery();
+        // the portal: doubled posts, a heavy lintel on braces, a shingled hood
+        for (int x : new int[] {12, 16}) for (int z = 10; z <= 11; z++) post(x, 0, 3, z);
+        for (int z = 10; z <= 11; z++) for (int x = 11; x <= 17; x++) put(x, 4, z, beam('x'));
+        put(13, 3, 10, "mechanical:library_bracket[facing=east]");
+        put(15, 3, 10, "mechanical:library_bracket[facing=west]");
+        for (int x = 11; x <= 17; x++) {
+            put(x, 5, 9, stair(SHINGLE, SOUTH, false));
+            put(x, 5, 10, SHINGLE);
+            put(x, 6, 10, stair(SHINGLE, SOUTH, false));
+        }
+        for (int x : new int[] {12, 16}) {
+            put(x, 4, 9, beam('z'));
+            lantern(x, 3, 9);
+        }
+        sortingShed();
+        smithsShed();
+        // the spoil heap, tipped beside the hill
+        for (int x = 22; x <= 29; x++)
+            for (int z = 10; z <= 17; z++) {
+                double h = 4.4 - Math.hypot(x - 26, z - 13.5) * 1.15 + wave(x, z, 2, 76);
+                for (int y = 0; y < h - 0.5; y++) if (clear(x, y, z)) put(x, y, z, noise(x, y, z) < 45 ? "gravel" : noise(x, y, z) < 75 ? "cobblestone" : "tuff");
+            }
+        return m;
+    }
+
+    /** The floor of the gallery at z: level from the mouth to 13, eight steps down, level again at the face. */
+    private static int gallery(int z) {
+        return -Math.max(0, Math.min(8, z - 13));
+    }
+
+    private void gallery() {
+        rock(8, -10, 20, 20, -3, 25);
+        for (int z = 12; z <= 22; z++) rock(11, gallery(z) - 2, z, 17, Math.max(gallery(z) + 5, -1), z);
+        for (int z = 11; z <= 22; z++) {
+            int f = gallery(z);
+            air(13, f, z, 15, f + (z > 13 ? 4 : 3), z);
+            for (int x = 13; x <= 15; x++) put(x, f - 1, z, noise(x, f, z) < 50 ? "gravel" : "cobbled_deepslate");
+            boolean slope = z > 13 && z <= 21;
+            if (slope) for (int x = 13; x <= 14; x++) put(x, f, z, stair("cobblestone", NORTH, false));
+            put(15, f, z, "rail[shape=" + (slope ? "ascending_north" : "north_south") + "]");
+            if (z % 3 != 2 || z > 21) continue;
+            int cap = f + (z > 13 ? 4 : 3); // a set of timbers
+            for (int x : new int[] {12, 16}) post(x, f, cap, z);
+            for (int x = 12; x <= 16; x++) put(x, cap, z, beam('x'));
+            if (z % 6 == 2) lantern(14, cap - 1, z);
+        }
+        // the face: a low chamber across the gallery's foot, the ore in its walls
+        air(9, -8, 21, 19, -5, 24);
+        for (int x = 13; x <= 14; x++) put(x, -8, 21, stair("cobblestone", NORTH, false));
+        for (int z = 21; z <= 23; z++) put(15, -8, z, "rail[shape=" + (z == 21 ? "ascending_north" : "north_south") + "]");
+        String[] ores = {"iron_ore", "coal_ore", "coal_ore", "copper_ore", "mechanical:tin_ore", "iron_ore"};
+        for (int x = 9; x <= 19; x++) {
+            for (int z = 21; z <= 24; z++) {
+                put(x, -9, z, noise(x, 1, z) < 45 ? "gravel" : noise(x, 1, z) < 70 ? "cobbled_deepslate" : "stone");
+                if (noise(x, 8, z) < 22 && (x < 12 || x > 16)) rock(x, -5, z); // a ragged roof
+            }
+            for (int y = -8; y <= -5; y++) if (wave(x + y * 0.5, y * 2, 3, 77) > 0.5 && noise(x, y, 25) < 75) put(x, y, 25, ores[(int) (wave(x, y, 4, 78) * 5.99)]);
+            if (noise(x, 9, 24) < 22 && x != 11 && x != 17) rock(x, -8, 24);
+        }
+        for (int y = -8; y <= -5; y++) for (int z = 21; z <= 24; z++) for (int x : new int[] {8, 20}) if (noise(x, y, z) < 35) put(x, y, z, ores[noise(y, x, z) % 6]);
+        for (int x : new int[] {12, 16}) {
+            post(x, -8, -5, 22);
+            put(x, -5, 23, beam('z'));
+            put(x, -5, 24, beam('z'));
+            put(x + (x == 12 ? -1 : 1), -5, 22, "mechanical:library_bracket[facing=" + (x == 12 ? "west" : "east") + "]");
+        }
+        for (int x = 13; x <= 15; x++) put(x, -5, 22, beam('x'));
+        lantern(14, -6, 22);
+        lantern(10, -6, 22);
+        lantern(18, -6, 22);
+        put(10, -5, 22, "stone");
+        put(18, -5, 22, "stone");
+        air(11, -8, 23, 11, -6, 24);
+        air(17, -8, 23, 17, -6, 24);
+        spot(11, -8, 24, "miner", SOUTH);
+        spot(17, -8, 24, "miner", SOUTH);
+        piece(15, -8, 24, "craft_coal_bin", NORTH, 0); // the ore cart at the end of its rails
+        piece(19, -8, 21, "wheelbarrow", WEST, 0);
+        piece(9, -8, 21, "craft_tool_rack", SOUTH, 0);
+        piece(10, -8, 21, "street_barrels", SOUTH, 0);
+        piece(18, -8, 21, "catacombs_rubble", NORTH, 0);
+    }
+
+    /** The shed where the ore is picked over, the rails running in at its side. */
+    private void sortingShed() {
+        for (int z = 5; z <= 10; z++) put(15, 0, z, "rail[shape=north_south]");
+        put(15, 0, 4, "rail[shape=south_east]");
+        for (int x = 16; x <= 20; x++) put(x, 0, 4, "rail[shape=east_west]");
+        for (int x = 20; x <= 28; x++) for (int z = 2; z <= 6; z++) put(x, -1, z, noise(x, 0, z) < 40 ? "gravel" : noise(x, 0, z) < 75 ? "cobblestone" : EARTH);
+        for (int x = 20; x <= 28; x += 4) {
+            for (int z : new int[] {2, 6}) {
+                rubble(x, -2, z, x, 0, z);
+                post(x, 1, 2, z);
+                for (int side = -1; side <= 1; side += 2)
+                    if (x + side > 20 && x + side < 28) put(x + side, 2, z, "mechanical:library_bracket[facing=" + (side < 0 ? "west" : "east") + "]");
+            }
+            for (int z = 3; z <= 5; z++) put(x, 3, z, beam('z'));
+        }
+        for (int x = 20; x <= 28; x++) {
+            for (int z : new int[] {2, 6}) put(x, 3, z, beam('x'));
+            if (x % 4 != 0) put(x, 0, 6, BOARDS);
+        }
+        int[] under = roof(true, 19, 29, 1, 7, 3, EVEN, SHINGLE, OAK);
+        for (int x : new int[] {20, 28}) gable(true, x, 1, under, 4, 0, BOARDS);
+        for (int y = 0; y <= 2; y++) for (int z = 3; z <= 5; z++) put(28, y, z, y == 1 && z == 4 ? "mechanical:market_louvre" : BOARDS);
+        piece(21, 0, 4, "craft_coal_bin", WEST, 0); // the cart just in
+        for (int x = 22; x <= 26; x++) piece(x, 0, 4, "street_trough", NORTH, 0); // the ore is washed and picked over here
+        piece(21, 0, 5, "stone_pile", NORTH, 0);
+        piece(22, 0, 5, "street_barrels", NORTH, 1);
+        piece(27, 0, 5, "crate", WEST, 0);
+        piece(27, 0, 4, "craft_coal_bin", WEST, 0);
+        piece(27, 0, 3, "street_crates", WEST, 1);
+        piece(21, 0, 2, "wheelbarrow", NORTH, 0);
+        spot(23, 0, 3, "miner", SOUTH);
+        spot(25, 0, 5, "miner", NORTH);
+        lantern(24, 2, 4);
+    }
+
+    /** The pithead smith's lean-to, where picks are sharpened. */
+    private void smithsShed() {
+        for (int x = 1; x <= 7; x++) for (int z = 4; z <= 8; z++) put(x, -1, z, noise(x, 0, z) < 55 ? "cobblestone" : EARTH);
+        rubble(1, -3, 8, 7, 3, 8);
+        rubble(1, -3, 6, 1, 2, 7);
+        for (int x = 1; x <= 7; x += 3) {
+            rubble(x, -2, 4, x, 0, 4);
+            post(x, 1, 2, 4);
+            for (int side = -1; side <= 1; side += 2)
+                if (x + side > 1 && x + side < 7) put(x + side, 2, 4, "mechanical:library_bracket[facing=" + (side < 0 ? "west" : "east") + "]");
+        }
+        for (int x = 1; x <= 7; x++) put(x, 3, 4, beam('x'));
+        for (int z = 5; z <= 7; z++) for (int x : new int[] {1, 7}) put(x, 3, z, beam('z'));
+        int[] under = roof(true, 0, 8, 3, 9, 3, EVEN, SHINGLE, OAK);
+        for (int x : new int[] {1, 7}) gable(true, x, 3, under, 4, 0, BOARDS);
+        rubble(3, 2, 7, 3, 7, 7);
+        put(3, 8, 7, "mechanical:capital_chimney_pot");
+        piece(3, 0, 7, "craft_forge", NORTH, 0);
+        piece(3, 1, 7, "craft_forge", NORTH, 1);
+        piece(2, 0, 7, "craft_bellows", NORTH, 0);
+        piece(4, 0, 7, "craft_coal_bin", NORTH, 0);
+        piece(3, 0, 5, "craft_anvil", NORTH, 0);
+        piece(5, 0, 7, "craft_quench_tub", NORTH, 0);
+        piece(6, 0, 7, "craft_tool_rack", NORTH, 0);
+        piece(6, 0, 5, "craft_grindstone", WEST, 0);
+        lantern(5, 2, 6);
+        piece(8, 0, 7, "street_woodpile", EAST, 0);
+    }
 }
