@@ -87,7 +87,7 @@ final class TownWallPreview {
             }
         wall.emit(cx - half, cz - half, cx + half, cz + half, (p, s) -> {
             m.blocks.remove(p);
-            m.blocks.put(p, s);
+            m.blocks.put(p, s.getBlock() instanceof net.minecraft.world.level.block.AbstractBannerBlock ? Blocks.WOOL.pick(DyeColor.BLUE).defaultBlockState() : s); // the pictures show no banners
         });
     }
 
@@ -159,7 +159,7 @@ final class TownWallPreview {
             if (!whole.get(g.winch()).is(com.mechanical.capital.CapitalBlocks.GATE_WINCH.get())) Mechanical.LOGGER.error("Town wall: no windlass at {}", g.winch());
         }
         for (BlockPos b : wall.banners()) if (!(whole.get(b) instanceof BlockState s && s.getBlock() instanceof net.minecraft.world.level.block.AbstractBannerBlock)) Mechanical.LOGGER.error("Town wall: no banner at {}", b);
-        piece(m, 0, -SIZE, 30);
+        piece(m, SIZE, 0, 30); // a gate turned
     }
 
     /** Walks the blocks as one of the townsfolk does, by half blocks across: up six tenths of a block at a time (a whole one on the land), down one. */
@@ -247,7 +247,7 @@ final class TownWallPreview {
             Set<BlockPos> reached = reach(start, within);
             List<BlockPos> missed = goals.stream().filter(g -> !at(reached, g)).toList();
             if (missed.isEmpty()) Mechanical.LOGGER.info("Town wall: walked {}: all {} reached over {} blocks", what, goals.size(), reached.size());
-            else Mechanical.LOGGER.error("Town wall: walked {} from {}: {} of {} NOT reached: {}", what, start, missed.size(), goals.size(), missed.subList(0, Math.min(5, missed.size())));
+            else Mechanical.LOGGER.error("Town wall: walked {} from {}: {} of {} NOT reached: {}", what, start, missed.size(), goals.size(), missed.subList(0, Math.min(5, missed.size())) + " highest " + reached.stream().max(java.util.Comparator.comparingInt(BlockPos::getY)));
         }
 
         /** From a sloping stair's foot up it alone to the walk. */

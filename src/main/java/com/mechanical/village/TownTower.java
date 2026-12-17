@@ -59,7 +59,7 @@ final class TownTower {
         int best = 0;
         for (int i = 1; i < 24; i++) if (along(RING[i], ix, iz) > along(RING[best], ix, iz)) best = i;
         inward = best;
-        floor = wall.ground.applyAsInt(cx + 6 * door.getStepX(), cz + 6 * door.getStepZ());
+        floor = wall.ground.applyAsInt(cx + 7 * door.getStepX(), cz + 7 * door.getStepZ());
     }
 
     private static double along(int[] c, double x, double z) {
@@ -71,7 +71,7 @@ final class TownTower {
     }
 
     BlockPos doorstep() {
-        return new BlockPos(cx + 7 * door.getStepX(), wall.ground.applyAsInt(cx + 7 * door.getStepX(), cz + 7 * door.getStepZ()), cz + 7 * door.getStepZ());
+        return new BlockPos(cx + 7 * door.getStepX(), floor, cz + 7 * door.getStepZ());
     }
 
     BlockPos summit() {
@@ -83,7 +83,7 @@ final class TownTower {
     }
 
     private int flag() {
-        return roofed() ? walk + RISE + 22 : walk + RISE + 4;
+        return roofed() ? walk + RISE + 20 : walk + RISE + 4;
     }
 
     void mark(List<BlockPos> banners) {
@@ -93,7 +93,10 @@ final class TownTower {
     Medieval draw() {
         Medieval m = new Medieval();
         int top = walk + RISE, steps = walk - floor, mid = steps >= 9 ? floor + 5 : floor;
-        int start = inward + 4 - steps; // the stair's first cell: its head comes out just past the true inward, clear of the walk's doors
+        int way = 0;
+        for (int i = 0; i < 24; i += 6) if (cardinal(RING[i][0], RING[i][1]) == door) way = inward + Math.floorMod(i - inward + 12, 24) - 12;
+        // the stair's first cell: its head comes out just past the true inward, clear of the walk's doors, and it passes high over the way in
+        int start = Math.min(inward + 4 - steps, way - 4);
         for (int x = cx - 8; x <= cx + 8; x++)
             for (int z = cz - 8; z <= cz + 8; z++) {
                 double d = off(x, z);
@@ -117,12 +120,12 @@ final class TownTower {
         for (int k = 0; k < RISE; k++) step(m, inward + 8 + k, walk + k, k);
         walkways(m);
         entrance(m);
-        openings(m, mid, top);
+        openings(m, mid);
         furnish(m, mid, start);
         if (roofed()) {
             cone(m, cx, cz, RADIUS + 2.2, top + 3, 2.1);
-            m.set(cx, top + 21, cz, Blocks.DARK_OAK_FENCE.defaultBlockState());
-            m.set(cx, top + 20, cz, Blocks.DARK_OAK_FENCE.defaultBlockState());
+            m.set(cx, top + 19, cz, Blocks.DARK_OAK_FENCE.defaultBlockState());
+            m.set(cx, top + 18, cz, Blocks.DARK_OAK_FENCE.defaultBlockState());
         } else {
             m.set(cx, top, cz, coping());
             for (int y = top + 1; y < top + 4; y++) m.set(cx, y, cz, Blocks.DARK_OAK_FENCE.defaultBlockState());
@@ -181,7 +184,7 @@ final class TownTower {
             for (int y = floor; y <= floor + 2; y++) m.set(cx + dx * i, y, cz + dz * i, AIR);
         for (int i = 6; i <= 7; i++) { // the way in through the battered foot
             int x = cx + dx * i, z = cz + dz * i, g = wall.ground.applyAsInt(x, z);
-            for (int y = g - 4; y < Math.max(g, floor); y++) m.set(x, y, z, wall.paving(x, y, z));
+            for (int y = g - 4; y < floor; y++) m.set(x, y, z, wall.paving(x, y, z));
         }
         m.block(cx + dx * 4, floor, cz + dz * 4, "spruce_door[half=lower,facing=" + door.getOpposite() + "]");
         m.block(cx + dx * 4, floor + 1, cz + dz * 4, "spruce_door[half=upper,facing=" + door.getOpposite() + "]");
@@ -192,13 +195,12 @@ final class TownTower {
     }
 
     /** Arrow loops on every storey, where the wall or the town does not stand before them. */
-    private void openings(Medieval m, int mid, int top) {
+    private void openings(Medieval m, int mid) {
         for (Direction d : Direction.Plane.HORIZONTAL) {
             int x = cx + 5 * d.getStepX(), z = cz + 5 * d.getStepZ();
             if (wall.inCurtain(x + d.getStepX(), z + d.getStepZ())) continue;
-            boolean in = d == door;
-            for (int y0 : new int[] {in ? top : floor + 2, mid + 1, walk + 1}) {
-                if (y0 == top) continue;
+            for (int y0 : new int[] {floor + 2, mid + 1, walk + 1}) {
+                if (d == door && y0 < floor + 4) continue;
                 for (int y = y0; y < y0 + 3; y++) {
                     m.set(x, y, z, loop(d));
                     m.set(x - d.getStepX(), y, z - d.getStepZ(), AIR);
@@ -230,7 +232,7 @@ final class TownTower {
             for (int z = cz - (int) r; z <= cz + (int) r; z++) {
                 double d = Math.hypot(x - cx, z - cz);
                 if (d > r) continue;
-                int h = y0 + (int) (steep * (r - d));
+                int h = y0 + (int) (steep * (r - Math.max(d, 0.6)));
                 for (int y = Math.max(y0, h - 2); y < h; y++) m.set(x, y, z, CapitalBlocks.SLATE.get().defaultBlockState());
                 m.set(x, h, z, d < 0.5 ? CapitalBlocks.SLATE.get().defaultBlockState() : stair(CapitalBlocks.SLATE_STAIRS.get(), cardinal(cx - x, cz - z), false));
             }

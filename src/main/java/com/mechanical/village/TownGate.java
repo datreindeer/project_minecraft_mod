@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 final class TownGate {
     /** Half the width, the front and the back of the block; the towers' middles (either side of x 0) and radius. */
-    private static final int W = 12, FRONT = -5, BACK = 4, TX = 8, TZ = -4, WALK = TownWall.WALK, EAVES = WALK + 4, HEAD = WALK + 7;
+    private static final int W = 12, FRONT = -5, BACK = 4, TX = 8, TZ = -4, WALK = TownWall.WALK, EAVES = WALK + 4, HEAD = WALK + 10;
     private static final double R = 4.6;
     /** The grille: its line across the passage, half its width, its height. */
     private static final int GRILLE = -3, WAY = 2, HIGH = 6;
@@ -86,7 +86,7 @@ final class TownGate {
     }
 
     private static final int[][] BANNERS = {{-3, 6, FRONT - 1}, {3, 6, FRONT - 1}, {-TX, 10, TZ - 5}, {TX, 10, TZ - 5}};
-    private static final int FLAG = HEAD + 18;
+    private static final int FLAG = HEAD + 17;
 
     void mark(List<Medieval.Post> posts, List<BlockPos> banners) {
         for (int x : new int[] {-5, 5}) {
@@ -103,13 +103,14 @@ final class TownGate {
         for (int x = -W; x <= W; x++)
             for (int z = TZ - 5; z <= BACK; z++)
                 if (tower(x, z, R) || block(x, z)) shell(m, x, z);
-        roof(m);
+        timber(m);
         foot(m);
         for (int side = -1; side <= 1; side += 2) {
             crown(m, side * TX);
             stairs(m, side);
             rooms(m, side);
         }
+        roof(m); // over the backs of the towers' heads
         passage(m);
         gallery(m);
         outside(m);
@@ -131,7 +132,7 @@ final class TownGate {
     private void shell(Medieval m, int x, int z) {
         int a = Math.abs(x);
         boolean bay = tower(x, z, R - 2), tower = tower(x, z, R);
-        boolean room = bay || a >= 4 && a < W && z >= -2 && z < BACK, hall = bay || a < W && z > FRONT && z < BACK;
+        boolean room = bay || a >= 4 && a < W && z >= -2 && z < BACK, hall = bay || a < W && z > FRONT && z <= BACK;
         for (int y = -5; y < (tower ? HEAD : EAVES + 1); y++) {
             boolean open = y >= 0 && (y < WALK - 1 ? room && y != 5 : y >= WALK && hall);
             if (open) m.set(x, y, z, AIR);
@@ -196,15 +197,14 @@ final class TownGate {
         String facing = side > 0 ? "east" : "west";
         m.block(side * 3, 0, 0, "spruce_door[half=lower,facing=" + facing + "]");
         m.block(side * 3, 1, 0, "spruce_door[half=upper,facing=" + facing + "]");
-        for (int y0 : new int[] {1, 7, WALK + 1}) {
-            for (int y = y0; y < y0 + (y0 == WALK + 1 ? 2 : 3); y++) {
+        for (int y0 : new int[] {3, 7, WALK + 1}) {
+            for (int y = y0; y < y0 + (y0 == 7 ? 3 : 2); y++) {
                 for (int[] w : new int[][] {{TX, -8, 0, -1}, {W, -4, 1, 0}, {4, -5, -1, 0}}) {
                     if (w[0] == 4 && y0 != 7) continue;
                     Direction f = w[2] == 0 ? NORTH : w[2] * side > 0 ? EAST : WEST;
                     m.set(side * w[0], y, w[1], y0 == WALK + 1 ? CapitalBlocks.WINDOW_LIT.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, f) : loop(f));
                     m.set(side * (w[0] - w[2]), y, w[1] - w[3], AIR);
                 }
-                if (y0 == WALK + 1) for (int x : new int[] {6, 10}) m.set(side * x, y, BACK, CapitalBlocks.WINDOW_LIT.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, SOUTH));
             }
         }
         Direction in = side > 0 ? WEST : EAST;
@@ -237,10 +237,8 @@ final class TownGate {
             }
         m.set(0, WALK, GRILLE + 1, CapitalBlocks.GATE_WINCH.get().defaultBlockState());
         for (int x : new int[] {-3, 3}) m.piece(x, WALK, 3, x < 0 ? "stone_pile" : "crate", NORTH);
-        for (int x : new int[] {-1, 1}) m.set(x, WALK + 2, BACK, CapitalBlocks.WINDOW_LIT.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, SOUTH));
-        for (int x : new int[] {-1, 1}) m.set(x, WALK + 1, BACK, CapitalBlocks.WINDOW_LIT.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, SOUTH));
         for (int x = -9; x <= 9; x += 6) { // tie beams under the roof
-            for (int z = FRONT + 1; z < BACK; z++) if (!tower(x, z, R) || tower(x, z, R - 2)) m.block(x, EAVES, z, "mechanical:capital_beam[axis=z]");
+            for (int z = FRONT + 1; z <= BACK; z++) if (!tower(x, z, R) || tower(x, z, R - 2)) m.block(x, EAVES, z, "mechanical:capital_beam[axis=z]");
             m.set(x, EAVES - 1, 0, hanging());
         }
         for (int x : new int[] {-TX, TX}) m.piece(x, WALK, TZ, "melee_brazier", SOUTH);
@@ -274,19 +272,35 @@ final class TownGate {
         for (int x : new int[] {-2, 2}) for (int y = WALK + 1; y <= WALK + 2; y++) m.set(x, y, FRONT, CapitalBlocks.WINDOW_LIT.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, NORTH));
     }
 
-    /** The slate roof along the wall, its gables in stone at either end. */
+    /** The hall's wall toward the town: timber and plaster, standing out over the wall below on corbels. */
+    private void timber(Medieval m) {
+        String beam = "mechanical:capital_beam[axis=", plaster = "mechanical:market_plaster";
+        for (int x = -W; x <= W; x++) {
+            int a = Math.abs(x), z = BACK + 1;
+            boolean post = a % 4 == 0;
+            m.set(x, WALK - 2, z, a % 2 == 0 ? corbel(SOUTH) : AIR);
+            for (int y = WALK - 1; y <= EAVES + 1; y++)
+                m.block(x, y, z, y == WALK - 1 || y == EAVES + 1 ? beam + "x]" : post ? beam + "y]" : y == EAVES ? plaster
+                        : a % 4 == 2 && y > WALK && y <= WALK + 2 ? "mechanical:capital_casement_lit[facing=south,half=" + (y == WALK + 1 ? "lower]" : "upper]") : plaster);
+            for (int y = WALK; y <= EAVES; y += EAVES - WALK) // braces from post to rail
+                if (a % 4 != 2 && !post) m.block(x, y, z, "dark_oak_stairs[half=" + (y == WALK ? "bottom" : "top") + ",facing=" + (Math.floorMod(x, 4) == 1 ? "west" : "east") + "]");
+            if (a % 4 != 2 && !post) for (int y = WALK; y <= EAVES; y += EAVES - WALK) m.block(x, y, BACK, plaster);
+            if (a == W) for (int y = WALK; y <= EAVES + 1; y++) m.block(x, y, BACK, plaster);
+        }
+    }
+
+    /** The slate roof along the wall, its gables in timber and plaster over the stone at either end. */
     private void roof(Medieval m) {
         BlockState slate = CapitalBlocks.SLATE.get().defaultBlockState();
         for (int x = -W - 1; x <= W + 1; x++)
-            for (int i = 0; i <= 5; i++) {
-                int y = EAVES + i + Math.max(0, i - 1);
-                for (int z : new int[] {FRONT - 1 + i, BACK + 1 - i}) {
-                    if (tower(x, z, R)) continue;
+            for (int i = 0; i <= 6; i++) {
+                int y = EAVES + 1 + i;
+                for (int z : new int[] {FRONT - 1 + i, BACK + 2 - i}) {
+                    if (tower(x, z, R) || Math.abs(x) > W && z < 0) continue;
                     Direction in = z < 0 ? SOUTH : NORTH;
-                    m.set(x, y, z, stair(CapitalBlocks.SLATE_STAIRS.get(), in, false));
-                    if (i > 1) m.set(x, y - 1, z, slate);
-                    if (i == 5) m.set(x, y + 1, z, TownWall.slab(CapitalBlocks.SLATE_SLAB.get(), false));
-                    if (Math.abs(x) == W && i > 0) for (int g = EAVES; g < y - (i > 1 ? 1 : 0); g++) stone(m, x, g, z);
+                    m.set(x, y, z, i == 6 ? slate : stair(CapitalBlocks.SLATE_STAIRS.get(), in, false));
+                    if (i == 6) m.set(x, y + 1, z, TownWall.slab(CapitalBlocks.SLATE_SLAB.get(), false));
+                    if (Math.abs(x) == W && i > 1) for (int g = EAVES + 1; g < y; g++) m.block(x, g, z, g == EAVES + 1 ? "mechanical:capital_beam[axis=z]" : z % 3 == 0 ? "mechanical:capital_beam[axis=y]" : "mechanical:market_plaster");
                 }
             }
     }
@@ -306,7 +320,7 @@ final class TownGate {
                 double turn = (Math.atan2(z - TZ, x - tx) + Math.PI) / (2 * Math.PI) * 8 + 0.18;
                 boolean gap = turn - Math.floor(turn) < 0.36;
                 if (d > R) m.set(x, HEAD, z, gap ? AIR : coping());
-                else m.set(x, HEAD - 1, z, AIR);
+                else if (z >= 0) for (int y = HEAD - 1; y <= HEAD; y++) stone(m, x, y, z); // closed where the roof runs into it
             }
         TownTower.cone(m, tx, TZ, R + 2.2, HEAD + 1, 2.2);
         m.set(tx, FLAG - 2, TZ, Blocks.DARK_OAK_FENCE.defaultBlockState());
@@ -339,16 +353,14 @@ final class TownGate {
             int a = Math.abs(x);
             boolean buttress = a == W || a == 4 || a == 8;
             if (buttress) {
-                for (int y = -5; y < WALK - 2; y++) stone(m, x, y, BACK + 1);
-                m.set(x, WALK - 2, BACK + 1, copingStair(NORTH, false));
+                for (int y = -5; y < WALK - 3; y++) stone(m, x, y, BACK + 1);
+                m.set(x, WALK - 3, BACK + 1, copingStair(NORTH, false));
                 for (int y = -5; y < 4; y++) stone(m, x, y, BACK + 2);
                 m.set(x, 4, BACK + 2, copingStair(NORTH, false));
             } else if (a > 3) {
                 for (int y = -5; y < 1; y++) stone(m, x, y, BACK + 1);
                 m.set(x, 1, BACK + 1, copingStair(NORTH, false));
             }
-            m.set(x, WALK - 1, BACK + 1, copingStair(NORTH, true));
-            m.set(x, EAVES - 1, BACK + 1, x % 2 == 0 ? corbel(SOUTH) : AIR);
         }
         for (int s : new int[] {-1, 1}) {
             for (int y = 7; y <= 8; y++) m.set(s * 10, y, BACK, CapitalBlocks.WINDOW_LIT.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, SOUTH));

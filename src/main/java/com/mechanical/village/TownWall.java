@@ -46,14 +46,19 @@ public final class TownWall {
 
     /** One side of the polygon from a: its direction u, its outward normal n, its length; {@code s0} how far round the wall it begins. */
     record Edge(double ax, double az, double ux, double uz, double nx, double nz, double len, double s0, boolean gate) {
-        /** Layers to a block of depth: 1 square to the compass, more at an angle. */
+        /** How deep a layer is: 1 square to the compass, more at an angle. */
         double k() {
             return Math.abs(nx) + Math.abs(nz);
         }
 
+        /** How many layers make up so many blocks. */
+        int layers(double blocks) {
+            return (int) Math.round(blocks / k());
+        }
+
         /** Layers in the body. */
         int body() {
-            return (int) Math.round(2 * HALF * k());
+            return layers(2 * HALF);
         }
 
         double x(double t, double d) {
@@ -292,7 +297,7 @@ public final class TownWall {
                 double w = way(r.s, s) * r.dir;
                 return w > -9 && w < r.length + 9;
             });
-            boolean hoard = !end && hi - lo < 1 && noise((int) s, 71, n) < 0.45, lean = !wet && !ramp && !end && in1 - in0 <= 1 && noise((int) s, 72, n) < 0.45;
+            boolean hoard = !end && hi - lo < 1.6 && noise((int) s, 71, n) < 0.5, lean = !wet && !ramp && !end && in1 - in0 <= 1 && noise((int) s, 72, n) < 0.45;
             bays.add(new Bay(e, t0, t1, hoard, lean, wet, (int) Math.ceil(hi - 1e-6), in1));
             for (int side = -1; side <= 1 && !wet; side += 2) spot(e, mid + side * step / 4, 0, "loop");
             if (j > 0) spot(e, t0, e.body() - 1, "lantern");
@@ -302,7 +307,7 @@ public final class TownWall {
     /** Marks the column of the given layer nearest to t along the edge; a loop's must be open on the side it faces. */
     private BlockPos spot(Edge e, double t, int layer, String what) {
         Direction out = cardinal(e.nx, e.nz);
-        double d = HALF - (layer + 0.5) / e.k(), best = 1e9;
+        double d = HALF - (layer + 0.5) * e.k(), best = 1e9;
         int cx = round(e.x(t, d)), cz = round(e.z(t, d));
         BlockPos found = null;
         for (int x = cx - 2; x <= cx + 2; x++)
@@ -359,13 +364,13 @@ public final class TownWall {
             }
         }
         double side = (x - edge.ax) * edge.nx + (z - edge.az) * edge.nz, d = side >= 0 ? Math.sqrt(best) : -Math.sqrt(best);
-        return new Place(edge, at, edge.s0 + at, d, (int) Math.floor((HALF - d) * edge.k() + 1e-6));
+        return new Place(edge, at, edge.s0 + at, d, (int) Math.floor((HALF - d) / edge.k() + 1e-6));
     }
 
     /** Whether any block of the wall, a tower or a gatehouse may stand in this column. */
     public boolean near(int x, int z) {
         double d = past(x, z);
-        if (d <= HALF + 4 && d >= -HALF - 6) return true;
+        if (d <= HALF + 5 && d >= -HALF - 8) return true;
         if (Math.abs(d) > 16) return false;
         for (TownTower t : towers) if (t.off(x, z) <= TownTower.REACH) return true;
         for (TownGate g : gates) if (g.reaches(x, z)) return true;
@@ -586,7 +591,7 @@ public final class TownWall {
                 for (int y = w; y < from; y++) c.set(x, y, z, AIR);
                 if (layer == body / 2)
                     for (int y = w - 3; y < from; y++) c.set(x, y, z, Blocks.IRON_BARS.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, y < w));
-            } else if (bay != null && !bay.wet && layer >= body - round(e.k())) {
+            } else if (bay != null && !bay.wet && layer >= body - e.layers(2)) {
                 int head = niche(p, bay, g, top);
                 for (int y = g - 4; y < g && head > g; y++) c.set(x, y, z, stone(x, y, z, g));
                 for (int y = g; y < head; y++) c.set(x, y, z, AIR);
@@ -613,18 +618,34 @@ public final class TownWall {
                 if (pil != null) for (int y = g - 4; y < top; y++) c.set(x, y, z, stone(x, y, z, g));
                 else c.set(x, top - 1, z, corbel(out));
                 parapet(x, z, p, top, g, hoard, bay, c);
+                if (pil == null && !wet) ivy(x, z, p, g + 3, top - 1, c);
             }
         } else {
             Ramp r = ramp(p);
-            if (r != null && layer < body + round(2 * e.k())) slope(x, z, p, r, g, c);
+            if (r != null && layer < body + 2) slope(x, z, p, r, g, c);
             else if (bay != null && bay.leanTo && Math.abs(p.t - bay.mid()) <= 6) leanTo(x, z, p, bay, g, c);
-            else if (pil != null && layer < body + 2 && !wet && r == null) { // a buttress on the town side
+            else if (pil != null && layer < body + 2 && !wet && !foot(p)) { // a buttress on the town side
                 int up = layer == body ? top - 2 : pil.ground + (top - pil.ground) / 2;
                 for (int y = g - 4; y < up; y++) c.set(x, y, z, stone(x, y, z, g));
                 c.set(x, up, z, copingStair(ledge(x, z, p, false), false));
-            }
+            } else if (layer == body && !wet && bay != null && niche(p, bay, g, top) < g) ivy(x, z, p, g, top, c);
         }
         if (hoard) hoarding(x, z, p, bay, c);
+        if (layer == -1 || layer == body) water(x, z, e, w, top, c);
+    }
+
+    /** Over the brook: the arch's ring standing out from the wall's faces, and the piers it springs from on the banks. */
+    private void water(int x, int z, Edge e, int w, int top, Cells c) {
+        if (w != Integer.MIN_VALUE) {
+            int head = arch(x, z, e, w);
+            for (int y = head; y < head + 2; y++) c.set(x, y, z, coping());
+            return;
+        }
+        int bank = Integer.MIN_VALUE;
+        for (int i = -3; i <= 3; i++) bank = Math.max(bank, water.applyAsInt(round(x + e.ux * i), round(z + e.uz * i)));
+        if (bank == Integer.MIN_VALUE) return;
+        for (int y = bank - 5; y < top - 2; y++) c.set(x, y, z, stone(x, y, z, bank));
+        c.set(x, top - 2, z, copingStair(ledge(x, z, place(x, z), place(x, z).layer < 0), false));
     }
 
     /** The battered foot: a course weathered with a stair at the parapet's line, one more on the ground before it, round the pilasters too. */
@@ -638,13 +659,25 @@ public final class TownWall {
         c.set(x, top, z, copingStair(ledge(x, z, p, true), false));
     }
 
+    /** Ivy on some stretches of the face behind x, z, from y0 up to below y1, climbing to a ragged height. */
+    private void ivy(int x, int z, Place p, int y0, int y1, Cells c) {
+        double much = (smooth(x, 40, z, 9) - 0.52) * 4;
+        if (much <= 0) return;
+        boolean inner = p.layer > 0;
+        Direction wall = ledge(x, z, p, !inner);
+        int l = place(x + wall.getStepX(), z + wall.getStepZ()).layer;
+        if (inner ? l >= p.layer : l <= p.layer) return;
+        for (int y = y0; y < Math.min(y1, y0 + (int) ((y1 - y0) * much * (0.4 + noise(x, 41, z)))); y++)
+            c.set(x, y, z, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.getPropertyForFace(wall), true));
+    }
+
     /** The first y over the water under the wall's arch: by how far the banks lie off either way along the wall. */
     private int arch(int x, int z, Edge e, int w) {
         int a = 1, b = 1;
         while (a < 16 && wet(x + e.ux * a, z + e.uz * a)) a++;
         while (b < 16 && wet(x - e.ux * b, z - e.uz * b)) b++;
         double half = (a + b) / 2.0, off = Math.abs(a - b) / 2.0;
-        return w + 1 + (int) Math.round(Math.min(half * 0.75, 4) * Math.sqrt(1 - off * off / (half * half)));
+        return w + Math.max(1, (int) Math.round(Math.min(half * 0.9, 4.4) * Math.sqrt(1 - off * off / (half - 0.5) / (half - 0.5))));
     }
 
     /** The head of the blind arches in the town side, two to a bay (below g: no arch here). */
@@ -688,7 +721,7 @@ public final class TownWall {
 
     /** A lean-to on the town side, open in front: hay, stores and firewood for the garrison under a shingled roof. */
     private void leanTo(int x, int z, Place p, Bay bay, int g, Cells c) {
-        int depth = round(4 * p.e.k()), i = p.layer - p.e.body(), h = 2 * bay.floor + 9 - round(i / p.e.k());
+        int depth = p.e.layers(4), i = p.layer - p.e.body(), h = 2 * bay.floor + 9 - round(i * p.e.k());
         if (i > depth) return;
         double off = Math.abs(p.t - bay.mid());
         c.set(x, h >> 1, z, slab(CapitalBlocks.MARKET_SHINGLE_SLAB.get(), (h & 1) == 1));
@@ -708,6 +741,15 @@ public final class TownWall {
             if (w >= -1.5 && w < r.length) return r;
         }
         return null;
+    }
+
+    /** Whether a sloping stair or the open ground before it lies here. */
+    private boolean foot(Place p) {
+        for (Ramp r : ramps) {
+            double w = way(r.s, p.s) * r.dir;
+            if (w >= -2 && w < r.length + 4) return true;
+        }
+        return false;
     }
 
     /** Whether the walk's low parapet stands open here onto a stair's head. */
