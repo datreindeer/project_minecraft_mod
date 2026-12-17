@@ -83,7 +83,6 @@ public final class TownPreview {
                 PLANS.get(name).accept(m.at(BlockPos.ZERO, Rotation.NONE));
                 unreached(m, name);
                 Mechanical.LOGGER.info("Town preview {}: drawn in {} ms", name, (System.nanoTime() - start) / 1_000_000);
-                Mechanical.LOGGER.info("Town preview {}: not reached on foot {}", name, lost(m));
                 write(Path.of("preview_" + name + ".json"), m.blocks);
                 Mechanical.LOGGER.info("Town preview {}: {} blocks, posts nobody can walk to from the street: {}", name, m.blocks.size(), lost(m));
             } catch (RuntimeException | IOException e) {
@@ -126,6 +125,8 @@ public final class TownPreview {
         for (TownLand.Building b : t.buildings) count.merge(b.name, 1, Integer::sum);
         Mechanical.LOGGER.info("Town preview land: centre {} {}, {} beds, {}", t.cx, t.cz, t.beds(), count);
         write(Path.of("preview_land.json"), blocks);
+    }
+
     /** Names the posts nobody can walk to over the plain ground before the building's front. */
     private static void unreached(Medieval m, String name) {
         int x0 = m.blocks.keySet().stream().mapToInt(BlockPos::getX).min().orElse(0), x1 = m.blocks.keySet().stream().mapToInt(BlockPos::getX).max().orElse(0),
@@ -143,15 +144,8 @@ public final class TownPreview {
             if (m.unreached(starts, p -> p.getY() < 0).containsAll(at)) Mechanical.LOGGER.warn("Town preview {}: unreached {}", name, post);
             m.landings.removeAll(at);
         }
-    /** The posts that cannot be walked to from before the building's front left corner, on level ground. */
-    private static java.util.List<String> lost(Medieval m) {
-        Map<BlockPos, String> jobs = new LinkedHashMap<>();
-        for (Medieval.Post p : m.posts) {
-            jobs.put(p.at(), p.job());
-            if (p.job().startsWith("bed_")) m.homes.put(p.at(), new Medieval.Home(java.util.List.of(p.at()), java.util.List.of()));
-            else m.landings.add(p.at());
-        }
-        return m.unreached(java.util.List.of(new BlockPos(0, 0, -2)), p -> p.getY() == -1).stream().map(p -> jobs.get(p) + " " + p.toShortString()).toList();
+    }
+
     /** The posts (and stair heads) nobody can walk to from the first post; a bed is reached from beside its head or foot. */
     private static List<String> lost(Medieval m) {
         if (m.posts.isEmpty()) return List.of();

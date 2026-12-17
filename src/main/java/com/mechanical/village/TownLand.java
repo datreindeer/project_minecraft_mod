@@ -411,6 +411,8 @@ public final class TownLand {
         int[] c0 = box(new int[] {0, -3, 134, 128}, 0);
         pin(c0[0], c0[1], c0[2], c0[3], court);
         for (int x = c0[0]; x <= c0[2]; x++) for (int z = c0[1]; z <= c0[3]; z++) kind[at(x, z)] = COURT;
+        // the castle stands on the court, its gate toward the square
+        buildings.add(new Building("castle", 0, 0, 1, 1, 70, Rotation.values()[site.turn() & 3], 0, m -> TownCastle.build(m, site.seed())));
         double[] sq = turned(0, SQUARE_Z);
         int[] sb = box(new int[] {0, SQUARE_Z, 2 * SQUARE_RX, 2 * SQUARE_RZ}, 0);
         pin(sb[0], sb[1], sb[2], sb[3], want[at((int) sq[0], (int) sq[1])]);
@@ -826,7 +828,10 @@ public final class TownLand {
 
     /** Beds in all its houses. */
     public int beds() {
-        return buildings.stream().mapToInt(b -> drawn(b).plan.beds).sum();
+        return buildings.stream().mapToInt(b -> { // the kit's households count theirs, the other buildings mark them as posts
+            Medieval m = drawn(b).plan;
+            return Math.max(m.beds, (int) m.posts.stream().filter(p -> p.job().startsWith("bed_")).count());
+        }).sum();
     }
 
     static CapitalKit.Spec spec(int w, int d, int storeys, int ground, boolean gable, boolean stone, int jetty, int pitch, int roof, CapitalKit.Front front, boolean hoist,

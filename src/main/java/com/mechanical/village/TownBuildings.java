@@ -16,7 +16,7 @@ final class TownBuildings {
     private static final Direction N = Direction.NORTH;
 
     /** What every town has. */
-    static final List<String> LANDMARKS = List.of("church", "inn", "bakehouse", "stable", "almshouse", "tithe_barn", "watch", "watermill", "sawmill", "fish_hut", "windmill",
+    static final List<String> LANDMARKS = List.of("castle", "church", "guild", "mage_tower", "smithy", "tannery", "weavers", "potter", "carpenter", "bathhouse", "inn", "bakehouse", "stable", "almshouse", "tithe_barn", "watch", "watermill", "sawmill", "fish_hut", "windmill",
             "mine", "charcoal", "woodcutters", "barn", "cowhouse", "sheepfold", "henhouse", "bee_yard", "stone_circle");
 
     private TownBuildings() {}
@@ -39,6 +39,15 @@ final class TownBuildings {
         kit(t, "almshouse", alms, -30, 200, 10, h, m -> m.label(1, 2, "Alms|House").almsHouse(alms, q + 9));
         CapitalKit.Spec barn = spec(11, 17, 1, 5, true, 0, CapitalKit.UMBER, cart, true, false, false, false, timber, q + 7);
         kit(t, "tithe_barn", barn, 50, -210, 12, h, m -> m.label(1, 2, "Tithe|Barn").titheBarn(barn, q + 7));
+        int guild = (int) Math.floorMod(t.site.seed() >>> 20, 3L);
+        work(t, "guild", TownWorks.GUILD_W, TownWorks.GUILD_D, 15, m -> TownWorks.guild(m, guild, q), 62, 132, h);
+        work(t, "mage_tower", TownWorks.MAGE_W, TownWorks.MAGE_D, 8, m -> TownWorks.mageTower(m, q), 114, 50, h);
+        work(t, "smithy", TownWorks.SMITHY_W, TownWorks.SMITHY_D, 12, m -> TownWorks.smithy(m, q), -40, -120, h);
+        work(t, "tannery", TownWorks.TANNERY_W, TownWorks.TANNERY_D, 9, m -> TownWorks.tannery(m, q), -214, 150, h);
+        work(t, "weavers", TownWorks.WEAVERS_W, TownWorks.WEAVERS_D, 6, m -> TownWorks.weavers(m, q), 74, 58, h);
+        work(t, "potter", TownWorks.POTTER_W, TownWorks.POTTER_D, 3, m -> TownWorks.potter(m, q), 166, 124, h);
+        work(t, "carpenter", TownWorks.CARPENTER_W, TownWorks.CARPENTER_D, 12, m -> TownWorks.carpenter(m, q), -40, -262, h);
+        work(t, "bathhouse", TownWorks.BATH_W, TownWorks.BATH_D, 3, m -> TownWorks.bathhouse(m, q), 40, 204, h);
         t.byWater(new TownLand.Wish("watermill", TownFarms.WATERMILL_W, TownFarms.WATERMILL_D, 5, 11, m -> TownFarms.watermill(m, q, false)), -76, 219, false, 14, 18);
         t.byWater(new TownLand.Wish("sawmill", TownFarms.WATERMILL_W, TownFarms.WATERMILL_D, 5, 11, m -> TownFarms.watermill(m, q + 1, true)), 87, 221, false, 14, 18);
         t.byWater(new TownLand.Wish("fish_hut", TownFarms.FISHHUT_W, TownFarms.FISHHUT_D, 10, 3, m -> TownFarms.fishHut(m, q)), 146, 67, true, 10, 18);
@@ -57,6 +66,10 @@ final class TownBuildings {
             CapitalKit.Spec watch = spec(9, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, false, true, false, stone, q + 4 + g[0]);
             kit(t, "watch", watch, g[0], g[1], 12, h, m -> m.label(1, 2, "Watch").watchHouse(watch, q + 4));
         }
+    }
+
+    private static void work(TownLand t, String name, int w, int d, int door, Consumer<Medieval> draw, int x, int z, int[] h) {
+        t.place(new TownLand.Wish(name, w, d, 4, door, draw), x, z, 12, 2, 30, h);
     }
 
     private static void farm(TownLand t, String name, int w, int d, int door, java.util.function.BiConsumer<Medieval, Long> draw, int x, int z, int[] h) {

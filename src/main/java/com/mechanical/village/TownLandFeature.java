@@ -145,6 +145,11 @@ public final class TownLandFeature implements Feature {
         for (TownWall.Gate g : wall.gates())
             if (inChunk.test(g.winch()) && level.getBlockEntity(g.winch()) instanceof GateWinchBlockEntity winch) winch.configure(g.foot(), g.along(), g.width(), g.height(), g.height());
         Medieval.dress(level, t.arms, wall.banners(), inChunk);
+        for (TownLand.Building b : here) if (b.name.equals("castle")) { // its portcullis on its windlass, drawn raised
+            BlockPos o = new BlockPos(t.cx + b.ax, b.floor, t.cz + b.az), winch = o.offset(TownCastle.GRILLE_WINCH.rotate(b.turn));
+            if (inChunk.test(winch) && level.getBlockEntity(winch) instanceof GateWinchBlockEntity w)
+                w.configure(o.offset(TownCastle.GRILLE_FOOT.rotate(b.turn)), b.turn.rotate(Direction.EAST), TownCastle.GRILLE_W, TownCastle.GRILLE_H, TownCastle.GRILLE_H);
+        }
         for (TownLand.Drawn d : drawn) {
             d.plan().writeSigns(level, inChunk);
             d.plan().dressBanners(level, inChunk);
