@@ -39,6 +39,8 @@ final class TownCastle {
 
     static final Direction N = Direction.NORTH, S = Direction.SOUTH, E = Direction.EAST, W = Direction.WEST;
     static final String COPING = "mechanical:rampart_coping", SLATE = "mechanical:royal_slate", PLANKS = "spruce_planks", BEAM = "mechanical:capital_beam";
+    /** The pale dressed stone round the house's windows, doors and corners. */
+    static final String TRIM = "mechanical:noble_dressed";
     private static final Map<String, BlockState> STATES = new HashMap<>();
 
     final Medieval m;
@@ -55,6 +57,8 @@ final class TownCastle {
         c.towers();
         c.gatehouse();
         c.house();
+        new TownCastleRooms(c).build();
+        new TownCastleYard(c).build();
     }
 
     // ---- drawing ----
@@ -217,7 +221,7 @@ final class TownCastle {
 
     // ---- the round towers ----
 
-    private interface Cell {
+    interface Cell {
         void at(int x, int z);
     }
 
@@ -337,13 +341,9 @@ final class TownCastle {
         winding(path, cx, cz, from + 23, WALK, deck, true);
         for (int[] w : t.walks) way(cx, cz, w, WALK);
         way(cx, cz, t.door, 0);
-        int[] mid = {0, 0};
-        for (int a = 0; a < 8; a++) { // loops on every side that looks out
-            double q = Math.toRadians(a * 45);
-            int dx = (int) Math.round(Math.cos(q) * 6), dz = (int) Math.round(Math.sin(q) * 6);
-            if (a % 2 == 1) continue;
-            if (!outside(cx + dx + Integer.signum(dx), cz + dz + Integer.signum(dz))) continue;
-            Direction out = inward(dx, dz).getOpposite();
+        for (Direction out : Direction.Plane.HORIZONTAL) { // loops on every side that looks out
+            int dx = out.getStepX() * 6, dz = out.getStepZ() * 6;
+            if (!outside(cx + dx + out.getStepX(), cz + dz + out.getStepZ())) continue;
             for (int y : new int[] {3, WALK + 1}) {
                 loop(cx + dx, y, cz + dz, 2, out);
                 put(cx + dx - out.getStepX(), y, cz + dz - out.getStepZ(), "air");
@@ -363,7 +363,7 @@ final class TownCastle {
             put(cx, deck, cz, COPING);
             for (int y = deck + 1; y <= deck + 6; y++) put(cx, y, cz, "dark_oak_fence");
             m.flag(cx, deck + 7, cz, "_banner[rotation=4]");
-            put(cx + mid[0] + 2, deck, cz + mid[1], "mechanical:capital_brazier");
+            put(cx + 2, deck, cz, "mechanical:capital_brazier");
         }
     }
 
@@ -391,7 +391,7 @@ final class TownCastle {
             for (int z = 42; z <= 54; z++) for (int y = z > 48 ? FOOT : -3; y <= 15; y++) ashlar(x, y, z);
         for (int s = -1; s <= 1; s += 2) tower(new Tower(9 * s, 48, 17, true, 90, new int[] {0, -1, 0}, new int[][] {{-1, 0, 0}, {1, 0, 0}}));
         // the passage, ribbed every third course of stone
-        for (int z = 41; z <= 56; z++)
+        for (int z = 41; z <= 57; z++)
             for (int x = -2; x <= 2; x++) {
                 m.set(x, -1, z, CapitalBlocks.paving(CapitalBlocks.Paving.FLAG, Math.abs(x) < 2 ? 1 : 2, new BlockPos(x, -1, z)));
                 for (int y = -3; y < -1; y++) ashlar(x, y, z);
@@ -420,26 +420,38 @@ final class TownCastle {
         }
         put(GRILLE_WINCH.getX(), GRILLE_WINCH.getY(), GRILLE_WINCH.getZ(), "mechanical:capital_gate_winch");
         put(0, 14, 47, "lantern[hanging=true]");
-        // the front: a deep arch of dressed stone, a band of arms over it, loops and a parapet on corbels
+        // the front: a great arch between the towers, its head open behind the parapet, the gate's own arch deep in it
+        for (int z = 55; z <= 56; z++)
+            for (int x = -4; x <= 4; x++) {
+                int ax = Math.abs(x);
+                for (int y = ax == 4 ? FOOT : 13; y <= 15; y++) ashlar(x, y, z);
+                for (int y = FOOT; y < -1; y++) ashlar(x, y, z);
+                if (ax == 4) for (int y = 0; y <= 12; y += 2) put(x, y, z, TRIM);
+                if (ax == 3) put(x, 12, z, stair(TRIM, x < 0 ? W : E, true));
+                if (ax <= 3) put(x, 13, z, z == 56 ? TRIM : ax == 1 ? "spruce_trapdoor[half=top]" : COPING);
+            }
         for (int s = -1; s <= 1; s += 2) {
-            for (int y = 0; y <= 6; y++) put(3 * s, y, 54, COPING);
-            put(3 * s, 0, 55, COPING);
-            for (int y = 1; y <= 6; y++) put(3 * s, y, 55, y == 6 ? stair(COPING, N, false) : COPING);
-            loop(2 * s, 11, 54, 3, S);
-            put(2 * s, 10, 54, COPING);
+            for (int y = 0; y <= 7; y++) put(3 * s, y, 54, y == 7 ? COPING : TRIM);
+            loop(2 * s, 11, 54, 2, S);
+            put(2 * s, 10, 54, TRIM);
             m.flag(2 * s, 9, 55, "_wall_banner[facing=south]");
+            put(3 * s, 4, 55, facing("mechanical:capital_sconce", S));
+            put(3 * s, -1, 55, COPING);
+            put(3 * s, -1, 56, COPING);
         }
-        for (int x = -2; x <= 2; x++) {
-            put(x, 6, 54, COPING);
-            put(x, 6, 55, stair(COPING, N, false));
+        for (int x = -2; x <= 2; x++) { // the arch stands a course higher than the passage: the grille's spikes show in it
+            for (int z = 53; z <= 54; z++) {
+                put(x, 5, z, "air");
+                put(x, 6, z, Math.abs(x) == 2 ? stair(TRIM, x < 0 ? W : E, true) : "air");
+            }
+            put(x, 7, 54, TRIM);
         }
-        m.flag(0, 9, 55, "_wall_banner[facing=south]");
-        for (int x = -3; x <= 3; x++) {
-            put(x, 10, 54, COPING);
-            put(x, 15, 55, facing("mechanical:rampart_corbel", S));
-            put(x, 16, 55, COPING);
-            ashlar(x, 17, 55);
-            if (Math.abs(x) % 2 == 1) merlon(x, 18, 55, S, false, false);
+        m.flag(0, 10, 55, "_wall_banner[facing=south]");
+        for (int x = -4; x <= 4; x++) {
+            put(x, 14, 57, facing("mechanical:rampart_corbel", S));
+            put(x, 15, 57, COPING);
+            ashlar(x, 16, 57);
+            if (Math.abs(x) % 2 == 0) merlon(x, 17, 57, S, false, false); else put(x, 17, 57, COPING + "_slab");
         }
         // toward the yard a timbered front over the arch, under a slate gable
         for (int x = -4; x <= 4; x++)
@@ -454,7 +466,8 @@ final class TownCastle {
         air(-3, WALK, 42, 3, 14, 43);
         box(-3, WALK - 1, 42, 3, WALK - 1, 43, PLANKS);
         roof(List.of(new Gable(false, -5, 5, 40, 54, 15)));
-        for (int x = -4; x <= 4; x++) for (int y = 16; y < 15 + (5 - Math.abs(x)) * 3 / 2; y++) frame(x, y, 41, x + 4, 15 - y, Direction.Axis.X, 0);
+        for (int x = -4; x <= 4; x++)
+            for (int y = 16; y < 15 + (5 - Math.abs(x)) * 3 / 2; y++) for (int z : new int[] {41, 54}) frame(x, y, z, x + 4, 15 - y, Direction.Axis.X, 0);
     }
 
     /** One block of lime plaster in its timber frame (bays four broad and high), in limewash tint. */
@@ -465,11 +478,15 @@ final class TownCastle {
 
     // ---- roofs ----
 
-    /** A steep gabled roof, three up for two in: {@code lo..hi} over its breadth (eaves and all), {@code a0..a1} along its ridge. */
-    record Gable(boolean alongX, int lo, int hi, int a0, int a1, int base) {
+    /** A gabled roof, {@code pitch} up for two in (three: a steep one): {@code lo..hi} over its breadth (eaves and all), {@code a0..a1} along its ridge. */
+    record Gable(boolean alongX, int lo, int hi, int a0, int a1, int base, int pitch) {
+        Gable(boolean alongX, int lo, int hi, int a0, int a1, int base) {
+            this(alongX, lo, hi, a0, a1, base, 3);
+        }
+
         int height(int x, int z) {
             int a = alongX ? x : z, c = alongX ? z : x;
-            return a < a0 || a > a1 || c < lo || c > hi ? Integer.MIN_VALUE : base + Math.min(c - lo, hi - c) * 3 / 2;
+            return a < a0 || a > a1 || c < lo || c > hi ? Integer.MIN_VALUE : base + Math.min(c - lo, hi - c) * pitch / 2;
         }
 
         boolean ridge(int x, int z) {
@@ -491,6 +508,11 @@ final class TownCastle {
 
     /** The roofs of several ranges as one: at every spot the highest of them, slate outside and boarded within. */
     void roof(List<Gable> gables) {
+        roof(gables, SLATE, "dark_oak_planks", -99, 99);
+    }
+
+    /** {@link #roof} in tiles {@code of} (block, stairs, slab) over boards, only within x from..to. */
+    void roof(List<Gable> gables, String of, String boards, int from, int to) {
         int x0 = 99, x1 = -99, z0 = 99, z1 = -99;
         for (Gable g : gables) {
             x0 = Math.min(x0, g.alongX ? g.a0 : g.lo);
@@ -498,7 +520,7 @@ final class TownCastle {
             z0 = Math.min(z0, g.alongX ? g.lo : g.a0);
             z1 = Math.max(z1, g.alongX ? g.hi : g.a1);
         }
-        for (int x = x0; x <= x1; x++)
+        for (int x = Math.max(x0, from); x <= Math.min(x1, to); x++)
             for (int z = z0; z <= z1; z++) {
                 int h = height(gables, x, z);
                 if (h == Integer.MIN_VALUE) continue;
@@ -512,11 +534,11 @@ final class TownCastle {
                     else low = Math.min(low, n);
                 }
                 if (top.ridge(x, z)) {
-                    put(x, h, z, SLATE);
-                    put(x, h + 1, z, SLATE + "_slab");
-                } else put(x, h, z, stair(SLATE, top.up(x, z), false));
-                for (int y = h - 1; y > low; y--) put(x, y, z, SLATE);
-                if (!eave || low < h) put(x, low == h ? h - 1 : low, z, "dark_oak_planks");
+                    put(x, h, z, of);
+                    put(x, h + 1, z, of + "_slab");
+                } else put(x, h, z, stair(of, top.up(x, z), false));
+                for (int y = h - 1; y > low; y--) put(x, y, z, of);
+                if (!eave) put(x, low == h ? h - 1 : low, z, boards);
             }
     }
 
@@ -545,7 +567,7 @@ final class TownCastle {
                 if (!inHouse(x, z)) continue;
                 boolean wall = houseWall(x, z);
                 for (int y = wall ? -4 : -1; y <= (wall ? ATTIC : 0); y++)
-                    if (wall && (y == GROUND + 5 || y == 0)) put(x, y, z, COPING); // string courses at the floors
+                    if (wall && (y == GROUND + 5 || y == 0 || y > 0 && y % 2 == 0 && x * x == WX * WX && z == WZ)) put(x, y, z, TRIM); // string courses at the floors, quoins
                     else ashlar(x, y, z);
                 if (wall) continue;
                 boolean hall = Math.abs(x) < WX;
@@ -554,10 +576,10 @@ final class TownCastle {
         house.add(new Gable(true, HZ0 - 1, HZ1 + 1, -HX, HX, 13));
         for (int s = -1; s <= 1; s += 2) {
             house.add(new Gable(false, Math.min(13 * s, 29 * s), Math.max(13 * s, 29 * s), -24, WZ, 13));
-            house.add(new Gable(false, 8 * s - 2, 8 * s + 2, -24, HZ1, 16));
-            house.add(new Gable(false, 24 * s - 2, 24 * s + 2, HZ0, -24, 16));
-            for (int c : new int[] {-9, 0}) house.add(new Gable(true, c - 2, c + 2, s < 0 ? -HX : 21, s < 0 ? -21 : HX, 16));
-            for (int c : new int[] {-8, 1}) house.add(new Gable(true, c - 2, c + 2, s < 0 ? -21 : WX, s < 0 ? -WX : 21, 16));
+            house.add(new Gable(false, 8 * s - 2, 8 * s + 2, -24, HZ1, 16, 2));
+            house.add(new Gable(false, 24 * s - 2, 24 * s + 2, HZ0, -24, 16, 2));
+            for (int c : new int[] {-9, 0}) house.add(new Gable(true, c - 2, c + 2, s < 0 ? -HX : 21, s < 0 ? -21 : HX, 16, 2));
+            for (int c : new int[] {-8, 1}) house.add(new Gable(true, c - 2, c + 2, s < 0 ? -21 : WX, s < 0 ? -WX : 21, 16, 2));
         }
         // the walls between the hall and the storeys either side of it, up to the roof, then the roof itself
         for (int s = -1; s <= 1; s += 2)
@@ -576,29 +598,41 @@ final class TownCastle {
             for (int c : new int[] {-8, 1}) dormer(WX * s, c, s < 0 ? E : W);
         }
         windows();
+        spirelet();
         for (int s = -1; s <= 1; s += 2) for (int z : new int[] {HZ0, WZ}) turret(HX * s, z, s < 0 ? W : E, z < 0 ? N : S);
         porch();
         keep();
         chimneys();
     }
 
+    /** The height of the house's roof over x,z. */
+    int roofAt(int x, int z) {
+        return height(house, x, z);
+    }
+
     /** A step of a gable's stone coping over the roof's end at x,z. */
     private void crow(int x, int z) {
         int h = height(house, x, z);
         for (int y = ATTIC + 1; y <= h; y++) ashlar(x, y, z);
-        put(x, h + 1, z, COPING);
-        if (Math.floorMod(x + z, 2) == 0) put(x, h + 2, z, COPING + "_slab");
+        put(x, h + 1, z, TRIM);
+        if (Math.floorMod(x + z, 2) == 0) put(x, h + 2, z, TRIM + "_slab");
     }
 
-    /** The timbered front of a dormer standing on the wall head, its middle at x,z. */
+    /** The timbered front of a dormer standing on the wall head, its middle at x,z, its little roof reaching out over it. */
     private void dormer(int x, int z, Direction out) {
         Direction side = out.getClockWise();
         for (int k = -2; k <= 2; k++) {
-            int cx = x + side.getStepX() * k, cz = z + side.getStepZ() * k, h = 16 + (2 - Math.abs(k)) * 3 / 2;
+            int cx = x + side.getStepX() * k, cz = z + side.getStepZ() * k, h = 18 - Math.abs(k);
             for (int y = ATTIC + 1; y < h; y++) {
                 if (Math.abs(k) <= 1 && y <= ATTIC + 2)
                     put(cx, y, cz, "mechanical:capital_casement_lit[facing=" + out.getName() + ",half=" + (y == ATTIC + 1 ? "lower]" : "upper]"));
                 else put(cx, y, cz, Math.abs(k) == 2 ? BEAM + "[axis=y]" : y == 16 ? BEAM + "[axis=" + side.getAxis().getName() + "]" : "mechanical:white_lime_plaster");
+            }
+            int ox = cx + out.getStepX(), oz = cz + out.getStepZ();
+            if (k != 0) put(ox, h, oz, stair(SLATE, k < 0 ? side : side.getOpposite(), false));
+            else {
+                put(ox, h, oz, SLATE);
+                put(ox, h + 1, oz, SLATE + "_slab");
             }
         }
     }
@@ -614,15 +648,15 @@ final class TownCastle {
         for (int k = lo - 1; k <= hi + 1; k++) {
             int px = x + side.getStepX() * k, pz = z + side.getStepZ() * k;
             boolean jamb = k < lo || k > hi;
-            for (int i = 0; i < h; i++) if (!jamb) put(px, y + i, pz, pane); else if (i % 2 == 0) put(px, y + i, pz, COPING);
-            put(px, y - 1, pz, COPING);
-            put(px, y + h, pz, COPING);
-            if (!jamb) put(px + ox, y - 1, pz + oz, stair(COPING, out.getOpposite(), true));
+            for (int i = 0; i < h; i++) if (!jamb) put(px, y + i, pz, pane); else if (i % 2 == 0) put(px, y + i, pz, TRIM);
+            put(px, y - 1, pz, TRIM);
+            put(px, y + h, pz, TRIM);
+            if (!jamb) put(px + ox, y - 1, pz + oz, stair(TRIM, out.getOpposite(), true));
             if (pointed && !jamb) {
                 if (w == 1 || k > lo && k < hi) put(px, y + h, pz, pane);
-                else put(px, y + h - 1, pz, stair(COPING, k == lo ? side.getOpposite() : side, true));
-                if (w > 1) put(px, y + h + (k > lo && k < hi ? 1 : 0), pz, COPING);
-            } else put(px + ox, y + h, pz + oz, COPING + "_slab");
+                else put(px, y + h - 1, pz, stair(TRIM, k == lo ? side.getOpposite() : side, true));
+                if (w > 1) put(px, y + h + (k > lo && k < hi ? 1 : 0), pz, TRIM);
+            } else put(px + ox, y + h, pz + oz, TRIM + "_slab");
         }
     }
 
@@ -667,26 +701,41 @@ final class TownCastle {
         for (int x : new int[] {-4, 10}) window(N, x, 5, HZ0, 3, 6, true);
     }
 
+    /** The louvre over the hall's open hearth of old, now a belfry with its own little spire. */
+    private void spirelet() {
+        int z = -24;
+        for (int x = -1; x <= 1; x++) for (int dz = -1; dz <= 1; dz++) {
+            boolean post = x != 0 && dz != 0;
+            for (int y = 24; y <= 31; y++)
+                put(x, y, z + dz, y <= 27 ? SLATE : y == 31 ? "dark_oak_planks" : post ? BEAM + "[axis=y]" : "air");
+        }
+        put(0, 30, z, "bell[attachment=ceiling,facing=north]");
+        for (int x = -2; x <= 2; x++) for (int dz = -2; dz <= 2; dz++)
+            if (Math.max(Math.abs(x), Math.abs(dz)) == 2) put(x, 31, z + dz, stair(SLATE, inward(x, dz), false));
+        int tip = cone(0, z, 2.3, 32, 0.4);
+        put(0, tip, z, "lightning_rod");
+    }
+
     /** A bay of windows standing out of a wing's front on corbels, lighting the chamber on the first floor; c its middle. */
     private void oriel(int c) {
         int z = WZ;
         for (int k = -3; k <= 3; k++) {
             int d = Math.abs(k) == 3 ? 1 : 2;
             for (int i = 1; i <= d; i++) {
-                put(c + k, FIRST - 1, z + i, COPING);
-                put(c + k, ATTIC - 1, z + i, COPING);
+                put(c + k, FIRST - 1, z + i, TRIM);
+                put(c + k, ATTIC - 1, z + i, TRIM);
                 put(c + k, ATTIC, z + i, stair(SLATE, Math.abs(k) == 3 ? k < 0 ? E : W : N, false));
-                for (int y = FIRST; y < ATTIC - 1; y++) put(c + k, y, z + i, Math.abs(k) == 3 ? COPING : "air");
+                for (int y = FIRST; y < ATTIC - 1; y++) put(c + k, y, z + i, Math.abs(k) == 3 ? TRIM : "air");
             }
             put(c + k, FIRST - 2, z + 1, facing("mechanical:rampart_corbel", S));
             if (Math.abs(k) == 3) continue;
             for (int y = FIRST; y < ATTIC - 1; y++) {
                 put(c + k, y, z, "air");
                 boolean glass = y > FIRST && y < ATTIC - 2 && Math.abs(k) != 2 && k != 0;
-                put(c + k, y, z + 2, glass ? "mechanical:royal_leaded_pane[east=true,west=true]" : COPING);
+                put(c + k, y, z + 2, glass ? "mechanical:royal_leaded_pane[east=true,west=true]" : TRIM);
             }
             put(c + k, FIRST - 1, z, PLANKS);
-            put(c + k, ATTIC - 1, z, COPING);
+            put(c + k, ATTIC - 1, z, TRIM);
         }
         for (int k : new int[] {-3, 3}) for (int y = FIRST + 1; y < ATTIC - 2; y++) put(c + k, y, z + 1, "mechanical:royal_leaded_pane[north=true,south=true]");
     }
@@ -699,7 +748,7 @@ final class TownCastle {
             boolean room = inHouse(cx + x, cz + z) && !houseWall(cx + x, cz + z);
             for (int y = -4; y <= top; y++) {
                 if (d > 3.1 && !(room && y < ATTIC)) {
-                    if (y == 0 || y == GROUND + 5 || y == ATTIC) put(cx + x, y, cz + z, COPING); else ashlar(cx + x, y, cz + z);
+                    if (y == 0 || y == GROUND + 5 || y == ATTIC) put(cx + x, y, cz + z, TRIM); else ashlar(cx + x, y, cz + z);
                 } else if (y >= 0 && !room || y > ATTIC) put(cx + x, y, cz + z, y == 0 ? COPING : y == FIRST - 1 ? PLANKS : y == ATTIC - 1 ? PLANKS : "air");
             }
         });
@@ -720,6 +769,11 @@ final class TownCastle {
         put(cx, tip + 1, cz, "lightning_rod");
     }
 
+    /** A door in a wall, opening toward {@code facing}. */
+    void door(int x, int y, int z, Direction facing, String hinge) {
+        for (int i = 0; i <= 1; i++) put(x, y + i, z, "spruce_door[facing=" + facing.getName() + ",hinge=" + hinge + ",half=" + (i == 0 ? "lower]" : "upper]"));
+    }
+
     /** The porch before the hall's door: three steps up, a deep arch, battlements and the arms. */
     private void porch() {
         int z1 = HZ1 + 5;
@@ -728,24 +782,26 @@ final class TownCastle {
                 walls2(x, -4, 0, z);
                 boolean wall = Math.abs(x) == 3 || z == z1;
                 for (int y = GROUND; y <= 7; y++) if (wall) ashlar(x, y, z); else put(x, y, z, y >= 6 ? PLANKS : "air");
-                put(x, 8, z, COPING);
+                put(x, 8, z, TRIM);
                 if (wall) {
-                    if (Math.floorMod(x + z, 2) == 0) put(x, 9, z, COPING);
-                    else put(x, 9, z, COPING + "_slab");
+                    if (Math.floorMod(x + z, 2) == 0) put(x, 9, z, TRIM);
+                    else put(x, 9, z, TRIM + "_slab");
                 }
                 put(x, 0, z, "mechanical:capital_paving_flag");
             }
         for (int x = -1; x <= 1; x++) {
             for (int z : new int[] {HZ1, z1}) {
-                for (int y = GROUND; y <= 4; y++) put(x, y, z, y == 4 && x != 0 ? stair(COPING, x < 0 ? W : E, true) : "air");
-                put(x, 5, z, COPING);
-                put(x, 0, z, COPING);
+                for (int y = GROUND; y <= 4; y++) put(x, y, z, z == HZ1 && x == 0 ? TRIM : y == 4 && x != 0 ? stair(TRIM, x < 0 ? W : E, true) : "air");
+                put(x, 5, z, TRIM);
+                put(x, 0, z, TRIM);
             }
-            put(x, 0, z1 + 1, stair(COPING, N, false));
+            put(x, 0, z1 + 1, stair(TRIM, N, false));
         }
+        door(-1, GROUND, HZ1, N, "left");
+        door(1, GROUND, HZ1, N, "right");
         for (int x : new int[] {-2, 2}) {
-            for (int y = GROUND; y <= 4; y++) put(x, y, z1, COPING);
-            put(x, 0, z1 + 1, COPING);
+            for (int y = GROUND; y <= 4; y++) put(x, y, z1, TRIM);
+            put(x, 0, z1 + 1, TRIM);
             put(x, 1, z1 + 1, "stone_brick_wall[up=true]");
             put(x, 2, z1 + 1, "lantern");
         }
@@ -757,7 +813,7 @@ final class TownCastle {
         put(0, 5, HZ1 + 3, "lantern[hanging=true]");
     }
 
-    private static final int KX = -14, KZ = -37, DECK = 31;
+    static final int KX = -14, KZ = -37, DECK = 31;
 
     /** The 32 cells along the inside of the keep tower's walls. */
     private static List<int[]> squarePath() {
@@ -778,7 +834,7 @@ final class TownCastle {
                 for (int y = wall ? -4 : 0; y < DECK; y++) {
                     boolean floor = y % 6 == 0;
                     if (wall) {
-                        if (floor) put(KX + x, y, KZ + z, COPING); else ashlar(KX + x, y, KZ + z);
+                        if (floor) put(KX + x, y, KZ + z, y == 0 ? COPING : TRIM); else ashlar(KX + x, y, KZ + z);
                     } else put(KX + x, y, KZ + z, floor ? y == 0 || y == DECK - 1 ? "mechanical:capital_paving_flag" : PLANKS : "air");
                 }
                 if (!wall) for (int y = DECK; y <= DECK + 3; y++) put(KX + x, y, KZ + z, "air");
@@ -809,6 +865,7 @@ final class TownCastle {
             for (int y = f; y <= f + 1; y++) put(KX + x, y, HZ0, "air");
             put(KX + x, f + 2, HZ0, COPING);
             put(KX + x, f - 1, HZ0, COPING);
+            if (f == ATTIC) for (int y = f; y <= f + 2; y++) put(KX + x, y, HZ0 + 1, "air"); // under the low end of the roof
         }
         for (int f = 0; f < 5; f++) {
             int y = 2 + 6 * f;
