@@ -23,7 +23,7 @@ final class TownCastleYard {
     /** The yard's ways: from x,z to x,z, half their breadth, and 1 where they are laid with flags. */
     private static final double[][] WAYS = {{0, 41, 0, -10, 3, 1}, {0, 24, -37, 24, 1.5, 0}, {0, 22, 38, 18, 1.5, 0}, {4, 30, 35, 31, 1.5, 0}, {35, 31, 38, 18, 1.5, 0},
             {-34, 24, -36, 0, 1.5, 0}, {-36, 0, -36, -44, 1.5, 0}, {-36, -44, 34, -45, 1.5, 0}, {35, 18, 37, -44, 1.5, 0}, {21, -34, 21, -44, 1.5, 0}, {-48, -1, -36, -1, 1, 0},
-            {48, -1, 36, -1, 1, 0}, {0, -48, 0, -45, 1, 0}, {-16, 41, 0, 38, 1.5, 0}, {16, 38, 0, 38, 1, 0}, {9, 41, 4, 38, 1, 0}, {-9, 41, -4, 38, 1, 0}, {-50, 38, -36, 37, 1, 0},
+            {48, -1, 36, -1, 1, 0}, {0, -48, 0, -45, 1, 0}, {-16, 41, 0, 38, 1.5, 0}, {9, 41, 4, 38, 1, 0}, {-9, 41, -4, 38, 1, 0}, {-50, 38, -36, 37, 1, 0},
             {-36, 37, -34, 24, 1, 0}, {50, 38, 46, 31, 1, 0}, {46, 31, 35, 31, 1, 0}, {-52, -46, -36, -44, 1, 0}, {52, -46, 34, -45, 1, 0}};
 
     private final TownCastle c;
@@ -123,7 +123,7 @@ final class TownCastleYard {
                 boolean out = x == BX1 + 1 || x == BX0 || ns;
                 for (int y = LOFT; y <= LOFT + 4; y++)
                     if (!out) c.put(x, y, z, "air");
-                    else if (x == BX0) c.put(x, y, z, "mechanical:white_lime_plaster");
+                    else if (x == BX0 && !ns) c.put(x, y, z, "mechanical:white_lime_plaster");
                     else c.frame(x, y, z, ns ? x - BX0 + 2 : z - BZ0, LOFT + 4 - y, ns ? Direction.Axis.X : Direction.Axis.Z, 0);
             }
         for (int z = BZ0; z <= BZ1; z++) if ((z - BZ0) % 4 == 2) c.put(BX1 + 1, LOFT - 2, z, stair("dark_oak", W, true)); // the jetty's brackets
@@ -134,8 +134,10 @@ final class TownCastleYard {
         for (int x = BX0; x <= BX1 + 1; x++) for (int z = BZ0 + 1; z < BZ1; z++)
             for (int y = LOFT; y < base + Math.min(x - lo, hi - x) - 1; y++) if (x > BX0 && x <= BX1) c.put(x, y, z, "air");
         for (int z : new int[] {BZ0, BZ1}) gable(BX0, BX1 + 1, z, LOFT + 4, lo, hi, base);
-        for (int dz : new int[] {14, 28}) for (int k = -2; k <= 2; k++) for (int y = LOFT + 4; y < 13 - Math.abs(k); y++)
-            c.put(BX1 + 1, y, dz + k, Math.abs(k) == 2 ? BEAM + "[axis=y]" : "mechanical:white_lime_plaster");
+        for (int dz : new int[] {14, 28}) {
+            for (int k = -1; k <= 1; k += 2) c.frame(BX1 + 1, 11, dz + k, k + 1, 1, Direction.Axis.Z, 0);
+            casement(BX1 + 1, 11, dz, E);
+        }
         for (int z = BZ0 + 3; z < BZ1 - 1; z += 4) {
             casement(BX1 + 1, LOFT + 1, z, E);
             if (z != 23) c.window(E, BX1, 1, z, 1, 2, false);
@@ -263,10 +265,10 @@ final class TownCastleYard {
         }
         for (int i = 0; i <= 7; i++) {
             int z = SZ0 + 1 + 3 * i;
-            if (i > 0 && i < 8) for (int x = 47; x <= 49; x++) r.pc(x, 0, z - 1 + 0, "stall", W, x == 47 ? 1 : 0);
+            if (i > 0 && i < 8) for (int x = 47; x <= 49; x++) r.pc(x, 0, z - 1, "stall", W, x == 47 ? 1 : 0);
             if (z + 1 >= SZ1) break;
             r.pc(49, 0, z, i % 2 == 0 ? "stables_manger" : "trough", W);
-            r.pc(49, 1, z + 1 < SZ1 && i < 7 ? z : z, "hay_rack", W);
+            r.pc(49, 1, z, "hay_rack", W);
         }
         for (int z = SZ0 + 1; z < SZ1; z++) { // harness, hay and carts along the front
             int bay = (z - SZ0) % 6;
@@ -321,7 +323,7 @@ final class TownCastleYard {
         c.window(E, DX1, 2, 38, 2, 2, false);
         // within three blocks of the storekeeper's place
         for (int x = mid - 3; x <= mid + 3; x++) for (int y = 0; y <= 1; y++)
-            c.put(x, y, DZ1 - 1, x == mid && y == 0 || x == mid ? "chest[facing=north]" : "mechanical:storage_barrel[facing=north]");
+            c.put(x, y, DZ1 - 1, x == mid ? "chest[facing=north]" : "mechanical:storage_barrel[facing=north]");
         for (int s = -1; s <= 1; s += 2) for (int y = 0; y <= 1; y++) c.put(mid + 3 * s, y, DZ1 - 2, "mechanical:storage_barrel[facing=" + (s < 0 ? "east]" : "west]"));
         c.put(mid, 1, DZ1 - 1, "air");
         m.post(mid, 0, DZ1 - 3, "storekeeper", S);
@@ -423,7 +425,7 @@ final class TownCastleYard {
         r.pc(-42, 0, -28, "beehive", N);
         tree(-46, -22, 5, "cherry");
         tree(-46, -12, 5, "oak");
-        for (int[] t : new int[][] {{43, -38}, {48, -31}, {42, -25}, {48, -19}, {43, -12}, {47, -6 - 0}}) tree(t[0], t[1], 4 + c.noise(t[0], 1, t[1]) % 3, "oak");
+        for (int[] t : new int[][] {{43, -38}, {48, -31}, {42, -25}, {48, -19}, {43, -12}, {47, -6}}) tree(t[0], t[1], 4 + c.noise(t[0], 1, t[1]) % 3, "oak");
         r.run(24, 0, -37, 4, 1, 0, "street_woodpile", S);
         r.run(28, 0, -38, 2, 1, 0, "street_woodpile", S);
         r.pc(17, 0, -35, "village_washtub", S);

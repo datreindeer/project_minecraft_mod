@@ -124,7 +124,7 @@ final class TownCastleRooms {
 
     private void rug(int x0, int z0, int x1, int z1, int y, String dye) {
         for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++)
-            if (m.clear(x, y, z)) c.put(x, y, z, (x == x0 || x == x1 || z == z0 || z == z1 ? "yellow" : dye) + "_carpet");
+            if (m.clear(x, y, z)) c.put(x, y, z, (x == x0 || x == x1 || z == z0 || z == z1 ? "brown" : dye) + "_carpet");
     }
 
     private void light(int x, int y, int z) {
@@ -161,7 +161,7 @@ final class TownCastleRooms {
             partition(20 * s, HZ0 + 1, 20 * s, HZ1 - 1, y, h);
             for (int x = 15; x <= 27; x++) for (int i = 0; i < h; i++) if (y + i < c.roofAt(x * s, HZ1) - 1) c.ashlar(x * s, y + i, HZ1);
             doorIn(20 * s, y, -28, out);
-            doorIn(18 * s, y, HZ1, S);
+            doorIn((y == FIRST ? 17 : 18) * s, y, HZ1, S);
         }
         partition(15 * s, -2, 27 * s, -2, GROUND, 5);
         partition(15 * s, -2, 27 * s, -2, FIRST, 5);
@@ -202,8 +202,8 @@ final class TownCastleRooms {
     private void hall() {
         for (int x = -13; x <= 13; x++)
             for (int z = HZ0 + 1; z < HZ1; z++) c.put(x, 0, z, (x + z) % 2 == 0 ? "mechanical:rampart_coping" : "mechanical:capital_paving_flag");
-        // the roof's timbers: a truss every five blocks on braces off the walls
-        for (int x = -10; x <= 10; x += 5) {
+        // the roof's timbers: four trusses on braces off the walls between the windows
+        for (int x : new int[] {-9, -4, 4, 9}) {
             for (int z = HZ0 + 1; z < HZ1; z++) {
                 int up = c.roofAt(x, z) - 2, in = Math.min(z - HZ0, HZ1 - z);
                 for (int y = up; y >= up - 1; y--) if (m.clear(x, y, z)) c.put(x, y, z, BEAM + "[axis=z]");
@@ -221,7 +221,7 @@ final class TownCastleRooms {
             }
         }
         for (int x : new int[] {-8, 0, 8}) {
-            for (int k = -2; k <= 2; k++) c.put(x + k, 14, -24, BEAM + "[axis=x]");
+            for (int k = -4; k <= 4; k++) c.put(x + k, 14, -24, BEAM + "[axis=x]");
             for (int y = 10; y <= 13; y++) c.put(x, y, -24, "iron_chain");
             m.set(x, 9, -24, CapitalFurniture.of("melee_chandelier", N, 0));
         }
@@ -243,8 +243,8 @@ final class TownCastleRooms {
         m.post(-12, 2, -26, "lord", E);
         m.post(-12, 2, -24, "lady", E);
         m.post(-7, GROUND, -25, "audience", W);
-        for (int x = -8; x <= 12; x++) for (int z = -26; z <= -24; z++) c.put(x, GROUND, z, (z == -25 ? colour : "yellow") + "_carpet");
-        for (int z = -23; z <= -18; z++) for (int x = -1; x <= 1; x++) c.put(x, GROUND, z, (x == 0 ? colour : "yellow") + "_carpet");
+        for (int x = -8; x <= 12; x++) for (int z = -26; z <= -24; z++) c.put(x, GROUND, z, (z == -25 ? colour : "brown") + "_carpet");
+        for (int z = -23; z <= -18; z++) for (int x = -1; x <= 1; x++) c.put(x, GROUND, z, (x == 0 ? colour : "brown") + "_carpet");
         // the household's tables
         for (int[] t : new int[][] {{-5, -28, 7}, {6, -28, 6}, {-6, -20, 4}, {3, -20, 8}})
             for (int dz = -1; dz <= 1; dz++) run(t[0], GROUND, t[1] + dz, t[2], 1, 0, dz == 0 ? "melee_hall_table" : "melee_hall_bench", dz > 0 ? N : S);
@@ -259,7 +259,7 @@ final class TownCastleRooms {
         for (int z : new int[] {-25, -23, -21}) pc(13, 4, z, "melee_shield_wall", W, Math.floorMod(z, 3));
         for (int z : new int[] {-30, -19}) pc(13, 5, z, "archery_trophy", W, 1);
         for (int z : new int[] {-26, -24, -22}) m.flag(13, 9, z, "_wall_banner[facing=west]");
-        for (int x : new int[] {-12, -1, 0, 12}) m.flag(x, 7, HZ0 + 1, "_wall_banner[facing=south]");
+        for (int x : new int[] {-12, -6, 3, 4, 5, 8}) m.flag(x, 7, HZ0 + 1, "_wall_banner[facing=south]");
         for (int x : new int[] {-8, 8}) {
             c.put(x, 4, HZ0 + 1, "mechanical:capital_sconce[facing=south]");
             c.put(x, 4, HZ1 - 1, "mechanical:capital_sconce[facing=north]");
@@ -296,6 +296,7 @@ final class TownCastleRooms {
     // ---- the lord's side ----
 
     private void west() {
+        for (int x = -27; x <= -15; x++) for (int z = HZ0 + 1; z <= -3; z++) if (z > HZ1 || z < HZ1 && x < -20) c.put(x, 0, z, "spruce_planks");
         // the steward's office
         hearth(-HX, GROUND, -24, E, 0);
         for (int x = -26; x <= -21; x++) {
@@ -467,10 +468,10 @@ final class TownCastleRooms {
         hearth(HX, FIRST, -24, W, 0);
         for (int z : new int[] {-30, -28, -20, -18}) bedAndChest(27, FIRST, z, E, "servant", "white");
         for (int z = -26; z <= -18; z += 2) pc(21, FIRST, z, z % 4 == 0 ? "village_dresser" : "village_chest", E);
-        rug(23, -26, 25, -22, FIRST, "brown");
+        rug(23, -26, 25, -22, FIRST, "orange");
         light(24, FIRST + 4, -24);
         // the men servants' room behind the passage
-        for (int z : new int[] {-14, -12, -6, -4}) bedAndChest(27, FIRST, z, E, "servant", "brown");
+        for (int z : new int[] {-14, -12, -6, -4}) bedAndChest(27, FIRST, z, E, "servant", "light_gray");
         for (int x = 20; x <= 23; x++) pc(x, FIRST, -15, x % 2 == 0 ? "village_chest" : "village_shelf", S);
         run(20, FIRST, -5, 3, 1, 0, "village_table", N);
         run(20, FIRST, -4, 3, 1, 0, "village_bench", N);

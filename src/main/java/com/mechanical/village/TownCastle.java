@@ -40,7 +40,7 @@ final class TownCastle {
     static final Direction N = Direction.NORTH, S = Direction.SOUTH, E = Direction.EAST, W = Direction.WEST;
     static final String COPING = "mechanical:rampart_coping", SLATE = "mechanical:royal_slate", PLANKS = "spruce_planks", BEAM = "mechanical:capital_beam";
     /** The pale dressed stone round the house's windows, doors and corners. */
-    static final String TRIM = "mechanical:noble_dressed";
+    static final String TRIM = "mechanical:limestone_bricks";
     private static final Map<String, BlockState> STATES = new HashMap<>();
 
     final Medieval m;
@@ -63,11 +63,11 @@ final class TownCastle {
 
     // ---- drawing ----
 
-    /** Parsed once a spelling: the castle is too big to parse every block. */
+    /** Parsed once a spelling, as the castle is too big to parse every block; "bricks_stairs" and "bricks_slab" lose their s. */
     static synchronized BlockState state(String spec) {
         return STATES.computeIfAbsent(spec, s -> {
             try {
-                return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, s, false).blockState();
+                return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, s.replace("bricks_s", "brick_s"), false).blockState();
             } catch (CommandSyntaxException e) {
                 throw new IllegalArgumentException(s, e);
             }
@@ -147,7 +147,6 @@ final class TownCastle {
         wallStair(N, -54, -26, -1);
         wallStair(N, -54, 26, 1);
         wallStair(S, 46, -18, -1);
-        wallStair(S, 46, 18, 1);
     }
 
     /**
@@ -271,6 +270,8 @@ final class TownCastle {
      */
     void winding(List<int[]> path, int cx, int cz, int from, int y0, int y1, boolean rail) {
         int n = 2 * (y1 - y0), size = path.size();
+        int[] head = path.get(Math.floorMod(from + n - 1, size));
+        m.landings.add(m.world(cx + head[0], y1, cz + head[1]));
         for (int i = 0; i < n; i++) {
             int[] c = path.get(Math.floorMod(from + i, size));
             int half = i + 1, y = y0 + (half - 1) / 2;
@@ -577,7 +578,6 @@ final class TownCastle {
         for (int s = -1; s <= 1; s += 2) {
             house.add(new Gable(false, Math.min(13 * s, 29 * s), Math.max(13 * s, 29 * s), -24, WZ, 13));
             house.add(new Gable(false, 8 * s - 2, 8 * s + 2, -24, HZ1, 16, 2));
-            house.add(new Gable(false, 24 * s - 2, 24 * s + 2, HZ0, -24, 16, 2));
             for (int c : new int[] {-9, 0}) house.add(new Gable(true, c - 2, c + 2, s < 0 ? -HX : 21, s < 0 ? -21 : HX, 16, 2));
             for (int c : new int[] {-8, 1}) house.add(new Gable(true, c - 2, c + 2, s < 0 ? -21 : WX, s < 0 ? -WX : 21, 16, 2));
         }
@@ -593,7 +593,6 @@ final class TownCastle {
             for (int c = -17; c >= -31; c--) crow(HX * s, c);
             for (int c = 14; c <= 28; c++) crow(c * s, WZ);
             dormer(8 * s, HZ1, S);
-            dormer(24 * s, HZ0, N);
             for (int c : new int[] {-9, 0}) dormer(HX * s, c, s < 0 ? W : E);
             for (int c : new int[] {-8, 1}) dormer(WX * s, c, s < 0 ? E : W);
         }
@@ -698,7 +697,7 @@ final class TownCastle {
         }
         window(S, -21, 2, WZ, 3, 4, true); // the chapel's
         window(S, 21, 2, WZ, 3, 3, false);
-        for (int x : new int[] {-4, 10}) window(N, x, 5, HZ0, 3, 6, true);
+        for (int x : new int[] {-2, 11}) window(N, x, 5, HZ0, 3, 6, true);
     }
 
     /** The louvre over the hall's open hearth of old, now a belfry with its own little spire. */

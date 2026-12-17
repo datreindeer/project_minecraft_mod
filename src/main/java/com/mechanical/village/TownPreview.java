@@ -3,7 +3,9 @@ package com.mechanical.village;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -11,6 +13,7 @@ import com.mechanical.Mechanical;
 
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -42,7 +45,10 @@ public final class TownPreview {
             int failed = 0;
             for (String name : want.split(",")) try {
                 Medieval m = new Medieval();
+                long start = System.nanoTime();
                 PLANS.get(name).accept(m.at(BlockPos.ZERO, Rotation.NONE));
+                Mechanical.LOGGER.info("Town preview {}: drawn in {} ms", name, (System.nanoTime() - start) / 1_000_000);
+                Mechanical.LOGGER.info("Town preview {}: not reached on foot {}", name, lost(m));
                 write(Path.of("preview_" + name + ".json"), m.blocks);
                 Mechanical.LOGGER.info("Town preview {}: {} blocks", name, m.blocks.size());
             } catch (RuntimeException | IOException e) {
@@ -51,6 +57,25 @@ public final class TownPreview {
             }
             Runtime.getRuntime().halt(failed);
         });
+    }
+
+    /** The posts (and stair heads) nobody can walk to from the first post; a bed is reached from beside its head or foot. */
+    private static List<String> lost(Medieval m) {
+        if (m.posts.isEmpty()) return List.of();
+        Map<BlockPos, List<BlockPos>> by = new LinkedHashMap<>();
+        for (Medieval.Post p : m.posts) {
+            List<BlockPos> near = new ArrayList<>();
+            if (!p.job().startsWith("bed_")) near.add(p.at());
+            else for (BlockPos b : List.of(p.at(), p.at().relative(p.facing().getOpposite()))) for (Direction d : Direction.Plane.HORIZONTAL) near.add(b.relative(d));
+            by.put(p.at(), near);
+            m.landings.addAll(near);
+        }
+        List<BlockPos> missed = m.unreached(List.of(m.posts.getFirst().at()), p -> p.getY() < 0);
+        List<String> out = new ArrayList<>();
+        for (Medieval.Post p : m.posts) if (missed.containsAll(by.get(p.at()))) out.add(p.job() + " " + p.at().toShortString());
+        for (List<BlockPos> near : by.values()) missed.removeAll(near);
+        for (BlockPos p : missed) out.add("stair " + p.toShortString());
+        return out;
     }
 
     static void write(Path file, Map<BlockPos, BlockState> blocks) throws IOException {
