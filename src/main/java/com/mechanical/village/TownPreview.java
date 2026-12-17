@@ -34,6 +34,11 @@ public final class TownPreview {
         PLANS.put("guild_melee", m -> TownWorks.guild(m, 2, 3));
         PLANS.put("mage_tower", m -> TownWorks.mageTower(m, 1));
         PLANS.put("smithy", m -> TownWorks.smithy(m, 1));
+        PLANS.put("tannery", m -> TownWorks.tannery(m, 1));
+        PLANS.put("weavers", m -> TownWorks.weavers(m, 1));
+        PLANS.put("potter", m -> TownWorks.potter(m, 1));
+        PLANS.put("carpenter", m -> TownWorks.carpenter(m, 1));
+        PLANS.put("bathhouse", m -> TownWorks.bathhouse(m, 1));
     }
 
     private TownPreview() {}
