@@ -1,0 +1,1853 @@
+---- Minecraft Crash Report ----
+// I let you down. Sorry :(
+
+Time: 2026-12-11 17:45:27
+Description: Watching Server
+
+java.lang.Error: ServerWatchdog detected that a single server tick took 60.00 seconds (should be max 0.05) (Watching Server)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache$MainThreadExecutor.pollTask(ServerChunkCache.java:628) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:149) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:c2me-base.mixins.json:access.IThreadExecutor from mod c2me_base]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.mixinextras$bridge$managedBlock$95(ServerChunkCache.java) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache$$Lambda/0x0000000007cd6400.call(Unknown Source) ~[?:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.wrapOperation$bed000$c2me_base$instrumentAwaitChunk(ServerChunkCache.java:3729) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.getChunkBlocking(ServerChunkCache.java:1328) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.getChunk$mixinextras$wrapped$97(ServerChunkCache.java:1242) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.mixinextras$bridge$getChunk$mixinextras$wrapped$97$98(ServerChunkCache.java) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache$$Lambda/0x0000000007cb6c00.call(Unknown Source) ~[?:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.wrapMethod$bed000$c2me_base$instrumentGetChunk(ServerChunkCache.java:3743) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.getChunk(ServerChunkCache.java) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.Level.getChunk(Level.java:214) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:lithium.mixins.json:alloc.chunk_random.LevelMixin from mod lithium,APP:lithium.mixins.json:entity.collisions.intersection.LevelMixin from mod lithium,APP:lithium.mixins.json:entity.collisions.unpushable_cramming.LevelMixin from mod lithium,APP:lithium.mixins.json:minimal_nonvanilla.collisions.empty_space.LevelMixin from mod lithium,APP:lithium.mixins.json:util.accessors.LevelAccessor from mod lithium,APP:lithium.mixins.json:util.block_entity_retrieval.LevelMixin from mod lithium,APP:lithium.mixins.json:util.data_storage.LevelMixin from mod lithium,APP:lithium.mixins.json:world.block_entity_ticking.chunk_tickable.LevelMixin from mod lithium,APP:lithium.mixins.json:world.block_entity_ticking.sleeping.LevelMixin from mod lithium,APP:lithium.mixins.json:world.chunk_access.LevelMixin from mod lithium,APP:lithium.mixins.json:world.inline_block_access.LevelMixin from mod lithium,APP:lithium.mixins.json:world.inline_height.LevelMixin from mod lithium,APP:lithium-neoforge.mixins.json:block.hopper.LevelMixin from mod lithium,APP:scalablelux.mixins.json:common.world.LevelMixin from mod scalablelux,APP:c2me-fixes-worldgen-threading-issues.mixins.json:threading_detections.random_instances.MixinWorld from mod c2me_fixes_worldgen_threading_issues,APP:c2me-notickvd.mixins.json:MixinWorld from mod c2me_notickvd,APP:c2me-base.mixins.json:access.IWorld from mod c2me_base]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.Level.getChunk(Level.java:5698) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:lithium.mixins.json:alloc.chunk_random.LevelMixin from mod lithium,APP:lithium.mixins.json:entity.collisions.intersection.LevelMixin from mod lithium,APP:lithium.mixins.json:entity.collisions.unpushable_cramming.LevelMixin from mod lithium,APP:lithium.mixins.json:minimal_nonvanilla.collisions.empty_space.LevelMixin from mod lithium,APP:lithium.mixins.json:util.accessors.LevelAccessor from mod lithium,APP:lithium.mixins.json:util.block_entity_retrieval.LevelMixin from mod lithium,APP:lithium.mixins.json:util.data_storage.LevelMixin from mod lithium,APP:lithium.mixins.json:world.block_entity_ticking.chunk_tickable.LevelMixin from mod lithium,APP:lithium.mixins.json:world.block_entity_ticking.sleeping.LevelMixin from mod lithium,APP:lithium.mixins.json:world.chunk_access.LevelMixin from mod lithium,APP:lithium.mixins.json:world.inline_block_access.LevelMixin from mod lithium,APP:lithium.mixins.json:world.inline_height.LevelMixin from mod lithium,APP:lithium-neoforge.mixins.json:block.hopper.LevelMixin from mod lithium,APP:scalablelux.mixins.json:common.world.LevelMixin from mod scalablelux,APP:c2me-fixes-worldgen-threading-issues.mixins.json:threading_detections.random_instances.MixinWorld from mod c2me_fixes_worldgen_threading_issues,APP:c2me-notickvd.mixins.json:MixinWorld from mod c2me_notickvd,APP:c2me-base.mixins.json:access.IWorld from mod c2me_base]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.Level.getChunk(Level.java:5675) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:lithium.mixins.json:alloc.chunk_random.LevelMixin from mod lithium,APP:lithium.mixins.json:entity.collisions.intersection.LevelMixin from mod lithium,APP:lithium.mixins.json:entity.collisions.unpushable_cramming.LevelMixin from mod lithium,APP:lithium.mixins.json:minimal_nonvanilla.collisions.empty_space.LevelMixin from mod lithium,APP:lithium.mixins.json:util.accessors.LevelAccessor from mod lithium,APP:lithium.mixins.json:util.block_entity_retrieval.LevelMixin from mod lithium,APP:lithium.mixins.json:util.data_storage.LevelMixin from mod lithium,APP:lithium.mixins.json:world.block_entity_ticking.chunk_tickable.LevelMixin from mod lithium,APP:lithium.mixins.json:world.block_entity_ticking.sleeping.LevelMixin from mod lithium,APP:lithium.mixins.json:world.chunk_access.LevelMixin from mod lithium,APP:lithium.mixins.json:world.inline_block_access.LevelMixin from mod lithium,APP:lithium.mixins.json:world.inline_height.LevelMixin from mod lithium,APP:lithium-neoforge.mixins.json:block.hopper.LevelMixin from mod lithium,APP:scalablelux.mixins.json:common.world.LevelMixin from mod scalablelux,APP:c2me-fixes-worldgen-threading-issues.mixins.json:threading_detections.random_instances.MixinWorld from mod c2me_fixes_worldgen_threading_issues,APP:c2me-notickvd.mixins.json:MixinWorld from mod c2me_notickvd,APP:c2me-base.mixins.json:access.IWorld from mod c2me_base]}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.StoneAgeFeature.surface(StoneAgeFeature.java:37) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Waystones.ground(Waystones.java:341) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Highwatch.plan(Highwatch.java:317) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Highwatch.build(Highwatch.java:271) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.SpawnMonument.build(SpawnMonument.java:414) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.SpawnMonument.place(SpawnMonument.java:333) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.SpawnMonument.establish(SpawnMonument.java:315) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.SpawnMonument.onStarted(SpawnMonument.java:204) ~[jackt-0.431.0.jar:?] {}
+	at java.base/java.lang.invoke.LambdaForm$DMH/0x00000000050c1000.invokeStatic(LambdaForm$DMH) ~[?:?] {}
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00000000055ac000.invoke(LambdaForm$MH) ~[?:?] {}
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00000000055ac800.invokeExact_MT(LambdaForm$MH) ~[?:?] {}
+	at net.neoforged.bus.EventListenerFactory$onStarted/0x00000000071f4c00.invoke(.dynamic) ~[?:?] {}
+	at net.neoforged.bus.EventBus.post(EventBus.java:360) ~[bus-8.0.5.jar:?] {}
+	at net.neoforged.bus.EventBus.post(EventBus.java:328) ~[bus-8.0.5.jar:?] {}
+	at TRANSFORMER/neoforge@26.3.0.95/net.neoforged.neoforge.server.ServerLifecycleHooks.handleServerStarted(ServerLifecycleHooks.java:113) ~[neoforge-26.3.0.95-universal.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:720) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:MinecraftServerAccess from mod chunky,APP:chunky.mixins.json:MinecraftServerMixin from mod chunky,APP:mechanical.mixins.json:MinecraftServerStatusMixin from mod mechanical,APP:mechanical.mixins.json:PrepareLevelsMixin from mod mechanical,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinMinecraftServer from mod c2me_fixes_general_threading_issues,APP:c2me-fixes-general-threading-issues.mixins.json:shutdown.MixinMinecraftServer from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinMinecraftServer from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinMinecraftServer from mod c2me_rewrites_chunk_system,APP:c2me-opts-scheduling.mixins.json:idle_tasks.autosave.enhanced_autosave.MixinMinecraftServer from mod c2me_opts_scheduling,APP:c2me-opts-scheduling.mixins.json:shutdown.MixinMinecraftServer from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:299) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:MinecraftServerAccess from mod chunky,APP:chunky.mixins.json:MinecraftServerMixin from mod chunky,APP:mechanical.mixins.json:MinecraftServerStatusMixin from mod mechanical,APP:mechanical.mixins.json:PrepareLevelsMixin from mod mechanical,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinMinecraftServer from mod c2me_fixes_general_threading_issues,APP:c2me-fixes-general-threading-issues.mixins.json:shutdown.MixinMinecraftServer from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinMinecraftServer from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinMinecraftServer from mod c2me_rewrites_chunk_system,APP:c2me-opts-scheduling.mixins.json:idle_tasks.autosave.enhanced_autosave.MixinMinecraftServer from mod c2me_opts_scheduling,APP:c2me-opts-scheduling.mixins.json:shutdown.MixinMinecraftServer from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer$$Lambda/0x0000000007833c00.run(Unknown Source) ~[?:?] {}
+	at java.base/java.lang.Thread.runWith(Thread.java:1487) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?] {}
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: Server Watchdog
+Stacktrace:
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache$MainThreadExecutor.pollTask(ServerChunkCache.java:628) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:149) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:c2me-base.mixins.json:access.IThreadExecutor from mod c2me_base]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.mixinextras$bridge$managedBlock$95(ServerChunkCache.java) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache$$Lambda/0x0000000007cd6400.call(Unknown Source) ~[?:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.wrapOperation$bed000$c2me_base$instrumentAwaitChunk(ServerChunkCache.java:3729) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.getChunkBlocking(ServerChunkCache.java:1328) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.getChunk$mixinextras$wrapped$97(ServerChunkCache.java:1242) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.mixinextras$bridge$getChunk$mixinextras$wrapped$97$98(ServerChunkCache.java) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache$$Lambda/0x0000000007cb6c00.call(Unknown Source) ~[?:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.wrapMethod$bed000$c2me_base$instrumentGetChunk(ServerChunkCache.java:3743) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.getChunk(ServerChunkCache.java) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:ServerChunkCacheMixin from mod chunky,APP:lithium.mixins.json:world.chunk_access.ServerChunkCacheMixin from mod lithium,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinServerChunkManager from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinServerChunkManager from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinServerChunkManager from mod c2me_rewrites_chunk_system,APP:c2me-base.mixins.json:access.IServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:instrumentation.MixinServerChunkManager from mod c2me_base,APP:c2me-base.mixins.json:scheduler.MixinServerChunkManager from mod c2me_base,APP:c2me-opts-scheduling.mixins.json:task_scheduling.MixinServerChunkManager from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.Level.getChunk(Level.java:214) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:lithium.mixins.json:alloc.chunk_random.LevelMixin from mod lithium,APP:lithium.mixins.json:entity.collisions.intersection.LevelMixin from mod lithium,APP:lithium.mixins.json:entity.collisions.unpushable_cramming.LevelMixin from mod lithium,APP:lithium.mixins.json:minimal_nonvanilla.collisions.empty_space.LevelMixin from mod lithium,APP:lithium.mixins.json:util.accessors.LevelAccessor from mod lithium,APP:lithium.mixins.json:util.block_entity_retrieval.LevelMixin from mod lithium,APP:lithium.mixins.json:util.data_storage.LevelMixin from mod lithium,APP:lithium.mixins.json:world.block_entity_ticking.chunk_tickable.LevelMixin from mod lithium,APP:lithium.mixins.json:world.block_entity_ticking.sleeping.LevelMixin from mod lithium,APP:lithium.mixins.json:world.chunk_access.LevelMixin from mod lithium,APP:lithium.mixins.json:world.inline_block_access.LevelMixin from mod lithium,APP:lithium.mixins.json:world.inline_height.LevelMixin from mod lithium,APP:lithium-neoforge.mixins.json:block.hopper.LevelMixin from mod lithium,APP:scalablelux.mixins.json:common.world.LevelMixin from mod scalablelux,APP:c2me-fixes-worldgen-threading-issues.mixins.json:threading_detections.random_instances.MixinWorld from mod c2me_fixes_worldgen_threading_issues,APP:c2me-notickvd.mixins.json:MixinWorld from mod c2me_notickvd,APP:c2me-base.mixins.json:access.IWorld from mod c2me_base]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.Level.getChunk(Level.java:5698) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:lithium.mixins.json:alloc.chunk_random.LevelMixin from mod lithium,APP:lithium.mixins.json:entity.collisions.intersection.LevelMixin from mod lithium,APP:lithium.mixins.json:entity.collisions.unpushable_cramming.LevelMixin from mod lithium,APP:lithium.mixins.json:minimal_nonvanilla.collisions.empty_space.LevelMixin from mod lithium,APP:lithium.mixins.json:util.accessors.LevelAccessor from mod lithium,APP:lithium.mixins.json:util.block_entity_retrieval.LevelMixin from mod lithium,APP:lithium.mixins.json:util.data_storage.LevelMixin from mod lithium,APP:lithium.mixins.json:world.block_entity_ticking.chunk_tickable.LevelMixin from mod lithium,APP:lithium.mixins.json:world.block_entity_ticking.sleeping.LevelMixin from mod lithium,APP:lithium.mixins.json:world.chunk_access.LevelMixin from mod lithium,APP:lithium.mixins.json:world.inline_block_access.LevelMixin from mod lithium,APP:lithium.mixins.json:world.inline_height.LevelMixin from mod lithium,APP:lithium-neoforge.mixins.json:block.hopper.LevelMixin from mod lithium,APP:scalablelux.mixins.json:common.world.LevelMixin from mod scalablelux,APP:c2me-fixes-worldgen-threading-issues.mixins.json:threading_detections.random_instances.MixinWorld from mod c2me_fixes_worldgen_threading_issues,APP:c2me-notickvd.mixins.json:MixinWorld from mod c2me_notickvd,APP:c2me-base.mixins.json:access.IWorld from mod c2me_base]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.Level.getChunk(Level.java:5675) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:lithium.mixins.json:alloc.chunk_random.LevelMixin from mod lithium,APP:lithium.mixins.json:entity.collisions.intersection.LevelMixin from mod lithium,APP:lithium.mixins.json:entity.collisions.unpushable_cramming.LevelMixin from mod lithium,APP:lithium.mixins.json:minimal_nonvanilla.collisions.empty_space.LevelMixin from mod lithium,APP:lithium.mixins.json:util.accessors.LevelAccessor from mod lithium,APP:lithium.mixins.json:util.block_entity_retrieval.LevelMixin from mod lithium,APP:lithium.mixins.json:util.data_storage.LevelMixin from mod lithium,APP:lithium.mixins.json:world.block_entity_ticking.chunk_tickable.LevelMixin from mod lithium,APP:lithium.mixins.json:world.block_entity_ticking.sleeping.LevelMixin from mod lithium,APP:lithium.mixins.json:world.chunk_access.LevelMixin from mod lithium,APP:lithium.mixins.json:world.inline_block_access.LevelMixin from mod lithium,APP:lithium.mixins.json:world.inline_height.LevelMixin from mod lithium,APP:lithium-neoforge.mixins.json:block.hopper.LevelMixin from mod lithium,APP:scalablelux.mixins.json:common.world.LevelMixin from mod scalablelux,APP:c2me-fixes-worldgen-threading-issues.mixins.json:threading_detections.random_instances.MixinWorld from mod c2me_fixes_worldgen_threading_issues,APP:c2me-notickvd.mixins.json:MixinWorld from mod c2me_notickvd,APP:c2me-base.mixins.json:access.IWorld from mod c2me_base]}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.StoneAgeFeature.surface(StoneAgeFeature.java:37) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Waystones.ground(Waystones.java:341) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Highwatch.plan(Highwatch.java:317) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Highwatch.build(Highwatch.java:271) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.SpawnMonument.build(SpawnMonument.java:414) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.SpawnMonument.place(SpawnMonument.java:333) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.SpawnMonument.establish(SpawnMonument.java:315) ~[jackt-0.431.0.jar:?] {}
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.SpawnMonument.onStarted(SpawnMonument.java:204) ~[jackt-0.431.0.jar:?] {}
+	at java.base/java.lang.invoke.LambdaForm$DMH/0x00000000050c1000.invokeStatic(LambdaForm$DMH) ~[?:?] {}
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00000000055ac000.invoke(LambdaForm$MH) ~[?:?] {}
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00000000055ac800.invokeExact_MT(LambdaForm$MH) ~[?:?] {}
+	at net.neoforged.bus.EventListenerFactory$onStarted/0x00000000071f4c00.invoke(.dynamic) ~[?:?] {}
+	at net.neoforged.bus.EventBus.post(EventBus.java:360) ~[bus-8.0.5.jar:?] {}
+	at net.neoforged.bus.EventBus.post(EventBus.java:328) ~[bus-8.0.5.jar:?] {}
+	at TRANSFORMER/neoforge@26.3.0.95/net.neoforged.neoforge.server.ServerLifecycleHooks.handleServerStarted(ServerLifecycleHooks.java:113) ~[neoforge-26.3.0.95-universal.jar:?] {}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:720) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:MinecraftServerAccess from mod chunky,APP:chunky.mixins.json:MinecraftServerMixin from mod chunky,APP:mechanical.mixins.json:MinecraftServerStatusMixin from mod mechanical,APP:mechanical.mixins.json:PrepareLevelsMixin from mod mechanical,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinMinecraftServer from mod c2me_fixes_general_threading_issues,APP:c2me-fixes-general-threading-issues.mixins.json:shutdown.MixinMinecraftServer from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinMinecraftServer from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinMinecraftServer from mod c2me_rewrites_chunk_system,APP:c2me-opts-scheduling.mixins.json:idle_tasks.autosave.enhanced_autosave.MixinMinecraftServer from mod c2me_opts_scheduling,APP:c2me-opts-scheduling.mixins.json:shutdown.MixinMinecraftServer from mod c2me_opts_scheduling]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:299) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:access_transformer,neoforge:access_transformer,neoforge:mixin[APP:chunky.mixins.json:MinecraftServerAccess from mod chunky,APP:chunky.mixins.json:MinecraftServerMixin from mod chunky,APP:mechanical.mixins.json:MinecraftServerStatusMixin from mod mechanical,APP:mechanical.mixins.json:PrepareLevelsMixin from mod mechanical,APP:c2me-fixes-general-threading-issues.mixins.json:asynccatchers.MixinMinecraftServer from mod c2me_fixes_general_threading_issues,APP:c2me-fixes-general-threading-issues.mixins.json:shutdown.MixinMinecraftServer from mod c2me_fixes_general_threading_issues,APP:c2me-notickvd.mixins.json:MixinMinecraftServer from mod c2me_notickvd,APP:c2me-rewrites-chunk-system.mixins.json:MixinMinecraftServer from mod c2me_rewrites_chunk_system,APP:c2me-opts-scheduling.mixins.json:idle_tasks.autosave.enhanced_autosave.MixinMinecraftServer from mod c2me_opts_scheduling,APP:c2me-opts-scheduling.mixins.json:shutdown.MixinMinecraftServer from mod c2me_opts_scheduling]}
+-- Thread trace dump (obtained on a best-effort basis) --
+Details:
+	c2me-worker-3: Task trace for thread "c2me-worker-3" Id=73 (obtained on a best-effort basis)
+    Upgrading chunk [-1, -1] to minecraft:features in world minecraft:overworld (51.34 s elapsed)
+
+	Server thread: Task trace for thread "Server thread" Id=115 (obtained on a best-effort basis)
+    Sync load chunk [-1, -1] to status minecraft:full in world minecraft:overworld (create=true) (52.37 s elapsed)
+
+Stacktrace:
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.dedicated.ServerWatchdog.createWatchdogCrashReport(ServerWatchdog.java:105) ~[minecraft-server-patched-26.3.0.95.jar:?] {neoforge:mixin[APP:c2me-base.mixins.json:report.MixinDedicatedServerWatchdog from mod c2me_base]}
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.dedicated.ServerWatchdog.run(ServerWatchdog.java:57) [minecraft-server-patched-26.3.0.95.jar:?] {neoforge:mixin[APP:c2me-base.mixins.json:report.MixinDedicatedServerWatchdog from mod c2me_base]}
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?] {}
+
+
+-- Thread Dump --
+Details:
+	Threads: 
+"HTTP-Dispatcher" prio=8 Id=213 RUNNABLE (in native)
+	at java.base@25.0.5.1/sun.nio.ch.WEPoll.wait(Native Method)
+	at java.base@25.0.5.1/sun.nio.ch.WEPollSelectorImpl.doSelect(WEPollSelectorImpl.java:108)
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:130)
+	-  locked sun.nio.ch.Util$2@2dcbaa8d
+	-  locked sun.nio.ch.WEPollSelectorImpl@c5c95e5
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.select(SelectorImpl.java:142)
+	at platform/jdk.httpserver@25.0.5.1/sun.net.httpserver.ServerImpl$Dispatcher.run(ServerImpl.java:518)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"RCON Listener #1" prio=8 Id=197 RUNNABLE
+	at java.base@25.0.5.1/sun.nio.ch.Net.poll(Native Method)
+	at java.base@25.0.5.1/sun.nio.ch.NioSocketImpl.park(NioSocketImpl.java:190)
+	at java.base@25.0.5.1/sun.nio.ch.NioSocketImpl.timedAccept(NioSocketImpl.java:706)
+	at java.base@25.0.5.1/sun.nio.ch.NioSocketImpl.accept(NioSocketImpl.java:748)
+	at java.base@25.0.5.1/java.net.ServerSocket.implAccept(ServerSocket.java:593)
+	at java.base@25.0.5.1/java.net.ServerSocket.platformImplAccept(ServerSocket.java:560)
+	at java.base@25.0.5.1/java.net.ServerSocket.implAccept(ServerSocket.java:536)
+	at java.base@25.0.5.1/java.net.ServerSocket.implAccept(ServerSocket.java:482)
+	at java.base@25.0.5.1/java.net.ServerSocket.accept(ServerSocket.java:441)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.rcon.thread.RconThread.run(RconThread.java:39)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.locks.ReentrantLock$NonfairSync@6d4a58b4
+
+Task trace for thread "Server thread" Id=115 (obtained on a best-effort basis)
+    Sync load chunk [-1, -1] to status minecraft:full in world minecraft:overworld (create=true) (52.22 s elapsed)
+
+"Server thread" prio=8 Id=115 RUNNABLE
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache$MainThreadExecutor.pollTask(ServerChunkCache.java:628)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:149)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.mixinextras$bridge$managedBlock$95(ServerChunkCache.java)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache$$Lambda/0x0000000007cd6400.call(Unknown Source)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.wrapOperation$bed000$c2me_base$instrumentAwaitChunk(ServerChunkCache.java:3729)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.getChunkBlocking(ServerChunkCache.java:1328)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.getChunk$mixinextras$wrapped$97(ServerChunkCache.java:1242)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.mixinextras$bridge$getChunk$mixinextras$wrapped$97$98(ServerChunkCache.java)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache$$Lambda/0x0000000007cb6c00.call(Unknown Source)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.wrapMethod$bed000$c2me_base$instrumentGetChunk(ServerChunkCache.java:3743)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.level.ServerChunkCache.getChunk(ServerChunkCache.java)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.Level.getChunk(Level.java:214)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.Level.getChunk(Level.java:5698)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.Level.getChunk(Level.java:5675)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.StoneAgeFeature.surface(StoneAgeFeature.java:37)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Waystones.ground(Waystones.java:341)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Highwatch.plan(Highwatch.java:317)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Highwatch.build(Highwatch.java:271)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.SpawnMonument.build(SpawnMonument.java:414)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.SpawnMonument.place(SpawnMonument.java:333)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.SpawnMonument.establish(SpawnMonument.java:315)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.SpawnMonument.onStarted(SpawnMonument.java:204)
+	at java.base@25.0.5.1/java.lang.invoke.LambdaForm$DMH/0x00000000050c1000.invokeStatic(LambdaForm$DMH)
+	at java.base@25.0.5.1/java.lang.invoke.LambdaForm$MH/0x00000000055ac000.invoke(LambdaForm$MH)
+	at java.base@25.0.5.1/java.lang.invoke.LambdaForm$MH/0x00000000055ac800.invokeExact_MT(LambdaForm$MH)
+	at app//net.neoforged.bus.EventListenerFactory$onStarted/0x00000000071f4c00.invoke(.dynamic)
+	at app//net.neoforged.bus.EventBus.post(EventBus.java:360)
+	at app//net.neoforged.bus.EventBus.post(EventBus.java:328)
+	at TRANSFORMER/neoforge@26.3.0.95/net.neoforged.neoforge.server.ServerLifecycleHooks.handleServerStarted(ServerLifecycleHooks.java:113)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:720)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:299)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.MinecraftServer$$Lambda/0x0000000007833c00.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH-Full Data Migration Thread[0]" prio=5 Id=162 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@6951dd12
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@6951dd12
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH-Regen Queue [minecraft:overworld] Thread[0]" prio=5 Id=168 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@5b50a82d
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@5b50a82d
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH-World Gen Queue Thread[0]" prio=5 Id=172 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@39551a2f
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@39551a2f
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH-World Gen Queue Thread[0]" prio=5 Id=203 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@338584f0
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@338584f0
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH-World Gen Queue Thread[0]" prio=5 Id=205 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@229074cd
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@229074cd
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH-World Gen Queue Thread[0]" prio=5 Id=207 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@d467cc3
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@d467cc3
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"main" prio=5 Id=3 WAITING on java.lang.Thread@25e76d33
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Thread@25e76d33
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Thread.join(Thread.java:1887)
+	at java.base@25.0.5.1/java.lang.Thread.join(Thread.java:1963)
+	at app//net.neoforged.fml.startup.Server.main(Server.java:26)
+
+
+"spark-java-sampler-3-thread-1" prio=8 Id=129 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@29fbd71f
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@29fbd71f
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1161)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"spark-java-sampler-3-thread-2" prio=8 Id=130 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@29fbd71f
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@29fbd71f
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1161)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"spark-java-sampler-3-thread-4" prio=8 Id=133 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@29fbd71f
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@29fbd71f
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1161)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"spark-java-sampler-3-thread-5" prio=8 Id=134 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@29fbd71f
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@29fbd71f
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1161)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"spark-java-sampler-3-thread-6" prio=8 Id=135 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@29fbd71f
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@29fbd71f
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1161)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH-Chunk Update Queue [mechanical:rift] Thread[0]" prio=5 Id=201 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager.runQueueingLoop(ChunkUpdateQueueManager.java:249)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.api.internal.chunkUpdating.ChunkUpdateQueueManager$$Lambda/0x0000000007c95800.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@4f5dfc2a
+
+
+"DH-Update Propagate Queue [mechanical:rift] Thread[0]" prio=5 Id=175 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2.runUpdateQueue(FullDataUpdatePropagatorV2.java:119)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2$$Lambda/0x0000000007b87400.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@5ddc6d2f
+
+
+"DH-Update Propagate Queue [minecraft:overworld] Thread[0]" prio=5 Id=161 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2.runUpdateQueue(FullDataUpdatePropagatorV2.java:119)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2$$Lambda/0x0000000007b87400.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@1ca327e8
+
+
+"DH-Update Propagate Queue [minecraft:the_end] Thread[0]" prio=5 Id=181 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2.runUpdateQueue(FullDataUpdatePropagatorV2.java:119)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2$$Lambda/0x0000000007b87400.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@44d87e96
+
+
+"DH-Update Propagate Queue [minecraft:the_nether] Thread[0]" prio=5 Id=190 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2.runUpdateQueue(FullDataUpdatePropagatorV2.java:119)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataUpdatePropagatorV2$$Lambda/0x0000000007b87400.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@66e95218
+
+
+"IO-Worker-1" prio=5 Id=116 TIMED_WAITING on java.util.concurrent.SynchronousQueue$Transferer@64399d7a
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.SynchronousQueue$Transferer@64399d7a
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:408)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1015)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"IO-Worker-2" prio=8 Id=199 TIMED_WAITING on java.util.concurrent.SynchronousQueue$Transferer@64399d7a
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.SynchronousQueue$Transferer@64399d7a
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:408)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1015)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"spark-java-sampler-3-thread-3" prio=8 Id=131 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@29fbd71f
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@29fbd71f
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"Attach Listener" daemon prio=5 Id=31 RUNNABLE
+
+
+"FileSystemWatchService" daemon prio=5 Id=95 RUNNABLE (in native)
+	at java.base@25.0.5.1/sun.nio.fs.WindowsNativeDispatcher.GetQueuedCompletionStatus0(Native Method)
+	at java.base@25.0.5.1/sun.nio.fs.WindowsNativeDispatcher.GetQueuedCompletionStatus(WindowsNativeDispatcher.java:993)
+	at java.base@25.0.5.1/sun.nio.fs.WindowsWatchService$Poller.run(WindowsWatchService.java:585)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	at java.base@25.0.5.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:148)
+
+
+"HttpClient-2-SelectorManager" daemon prio=8 Id=123 RUNNABLE (in native)
+	at java.base@25.0.5.1/sun.nio.ch.WEPoll.wait(Native Method)
+	at java.base@25.0.5.1/sun.nio.ch.WEPollSelectorImpl.doSelect(WEPollSelectorImpl.java:108)
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:130)
+	-  locked sun.nio.ch.Util$2@4f04f5ae
+	-  locked sun.nio.ch.WEPollSelectorImpl@3147af21
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.select(SelectorImpl.java:142)
+	at platform/java.net.http@25.0.5.1/jdk.internal.net.http.HttpClientImpl$SelectorManager.run(HttpClientImpl.java:1338)
+
+
+"Netty NIO IO #0" daemon prio=8 Id=119 RUNNABLE (in native)
+	at java.base@25.0.5.1/sun.nio.ch.WEPoll.wait(Native Method)
+	at java.base@25.0.5.1/sun.nio.ch.WEPollSelectorImpl.doSelect(WEPollSelectorImpl.java:108)
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:130)
+	-  locked sun.nio.ch.Util$2@30c44ffd
+	-  locked sun.nio.ch.WEPollSelectorImpl@7757a291
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.select(SelectorImpl.java:142)
+	at app//io.netty.channel.nio.NioIoHandler.select(NioIoHandler.java:668)
+	at app//io.netty.channel.nio.NioIoHandler.run(NioIoHandler.java:434)
+	at app//io.netty.channel.SingleThreadIoEventLoop.runIo(SingleThreadIoEventLoop.java:225)
+	at app//io.netty.channel.SingleThreadIoEventLoop.run(SingleThreadIoEventLoop.java:196)
+	at app//io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1204)
+	at app//io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.locks.ReentrantLock$NonfairSync@183ed6d2
+
+
+"Notification Thread" daemon prio=9 Id=38 RUNNABLE
+
+
+"Reference Handler" daemon prio=10 Id=28 RUNNABLE
+	at java.base@25.0.5.1/java.lang.ref.Reference.waitForReferencePendingList(Native Method)
+	at java.base@25.0.5.1/java.lang.ref.Reference.processPendingReferences(Reference.java:246)
+	at java.base@25.0.5.1/java.lang.ref.Reference$ReferenceHandler.run(Reference.java:208)
+
+
+"Server Watchdog" daemon prio=8 Id=198 RUNNABLE
+	at java.management@25.0.5.1/sun.management.ThreadImpl.dumpThreads0(Native Method)
+	at java.management@25.0.5.1/sun.management.ThreadImpl.dumpAllThreads(ThreadImpl.java:505)
+	at java.management@25.0.5.1/sun.management.ThreadImpl.dumpAllThreads(ThreadImpl.java:493)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.util.Util.dumpThreadInfo(Util.java:535)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.dedicated.ServerWatchdog.createWatchdogCrashReport(ServerWatchdog.java:90)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.dedicated.ServerWatchdog.run(ServerWatchdog.java:57)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"Server console handler" daemon prio=8 Id=118 RUNNABLE (in native)
+	at java.base@25.0.5.1/java.io.FileInputStream.readBytes(Native Method)
+	at java.base@25.0.5.1/java.io.FileInputStream.read(FileInputStream.java:281)
+	at java.base@25.0.5.1/java.lang.System$In.read(System.java:1872)
+	at java.base@25.0.5.1/java.io.BufferedInputStream.read1(BufferedInputStream.java:328)
+	at java.base@25.0.5.1/java.io.BufferedInputStream.read(BufferedInputStream.java:388)
+	-  locked java.io.BufferedInputStream@54007db6
+	at java.base@25.0.5.1/sun.nio.cs.StreamDecoder.readBytes(StreamDecoder.java:279)
+	at java.base@25.0.5.1/sun.nio.cs.StreamDecoder.implRead(StreamDecoder.java:322)
+	at java.base@25.0.5.1/sun.nio.cs.StreamDecoder.read(StreamDecoder.java:186)
+	-  locked java.io.InputStreamReader@35097691
+	at java.base@25.0.5.1/java.io.InputStreamReader.read(InputStreamReader.java:183)
+	at java.base@25.0.5.1/java.io.BufferedReader.fill(BufferedReader.java:166)
+	at java.base@25.0.5.1/java.io.BufferedReader.readLine(BufferedReader.java:333)
+	-  locked java.io.InputStreamReader@35097691
+	at java.base@25.0.5.1/java.io.BufferedReader.readLine(BufferedReader.java:400)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.server.dedicated.DedicatedServer$1.run(DedicatedServer.java:176)
+
+
+"Signal Dispatcher" daemon prio=9 Id=30 RUNNABLE
+
+Task trace for thread "c2me-worker-3" Id=73 (obtained on a best-effort basis)
+    Upgrading chunk [-1, -1] to minecraft:features in world minecraft:overworld (51.20 s elapsed)
+
+"c2me-worker-3" daemon prio=4 Id=73 RUNNABLE
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.region.Erosion.run(Erosion.java:44)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.region.RegionMap.<init>(RegionMap.java:91)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.region.RegionMap.<init>(RegionMap.java:31)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.region.RegionEngine.region(RegionEngine.java:49)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.region.RegionEngine.column(RegionEngine.java:104)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.region.RouterValues.get(RouterValues.java:40)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.region.RegionDensity$Sampler.sampleValue(RegionDensity.java:105)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.levelgen.densityfunction.op.SliceFunction$YSampler.sampleValue(SliceFunction.java:182)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.levelgen.densityfunction.SamplerContext.sampleValueCached(SamplerContext.java:80)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.levelgen.densityfunction.CachingDensitySampler.sampleValue(CachingDensitySampler.java:11)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.levelgen.densityfunction.op.SliceFunction$YSampler.sampleValue(SliceFunction.java:182)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.levelgen.densityfunction.op.RangeChoiceFunction$Sampler.sampleValue(RangeChoiceFunction.java:113)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.levelgen.densityfunction.DensitySampler$Bound.sampleValue(DensitySampler.java:31)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.biome.Climate$Sampler.sample(Climate.java:481)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.biome.MultiNoiseBiomeSource.lambda$createResolver$0(MultiNoiseBiomeSource.java:62)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.biome.MultiNoiseBiomeSource$$Lambda/0x0000000007afe800.getNoiseBiome(Unknown Source)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.ScorchedBarrens$1.getNoiseBiome(ScorchedBarrens.java:118)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.WardensClearing$1.getNoiseBiome(WardensClearing.java:137)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Waystones.land(Waystones.java:254)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Waystones.pair(Waystones.java:225)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Waystones.lambda$pair$0(Waystones.java:206)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Waystones$$Lambda/0x0000000007e2ac00.apply(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ConcurrentHashMap.computeIfAbsent(ConcurrentHashMap.java:1724)
+	-  locked java.util.concurrent.ConcurrentHashMap$ReservationNode@141b83e5
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Waystones.pair(Waystones.java:206)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Waystones.partner(Waystones.java:263)
+	at TRANSFORMER/mechanical@0.431.0/com.mechanical.worldgen.Waystones$Site.place(Waystones.java:486)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.levelgen.placement.FeaturePlacer.redirect$znp000$mechanical$skipAboveOldBottom(FeaturePlacer.java:530)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.levelgen.placement.FeaturePlacer.place(FeaturePlacer.java:46)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.levelgen.placement.FeaturePlacer.placeWithBiomeCheck(FeaturePlacer.java:33)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.chunk.ChunkGenerator.mixinextras$bridge$placeWithBiomeCheck$62(ChunkGenerator.java)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.chunk.ChunkGenerator$$Lambda/0x0000000007d8b000.call(Unknown Source)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.chunk.ChunkGenerator.wrapOperation$zno000$mechanical$keepOutOfCapital(ChunkGenerator.java:780)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.chunk.ChunkGenerator.wrapOperation$zno000$mechanical$keepOutOfCapital$mixinextras$bridge$61(ChunkGenerator.java)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.chunk.ChunkGenerator.applyBiomeDecoration(ChunkGenerator.java:434)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.chunk.status.ChunkStatusTasks.generateFeatures(ChunkStatusTasks.java:150)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.chunk.status.ChunkPyramid$$Lambda/0x0000000007a72800.doWork(Unknown Source)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.world.level.chunk.status.ChunkStep.apply(ChunkStep.java:30)
+	at TRANSFORMER/c2me_rewrites_chunk_system@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunksystem.common.statuses.VanillaWorldGenerationDelegate.lambda$upgradeToThis$5(VanillaWorldGenerationDelegate.java:176)
+	at TRANSFORMER/c2me_rewrites_chunk_system@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunksystem.common.statuses.VanillaWorldGenerationDelegate$$Lambda/0x0000000007d49400.get(Unknown Source)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.c2me.base.common.scheduler.ScheduledTask.run(ScheduledTask.java:46)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.flowsched.executor.WorkerThread.pollTasks(WorkerThread.java:60)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.flowsched.executor.WorkerThread.run(WorkerThread.java:38)
+
+
+"C2ME Storage #1" daemon prio=8 Id=136 WAITING on java.lang.Object@6be5af0
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@6be5af0
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_rewrites_chunkio@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunkio.common.C2MEStorageThread.run(C2MEStorageThread.java:140)
+
+
+"C2ME Storage #10" daemon prio=8 Id=187 WAITING on java.lang.Object@74a7759f
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@74a7759f
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_rewrites_chunkio@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunkio.common.C2MEStorageThread.run(C2MEStorageThread.java:140)
+
+
+"C2ME Storage #11" daemon prio=8 Id=188 WAITING on java.lang.Object@2207c0f4
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@2207c0f4
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_rewrites_chunkio@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunkio.common.C2MEStorageThread.run(C2MEStorageThread.java:140)
+
+
+"C2ME Storage #12" daemon prio=8 Id=189 WAITING on java.lang.Object@e85a0ef
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@e85a0ef
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_rewrites_chunkio@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunkio.common.C2MEStorageThread.run(C2MEStorageThread.java:140)
+
+
+"C2ME Storage #2" daemon prio=8 Id=137 WAITING on java.lang.Object@73e43ba8
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@73e43ba8
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_rewrites_chunkio@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunkio.common.C2MEStorageThread.run(C2MEStorageThread.java:140)
+
+
+"C2ME Storage #3" daemon prio=8 Id=148 WAITING on java.lang.Object@6f6bd912
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@6f6bd912
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_rewrites_chunkio@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunkio.common.C2MEStorageThread.run(C2MEStorageThread.java:140)
+
+
+"C2ME Storage #4" daemon prio=8 Id=170 WAITING on java.lang.Object@17cb0dc
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@17cb0dc
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_rewrites_chunkio@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunkio.common.C2MEStorageThread.run(C2MEStorageThread.java:140)
+
+
+"C2ME Storage #5" daemon prio=8 Id=171 WAITING on java.lang.Object@61b5d3e3
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@61b5d3e3
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_rewrites_chunkio@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunkio.common.C2MEStorageThread.run(C2MEStorageThread.java:140)
+
+
+"C2ME Storage #6" daemon prio=8 Id=174 WAITING on java.lang.Object@57e8ee90
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@57e8ee90
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_rewrites_chunkio@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunkio.common.C2MEStorageThread.run(C2MEStorageThread.java:140)
+
+
+"C2ME Storage #7" daemon prio=8 Id=178 WAITING on java.lang.Object@2c485d72
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@2c485d72
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_rewrites_chunkio@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunkio.common.C2MEStorageThread.run(C2MEStorageThread.java:140)
+
+
+"C2ME Storage #8" daemon prio=8 Id=179 WAITING on java.lang.Object@33162a8b
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@33162a8b
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_rewrites_chunkio@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunkio.common.C2MEStorageThread.run(C2MEStorageThread.java:140)
+
+
+"C2ME Storage #9" daemon prio=8 Id=180 WAITING on java.lang.Object@22fc7040
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@22fc7040
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_rewrites_chunkio@0.4.2-alpha.0.110+26.3/com.ishland.c2me.rewrites.chunkio.common.C2MEStorageThread.run(C2MEStorageThread.java:140)
+
+
+"DH-AbstractDelayedConfigTimer" daemon prio=8 Id=143 WAITING on java.util.TaskQueue@7e7c7a1f
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.util.TaskQueue@7e7c7a1f
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at java.base@25.0.5.1/java.util.TimerThread.mainLoop(Timer.java:543)
+	at java.base@25.0.5.1/java.util.TimerThread.run(Timer.java:522)
+
+
+"DH-ApplyConfigPresetTimer" daemon prio=8 Id=120 WAITING on java.util.TaskQueue@5df36ff3
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.util.TaskQueue@5df36ff3
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at java.base@25.0.5.1/java.util.TimerThread.mainLoop(Timer.java:543)
+	at java.base@25.0.5.1/java.util.TimerThread.run(Timer.java:522)
+
+
+"DH-ApplyConfigPresetTimer" daemon prio=8 Id=121 WAITING on java.util.TaskQueue@39317417
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.util.TaskQueue@39317417
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at java.base@25.0.5.1/java.util.TimerThread.mainLoop(Timer.java:543)
+	at java.base@25.0.5.1/java.util.TimerThread.run(Timer.java:522)
+
+
+"DH-ChunkSaveIgnoreTimer" daemon prio=5 Id=200 WAITING on java.util.TaskQueue@134ecc5b
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.util.TaskQueue@134ecc5b
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at java.base@25.0.5.1/java.util.TimerThread.mainLoop(Timer.java:543)
+	at java.base@25.0.5.1/java.util.TimerThread.run(Timer.java:522)
+
+
+"DH-ChunkSaveIgnoreTimer" daemon prio=5 Id=202 WAITING on java.util.TaskQueue@4365b2b1
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.util.TaskQueue@4365b2b1
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at java.base@25.0.5.1/java.util.TimerThread.mainLoop(Timer.java:543)
+	at java.base@25.0.5.1/java.util.TimerThread.run(Timer.java:522)
+
+
+"Finalizer" daemon prio=8 Id=29 WAITING on java.lang.ref.ReferenceQueue$Lock@27a54c50
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.ref.ReferenceQueue$Lock@27a54c50
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:137)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:215)
+	at java.base@25.0.5.1/java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:165)
+
+
+"Java2D Disposer" daemon prio=10 Id=114 WAITING on java.lang.ref.ReferenceQueue$Lock@6579a2f1
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.ref.ReferenceQueue$Lock@6579a2f1
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:137)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:215)
+	at java.desktop@25.0.5.1/sun.java2d.Disposer.run(Disposer.java:133)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"c2me-sched" daemon prio=5 Id=80 WAITING on java.lang.Object@57042111
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.Object@57042111
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.c2me.base.common.scheduler.SingleThreadExecutor.run(SingleThreadExecutor.java:67)
+
+
+"c2me-worker-0" daemon prio=4 Id=70 WAITING on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.flowsched.executor.WorkerThread.run(WorkerThread.java:33)
+
+
+"c2me-worker-1" daemon prio=4 Id=71 WAITING on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.flowsched.executor.WorkerThread.run(WorkerThread.java:33)
+
+
+"c2me-worker-2" daemon prio=4 Id=72 WAITING on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.flowsched.executor.WorkerThread.run(WorkerThread.java:33)
+
+
+"c2me-worker-4" daemon prio=4 Id=74 WAITING on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.flowsched.executor.WorkerThread.run(WorkerThread.java:33)
+
+
+"c2me-worker-5" daemon prio=4 Id=75 WAITING on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.flowsched.executor.WorkerThread.run(WorkerThread.java:33)
+
+
+"c2me-worker-6" daemon prio=4 Id=76 WAITING on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.flowsched.executor.WorkerThread.run(WorkerThread.java:33)
+
+
+"c2me-worker-7" daemon prio=4 Id=77 WAITING on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.flowsched.executor.WorkerThread.run(WorkerThread.java:33)
+
+
+"c2me-worker-8" daemon prio=4 Id=78 WAITING on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.flowsched.executor.WorkerThread.run(WorkerThread.java:33)
+
+
+"c2me-worker-9" daemon prio=4 Id=79 WAITING on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@1adc6ece
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/c2me_base@0.4.2-alpha.0.110+26.3/com.ishland.flowsched.executor.WorkerThread.run(WorkerThread.java:33)
+
+
+"mechanical-dashboard" daemon prio=8 Id=215 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@30e7c384
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@30e7c384
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"mechanical-dashboard" daemon prio=8 Id=216 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@30e7c384
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@30e7c384
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"mechanical-road-planner" daemon prio=3 Id=150 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"mechanical-road-planner" daemon prio=3 Id=151 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"mechanical-road-planner" daemon prio=3 Id=152 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"mechanical-road-planner" daemon prio=3 Id=153 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"mechanical-road-planner" daemon prio=3 Id=154 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"mechanical-road-planner" daemon prio=3 Id=155 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"mechanical-road-planner" daemon prio=3 Id=156 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"mechanical-road-planner" daemon prio=3 Id=157 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"mechanical-road-planner" daemon prio=3 Id=158 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"mechanical-road-planner" daemon prio=3 Id=169 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@1ee5a2fe
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"mechanical-road-prewarm" daemon prio=3 Id=149 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@71126eb6
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@71126eb6
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"modloading-sync-worker" daemon prio=5 Id=94 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@102405be
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@102405be
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"scalablelux-0" daemon prio=8 Id=144 WAITING on java.util.concurrent.Semaphore$NonfairSync@7fe9bb5e
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@7fe9bb5e
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/scalablelux@0.3.0-alpha.0.17+26.3/ca.spottedleaf.starlight.interndep.flowsched.executor.WorkerThread.run(WorkerThread.java:24)
+
+
+"scalablelux-1" daemon prio=8 Id=145 WAITING on java.util.concurrent.Semaphore$NonfairSync@7fe9bb5e
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@7fe9bb5e
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/scalablelux@0.3.0-alpha.0.17+26.3/ca.spottedleaf.starlight.interndep.flowsched.executor.WorkerThread.run(WorkerThread.java:24)
+
+
+"scalablelux-2" daemon prio=8 Id=146 WAITING on java.util.concurrent.Semaphore$NonfairSync@7fe9bb5e
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@7fe9bb5e
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/scalablelux@0.3.0-alpha.0.17+26.3/ca.spottedleaf.starlight.interndep.flowsched.executor.WorkerThread.run(WorkerThread.java:24)
+
+
+"scalablelux-3" daemon prio=8 Id=147 WAITING on java.util.concurrent.Semaphore$NonfairSync@7fe9bb5e
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.Semaphore$NonfairSync@7fe9bb5e
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:790)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireShared(AbstractQueuedSynchronizer.java:1119)
+	at java.base@25.0.5.1/java.util.concurrent.Semaphore.acquireUninterruptibly(Semaphore.java:341)
+	at TRANSFORMER/scalablelux@0.3.0-alpha.0.17+26.3/ca.spottedleaf.starlight.interndep.flowsched.executor.WorkerThread.run(WorkerThread.java:24)
+
+
+"spark-monitoring-2-thread-2" daemon prio=8 Id=125 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@4d887fba
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@4d887fba
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1161)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"spark-worker-pool-1-thread-1" daemon prio=8 Id=128 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@25c94a20
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@25c94a20
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1154)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"Common-Cleaner" daemon prio=8 Id=39 TIMED_WAITING on java.lang.ref.ReferenceQueue$Lock@aec4723
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.ref.ReferenceQueue$Lock@aec4723
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:123)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:201)
+	at java.base@25.0.5.1/jdk.internal.ref.CleanerImpl.run(CleanerImpl.java:146)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	at java.base@25.0.5.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:148)
+
+
+"DH Turbo Exact Terrain-1" daemon prio=1 Id=167 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.dh.ExactRefiner.run(ExactRefiner.java:94)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.dh.ExactRefiner$$Lambda/0x0000000007bc4800.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH Turbo Exact Terrain-2" daemon prio=1 Id=186 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.dh.ExactRefiner.run(ExactRefiner.java:94)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.dh.ExactRefiner$$Lambda/0x0000000007bc4800.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH Turbo Exact Terrain-3" daemon prio=1 Id=195 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.dh.ExactRefiner.run(ExactRefiner.java:94)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.dh.ExactRefiner$$Lambda/0x0000000007bc4800.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH Turbo Structure Prefetch-1" daemon prio=1 Id=165 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.surface.StructurePrefetch.run(StructurePrefetch.java:142)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.surface.StructurePrefetch$$Lambda/0x0000000007bb6800.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH Turbo Structure Prefetch-2" daemon prio=1 Id=166 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.surface.StructurePrefetch.run(StructurePrefetch.java:142)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.surface.StructurePrefetch$$Lambda/0x0000000007bb6800.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH Turbo Structure Prefetch-3" daemon prio=1 Id=184 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.surface.StructurePrefetch.run(StructurePrefetch.java:142)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.surface.StructurePrefetch$$Lambda/0x0000000007bb6800.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH Turbo Structure Prefetch-4" daemon prio=1 Id=185 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.surface.StructurePrefetch.run(StructurePrefetch.java:142)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.surface.StructurePrefetch$$Lambda/0x0000000007bb6800.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH Turbo Structure Prefetch-5" daemon prio=1 Id=193 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.surface.StructurePrefetch.run(StructurePrefetch.java:142)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.surface.StructurePrefetch$$Lambda/0x0000000007bb6800.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH Turbo Structure Prefetch-6" daemon prio=1 Id=194 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.surface.StructurePrefetch.run(StructurePrefetch.java:142)
+	at TRANSFORMER/dhturbo@1.6.4/com.pockyl.dhturbo.surface.StructurePrefetch$$Lambda/0x0000000007bb6800.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"DH-DataSource Request Ticker [mechanical:rift] Thread[0]" daemon prio=5 Id=177 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler.tickLoop(FullDataSourceRequestHandler.java:311)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler$$Lambda/0x0000000007b8d000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@134aaedf
+
+
+"DH-DataSource Request Ticker [minecraft:overworld] Thread[0]" daemon prio=5 Id=164 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler.tickLoop(FullDataSourceRequestHandler.java:311)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler$$Lambda/0x0000000007b8d000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@239564d
+
+
+"DH-DataSource Request Ticker [minecraft:the_end] Thread[0]" daemon prio=5 Id=183 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler.tickLoop(FullDataSourceRequestHandler.java:311)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler$$Lambda/0x0000000007b8d000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@58a7ed7f
+
+
+"DH-DataSource Request Ticker [minecraft:the_nether] Thread[0]" daemon prio=5 Id=192 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler.tickLoop(FullDataSourceRequestHandler.java:311)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.multiplayer.server.FullDataSourceRequestHandler$$Lambda/0x0000000007b8d000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@23fcbf37
+
+
+"DH-Log Ticker Thread[0]" daemon prio=5 Id=81 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.logging.DhLogger.runTickerLoop(DhLogger.java:349)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.logging.DhLogger.lambda$static$0(DhLogger.java:93)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.logging.DhLogger$$Lambda/0x00000000056dc800.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@5ed4bc
+
+
+"DH-Phantom Array Recycler Thread[0]" daemon prio=5 Id=160 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.util.objects.pooling.PhantomArrayList.PhantomArrayListPool.runPhantomReferenceCleanupLoop(PhantomArrayListPool.java:257)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.util.objects.pooling.PhantomArrayList.PhantomArrayListPool.lambda$static$0(PhantomArrayListPool.java:138)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.util.objects.pooling.PhantomArrayList.PhantomArrayListPool$$Lambda/0x0000000007b36000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@35d42ab9
+
+
+"DH-Request Module Ticker [mechanical:rift] Thread[0]" daemon prio=5 Id=176 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.LodRequestModule.tickLoop(LodRequestModule.java:106)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.LodRequestModule$$Lambda/0x0000000007b88000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@49a04e35
+
+
+"DH-Request Module Ticker [minecraft:overworld] Thread[0]" daemon prio=5 Id=163 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.LodRequestModule.tickLoop(LodRequestModule.java:106)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.LodRequestModule$$Lambda/0x0000000007b88000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@79628d0c
+
+
+"DH-Request Module Ticker [minecraft:the_end] Thread[0]" daemon prio=5 Id=182 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.LodRequestModule.tickLoop(LodRequestModule.java:106)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.LodRequestModule$$Lambda/0x0000000007b88000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@2fe5e22d
+
+
+"DH-Request Module Ticker [minecraft:the_nether] Thread[0]" daemon prio=5 Id=191 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.LodRequestModule.tickLoop(LodRequestModule.java:106)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.LodRequestModule$$Lambda/0x0000000007b88000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@4a8a58d3
+
+
+"DH-World Gen Progress Updater Thread[0]" daemon prio=5 Id=173 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState.lambda$startProgressUpdateThread$0(AbstractLodRequestState.java:88)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState$$Lambda/0x0000000007c37000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@3942d101
+
+
+"DH-World Gen Progress Updater Thread[0]" daemon prio=5 Id=204 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState.lambda$startProgressUpdateThread$0(AbstractLodRequestState.java:88)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState$$Lambda/0x0000000007c37000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@4f12af67
+
+
+"DH-World Gen Progress Updater Thread[0]" daemon prio=5 Id=206 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState.lambda$startProgressUpdateThread$0(AbstractLodRequestState.java:88)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState$$Lambda/0x0000000007c37000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@7d5c2818
+
+
+"DH-World Gen Progress Updater Thread[0]" daemon prio=5 Id=208 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState.lambda$startProgressUpdateThread$0(AbstractLodRequestState.java:88)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.generation.queues.AbstractLodRequestState$$Lambda/0x0000000007c37000.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@15f6ba5b
+
+
+"DH-delayed save cache cleaner Thread[0]" daemon prio=5 Id=159 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.util.delayedSaveCache.AbstractDelayedSaveCache.runCleanupLoop(AbstractDelayedSaveCache.java:221)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.util.delayedSaveCache.AbstractDelayedSaveCache.lambda$static$0(AbstractDelayedSaveCache.java:59)
+	at TRANSFORMER/distanthorizons@3.3.4/com.seibel.distanthorizons.core.util.delayedSaveCache.AbstractDelayedSaveCache$$Lambda/0x0000000007b29c00.run(Unknown Source)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@59e1f607
+
+
+"JNA Cleaner" daemon prio=5 Id=69 TIMED_WAITING on java.lang.ref.ReferenceQueue$Lock@751d8741
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.ref.ReferenceQueue$Lock@751d8741
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:123)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:201)
+	at app//com.sun.jna.internal.Cleaner$CleanerThread.run(Cleaner.java:154)
+
+
+"Minecraft Services Discovery" daemon prio=5 Id=98 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2cf537aa
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2cf537aa
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"RxCachedWorkerPoolEvictor-1" daemon prio=5 Id=196 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@a14bda9
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@a14bda9
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"Thread-38" daemon prio=8 Id=209 TIMED_WAITING on java.util.concurrent.SynchronousQueue$Transferer@32f60a27
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.SynchronousQueue$Transferer@32f60a27
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:408)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1015)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"Thread-39" daemon prio=8 Id=210 TIMED_WAITING on java.util.concurrent.SynchronousQueue$Transferer@32f60a27
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.SynchronousQueue$Transferer@32f60a27
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:408)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1015)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"Thread-40" daemon prio=8 Id=211 TIMED_WAITING on java.util.concurrent.SynchronousQueue$Transferer@32f60a27
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.SynchronousQueue$Transferer@32f60a27
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:408)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1015)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"ThreadStateHolderCleaner" daemon prio=5 Id=217 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@408888d7
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@408888d7
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"Timer hack thread" daemon prio=5 Id=82 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at TRANSFORMER/minecraft@26.3/net.minecraft.util.Util$9.run(Util.java:981)
+
+
+"config-file-watcher-0-0" daemon prio=5 Id=96 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@552689de
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@552689de
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingDeque.pollFirst(LinkedBlockingDeque.java:516)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingDeque.poll(LinkedBlockingDeque.java:684)
+	at java.base@25.0.5.1/sun.nio.fs.AbstractWatchService.poll(AbstractWatchService.java:108)
+	at app//com.electronwill.nightconfig.core.file.FileWatcher$FsWatcher.run(FileWatcher.java:531)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"idle-timeout-task" daemon prio=8 Id=212 TIMED_WAITING on java.util.TaskQueue@4770b1bb
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.util.TaskQueue@4770b1bb
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.util.TimerThread.mainLoop(Timer.java:569)
+	at java.base@25.0.5.1/java.util.TimerThread.run(Timer.java:522)
+
+
+"mechanical-map" daemon prio=8 Id=214 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@32c250c9
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@32c250c9
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"spark-monitoring-2-thread-1" daemon prio=8 Id=124 TIMED_WAITING on java.util.concurrent.CompletableFuture$Signaller@23eeb553
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.CompletableFuture$Signaller@23eeb553
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.CompletableFuture$Signaller.block(CompletableFuture.java:1887)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.CompletableFuture.timedGet(CompletableFuture.java:1960)
+	at java.base@25.0.5.1/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2116)
+	at TRANSFORMER/spark@1.10.187/me.lucko.spark.common.platform.world.AsyncWorldInfoProvider.get(AsyncWorldInfoProvider.java:67)
+	at TRANSFORMER/spark@1.10.187/me.lucko.spark.common.platform.world.AsyncWorldInfoProvider.getCounts(AsyncWorldInfoProvider.java:93)
+	at TRANSFORMER/spark@1.10.187/me.lucko.spark.common.platform.WorldMetricsCollector.run(WorldMetricsCollector.java:51)
+	at java.base@25.0.5.1/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545)
+	at java.base@25.0.5.1/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:310)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+	Number of locked synchronizers = 1
+	- java.util.concurrent.ThreadPoolExecutor$Worker@685d2426
+
+
+"spark-monitoring-2-thread-3" daemon prio=8 Id=126 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@4d887fba
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@4d887fba
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+"spark-monitoring-2-thread-4" daemon prio=8 Id=127 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@4d887fba
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@4d887fba
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+
+
+
+-- Performance stats --
+Details:
+	Random tick rate: 3
+	Level stats: minecraft:overworld: players: 0, entities: 0,0,0,0,0,0,0 [], block_entities: 0 [], block_ticks: 0, fluid_ticks: 0, chunk_source: Chunks[S] W: 529, 0 E: 0,0,0,0,0,0,0,
+mechanical:rift: players: 0, entities: 0,0,0,0,0,0,0 [], block_entities: 0 [], block_ticks: 0, fluid_ticks: 0, chunk_source: Chunks[S] W: 0, 0 E: 0,0,0,0,0,0,0,
+minecraft:the_end: players: 0, entities: 0,0,0,0,0,0,0 [], block_entities: 0 [], block_ticks: 0, fluid_ticks: 0, chunk_source: Chunks[S] W: 0, 0 E: 0,0,0,0,0,0,0,
+minecraft:the_nether: players: 0, entities: 0,0,0,0,0,0,0 [], block_entities: 0 [], block_ticks: 0, fluid_ticks: 0, chunk_source: Chunks[S] W: 0, 0 E: 0,0,0,0,0,0,0
+
+-- System Details --
+Details:
+	Minecraft Version: 26.3
+	Minecraft Version ID: 26.3
+	Operating System: Windows 11 (amd64) version 10.0
+	Java Version: 25.0.5.1, Eclipse Adoptium
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode, sharing), Eclipse Adoptium
+	Memory: 4865392640 bytes (4640 MiB) / 8199864320 bytes (7820 MiB) up to 8589934592 bytes (8192 MiB)
+	Memory (heap): init: 510MiB, used: 3180MiB, committed: 7820MiB, max: 8192MiB
+	Memory (non-heap): init: 007MiB, used: 242MiB, committed: 265MiB, max: 000MiB
+	CPUs: 12
+	Processor Vendor: GenuineIntel
+	Processor Name: Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz
+	Identifier: Intel64 Family 6 Model 158 Stepping 10
+	Microarchitecture: Coffee Lake
+	Frequency (GHz): 3.70
+	Number of physical packages: 1
+	Number of physical CPUs: 6
+	Number of logical CPUs: 12
+	Graphics card #0 name: Intel(R) UHD Graphics 630
+	Graphics card #0 vendor: Intel Corporation
+	Graphics card #0 VRAM (MiB): 1024.00
+	Graphics card #0 deviceId: VideoController1
+	Graphics card #0 versionInfo: 31.0.101.2140
+	Memory slot #0 capacity (MiB): 8192.00
+	Memory slot #0 clockSpeed (GHz): 2.13
+	Memory slot #0 type: DDR4
+	Memory slot #1 capacity (MiB): 8192.00
+	Memory slot #1 clockSpeed (GHz): 2.13
+	Memory slot #1 type: DDR4
+	Memory slot #2 capacity (MiB): 8192.00
+	Memory slot #2 clockSpeed (GHz): 2.13
+	Memory slot #2 type: DDR4
+	Memory slot #3 capacity (MiB): 8192.00
+	Memory slot #3 clockSpeed (GHz): 2.13
+	Memory slot #3 type: DDR4
+	Virtual memory max (MiB): 34672.80
+	Virtual memory used (MiB): 29795.66
+	Swap memory total (MiB): 2048.00
+	Swap memory used (MiB): 419.14
+	Space in storage for jna.tmpdir (MiB): <path not set>
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
+	Space in storage for io.netty.native.workdir (MiB): <path not set>
+	Space in storage for java.io.tmpdir (MiB): available: 62543.11, total: 475834.00
+	Space in storage for workdir (MiB): available: 3111730.00, total: 7630868.00
+	Operating System Version: Microsoft Windows 11 build 26200
+	Process Elevated: false
+	Process Loads: Uptime: 124s, user: 293s (236.08%), kernel: 12s (9.67%), total: 305s (245.75%)
+	Process Virtual Size (MiB): 2154.04
+	Process Resident Size (MiB): 454.90
+	JVM Flags: 3 total; -Xmx8G -XX:+UseCompactObjectHeaders -XX:+UseZGC
+	Debug Flags: 0 total; 
+	Server Running: true
+	Player Count: 0 / 10; []
+	Active Data Packs: vanilla, mod_data, mod/c2me_fixes_worldgen_threading_issues, mod/c2me_threading_lighting, mod/c2me_fixes_chunkio_threading_issues, mod/c2me_client_uncapvd, mod/chunky (incompatible), mod/c2me_rewrites_chunk_serializer, mod/c2me_server_utils, mod/distant_horizons_memory_fix, mod/lithium, mod/c2me_opts_natives_math, mod/spark (incompatible), mod/c2me_fixes_general_threading_issues, mod/neoforge, mod/mechanical, mod/c2me_notickvd, mod/iris, mod/c2me_opts_worldgen_general, mod/c2me_opts_chunkio, mod/c2me_opts_math, mod/c2me, mod/c2me_rewrites_chunk_system, mod/ferritecore (incompatible), mod/distanthorizons, mod/dhturbo, mod/sodium, mod/scalablelux, mod/c2me_base, mod/c2me_rewrites_chunkio, mod/c2me_fixes_worldgen_vanilla_bugs, mod/c2me_opts_worldgen_vanilla, mod/c2me_opts_scheduling, mod/c2me_opts_allocs
+	Available Data Packs: minecart_improvements, redstone_experiments, trade_rebalance, vanilla, mod/c2me, mod/c2me_base, mod/c2me_client_uncapvd, mod/c2me_fixes_chunkio_threading_issues, mod/c2me_fixes_general_threading_issues, mod/c2me_fixes_worldgen_threading_issues, mod/c2me_fixes_worldgen_vanilla_bugs, mod/c2me_notickvd, mod/c2me_opts_allocs, mod/c2me_opts_chunkio, mod/c2me_opts_math, mod/c2me_opts_natives_math, mod/c2me_opts_scheduling, mod/c2me_opts_worldgen_general, mod/c2me_opts_worldgen_vanilla, mod/c2me_rewrites_chunk_serializer, mod/c2me_rewrites_chunk_system, mod/c2me_rewrites_chunkio, mod/c2me_server_utils, mod/c2me_threading_lighting, mod/chunky (incompatible), mod/dhturbo, mod/distant_horizons_memory_fix, mod/distanthorizons, mod/ferritecore (incompatible), mod/iris, mod/lithium, mod/mechanical, mod/neoforge, mod/scalablelux, mod/sodium, mod/spark (incompatible), mod_data
+	Enabled Feature Flags: minecraft:vanilla
+	World Generation: Experimental
+	World Seed: -8653389923940144142
+	Suppressed Exceptions: ~~NONE~~
+	Is Modded: Definitely; Server brand changed to 'neoforge'
+	Type: Dedicated Server
+	Class Processors: 
+		04,25%: neoforge:access_transformer
+		00,03%: neoforge:mixin_frame_context
+		00,00%: neoforge:computing_frames (marker)
+		00,00%: neoforge:runtime_enum_extender
+		04,00%: neoforge:mixin
+		00,00%: neoforge:simple_processors_default (marker)
+		00,01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.biome.biome
+		00,01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.block.flowerpotblock
+		00,01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.levelgen.structure.structure
+		00,24%: neoforge.coremods:method_redirector
+	Mod List: 
+		Chunky-NeoForge-1.5.66.jar                        |Chunky                        |chunky                        |1.5.66              |Manifest: 9f9303da0185fa0ae0e1d3f10a0f07b8d9e5a21e77931d4fc162dcc718a0ab4f
+		c2me-neoforge-mc26.3-0.4.2-alpha.0.110.jar        |Concurrent Chunk Management En|c2me                          |0.4.2-alpha.0.110+26|Manifest: 00753aca7152a7d27ab22f9d8d46024273cf4c077428eedcefc6bea29adab38b
+		c2me-neoforge-base-mc26.3-0.4.2-alpha.0.110-all.ja|Concurrent Chunk Management En|c2me_base                     |0.4.2-alpha.0.110+26|Manifest: ecf6ea3b112d68563112131d5b919d8dd061abba27a1bb24cc4edd38e164e6db
+		c2me-neoforge-client-uncapvd-mc26.3-0.4.2-alpha.0.|Concurrent Chunk Management En|c2me_client_uncapvd           |0.4.2-alpha.0.110+26|Manifest: b54f0e9c1ed85a9c4c64b4c92432363d3b098bdd17f08f441bae41806325f3c4
+		c2me-neoforge-fixes-chunkio-threading-issues-mc26.|Concurrent Chunk Management En|c2me_fixes_chunkio_threading_i|0.4.2-alpha.0.110+26|Manifest: 5c968dc8bda92dd27fda07f6270edf1aca83c55d2d43e42557d05a2db18e840f
+		c2me-neoforge-fixes-general-threading-issues-mc26.|Concurrent Chunk Management En|c2me_fixes_general_threading_i|0.4.2-alpha.0.110+26|Manifest: 277d08850309615c481f53681dcd3ba666eb388069c18240dcf647e40f726fbb
+		c2me-neoforge-fixes-worldgen-threading-issues-mc26|Concurrent Chunk Management En|c2me_fixes_worldgen_threading_|0.4.2-alpha.0.110+26|Manifest: 345706f4ec4e2498fc2c0c568e59d0229f7d13595c0dd5a717b480491b912be9
+		c2me-neoforge-fixes-worldgen-vanilla-bugs-mc26.3-0|Concurrent Chunk Management En|c2me_fixes_worldgen_vanilla_bu|0.4.2-alpha.0.110+26|Manifest: 6f9c7aabca87da5d4aaf4c9fa5797a6b79160a26d4e103d46396af5928a933d5
+		c2me-neoforge-notickvd-mc26.3-0.4.2-alpha.0.110.ja|Concurrent Chunk Management En|c2me_notickvd                 |0.4.2-alpha.0.110+26|Manifest: 6a7f272d91307f8c57b2b44ed18c08e9b549217a1d4b4543a76383e7a27942f2
+		c2me-neoforge-opts-chunkio-mc26.3-0.4.2-alpha.0.11|Concurrent Chunk Management En|c2me_opts_chunkio             |0.4.2-alpha.0.110+26|Manifest: 85a996ee33d213dcfbc88e74f8cb89351fa9454242348f347a44ba3f7be7b432
+		c2me-neoforge-opts-worldgen-general-mc26.3-0.4.2-a|Concurrent Chunk Management En|c2me_opts_worldgen_general    |0.4.2-alpha.0.110+26|Manifest: a9fce35004248dfaff1e4b8e425ec0602e65ffa01bfd70ef9ac12362be6bdb23
+		c2me-neoforge-opts-math-mc26.3-0.4.2-alpha.0.110.j|Concurrent Chunk Management En|c2me_opts_math                |0.4.2-alpha.0.110+26|Manifest: bd7022f61180d7b379e86a6ca9177c9ceac2001e3e99f5b3761c86c340d461d0
+		c2me-neoforge-opts-allocs-mc26.3-0.4.2-alpha.0.110|Concurrent Chunk Management En|c2me_opts_allocs              |0.4.2-alpha.0.110+26|Manifest: b5eff2d408e6da1504d00fcc733ab64be37fad335120ca0fb1ea8df3ab9d4506
+		c2me-neoforge-opts-natives-math-mc26.3-0.4.2-alpha|Concurrent Chunk Management En|c2me_opts_natives_math        |0.4.2-alpha.0.110+26|Manifest: 402a6a989527188e1fc60c6600c35874d536f32cf638315b93113bf7c3d28d96
+		c2me-neoforge-opts-scheduling-mc26.3-0.4.2-alpha.0|Concurrent Chunk Management En|c2me_opts_scheduling          |0.4.2-alpha.0.110+26|Manifest: 421ee92d3e025dbbd3acc25ab8bdab59914b5100d00dd25255fc605084f21aea
+		c2me-neoforge-opts-worldgen-vanilla-mc26.3-0.4.2-a|Concurrent Chunk Management En|c2me_opts_worldgen_vanilla    |0.4.2-alpha.0.110+26|Manifest: 764599fef8ddfd741c30313dc92c5864c3560b08f2496f2cf230c034de7305be
+		c2me-neoforge-rewrites-chunkio-mc26.3-0.4.2-alpha.|Concurrent Chunk Management En|c2me_rewrites_chunkio         |0.4.2-alpha.0.110+26|Manifest: 86da6f073ea543e21fcf4d27cd0790e39a8bb935bed5229767ce57ed4c29f5b3
+		c2me-neoforge-rewrites-chunk-serializer-mc26.3-0.4|Concurrent Chunk Management En|c2me_rewrites_chunk_serializer|0.4.2-alpha.0.110+26|Manifest: c7773aeb108faff42142d9838f846f524d14584457b83057e05209dfb006d4f0
+		c2me-neoforge-rewrites-chunk-system-mc26.3-0.4.2-a|Concurrent Chunk Management En|c2me_rewrites_chunk_system    |0.4.2-alpha.0.110+26|Manifest: 23c211c3c1f1e0d43a10edf3a65184ea5283e42e07389cf10f9b8e01371a58f9
+		c2me-neoforge-server-utils-mc26.3-0.4.2-alpha.0.11|Concurrent Chunk Management En|c2me_server_utils             |0.4.2-alpha.0.110+26|Manifest: 47e3dc902770c31f3f49f95558b788e0cfd361e8ba45c0bb8d11d7510c967327
+		c2me-neoforge-threading-lighting-mc26.3-0.4.2-alph|Concurrent Chunk Management En|c2me_threading_lighting       |0.4.2-alpha.0.110+26|Manifest: 02cf2972962c6631ebd725902611b283f2b919f92252424364eb0f2047a3a8ef
+		DistantHorizons-3.3.4-26.3-fabric-neoforge.jar    |Distant Horizons              |distanthorizons               |3.3.4               |Manifest: ba3e5c85a765a109219831df99b99ef5cfcdee05b2dfa6796116993bd48d3947
+		distant_horizons_memory_fix-neoforge-26.3-0.1.1.ja|Distant Horizons Memory Fix   |distant_horizons_memory_fix   |0.1.1               |Manifest: aff885f3575a122d3ab4424d12b31c587f6c48d1f58968f816cffe127c46dd9f
+		ferritecore-9.0.0-neoforge.jar                    |Ferrite Core                  |ferritecore                   |9.0.0               |Manifest: a3292dadb1caf7ad220d3a4b68abff2ad58592ddd372160f9cf66c57d159b539
+		iris-neoforge-1.11.7+mc26.3.jar                   |Iris                          |iris                          |1.11.7+mc26.3       |Manifest: 2260506334a17ac566ea30169ab491201208f55c1c7212bb987bc0c7c59a8d93
+		jackt-0.431.0.jar                                 |Jackt - Ages of Man           |mechanical                    |0.431.0             |Manifest: 230bfa686921b150dbf5f3f70328a5425c22e38e5b2fed143da9b3e5466846c8
+		lithium-neoforge-0.26.6-mc26.3.jar                |Lithium                       |lithium                       |0.26.6              |Manifest: ce634a4b0d060547ccc451c325d6b0d0f3546beab33915f63ab3b2788f58b4e8
+		minecraft-server-patched-26.3.0.95.jar            |Minecraft                     |minecraft                     |26.3                |Manifest: d8846f9b8544b46109f87c71da89cee236af73501f5afa47f193eebca6512057
+		neoforge-26.3.0.95-universal.jar                  |NeoForge                      |neoforge                      |26.3.0.95           |Manifest: 790360c3f8aab41b8538ee56da22c676772b7104907760f25477e24da1bc13d7
+		ScalableLux-neoforge-0.3.0-alpha.0.17-all.jar     |ScalableLux                   |scalablelux                   |0.3.0-alpha.0.17+26.|Manifest: 25b054cd51cd8b081c88e476ac51739f1c84465fb69bcf56615dc22fc9a8b48b
+		net.caffeinemc.sodium-neoforge-0.9.3-beta.1+mc26.3|Sodium                        |sodium                        |0.9.3-beta.1+mc26.3 |Manifest: 2fe6582d155c6466a9eb426194af8e0e2536697b436b4ae9b1ab8426c016972e
+		spark-1.10.187-neoforge.jar                       |spark                         |spark                         |1.10.187            |Manifest: 88e7cc1a9ecd4c9ad22434fe2f168155baeb0ce2afba0a30269e542602e9d442
+		dhturbo-neoforge-26.3-1.6.4.jar                   |Turbo for Distant Horizons    |dhturbo                       |1.6.4               |Manifest: ff0936dd79d021df4c33301cde2edf8fa0c76f2c6dc47910087b45ffb237d710
+	Crash Report UUID: 9649835a-78e9-4ca6-a7bd-40606d9eb7c2
+	FML: 12.0.12
+	NeoForge: 26.3.0.95
+	Class Processors: 
+		04,25%: neoforge:access_transformer
+		00,03%: neoforge:mixin_frame_context
+		00,00%: neoforge:computing_frames (marker)
+		00,00%: neoforge:runtime_enum_extender
+		04,00%: neoforge:mixin
+		00,00%: neoforge:simple_processors_default (marker)
+		00,01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.biome.biome
+		00,01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.block.flowerpotblock
+		00,01%: neoforge.coremods:field_to_getter.net.minecraft.world.level.levelgen.structure.structure
+		00,24%: neoforge.coremods:method_redirector
+	Mod List: 
+		Chunky-NeoForge-1.5.66.jar                        |Chunky                        |chunky                        |1.5.66              |Manifest: 9f9303da0185fa0ae0e1d3f10a0f07b8d9e5a21e77931d4fc162dcc718a0ab4f
+		c2me-neoforge-mc26.3-0.4.2-alpha.0.110.jar        |Concurrent Chunk Management En|c2me                          |0.4.2-alpha.0.110+26|Manifest: 00753aca7152a7d27ab22f9d8d46024273cf4c077428eedcefc6bea29adab38b
+		c2me-neoforge-base-mc26.3-0.4.2-alpha.0.110-all.ja|Concurrent Chunk Management En|c2me_base                     |0.4.2-alpha.0.110+26|Manifest: ecf6ea3b112d68563112131d5b919d8dd061abba27a1bb24cc4edd38e164e6db
+		c2me-neoforge-client-uncapvd-mc26.3-0.4.2-alpha.0.|Concurrent Chunk Management En|c2me_client_uncapvd           |0.4.2-alpha.0.110+26|Manifest: b54f0e9c1ed85a9c4c64b4c92432363d3b098bdd17f08f441bae41806325f3c4
+		c2me-neoforge-fixes-chunkio-threading-issues-mc26.|Concurrent Chunk Management En|c2me_fixes_chunkio_threading_i|0.4.2-alpha.0.110+26|Manifest: 5c968dc8bda92dd27fda07f6270edf1aca83c55d2d43e42557d05a2db18e840f
+		c2me-neoforge-fixes-general-threading-issues-mc26.|Concurrent Chunk Management En|c2me_fixes_general_threading_i|0.4.2-alpha.0.110+26|Manifest: 277d08850309615c481f53681dcd3ba666eb388069c18240dcf647e40f726fbb
+		c2me-neoforge-fixes-worldgen-threading-issues-mc26|Concurrent Chunk Management En|c2me_fixes_worldgen_threading_|0.4.2-alpha.0.110+26|Manifest: 345706f4ec4e2498fc2c0c568e59d0229f7d13595c0dd5a717b480491b912be9
+		c2me-neoforge-fixes-worldgen-vanilla-bugs-mc26.3-0|Concurrent Chunk Management En|c2me_fixes_worldgen_vanilla_bu|0.4.2-alpha.0.110+26|Manifest: 6f9c7aabca87da5d4aaf4c9fa5797a6b79160a26d4e103d46396af5928a933d5
+		c2me-neoforge-notickvd-mc26.3-0.4.2-alpha.0.110.ja|Concurrent Chunk Management En|c2me_notickvd                 |0.4.2-alpha.0.110+26|Manifest: 6a7f272d91307f8c57b2b44ed18c08e9b549217a1d4b4543a76383e7a27942f2
+		c2me-neoforge-opts-chunkio-mc26.3-0.4.2-alpha.0.11|Concurrent Chunk Management En|c2me_opts_chunkio             |0.4.2-alpha.0.110+26|Manifest: 85a996ee33d213dcfbc88e74f8cb89351fa9454242348f347a44ba3f7be7b432
+		c2me-neoforge-opts-worldgen-general-mc26.3-0.4.2-a|Concurrent Chunk Management En|c2me_opts_worldgen_general    |0.4.2-alpha.0.110+26|Manifest: a9fce35004248dfaff1e4b8e425ec0602e65ffa01bfd70ef9ac12362be6bdb23
+		c2me-neoforge-opts-math-mc26.3-0.4.2-alpha.0.110.j|Concurrent Chunk Management En|c2me_opts_math                |0.4.2-alpha.0.110+26|Manifest: bd7022f61180d7b379e86a6ca9177c9ceac2001e3e99f5b3761c86c340d461d0
+		c2me-neoforge-opts-allocs-mc26.3-0.4.2-alpha.0.110|Concurrent Chunk Management En|c2me_opts_allocs              |0.4.2-alpha.0.110+26|Manifest: b5eff2d408e6da1504d00fcc733ab64be37fad335120ca0fb1ea8df3ab9d4506
+		c2me-neoforge-opts-natives-math-mc26.3-0.4.2-alpha|Concurrent Chunk Management En|c2me_opts_natives_math        |0.4.2-alpha.0.110+26|Manifest: 402a6a989527188e1fc60c6600c35874d536f32cf638315b93113bf7c3d28d96
+		c2me-neoforge-opts-scheduling-mc26.3-0.4.2-alpha.0|Concurrent Chunk Management En|c2me_opts_scheduling          |0.4.2-alpha.0.110+26|Manifest: 421ee92d3e025dbbd3acc25ab8bdab59914b5100d00dd25255fc605084f21aea
+		c2me-neoforge-opts-worldgen-vanilla-mc26.3-0.4.2-a|Concurrent Chunk Management En|c2me_opts_worldgen_vanilla    |0.4.2-alpha.0.110+26|Manifest: 764599fef8ddfd741c30313dc92c5864c3560b08f2496f2cf230c034de7305be
+		c2me-neoforge-rewrites-chunkio-mc26.3-0.4.2-alpha.|Concurrent Chunk Management En|c2me_rewrites_chunkio         |0.4.2-alpha.0.110+26|Manifest: 86da6f073ea543e21fcf4d27cd0790e39a8bb935bed5229767ce57ed4c29f5b3
+		c2me-neoforge-rewrites-chunk-serializer-mc26.3-0.4|Concurrent Chunk Management En|c2me_rewrites_chunk_serializer|0.4.2-alpha.0.110+26|Manifest: c7773aeb108faff42142d9838f846f524d14584457b83057e05209dfb006d4f0
+		c2me-neoforge-rewrites-chunk-system-mc26.3-0.4.2-a|Concurrent Chunk Management En|c2me_rewrites_chunk_system    |0.4.2-alpha.0.110+26|Manifest: 23c211c3c1f1e0d43a10edf3a65184ea5283e42e07389cf10f9b8e01371a58f9
+		c2me-neoforge-server-utils-mc26.3-0.4.2-alpha.0.11|Concurrent Chunk Management En|c2me_server_utils             |0.4.2-alpha.0.110+26|Manifest: 47e3dc902770c31f3f49f95558b788e0cfd361e8ba45c0bb8d11d7510c967327
+		c2me-neoforge-threading-lighting-mc26.3-0.4.2-alph|Concurrent Chunk Management En|c2me_threading_lighting       |0.4.2-alpha.0.110+26|Manifest: 02cf2972962c6631ebd725902611b283f2b919f92252424364eb0f2047a3a8ef
+		DistantHorizons-3.3.4-26.3-fabric-neoforge.jar    |Distant Horizons              |distanthorizons               |3.3.4               |Manifest: ba3e5c85a765a109219831df99b99ef5cfcdee05b2dfa6796116993bd48d3947
+		distant_horizons_memory_fix-neoforge-26.3-0.1.1.ja|Distant Horizons Memory Fix   |distant_horizons_memory_fix   |0.1.1               |Manifest: aff885f3575a122d3ab4424d12b31c587f6c48d1f58968f816cffe127c46dd9f
+		ferritecore-9.0.0-neoforge.jar                    |Ferrite Core                  |ferritecore                   |9.0.0               |Manifest: a3292dadb1caf7ad220d3a4b68abff2ad58592ddd372160f9cf66c57d159b539
+		iris-neoforge-1.11.7+mc26.3.jar                   |Iris                          |iris                          |1.11.7+mc26.3       |Manifest: 2260506334a17ac566ea30169ab491201208f55c1c7212bb987bc0c7c59a8d93
+		jackt-0.431.0.jar                                 |Jackt - Ages of Man           |mechanical                    |0.431.0             |Manifest: 230bfa686921b150dbf5f3f70328a5425c22e38e5b2fed143da9b3e5466846c8
+		lithium-neoforge-0.26.6-mc26.3.jar                |Lithium                       |lithium                       |0.26.6              |Manifest: ce634a4b0d060547ccc451c325d6b0d0f3546beab33915f63ab3b2788f58b4e8
+		minecraft-server-patched-26.3.0.95.jar            |Minecraft                     |minecraft                     |26.3                |Manifest: d8846f9b8544b46109f87c71da89cee236af73501f5afa47f193eebca6512057
+		neoforge-26.3.0.95-universal.jar                  |NeoForge                      |neoforge                      |26.3.0.95           |Manifest: 790360c3f8aab41b8538ee56da22c676772b7104907760f25477e24da1bc13d7
+		ScalableLux-neoforge-0.3.0-alpha.0.17-all.jar     |ScalableLux                   |scalablelux                   |0.3.0-alpha.0.17+26.|Manifest: 25b054cd51cd8b081c88e476ac51739f1c84465fb69bcf56615dc22fc9a8b48b
+		net.caffeinemc.sodium-neoforge-0.9.3-beta.1+mc26.3|Sodium                        |sodium                        |0.9.3-beta.1+mc26.3 |Manifest: 2fe6582d155c6466a9eb426194af8e0e2536697b436b4ae9b1ab8426c016972e
+		spark-1.10.187-neoforge.jar                       |spark                         |spark                         |1.10.187            |Manifest: 88e7cc1a9ecd4c9ad22434fe2f168155baeb0ce2afba0a30269e542602e9d442
+		dhturbo-neoforge-26.3-1.6.4.jar                   |Turbo for Distant Horizons    |dhturbo                       |1.6.4               |Manifest: ff0936dd79d021df4c33301cde2edf8fa0c76f2c6dc47910087b45ffb237d710
+	Crash Report UUID: 3fbb441d-fbd6-4b31-8002-a273617f664a
+	FML: 12.0.12
+	NeoForge: 26.3.0.95
