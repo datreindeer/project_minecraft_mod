@@ -32,7 +32,6 @@ public final class TownPreview {
         PLANS.put("wall_gate", m -> TownWallPreview.piece(m, 0, -350, 56));
         PLANS.put("wall_hill", m -> TownWallPreview.piece(m, -245, -252, 62));
         PLANS.put("wall_brook", m -> TownWallPreview.piece(m, 140, -320, 40));
-        PLANS.put("wall_t9", m -> TownWallPreview.piece(m, 224, 280, 18));
         PLANS.put("wall_check", TownWallPreview::check);
     }
 
