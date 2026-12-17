@@ -64,6 +64,23 @@ public class StoneAgeEvents {
         });
     }
 
+    /** Ticks players may have spent near a chunk (its InhabitedTime) for its land to count as new: 10 minutes. */
+    static final long NEW_LAND = 12_000;
+    /** Within this many blocks of a player everything drops as usual. */
+    private static final double LITTER_RANGE = 32;
+
+    /**
+     * Leaves that decay and plants that lose their footing in newly made land drop nothing unless a player is near to see it:
+     * every fresh chunk sheds some, and the hundreds of sticks and saplings round a travelling player took a third of the tick.
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    static void noLitterInNewLand(BlockDropsEvent event) {
+        BlockPos pos = event.getPos();
+        if (event.getBreaker() == null && event.getTool().isEmpty() && event.getState().getPistonPushReaction() == net.minecraft.world.level.material.PushReaction.POPPED
+                && event.getLevel().getChunkAt(pos).getInhabitedTime() < NEW_LAND
+                && !event.getLevel().hasNearbyAlivePlayer(pos.getX(), pos.getY(), pos.getZ(), LITTER_RANGE)) event.setCanceled(true);
+    }
+
     @SubscribeEvent
     static void onBlockDrops(BlockDropsEvent event) {
         BlockState state = event.getState();

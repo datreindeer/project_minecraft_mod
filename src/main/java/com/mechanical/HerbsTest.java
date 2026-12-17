@@ -276,6 +276,7 @@ public final class HerbsTest {
         FarmCropBlock wild = Herbs.WILD_CROPS.get("onion").get();
         int tamed = 0, wildOnions = 0;
         BlockPos abs = h.absolutePos(crop);
+        level.getChunkAt(abs).setInhabitedTime(StoneAgeEvents.NEW_LAND); // nobody breaks these, and in new land they would drop nothing
         for (int i = 0; i < 400; i++) {
             h.setBlock(soil, Blocks.FARMLAND.defaultBlockState().setValue(Fertility.FERTILITY, 1));
             h.setBlock(crop, wild.getStateForAge(wild.getMaxAge()));
