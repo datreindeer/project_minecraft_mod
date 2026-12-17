@@ -15,6 +15,10 @@ import net.minecraft.world.level.block.Rotation;
 final class TownBuildings {
     private static final Direction N = Direction.NORTH;
 
+    /** What every town has. */
+    static final List<String> LANDMARKS = List.of("church", "inn", "bakehouse", "stable", "almshouse", "tithe_barn", "watch", "watermill", "sawmill", "fish_hut", "windmill",
+            "mine", "charcoal", "woodcutters", "barn", "cowhouse", "sheepfold", "henhouse", "bee_yard", "stone_circle");
+
     private TownBuildings() {}
 
     /** The buildings with a place of their own on the map, the hardest to fit first. */
@@ -35,10 +39,29 @@ final class TownBuildings {
         kit(t, "almshouse", alms, -30, 200, 10, h, m -> m.label(1, 2, "Alms|House").almsHouse(alms, q + 9));
         CapitalKit.Spec barn = spec(11, 17, 1, 5, true, 0, CapitalKit.UMBER, cart, true, false, false, false, timber, q + 7);
         kit(t, "tithe_barn", barn, 50, -210, 12, h, m -> m.label(1, 2, "Tithe|Barn").titheBarn(barn, q + 7));
+        t.byWater(new TownLand.Wish("watermill", TownFarms.WATERMILL_W, TownFarms.WATERMILL_D, 5, 11, m -> TownFarms.watermill(m, q, false)), -76, 219, false, 14, 18);
+        t.byWater(new TownLand.Wish("sawmill", TownFarms.WATERMILL_W, TownFarms.WATERMILL_D, 5, 11, m -> TownFarms.watermill(m, q + 1, true)), 87, 221, false, 14, 18);
+        t.byWater(new TownLand.Wish("fish_hut", TownFarms.FISHHUT_W, TownFarms.FISHHUT_D, 10, 3, m -> TownFarms.fishHut(m, q)), 146, 67, true, 10, 18);
+        farm(t, "mine", TownFarms.MINE_W, TownFarms.MINE_D, 14, TownFarms::mineHead, -222, -200, h);
+        farm(t, "windmill", TownFarms.WINDMILL_W, TownFarms.WINDMILL_D, 8, TownFarms::windmill, 206, -96, h);
+        farm(t, "charcoal", TownFarms.CHARCOAL_W, TownFarms.CHARCOAL_D, 12, TownFarms::charcoal, -152, -182, h);
+        farm(t, "woodcutters", TownFarms.WOODCUTTERS_W, TownFarms.WOODCUTTERS_D, 5, TownFarms::woodcutters, -180, 258, h);
+        farm(t, "barn", TownFarms.BARN_W, TownFarms.BARN_D, 7, TownFarms::barn, 240, 188, h);
+        farm(t, "barn", TownFarms.BARN_W, TownFarms.BARN_D, 7, TownFarms::barn, 214, -198, h);
+        farm(t, "cowhouse", TownFarms.COWHOUSE_W, TownFarms.COWHOUSE_D, 5, TownFarms::cowhouse, 296, 14, h);
+        farm(t, "sheepfold", TownFarms.SHEEPFOLD_W, TownFarms.SHEEPFOLD_D, 7, TownFarms::sheepfold, 262, -58, h);
+        farm(t, "henhouse", TownFarms.HENHOUSE_W, TownFarms.HENHOUSE_D, 5, TownFarms::henhouse, 234, 148, h);
+        farm(t, "bee_yard", TownFarms.BEEYARD_W, TownFarms.BEEYARD_D, 8, TownFarms::beeYard, 140, 268, h);
+        farm(t, "stone_circle", TownFarms.STONECIRCLE_W, TownFarms.STONECIRCLE_D, 12, TownFarms::stoneCircle, -112, -52, h);
         for (int[] g : new int[][] {{14, -312}, {14, 318}, {312, 26}, {-316, 14}}) { // the watch, a house by each gate
             CapitalKit.Spec watch = spec(9, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, false, true, false, stone, q + 4 + g[0]);
             kit(t, "watch", watch, g[0], g[1], 12, h, m -> m.label(1, 2, "Watch").watchHouse(watch, q + 4));
         }
+    }
+
+    private static void farm(TownLand t, String name, int w, int d, int door, java.util.function.BiConsumer<Medieval, Long> draw, int x, int z, int[] h) {
+        long seed = t.site.seed() ^ x * 31L + z;
+        t.place(new TownLand.Wish(name, w, d, 4, door, m -> draw.accept(m, seed)), x, z, 12, 2, 40, h);
     }
 
     private static void kit(TownLand t, String name, CapitalKit.Spec k, int x, int z, int shift, int[] h, Consumer<Medieval> inside) {
@@ -52,6 +75,11 @@ final class TownBuildings {
 
     /** A home drawn at random: 0 the town's timber houses, 1 country cottages, 2 the miners' of stone. */
     static TownLand.Wish home(int look, Random r) {
+        if (look == 1) {
+            int kind = r.nextInt(3);
+            long seed = r.nextLong();
+            return new TownLand.Wish("home", TownFarms.FARMHOUSE_W, TownFarms.FARMHOUSE_D, 4, 6, m -> TownFarms.farmhouse(m, seed, kind));
+        }
         int w = look == 0 ? 8 + r.nextInt(4) : 8 + r.nextInt(3), d = 8 + r.nextInt(look == 0 ? 3 : 2);
         boolean gable = w <= 9 && r.nextInt(5) < 2;
         int storeys = look == 0 ? r.nextInt(5) == 0 ? 2 : 1 : r.nextInt(3) == 0 ? 1 : 0;

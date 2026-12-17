@@ -22,7 +22,8 @@ public final class BareWorld {
     /** Where the Capital is said to stand: so far off that nothing ever comes near it, and no search for its site is made. */
     public static final int NOWHERE = 25_000_000;
 
-    private static final int ROADS = 1536;
+    /** How far out it has roads: the variable's value where that is over 1. */
+    private static final int ROADS = ON && System.getenv("MECHANICAL_BAREWORLD").matches("\\d{2,7}") ? Integer.parseInt(System.getenv("MECHANICAL_BAREWORLD")) : 1536;
 
     private BareWorld() {}
 

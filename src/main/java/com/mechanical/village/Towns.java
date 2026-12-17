@@ -11,6 +11,7 @@ import java.util.function.Supplier;
 import com.mechanical.Mechanical;
 import com.mechanical.people.Tribe;
 import com.mechanical.worldgen.MedievalTownStructure;
+import com.mechanical.worldgen.region.TownSites;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.BlockPos;
@@ -67,10 +68,11 @@ public final class Towns {
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("beast")).build());
 
     /**
-     * Inside a farming village's hedge: its ground, crops, fences and houses are not a player's to break, build on or
+     * Inside the wall of a town land, or a farming village's hedge: its ground, crops, fences and houses are not a player's to break, build on or
      * trample (a town only thinks less of him for it; a village has no wall and no watch to keep its harvest).
      */
     public static boolean protectedLand(ServerLevel level, BlockPos pos) {
+        if (TownLands.at(level, pos) != null) return true;
         StructureStart start = townAt(level, pos);
         return start != null && start.getPieces().getFirst() instanceof MedievalTownStructure.Piece p && p.village();
     }
@@ -151,6 +153,12 @@ public final class Towns {
 
     /** The people of the town at pos, or null. */
     public static Tribe tribeAt(ServerLevel level, BlockPos pos) {
+        TownSites.Site land = TownLands.at(level, pos);
+        if (land != null) {
+            UUID id = id(TownLands.start(land));
+            NAMES.computeIfAbsent(id, k -> TownLands.name(level.getSeed(), land));
+            return Tribe.of(id);
+        }
         StructureStart start = townAt(level, pos);
         if (start == null) return null;
         UUID id = id(seat(start));
@@ -337,7 +345,7 @@ public final class Towns {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (player.tickCount % 40 == 0) { // through the gate of a walled town
             StructureStart in = townAt((ServerLevel) player.level(), player.blockPosition());
-            if (in != null && in.getPieces().getFirst() instanceof MedievalTownStructure.Piece) award(player, "town_gate");
+            if (in != null && in.getPieces().getFirst() instanceof MedievalTownStructure.Piece || TownLands.at((ServerLevel) player.level(), player.blockPosition()) != null) award(player, "town_gate");
         }
         if (player.tickCount % 200 != 0) return;
         long day = com.mechanical.Calendar.day(((ServerLevel) player.level()).getOverworldClockTime()), last = player.getData(MENDED);

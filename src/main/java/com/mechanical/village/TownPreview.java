@@ -85,6 +85,7 @@ public final class TownPreview {
                 ground.cover(x, z, s, (y, state) -> blocks.put(new BlockPos(X, y, Z), state));
             }
         for (TownLand.Building b : t.touching(-r, -r, r, r)) blocks.putAll(t.drawn(b).plan().blocks);
+        t.wall().emit(t.cx - r, t.cz - r, t.cx + r, t.cz + r, blocks::put);
         for (int[] tree : t.trees) t.tree(tree, (x, y, z, s) -> blocks.putIfAbsent(new BlockPos(x, y, z), s));
         javax.imageio.ImageIO.write(img, "png", Path.of("preview_land.png").toFile());
         Map<String, Integer> count = new java.util.TreeMap<>();

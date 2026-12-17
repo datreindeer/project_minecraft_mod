@@ -48,15 +48,15 @@ public final class TownLand {
     }
 
     /** The brook: straight where the mills stand on its north bank. */
-    private static final Way BROOK = way("brook", 9, -356, -92, -334, -78, -262, 30, -222, 95, -182, 168, -136, 214, -104, 224, -48, 224, -16, 236, 14, 240, 42, 232,
+    private static final Way BROOK = way("brook", 9, -356, -150, -316, -130, -296, -95, -284, -40, -262, 30, -222, 95, -182, 168, -136, 214, -104, 224, -48, 224, -16, 236, 14, 240, 42, 232,
             62, 226, 112, 226, 140, 234, 168, 244, 218, 272, 238, 285);
     /** Main roads first; each ends on one laid before it or in a gate. */
     private static final List<Way> ROADS = List.of(
-            way("south", 6, 0, 52, 0, 95, 6, 150, -3, 205, 0, 240, 3, 275, 6, 300, 0, 336, 0, 368),
-            way("west", 6, 0, 95, -76, 118, -150, 108, -240, 122, -300, 60, -330, 6, -350, 0, -368, 0),
-            way("east", 6, 0, 95, 90, 104, 180, 72, 270, 48, 336, 0, 368, 0),
-            way("north", 5, 86, 103, 94, 30, 84, -50, 44, -100, 30, -180, -8, -265, 0, -336, 0, -368),
-            way("mine", 4, 44, -100, -40, -96, -125, -135, -192, -178),
+            way("south", 6, 0, 52, 0, 95, 6, 150, -3, 205, 0, 240, 3, 275, 6, 300, 0, 336, 0, 396),
+            way("west", 6, 0, 95, -76, 118, -150, 108, -240, 122, -300, 60, -330, 6, -350, 0, -396, 0),
+            way("east", 6, 0, 95, 90, 104, 180, 72, 270, 48, 336, 0, 396, 0),
+            way("north", 5, 86, 103, 94, 30, 84, -50, 44, -100, 30, -180, -8, -265, 0, -336, 0, -396),
+            way("mine", 4, 44, -100, -40, -96, -125, -135, -192, -178, -226, -168),
             way("link", 4, -125, -135, -165, -40, -150, 108),
             way("barley", 4, 30, -180, 95, -205, 165, -200, 215, -180),
             way("meadow", 4, 180, 72, 196, 120, 232, 165, 262, 190),
@@ -83,9 +83,9 @@ public final class TownLand {
 
     /** Fields: middle x, z, width, depth. */
     private static final int[][] FIELDS = {{62, -262, 54, 40}, {120, -258, 50, 40}, {178, -246, 46, 34}, {110, -160, 48, 28}, {166, -158, 44, 28}, {246, 112, 32, 44}, {286, 122, 30, 44},
-            {158, 174, 40, 44}, {204, 204, 36, 30}, {-280, -118, 40, 36}, {-292, -24, 28, 36}, {276, -134, 38, 36}, {108, 310, 36, 20}, {64, 312, 36, 24}, {122, -20, 38, 34}, {186, -20, 34, 34},
+            {158, 174, 40, 44}, {204, 204, 36, 30}, {-240, -118, 40, 36}, {-316, -34, 26, 36}, {276, -134, 38, 36}, {108, 310, 36, 20}, {64, 312, 36, 24}, {122, -20, 38, 34}, {186, -20, 34, 34},
             {-212, 34, 44, 40}, {-70, -170, 44, 36}, {222, -226, 34, 30}, {-190, 262, 34, 34}};
-    private static final int[] PASTURE_AT = {262, -20, 78, 52}, VINES_AT = {140, -112, 48, 26}, ORCHARD_AT = {226, -150, 42, 42}, CHURCHYARD = {-110, 34, 52, 34}, POND = {146, 50, 21, 11};
+    private static final int[] PASTURE_AT = {262, -20, 78, 52}, VINES_AT = {140, -112, 48, 26}, ORCHARD_AT = {226, -150, 42, 42}, CHURCHYARD = {-110, 34, 52, 34}, POND = {146, 56, 27, 18};
 
     /** A building: its plot's corner, turn and floor, and what draws it. */
     public static final class Building {
@@ -259,6 +259,33 @@ public final class TownLand {
     /** The first free y over the water at local x, z, or NONE where it is dry. */
     int water(int x, int z) {
         return holds(x, z) ? water.getOrDefault(at(x, z), NONE) : NONE;
+    }
+
+    /** Where a road comes in from outside, at the end of each gate's own (world): {x, z, way out x, way out z, walk height}. */
+    public int[][] gates() {
+        int[][] out = new int[4][];
+        for (int q = 0; q < 4; q++) {
+            int dx = q == 1 ? 1 : q == 3 ? -1 : 0, dz = q == 0 ? -1 : q == 2 ? 1 : 0;
+            out[q] = new int[] {cx + dx * 396, cz + dz * 396, dx, dz, ground(dx * 396, dz * 396)};
+        }
+        return out;
+    }
+
+    private TownWall built;
+
+    /** The wall round it, with its towers and gatehouses (world coordinates). */
+    synchronized TownWall wall() {
+        if (built == null) {
+            double[][] corners = Arrays.stream(wall).map(p -> new double[] {p[0] + cx, p[1] + cz}).toArray(double[][]::new);
+            boolean[] tower = new boolean[corners.length];
+            List<Integer> gates = new ArrayList<>();
+            for (int i = 0; i < corners.length; i++) // each gate's two corners follow on one another, then five towers
+                if (i % 7 == 0) gates.add(i);
+                else tower[i] = i % 7 != 1;
+            built = new TownWall(corners, tower, gates.stream().mapToInt(i -> i).toArray(), (x, z) -> ground(x - cx, z - cz),
+                    (x, z) -> kind(x - cx, z - cz) == WATER ? water(x - cx, z - cz) : NONE, arms, site.seed());
+        }
+        return built;
     }
 
     /** Inside the wall's line (world x, z). */
@@ -452,8 +479,9 @@ public final class TownLand {
                 int i = at(x, z);
                 double p = Math.hypot(x, z) < 330 ? -20 : past(x, z);
                 double w = smooth(17, 42, p);
-                h2[i] = (short) Math.round(h[i] * (1 - w) + 2 * raw[i] * w);
-                if (p > 43 && kind[i] == WILD) h2[i] = Short.MIN_VALUE;
+                double own = smooth(30, 44, p); // the land's bumps come back last of all, so the road out stays even
+                h2[i] = (short) Math.round(h[i] * (1 - w) + 2 * (base[i] * (1 - own) + raw[i] * own) * w);
+                if (p > 46 && kind[i] == WILD) h2[i] = Short.MIN_VALUE;
             }
         TownBuildings.dress(this);
         woods();
@@ -619,20 +647,54 @@ public final class TownLand {
             int[] f = best.box(1);
             BlockPos road = best.cell(w.door, -1 - length);
             if (pin(f[0], f[1], f[2], f[3], h[at(road.getX(), road.getZ())]) == null) continue;
-            for (int gx = f[0]; gx <= f[2]; gx++) for (int gz = f[1]; gz <= f[3]; gz++) {
-                kind[at(gx, gz)] = PLOT;
-                which[at(gx, gz)] = (short) (gx == f[0] || gx == f[2] || gz == f[1] || gz == f[3] ? 1 : 0);
-            }
-            for (int k = 0; k <= length; k++) // two wide, from the step to the road
-                for (int side = 0; side <= 1; side++) {
-                    BlockPos p = best.cell(w.door + (w.door * 2 < w.w ? side : -side), -1 - k);
-                    byte was = kind(p.getX(), p.getZ());
-                    if (was == GRASS || was == PLOT) kind[at(p.getX(), p.getZ())] = PATH;
-                }
-            buildings.add(best);
-            return best;
+            return settle(best, w, length);
         }
         return null;
+    }
+
+    /** Gives a building its plot and the path from its door to the road {@code length} off. */
+    private Building settle(Building best, Wish w, int length) {
+        int[] f = best.box(1);
+        for (int gx = f[0]; gx <= f[2]; gx++) for (int gz = f[1]; gz <= f[3]; gz++) {
+            if (kind[at(gx, gz)] == WATER) continue;
+            kind[at(gx, gz)] = PLOT;
+            which[at(gx, gz)] = (short) (gx == f[0] || gx == f[2] || gz == f[1] || gz == f[3] ? 1 : 0);
+        }
+        for (int k = 0; k <= length; k++) // two wide, from the step to the road
+            for (int side = 0; side <= 1; side++) {
+                BlockPos p = best.cell(w.door + (w.door * 2 < w.w ? side : -side), -1 - k);
+                byte was = kind(p.getX(), p.getZ());
+                if (was == GRASS || was == PLOT) kind[at(p.getX(), p.getZ())] = PATH;
+            }
+        buildings.add(best);
+        return best;
+    }
+
+    /**
+     * Sets a building down with its back to the brook or the pond, its ground one block over the water: plan px, pz is the
+     * middle of its back edge, its front north or {@code south}. Behind it the water is made to reach from {@code from} to
+     * {@code to} (its own z). Null where the plot is not free.
+     */
+    Building byWater(Wish w, double px, double pz, boolean south, int from, int to) {
+        double[] c = turned(px, pz);
+        Rotation r = Rotation.values()[site.turn() & 3 ^ (south ? 2 : 0)];
+        BlockPos back = new BlockPos(w.w / 2, 0, w.d - 1).rotate(r);
+        Building b = new Building(w.name, (int) Math.round(c[0]) - back.getX(), (int) Math.round(c[1]) - back.getZ(), w.w, w.d, w.reach, r, w.door, w.draw);
+        BlockPos wet = b.cell(w.w / 2, (from + to) / 2);
+        int level = water(wet.getX(), wet.getZ());
+        int[] f = b.box(1);
+        for (int x = f[0]; x <= f[2]; x++) for (int z = f[1]; z <= f[3]; z++) if (kind(x, z) != GRASS && kind(x, z) != WATER) return null;
+        int length = toRoad(b, 2, 40);
+        if (level == NONE || length < 0) return null;
+        f = b.box(0);
+        pins.add(new int[] {f[0], f[1], f[2], f[3], 2 * level + 2});
+        for (int x = f[0]; x <= f[2]; x++) for (int z = f[1]; z <= f[3]; z++) if (water.remove(at(x, z)) != null) kind[at(x, z)] = GRASS;
+        for (int x = 0; x < w.w; x++) for (int z = from; z <= to; z++) {
+            BlockPos p = b.cell(x, z);
+            kind[at(p.getX(), p.getZ())] = WATER;
+            water.put(at(p.getX(), p.getZ()), level);
+        }
+        return settle(b, w, length);
     }
 
     /** Steps straight out from the door to a road, {@code from}..{@code to} of them over open ground; -1: none. */

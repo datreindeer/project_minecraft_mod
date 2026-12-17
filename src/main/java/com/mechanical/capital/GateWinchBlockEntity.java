@@ -36,7 +36,7 @@ public class GateWinchBlockEntity extends BlockEntity {
     }
 
     /** Sets which grille this windlass works; the grille must already stand at {@code raised}. */
-    void configure(BlockPos foot, Direction along, int width, int height, int raised) {
+    public void configure(BlockPos foot, Direction along, int width, int height, int raised) {
         this.ox = foot.getX() - worldPosition.getX();
         this.oy = foot.getY() - worldPosition.getY();
         this.oz = foot.getZ() - worldPosition.getZ();

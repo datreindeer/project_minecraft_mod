@@ -8,6 +8,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
+import com.mechanical.capital.GateWinchBlockEntity;
 import com.mechanical.worldgen.region.TownSites;
 import com.mojang.serialization.MapCodec;
 
@@ -125,6 +126,8 @@ public final class TownLandFeature implements Feature {
                 set.add(e.getKey());
             }
         }
+        TownWall wall = t.wall();
+        wall.emit(c.getMinBlockX(), c.getMinBlockZ(), c.getMaxBlockX(), c.getMaxBlockZ(), (at, s) -> level.setBlock(at, s, FLAGS));
         for (int[] tree : t.trees) {
             if (tree[0] < x0 - 9 || tree[0] > x0 + 24 || tree[1] < z0 - 9 || tree[1] > z0 + 24) continue;
             t.tree(tree, (x, y, z, s) -> {
@@ -139,6 +142,9 @@ public final class TownLandFeature implements Feature {
             if (shaped != old && !shaped.isAir()) level.setBlock(at, shaped, FLAGS);
         }
         java.util.function.Predicate<BlockPos> inChunk = at -> at.getX() >> 4 == c.x() && at.getZ() >> 4 == c.z();
+        for (TownWall.Gate g : wall.gates())
+            if (inChunk.test(g.winch()) && level.getBlockEntity(g.winch()) instanceof GateWinchBlockEntity winch) winch.configure(g.foot(), g.along(), g.width(), g.height(), g.height());
+        Medieval.dress(level, t.arms, wall.banners(), inChunk);
         for (TownLand.Drawn d : drawn) {
             d.plan().writeSigns(level, inChunk);
             d.plan().dressBanners(level, inChunk);

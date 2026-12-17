@@ -19,6 +19,8 @@ import java.util.function.Supplier;
 import com.mechanical.Mechanical;
 import com.mechanical.village.Medieval;
 import com.mechanical.village.MedievalTown;
+import com.mechanical.village.TownLands;
+import com.mechanical.worldgen.region.TownSites;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -268,7 +270,23 @@ final class RoadNetwork {
         }
         ahead(wanted.stream().filter(w -> !spreads.get(w.getKey()).found.containsKey(w.getValue().pack())).toList(),
                 w -> place(w.getKey(), w.getValue()));
-        return wanted.stream().flatMap(w -> place(w.getKey(), w.getValue()).map(p -> Map.entry(w.getValue(), p)).stream()).toList();
+        List<Map.Entry<ChunkPos, Place>> out = new ArrayList<>(wanted.stream().flatMap(w -> place(w.getKey(), w.getValue()).map(p -> Map.entry(w.getValue(), p)).stream()).toList());
+        int r = TownSites.REACH; // a town land is so wide that it counts as soon as any of it lies in the box
+        if (towns) for (TownSites.Site s : rivers.towns().within(x0 - r, z0 - r, x1 + r, z1 + r))
+            if (!BareWorld.beyondRoads(s.x(), s.z())) out.add(Map.entry(TownLands.start(s), land(s)));
+        return out;
+    }
+
+    private final Map<Long, FutureTask<Place>> lands = new ConcurrentHashMap<>();
+
+    /** A walled town land: its own roads run out through its gates to {@link TownLand#gates}; trodden there, so it has no paving style. */
+    private Place land(TownSites.Site s) {
+        return once(lands, s.seed(), () -> {
+            List<Port> ports = new ArrayList<>();
+            for (int[] g : TownLands.plan(rivers, s).gates()) ports.add(new Port(g[0], g[1], g[2], g[3], g[4]));
+            int r = TownSites.REACH - BERTH - 8;
+            return new Place(s.seed(), "town_land", Kind.TOWN, s.x(), s.z(), ports, new int[] {s.x() - r, s.z() - r, s.x() + r, s.z() + r}, 0, null);
+        });
     }
 
     private Optional<Place> place(int index, ChunkPos p) {
@@ -299,7 +317,7 @@ final class RoadNetwork {
                     world.gen.getBiomeSource(), world.rs.createClimateSampler(SamplerContext.EMPTY_UNCACHED), world.rs, world.templates, seed, p, 0,
                     world.heights, sel.structure().value().biomes()::contains);
             // as StructureCapitalMixin does in the world, also for a network of another seed (the map tool)
-            if (start.isValid() && clearOfCapital(capital(), start)) {
+            if (start.isValid() && clearOfCapital(capital(), start) && clearOfTowns(start)) {
                 if (!sel.structure().is(CONNECTED)) return Optional.empty();
                 long id = Trails.mix(p.pack() * 31 + index);
                 var first = start.getPieces().getFirst();
@@ -320,6 +338,13 @@ final class RoadNetwork {
             total -= sel.weight();
         }
         return Optional.empty();
+    }
+
+    /** Whether a structure stands off every town land. */
+    boolean clearOfTowns(StructureStart start) {
+        var b = start.getBoundingBox();
+        BlockPos mid = b.getCenter();
+        return rivers.towns().near(mid.getX(), mid.getZ(), 16 + Math.hypot(b.getXSpan(), b.getZSpan()) / 2) == null;
     }
 
     static Place town(long id, long seed, int size, BlockPos gate, Medieval.Style style) {
@@ -434,6 +459,8 @@ final class RoadNetwork {
     private Optional<Place> findHub(int i, int j) {
         Place cap = capital();
         if (Math.floorDiv(cap.x, HUB) == i && Math.floorDiv(cap.z, HUB) == j) return Optional.of(cap); // the Capital's roads end at its gates
+        WardLine line = ward(); // inside The Old Ward the roads are fixed (planInner): no hub there
+        for (TownSites.Site s : rivers.towns().within(i * HUB, j * HUB, (i + 1) * HUB - 1, (j + 1) * HUB - 1)) if (!walled(line, s.x(), s.z())) return Optional.of(land(s));
         int mx = i * HUB + HUB / 2, mz = j * HUB + HUB / 2;
         // the town nearest the middle: starts are tried in that order, so only a few are ever evaluated
         record Slot(int spread, ChunkPos chunk, double away) {}
@@ -450,7 +477,6 @@ final class RoadNetwork {
                 }
         }
         slots.sort(Comparator.comparingDouble(Slot::away));
-        WardLine line = ward(); // inside The Old Ward the roads are fixed (planInner): no hub there
         for (Slot s : slots) {
             Optional<Place> p = place(s.spread, s.chunk);
             if (p.isPresent() && p.get().kind == Kind.TOWN && !walled(line, p.get().x, p.get().z)) return p;
@@ -467,7 +493,7 @@ final class RoadNetwork {
                     int x = Math.floorDiv(cx + dx, 8) * 8, z = Math.floorDiv(cz + dz, 8) * 8;
                     if (x < i * HUB + 64 || x > (i + 1) * HUB - 64 || z < j * HUB + 64 || z > (j + 1) * HUB - 64) continue;
                     float h = coarse(x, z);
-                    if (h < 64.5F || h > 105 || nearCapital(x, z, 200) || walled(line, x, z)) continue;
+                    if (h < 64.5F || h > 105 || nearCapital(x, z, 200) || walled(line, x, z) || rivers.towns().near(x, z, 80) != null) continue;
                     boolean level = true;
                     for (int[] o : new int[][] {{24, 0}, {-24, 0}, {0, 24}, {0, -24}}) {
                         float n = coarse(x + o[0], z + o[1]);
@@ -1260,6 +1286,7 @@ final class RoadNetwork {
 
     /** The ground a town leaves round its walls (MedievalTown.outside, without its ragged edge). */
     private static float townGround(Place town, Port gate, double x, double z, float natural) {
+        if (town.style == null) return natural; // a town land's roads meet these where its ground has gone back into the land
         int[] w = town.wall;
         double dx = Math.max(Math.max(w[0] - x, x - w[2]), 0), dz = Math.max(Math.max(w[1] - z, z - w[3]), 0);
         double t = Math.clamp((Math.hypot(dx, dz) - MedievalTown.BAND) / MedievalTown.BLEND, 0, 1);
@@ -1362,7 +1389,7 @@ final class RoadNetwork {
             }
         }
         for (Place town : places(x0 - 160, z0 - 192, x1 + 160, z1 + 160, true)) {
-            if (town.kind != Kind.TOWN) continue;
+            if (town.kind != Kind.TOWN || town.style == null) continue; // a town land lays its own roads' ends
             Set<Port> used = usedPorts(town);
             for (Port p : town.ports)
                 if (!used.contains(p) && Math.abs(p.x - x0) < 48 && Math.abs(p.z - z0) < 48) {

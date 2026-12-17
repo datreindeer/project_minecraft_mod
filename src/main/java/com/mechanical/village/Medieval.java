@@ -642,6 +642,10 @@ public final class Medieval {
 
     /** Lays the town's charge on every banner standing where {@code here} allows. */
     public void dressBanners(net.minecraft.world.level.LevelAccessor level, java.util.function.Predicate<BlockPos> here) {
+        dress(level, arms, banners, here);
+    }
+
+    static void dress(net.minecraft.world.level.LevelAccessor level, Heraldry arms, java.util.List<BlockPos> banners, java.util.function.Predicate<BlockPos> here) {
         for (BlockPos p : banners)
             if (here.test(p) && level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.BannerBlockEntity banner) {
                 banner.applyComponentsFromItemStack(arms.banner(level.registryAccess(), null));

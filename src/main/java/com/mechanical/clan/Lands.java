@@ -73,6 +73,12 @@ public final class Lands {
     }
 
     private static Land villageLand(ServerLevel level, BlockPos at) {
+        var town = com.mechanical.village.TownLands.at(level, at);
+        if (town != null) {
+            ChunkPos seat = com.mechanical.village.TownLands.start(town);
+            return new Land(VILLAGE, "village:" + seat.pack(), com.mechanical.village.TownLands.name(level.getSeed(), town),
+                    net.minecraft.world.item.DyeColor.YELLOW.getId(), com.mechanical.village.Towns.id(seat));
+        }
         var structures = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         // only reads the chunk's structure references, so it is cheap enough for the 10 tick check
         for (var start : level.structureManager().startsForStructure(at.getX() >> 4, at.getZ() >> 4,

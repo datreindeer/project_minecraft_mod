@@ -59,10 +59,7 @@ public final class CapitalSite {
             if (overworld != null && overworld.getSeed() == seed) net = Trails.network(overworld, overworld.getChunkSource().getGenerator());
         }
         if (net == null) return true;
-        var b = start.getBoundingBox();
-        BlockPos mid = b.getCenter();
-        return RoadNetwork.clearOfCapital(net.capital(), start)
-                && net.rivers.towns().near(mid.getX(), mid.getZ(), 16 + Math.hypot(b.getXSpan(), b.getZSpan()) / 2) == null;
+        return RoadNetwork.clearOfCapital(net.capital(), start) && net.clearOfTowns(start);
     }
 
     /** The decorations that still run inside the Capital (CapitalFeature.keepsOut): the roads to its gates and the rivers. */
