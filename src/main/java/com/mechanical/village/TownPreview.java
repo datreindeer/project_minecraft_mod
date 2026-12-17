@@ -40,6 +40,11 @@ public final class TownPreview {
         PLANS.put("farmhouse1", m -> TownFarms.farmhouse(m, 2, 1));
         PLANS.put("farmhouse2", m -> TownFarms.farmhouse(m, 3, 2));
         PLANS.put("mine", m -> TownFarms.mineHead(m, 1));
+        PLANS.put("charcoal", m -> TownFarms.charcoal(m, 1));
+        PLANS.put("woodcutters", m -> TownFarms.woodcutters(m, 1));
+        PLANS.put("fishhut", m -> TownFarms.fishHut(m, 1));
+        PLANS.put("beeyard", m -> TownFarms.beeYard(m, 1));
+        PLANS.put("stonecircle", m -> TownFarms.stoneCircle(m, 1));
     }
 
     private TownPreview() {}
