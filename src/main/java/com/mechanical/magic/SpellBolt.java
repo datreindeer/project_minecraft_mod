@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -85,17 +86,22 @@ public class SpellBolt extends Projectile {
 
     /** Fires a bolt of the spell's kind from {@code at} along {@code dir} (Starfall: from the sky). */
     public static SpellBolt shoot(Spell.Cast cast, Vec3 at, Vec3 dir) {
-        Kind kind = KINDS.get(cast.spell().id());
-        SpellBolt bolt = new SpellBolt(TYPE.get(), cast.level());
-        bolt.setOwner(cast.caster());
-        bolt.entityData.set(KIND, cast.spell().id());
-        bolt.damage = cast.damage();
+        SpellBolt bolt = shoot(cast.spell().id(), cast.caster(), at, dir, cast.damage());
         bolt.mana = Spells.xpMana(cast.spell());
+        return bolt;
+    }
+
+    /** Fires a bolt of this kind for anyone, monsters too (server). */
+    public static SpellBolt shoot(String kind, LivingEntity caster, Vec3 at, Vec3 dir, float damage) {
+        SpellBolt bolt = new SpellBolt(TYPE.get(), caster.level());
+        bolt.setOwner(caster);
+        bolt.entityData.set(KIND, kind);
+        bolt.damage = damage;
         bolt.setPos(at.x, at.y, at.z);
-        bolt.setDeltaMovement(dir.normalize().scale(kind.speed()));
-        bolt.setYRot(cast.caster().getYRot());
-        bolt.setXRot(cast.caster().getXRot());
-        cast.level().addFreshEntity(bolt);
+        bolt.setDeltaMovement(dir.normalize().scale(KINDS.get(kind).speed()));
+        bolt.setYRot(caster.getYRot());
+        bolt.setXRot(caster.getXRot());
+        caster.level().addFreshEntity(bolt);
         return bolt;
     }
 
@@ -191,6 +197,7 @@ public class SpellBolt extends Projectile {
     protected boolean canHitEntity(Entity entity) {
         // other players only where PvP lets the caster strike them
         if (entity instanceof Player other && getOwner() instanceof Player caster && !caster.canHarmPlayer(other)) return false;
+        if (entity instanceof Enemy && getOwner() instanceof Enemy) return false; // a monster's goes past its own
         return super.canHitEntity(entity) && entity instanceof LivingEntity;
     }
 

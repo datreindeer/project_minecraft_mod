@@ -20,6 +20,8 @@ from PIL import Image
 
 THUMB = 128  # thumbnail size (rendered at 2x, then downsampled)
 BABY = {"calf", "cub", "lamb", "fawn", "piglet", "foal", "chick", "leveret"}
+DRAUGR = {"zombie": ["thrall", "bearded", "ribbed", "helmed", "shieldmaiden", "brute", "gaunt", "warrior"], "husk": ["husk"], "drowned": ["drowned"],
+          "zombie_villager": ["villager"], "runic_draugr": ["runic"]}  # scripts/gen_draugr.py
 OVERLAY = re.compile(r"_(eyes|runes|overlay|glow|emissive|collar|wool|wool_baby)$")
 VANILLA_FIELDS = {"ModelLayers.PLAYER": "minecraft:player#main", "ModelLayers.PLAYER_SLIM": "minecraft:player_slim#main",
                   "ModelLayers.ZOMBIE": "minecraft:zombie#main", "ModelLayers.SKELETON": "minecraft:skeleton#main"}
@@ -167,6 +169,9 @@ class Models:
             found = [fields[f"{a}.{b}"] for a, b in re.findall(r"\b([A-Z]\w*)\.([A-Z][A-Z0-9_]*)\b", text) if f"{a}.{b}" in fields]
             return [l for l in dict.fromkeys(found) if l in layers]
 
+        if eid in DRAUGR:  # client/hostile/DraugrClient: a body and a skin of its own per look
+            out = [(b.title(), f"{g.MOD}:textures/entity/undead/draugr_{b}.png", f"{g.MOD}:draugr_{b}#main") for b in DRAUGR[eid]]
+            return self._shown(eid, vanilla, [(n if len(out) > 1 else "Standard", ref, l, True, (1.0, 1.0, 1.0)) for n, ref, l in out], layers, True)
         rcls = re.search(r"\b(?:new\s+)?([A-Z]\w*Renderer)\b\s*(?:::|<|\()", rend)
         rcode = src(rcls.group(1)) if rcls else ""
         if rcls and not rcode:  # inner class of the registering file (TameFennecRenderer)
@@ -246,6 +251,11 @@ class Models:
             variants.append(("Standard", None, adult, True, scale))
         variants.sort(key=lambda v: v[1] is not None and v[1].rsplit("/", 1)[-1][:-4].rsplit("_", 1)[-1] in BABY)  # adults first
 
+        return self._shown(eid, vanilla, variants, layers, vanilla or "WildAnimalRenderer" in rend or "BirdRenderer" in rend or "MobRenderer" in rcode)
+
+    def _shown(self, eid, vanilla, variants, layers, creature):
+        g = self.g
+        ns = "minecraft" if vanilla else g.MOD
         res = []
         for label, ref, layer, horns, s in variants:
             L = layers[layer]
@@ -266,7 +276,6 @@ class Models:
             gk, ik = self.add_geo(quads, [tkey], [timg], f"thumb:entity:{eid}:{label}")
             if gk:
                 res.append({"label": label, "geo": gk, "img": ik})
-        creature = vanilla or "WildAnimalRenderer" in rend or "BirdRenderer" in rend or "MobRenderer" in rcode
         lang = g.VAN_LANG if vanilla else g.MOD_LANG
         return {"id": eid, "vanilla": vanilla, "creature": creature, "variants": res,
                 "name": lang.get(f"entity.{ns}.{eid}", eid.replace("_", " ").title())}

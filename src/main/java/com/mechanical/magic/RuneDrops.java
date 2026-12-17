@@ -34,13 +34,13 @@ public final class RuneDrops {
     // ---- CHANCES: edit here (entity id, percent) ----
     static final List<Drop> DROPS = List.of(
             drop(MagicGoods.RUNE_OF_STORM, "minecraft:creeper", 1), drop(MagicGoods.RUNE_OF_STORM, "minecraft:drowned", 1), drop(MagicGoods.RUNE_OF_STORM, "mechanical:frost_giant", 15),
-            drop(MagicGoods.RUNE_OF_GALE, "minecraft:phantom", 4), drop(MagicGoods.RUNE_OF_GALE, "minecraft:breeze", 10), drop(MagicGoods.RUNE_OF_GALE, "mechanical:dune_wraith", 5),
-            drop(MagicGoods.RUNE_OF_STONE, "minecraft:silverfish", 1), drop(MagicGoods.RUNE_OF_STONE, "minecraft:cave_spider", 1), drop(MagicGoods.RUNE_OF_STONE, "mechanical:troll", 10),
+            drop(MagicGoods.RUNE_OF_GALE, "minecraft:phantom", 4), drop(MagicGoods.RUNE_OF_GALE, "minecraft:breeze", 10), drop(MagicGoods.RUNE_OF_GALE, "mechanical:dune_wraith", 5), drop(MagicGoods.RUNE_OF_GALE, "mechanical:gast", 10),
+            drop(MagicGoods.RUNE_OF_STONE, "minecraft:silverfish", 1), drop(MagicGoods.RUNE_OF_STONE, "minecraft:cave_spider", 1), drop(MagicGoods.RUNE_OF_STONE, "mechanical:troll", 10), drop(MagicGoods.RUNE_OF_STONE, "mechanical:runic_draugr", 5),
             drop(MagicGoods.RUNE_OF_GROWTH, "minecraft:spider", 1), drop(MagicGoods.RUNE_OF_GROWTH, "minecraft:bogged", 3), drop(MagicGoods.RUNE_OF_GROWTH, "mechanical:jungle_spirit_mask", 10),
-            drop(MagicGoods.RUNE_OF_SHADE, "minecraft:enderman", 2), drop(MagicGoods.RUNE_OF_SHADE, "mechanical:chain_wraith", 5),
-            drop(MagicGoods.RUNE_OF_GRAVE, "minecraft:skeleton", 1), drop(MagicGoods.RUNE_OF_GRAVE, "minecraft:wither_skeleton", 3), drop(MagicGoods.RUNE_OF_GRAVE, "mechanical:bog_body", 10),
-            drop(MagicGoods.RUNE_OF_BLOOD, "minecraft:vindicator", 4), drop(MagicGoods.RUNE_OF_BLOOD, "minecraft:ravager", 10), drop(MagicGoods.RUNE_OF_BLOOD, "mechanical:bloodbound_knight", 8),
-            drop(MagicGoods.RUNE_OF_MIND, "minecraft:witch", 3), drop(MagicGoods.RUNE_OF_MIND, "minecraft:evoker", 15), drop(MagicGoods.RUNE_OF_MIND, "mechanical:eye_acolyte", 5));
+            drop(MagicGoods.RUNE_OF_SHADE, "minecraft:enderman", 2), drop(MagicGoods.RUNE_OF_SHADE, "mechanical:chain_wraith", 5), drop(MagicGoods.RUNE_OF_SHADE, "mechanical:mara", 6),
+            drop(MagicGoods.RUNE_OF_GRAVE, "minecraft:skeleton", 1), drop(MagicGoods.RUNE_OF_GRAVE, "minecraft:wither_skeleton", 3), drop(MagicGoods.RUNE_OF_GRAVE, "mechanical:bog_body", 10), drop(MagicGoods.RUNE_OF_GRAVE, "mechanical:necromancer", 15),
+            drop(MagicGoods.RUNE_OF_BLOOD, "minecraft:vindicator", 4), drop(MagicGoods.RUNE_OF_BLOOD, "minecraft:ravager", 10), drop(MagicGoods.RUNE_OF_BLOOD, "mechanical:bloodbound_knight", 8), drop(MagicGoods.RUNE_OF_BLOOD, "mechanical:runic_draugr", 5),
+            drop(MagicGoods.RUNE_OF_MIND, "minecraft:witch", 3), drop(MagicGoods.RUNE_OF_MIND, "minecraft:evoker", 15), drop(MagicGoods.RUNE_OF_MIND, "mechanical:eye_acolyte", 5), drop(MagicGoods.RUNE_OF_MIND, "mechanical:mara", 8));
 
     @SubscribeEvent(priority = EventPriority.LOWEST) // what is saved from death drops nothing
     static void onDeath(LivingDeathEvent event) {

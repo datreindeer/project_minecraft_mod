@@ -77,6 +77,9 @@ public final class HostileMobs {
                 List.of(new Butchery.Extra(Mechanical.RAW_PHANTOM_HIDE, 1.0F, 4, 6)),
                 List.of(new Butchery.Extra(MOTHERS_FANG, 1.0F, 1, 1), new Butchery.Extra(() -> Items.PHANTOM_MEMBRANE, 1.0F, 2, 4))));
         MotherPhantomTest.init(modEventBus);
+        DraugrTest.init(modEventBus);
+        NightMagic.init();
+        NightMagicTest.init(modEventBus);
     }
 
     @SubscribeEvent

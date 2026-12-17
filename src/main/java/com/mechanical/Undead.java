@@ -6,6 +6,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.DropChances;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -21,18 +23,19 @@ import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 
 /**
- * Varied undead. Every adult zombie has one of eight stone-age looks and every skeleton one of four; the look is picked
- * (weighted) from the entity's UUID, so it is saved with the entity and known to clients without any extra data.
- * Three zombie looks carry traits (attribute modifiers, added once and saved): the big Brute, the fast Gaunt and the
- * club-carrying Clubber. Skeletons get a stone-age weapon instead of the bow most of the time and fight in melee;
+ * Varied undead. The zombie is the Draugr: every one has one of eight looks and every skeleton one of four; the look is
+ * picked (weighted) from the entity's UUID, so it is saved with the entity and known to clients without any extra data.
+ * Three Draugr looks carry traits (attribute modifiers, added once and saved): the big Brute, the fast Gaunt and the armed
+ * Warrior. What they all do: hostile.DraugrGoals. On ordinary nights a third fewer of them rise. Skeletons get a stone-age weapon instead of the bow most of the time and fight in melee;
  * spear holders charge with the spear like vanilla zombies do.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class Undead {
     public enum ZombieLook {
-        HIDE_MAN(20), FUR_WOMAN(20), BONE_ELDER(14), PAINTED(14), BOG_BODY(12), BRUTE(7), GAUNT(7), CLUBBER(6);
+        THRALL(22), BEARDED(20), RIBBED(14), HELMED(12), SHIELDMAIDEN(12), BRUTE(7), GAUNT(7), WARRIOR(6);
         final int weight;
         ZombieLook(int weight) { this.weight = weight; }
     }
@@ -43,6 +46,8 @@ public final class Undead {
         SkeletonLook(int weight) { this.weight = weight; }
     }
 
+    /** Every kind of the walking dead that is a Draugr (client/hostile/DraugrClient draws them). */
+    public static final java.util.Set<EntityType<?>> DRAUGR = java.util.Set.of(EntityTypes.ZOMBIE, EntityTypes.HUSK, EntityTypes.DROWNED, EntityTypes.ZOMBIE_VILLAGER);
     /** Set once an undead got its traits/weapon, so reloading doesn't roll again. */
     static final String SETUP_TAG = "mechanical.undead";
     /** Marks the Brute for the "kill a Brute" advancement (entity_tags predicate). */
@@ -107,10 +112,12 @@ public final class Undead {
         if (event.getLevel().isClientSide()) return;
         Entity entity = event.getEntity();
         if (entity instanceof net.minecraft.world.entity.monster.Monster monster) safeSpear(monster);
-        if (entity.getType() == EntityTypes.ZOMBIE && entity instanceof Zombie zombie && !zombie.isBaby()) {
-            if (zombie.entityTags().contains(SETUP_TAG)) return;
+        if (entity instanceof Zombie zombie && (DRAUGR.contains(entity.getType()) || zombie instanceof com.mechanical.hostile.RunicDraugr)) {
+            boolean fresh = !zombie.entityTags().contains(SETUP_TAG);
+            com.mechanical.hostile.DraugrGoals.add(zombie, fresh); // goals aren't saved
+            if (!fresh) return;
             zombie.addTag(SETUP_TAG);
-            setUpZombie(zombie, zombieLook(zombie));
+            if (zombie.getType() == EntityTypes.ZOMBIE) setUpZombie(zombie, zombieLook(zombie));
         } else if (entity.getType() == EntityTypes.SKELETON && entity instanceof Skeleton skeleton) {
             // goals aren't saved: add the spear charge on every load (it only runs while a spear is held)
             skeleton.goalSelector.addGoal(2, new SafeSpearUseGoal<>(skeleton));
@@ -118,6 +125,17 @@ public final class Undead {
             skeleton.addTag(SETUP_TAG);
             armSkeleton(skeleton);
         }
+    }
+
+    /** A third of the Draugr an ordinary night would bring stay in the ground; a blood moon raises them all. */
+    static boolean staysInGround(EntityType<?> type, net.minecraft.world.level.Level level, net.minecraft.util.RandomSource random) {
+        return (type == EntityTypes.ZOMBIE || type == EntityTypes.HUSK) && !BloodMoon.isActive(level) && random.nextInt(3) == 0;
+    }
+
+    @SubscribeEvent
+    static void onSpawn(FinalizeSpawnEvent event) {
+        if (event.getSpawnType() == EntitySpawnReason.NATURAL && staysInGround(event.getEntity().getType(), event.getEntity().level(), event.getEntity().getRandom()))
+            event.setSpawnCancelled(true);
     }
 
     static void setUpZombie(Zombie zombie, ZombieLook look) {
@@ -135,8 +153,12 @@ public final class Undead {
                 trait(zombie, Attributes.MOVEMENT_SPEED, 0.3, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
                 trait(zombie, Attributes.SCALE, 0.05, AttributeModifier.Operation.ADD_VALUE); // tall and thin (renderer narrows it)
             }
-            case CLUBBER -> equip(zombie, new ItemStack(Mechanical.CRUDE_STONE_AXE.get()));
+            case WARRIOR -> trait(zombie, Attributes.ATTACK_DAMAGE, 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE); // the sword it was buried with
             default -> { }
+        }
+        if (look.ordinal() >= ZombieLook.BRUTE.ordinal()) { // these carry their own
+            for (EquipmentSlot slot : EquipmentSlot.values()) zombie.setItemSlot(slot, ItemStack.EMPTY);
+            zombie.setCanPickUpLoot(false);
         }
         zombie.setHealth(zombie.getMaxHealth());
     }

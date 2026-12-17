@@ -296,7 +296,7 @@
     "text": "Tool Station: [[stone_pickaxe_head]] + [[twine]] + Stick. Mines like stone but slower, 80 durability. Repaired with rock chunks. Unlocked when you have a rock chunk."
   },
   "crude_stone_axe": {
-    "text": "Tool Station: [[stone_axe_head]] + [[twine]] + Stick. Axe, 80 durability, 5.5 damage. Repaired with rock chunks.\nClubber zombies and every tenth skeleton carry one as a club (sometimes dropped, 8.5 %)."
+    "text": "Tool Station: [[stone_axe_head]] + [[twine]] + Stick. Axe, 80 durability, 5.5 damage. Repaired with rock chunks.\nEvery tenth skeleton carries one as a club (sometimes dropped, 8.5 %)."
   },
   "flint_spear": {
     "text": "Tool Station: head Flint, binding [[cordage]], handle [[tool_rod]]. Replaces the Stone Spear.\nWorks like the vanilla Stone Spear: 2 damage on a thrust (left-click), **hold right-click and run** for a charge (damage depends on speed). Durability 100.\nOne in four skeletons carries a Flint Spear and attacks with it (sometimes dropped, 8.5 %)."
@@ -658,7 +658,7 @@
     "vanilla": true
   },
   "minecraft:candle": {
-    "text": "New recipe: Twine + 2 [[tallow]] → 2 Candle (Honeycomb recipe removed). Lit with a [[fire_drill]] (60 %). Monsters don't break candles, but a zombie horde blows them out.",
+    "text": "New recipe: Twine + 2 [[tallow]] → 2 Candle (Honeycomb recipe removed). Lit with a [[fire_drill]] (60 %). Monsters don't break candles, but a Draugr horde blows them out.",
     "vanilla": true
   },
   "minecraft:leather": {
@@ -670,7 +670,7 @@
     "vanilla": true
   },
   "minecraft:torch": {
-    "text": "Torches don't protect against monsters and give no warmth. Monsters can be drawn to them and break them; zombie hordes break torches within 10 blocks. Gives dynamic light when held.\n**Bad air:** Underground in the Overworld: good air above y 0, **thin air** y 0 to −30, **bad air** −30 to −80, good again below −80. Flooded/Ice Caves one step fresher, Magma Vents one step worse. Open sky or less than 8 blocks of ground overhead never counts. Torches go out (thin: ~6 min, bad: 10–50 s), a held torch burns down (3 min / 45 s) to an [[unlit_torch]], Campfires and Fire Pits die in bad air, the [[oil_lamp]] copes with thin air, the [[bronze_lantern]] with bad, vanilla Lanterns with everything. Over 2 min in bad air: Mining Fatigue and breathlessness after sprinting.",
+    "text": "Torches don't protect against monsters and give no warmth. Monsters can be drawn to them and break them; Draugr hordes break torches within 10 blocks. Gives dynamic light when held.\n**Bad air:** Underground in the Overworld: good air above y 0, **thin air** y 0 to −30, **bad air** −30 to −80, good again below −80. Flooded/Ice Caves one step fresher, Magma Vents one step worse. Open sky or less than 8 blocks of ground overhead never counts. Torches go out (thin: ~6 min, bad: 10–50 s), a held torch burns down (3 min / 45 s) to an [[unlit_torch]], Campfires and Fire Pits die in bad air, the [[oil_lamp]] copes with thin air, the [[bronze_lantern]] with bad, vanilla Lanterns with everything. Over 2 min in bad air: Mining Fatigue and breathlessness after sprinting.",
     "vanilla": true
   },
   "minecraft:cod": {
@@ -11300,7 +11300,7 @@
     "text": "Creative: spawns a [[entity:wizard]]."
   },
   "arcane_dust": {
-    "text": "Arcane Dust: the first raw stuff of magic, a violet powder that glitters. Butchered from the **Enderman** (75% chance of 1-2 per body with a flint knife, better knives more). Wizards buy it (they no longer sell it); their first task asks for 12. **Wakes magic:** the first time anything tagged `mechanical:magical` (Arcane Dust, Superior Arcane Dust or anything of Moonwood) is in the inventory, the player wakes to magic: the advancement **A Spark Within** and a violet **mana orb** right of the hotbar. Max Mana is 30 and grows at MAGIC milestones (35 at level 10, 60 at 50, 100 at 100); mana refills at about 0.5 a second and is not refilled by dying."
+    "text": "Arcane Dust: the first raw stuff of magic, a violet powder that glitters. Butchered from the **Enderman** (75% chance of 1-2 per body with a flint knife, better knives more). Also always in the body of a [[entity:runic_draugr]], and dropped by the [[entity:gast]], the [[entity:mara]] and the [[entity:necromancer]]. Wizards buy it (they no longer sell it); their first task asks for 12. **Wakes magic:** the first time anything tagged `mechanical:magical` (Arcane Dust, Superior Arcane Dust or anything of Moonwood) is in the inventory, the player wakes to magic: the advancement **A Spark Within** and a violet **mana orb** right of the hotbar. Max Mana is 30 and grows at MAGIC milestones (35 at level 10, 60 at 50, 100 at 100); mana refills at about 0.5 a second and is not refilled by dying."
   },
   "starfall_shard": {
     "text": "Starfall Shard: a jagged pale blue fragment with a white-gold core and a twinkle, said to have fallen from the sky. Mined from a [[meteorite]] in a [[structure:meteor_crater]] with a Steel Pickaxe. The Wizard Order's second task asks for 8; Wizards buy shards but sell none."
@@ -11333,25 +11333,25 @@
     "text": "Rune of Storm: a rounded stone slab with a lightning bolt carved into it. Inscribed on a staff at a staff bench it gives Thunderclap, which throws back and stuns all round (shift + right-click). Sold by Wizards, rarely dropped by Creepers, Drowned and Frost Giants."
   },
   "rune_of_gale": {
-    "text": "Rune of Gale: a rounded stone slab with streaks of wind carved into it. Inscribed on a staff at a staff bench it gives Updraft, a whirl that lifts both you and foes (shift + right-click). Sold by Wizards, rarely dropped by Phantoms, Breezes and Dune Wraiths."
+    "text": "Rune of Gale: a rounded stone slab with streaks of wind carved into it. Inscribed on a staff at a staff bench it gives Updraft, a whirl that lifts both you and foes (shift + right-click). Sold by Wizards, rarely dropped by Phantoms, Breezes, Dune Wraiths and Gast."
   },
   "rune_of_stone": {
-    "text": "Rune of Stone: a rounded stone slab with a mountain carved into it. Inscribed on a staff at a staff bench it gives Quake, shaking ground that harms and slows (shift + right-click). Sold by Wizards, rarely dropped by Silverfish, Cave Spiders and Trolls."
+    "text": "Rune of Stone: a rounded stone slab with a mountain carved into it. Inscribed on a staff at a staff bench it gives Quake, shaking ground that harms and slows (shift + right-click). Sold by Wizards, rarely dropped by Silverfish, Cave Spiders, Trolls and Runic Draugr."
   },
   "rune_of_growth": {
     "text": "Rune of Growth: a rounded stone slab with a sprout carved into it. Inscribed on a staff at a staff bench it gives Bramble Field, thorns that hold and poison (shift + right-click). Sold by Wizards, rarely dropped by Spiders, Bogged and Jungle Spirit Masks."
   },
   "rune_of_shade": {
-    "text": "Rune of Shade: a rounded stone slab with a crescent moon carved into it. Inscribed on a staff at a staff bench it gives Veil, a darkness that blinds (shift + right-click). Sold by Wizards, rarely dropped by Endermen and Chain Wraiths."
+    "text": "Rune of Shade: a rounded stone slab with a crescent moon carved into it. Inscribed on a staff at a staff bench it gives Veil, a darkness that blinds (shift + right-click). Sold by Wizards, rarely dropped by Endermen, Chain Wraiths and Mara."
   },
   "rune_of_grave": {
-    "text": "Rune of Grave: a rounded stone slab with a skull carved into it. Inscribed on a staff at a staff bench it gives Withering Ground, ground that saps life (shift + right-click). Sold by Wizards, rarely dropped by Skeletons, Wither Skeletons and Bog Bodies."
+    "text": "Rune of Grave: a rounded stone slab with a skull carved into it. Inscribed on a staff at a staff bench it gives Withering Ground, ground that saps life (shift + right-click). Sold by Wizards, rarely dropped by Skeletons, Wither Skeletons, Bog Bodies and Necromancers (15 %)."
   },
   "rune_of_blood": {
-    "text": "Rune of Blood: a rounded stone slab with a drop of blood carved into it. Inscribed on a staff at a staff bench it gives Blood Rite, which costs health instead of mana and cuts all round (shift + right-click). Sold by Wizards, rarely dropped by Vindicators, Ravagers and Bloodbound Knights."
+    "text": "Rune of Blood: a rounded stone slab with a drop of blood carved into it. Inscribed on a staff at a staff bench it gives Blood Rite, which costs health instead of mana and cuts all round (shift + right-click). Sold by Wizards, rarely dropped by Vindicators, Ravagers, Bloodbound Knights and Runic Draugr."
   },
   "rune_of_mind": {
-    "text": "Rune of Mind: a rounded stone slab with a spiral carved into it. Inscribed on a staff at a staff bench it gives Mind Snare, a trap that confuses (shift + right-click). Sold by Wizards, rarely dropped by Witches, Evokers and Eye Acolytes."
+    "text": "Rune of Mind: a rounded stone slab with a spiral carved into it. Inscribed on a staff at a staff bench it gives Mind Snare, a trap that confuses (shift + right-click). Sold by Wizards, rarely dropped by Witches, Evokers, Eye Acolytes and Mara."
   },
   "capling_spawn_egg": {
     "text": "Creative: spawns a [[entity:capling]]."
@@ -12122,5 +12122,32 @@
   },
   "mother_phantom_spawn_egg": {
     "text": "Spawns a [[entity:mother_phantom]] with her brood (creative)."
+  },
+  "entity:runic_draugr": {
+    "text": "Runic Draugr: a rare Draugr with antlers and glowing runes cut into its skin (34 health). From 4-14 blocks it raises a hand, a rune lights up in it and is thrown after a good second: 5 damage within 2 blocks, and Slowness. Comes at night, from the fourth night on. Butcher the body: always 1-2 [[arcane_dust]]. 5 % chance each of a [[rune_of_stone]] and a [[rune_of_blood]]."
+  },
+  "runic_draugr_spawn_egg": {
+    "text": "Spawns a [[entity:runic_draugr]] (creative)."
+  },
+  "entity:necromancer": {
+    "text": "Necromancer: a wizard under a ram's skull with a burning staff (40 health). Keeps its distance and throws weak green bolts (4 damage). When it raises both hands it **calls 3 Draugr** out of the ground: a blow of at least 4 damage before they come breaks it off. At most 6 Draugr in all, and they **crumble when it dies**. Comes at night, from the fourth night on, the rarest of the four. Drops 2-4 [[arcane_dust]] and, 15 % of the time, a [[rune_of_grave]]."
+  },
+  "necromancer_spawn_egg": {
+    "text": "Spawns a [[entity:necromancer]] (creative)."
+  },
+  "entity:mara": {
+    "text": "Mara: a nightmare of black smoke with a white face (26 health). Drawn to those who **sleep**: walls don't stop her, and she wakes you with -25 sanity and darkness. She does not come to one who sleeps by a burning fire. Within 7 blocks she drains sanity. Struck, she dissolves and stands behind you. Comes at night, from the fourth night on. Drops 1-2 [[arcane_dust]], 8 % chance of a [[rune_of_mind]] and 6 % of a [[rune_of_shade]]."
+  },
+  "mara_spawn_egg": {
+    "text": "Spawns a [[entity:mara]] (creative)."
+  },
+  "entity:gast": {
+    "text": "Gast: a restless dead with a hanging jaw and broken chains (22 health). Flies **through walls**, claws and draws off again. When it gathers itself up, the **scream** comes after a good second: everyone within 8 blocks gets Slowness III for 5 seconds and loses sanity. Keeps away from fire. Comes at night, from the fourth night on. Drops 1-2 [[arcane_dust]] and, 10 % of the time, a [[rune_of_gale]]."
+  },
+  "gast_spawn_egg": {
+    "text": "Spawns a [[entity:gast]] (creative)."
+  },
+  "entity:zombie": {
+    "text": "Draugr: Norse walking dead in place of zombies, eight bodies. They dig themselves up out of earth, sand and snow, scent players through walls and **throw themselves** at you (step aside when they crouch). There are no children. **Brute:** slams its fist into the ground, everyone within 3.4 blocks is hurt and thrown back: jump or back off. **Gaunt:** runs on all fours and leaps farther. **Warrior:** the shield takes everything from the front; go round it, wait for its blow, or hit it with an axe (breaks at once) or four times. **Crawler:** a Draugr at half health may lose its legs and comes on crawling. A third fewer on ordinary nights, as many as ever under a Blood Moon."
   }
 }

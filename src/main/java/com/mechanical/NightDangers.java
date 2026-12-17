@@ -476,6 +476,11 @@ public final class NightDangers {
         if (Math.abs(pos.getY() - player.getY()) > 16 || level.getBrightness(LightLayer.BLOCK, pos) > 0
                 || !level.getFluidState(pos).isEmpty() || !level.getFluidState(pos.below()).isEmpty()
                 || nearFire(level, Vec3.atCenterOf(pos), BloodMoon.isActive(level) ? 10 : NO_SPAWN_RADIUS)) return;
+        EntityType<? extends Monster> magic = com.mechanical.hostile.NightMagic.roll(level, player, random);
+        if (magic != null) {
+            com.mechanical.hostile.NightMagic.spawn(level, magic, pos);
+            return;
+        }
         int roll = random.nextInt(100);
         // the creeper's old 12 %: a Gloson or a Mushroom Man (NightFauna#create picks by the land)
         if (roll >= 88) {
@@ -484,6 +489,7 @@ public final class NightDangers {
             return;
         }
         EntityType<? extends Monster> type = roll < 50 ? EntityTypes.ZOMBIE : roll < 72 ? EntityTypes.SKELETON : EntityTypes.SPIDER;
+        if (Undead.staysInGround(type, level, random)) return;
         Monster monster = type.create(level, EntitySpawnReason.NATURAL);
         if (monster == null) return;
         monster.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);

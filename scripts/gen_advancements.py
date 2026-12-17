@@ -552,7 +552,7 @@ TABS = {
          "Butcher with the Ancient Ritual Knife: only it takes the Animal Heart, Fine Sinew and Trophy Skull",
          has("animal_heart", "fine_sinew", "trophy_skull")),
         ("undead_brute", "root", "minecraft:rotten_flesh", G, "The Bigger They Are",
-         "Kill a Brute: the rare huge zombie in a bearskin cape, slow but tough and hard to knock back",
+         "Kill a Brute: the rare huge Draugr under a bearskin. When the great fist goes up, jump or step back",
          killed({"minecraft:entity_type": "minecraft:zombie", "minecraft:entity_tags": {"any_of": ["mechanical.zombie_brute"]}})),
         ("spear_skeleton", "flint_spear", "minecraft:skeleton_skull", T, "Broken Spear",
          "Kill a skeleton charging with a Flint Spear. Now and then it drops the spear",
@@ -2789,7 +2789,7 @@ def hunting_yields():
 def name_of(i, kind):
     ns, path = mid(i).split(":")
     key = f"{kind}.{ns}.{path}"
-    old = json.loads(LANG.read_text(encoding="utf-8"))
+    old = json.loads(LANG.read_text(encoding="utf-8")) | json.loads((LANG.parents[2] / "minecraft/lang/en_us.json").read_text(encoding="utf-8"))
     return old.get(key) or VANILLA_LANG.get(key) or path.replace("_", " ").title()
 
 
@@ -2902,8 +2902,20 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
     ("wizard_sale", "wizard_talk", "minecraft:gold_nugget", G, "Fair Price, Fair Dealing",
      "Sell something to a Wizard: he buys magic goods, flawless gems and finds from the Rift", by_code()),
     ("arcane_dust", "wizard", "arcane_dust", G, "A Pinch of Magic",
-     "Hold Arcane Dust or a Starfall Shard, the first raw stuff of magic. Butcher an Enderman for the dust, or break a fallen "
+     "Hold Arcane Dust or a Starfall Shard, the first raw stuff of magic. Butcher an Enderman or a Runic Draugr for the dust, or break a fallen "
      "Meteorite with a Steel Pickaxe for the shards", has("arcane_dust", "starfall_shard")),
+    ("runic_draugr", "arcane_dust", "runic_draugr_spawn_egg", G, "Cut in Stone and Skin",
+     "Kill a Runic Draugr: antlered, with runes alight in its skin. When one burns in its raised hand, move. Arcane Dust is in the body",
+     killed({"minecraft:entity_type": "mechanical:runic_draugr"})),
+    ("gast", "arcane_dust", "gast_spawn_egg", G, "Let It Rest",
+     "Kill a Gast: a restless dead that comes through walls. Get away from it before it screams, or you will not get away at all. Fire keeps it off",
+     killed({"minecraft:entity_type": "mechanical:gast"})),
+    ("mara", "arcane_dust", "mara_spawn_egg", G, "Bad Dreams",
+     "Kill a Mara, the nightmare that sits on sleepers and wears the mind thin. Struck, she stands behind you. She never comes to a bed by a fire",
+     killed({"minecraft:entity_type": "mechanical:mara"})),
+    ("necromancer", "runic_draugr", "necromancer_spawn_egg", C, "Let the Dead Lie",
+     "Kill a Necromancer. A hard blow while it calls keeps the dead in the ground, and when it falls, those it raised fall too",
+     killed({"minecraft:entity_type": "mechanical:necromancer"})),
     ("ember_enderman", "arcane_dust", "ember_enderman_spawn_egg", C, "Embers in the Dark",
      "Kill an Ember Enderman: a rare horned Enderman with burning eyes that walks the Overworld on open ground at night. It growls before it strikes",
      killed({"minecraft:entity_type": "mechanical:ember_enderman"})),

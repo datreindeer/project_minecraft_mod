@@ -25,6 +25,10 @@
     "mechanical:free_wretch",
     "mechanical:corrupt_watcher",
     "mechanical:rift_wretch",
-    "mechanical:lost_watcher"
+    "mechanical:lost_watcher",
+    "mechanical:necromancer",
+    "mechanical:runic_draugr",
+    "mechanical:mara",
+    "mechanical:gast"
   ]
 }

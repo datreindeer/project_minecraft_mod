@@ -182,12 +182,13 @@ if "mechanical:spell_soul" not in _tag["values"]:
 MAGICAL = ["minecraft:enderman", "minecraft:endermite", "minecraft:vex", "minecraft:evoker", "minecraft:allay"] + [
     "mechanical:" + n for n in ["huldra", "will_o_wisp", "jungle_spirit_mask", "tomte", "nacken", "bog_body", "frost_giant", "dune_wraith",
                                 "bergsra", "ember_enderman", "ash_husk", "ashen_wretch", "chain_wraith", "bloodbound_knight", "eye_acolyte",
-                                "gatewarden", "sunless_one", "free_wretch", "corrupt_watcher", "rift_wretch", "lost_watcher"]]
+                                "gatewarden", "sunless_one", "free_wretch", "corrupt_watcher", "rift_wretch", "lost_watcher",
+                                "necromancer", "runic_draugr", "mara", "gast"]]
 w(D / "mechanical/tags/entity_type/magical_creatures.json", {"values": MAGICAL})
 # Sunbeam burns these twice as hard: the undead and the creatures of the dark (bog, barrens, the Rift)
 w(D / "mechanical/tags/entity_type/fears_light.json", {"values": ["#minecraft:undead"] + [
     "mechanical:" + n for n in ["bog_body", "dune_wraith", "ash_husk", "ashen_wretch", "chain_wraith", "bloodbound_knight", "eye_acolyte",
-                                "gatewarden", "sunless_one", "free_wretch", "corrupt_watcher", "rift_wretch"]]})
+                                "gatewarden", "sunless_one", "free_wretch", "corrupt_watcher", "rift_wretch", "mara", "gast"]]})
 
 SUBTITLES = {"mana_empty": "Magic runs dry", "interrupt": "Spell broken", "awaken": "Magic awakens", "fizzle": "Spell fizzles", "fireball.cast": "Fireball whooshes", "fireball.impact": "Fireball bursts",
              "ice_shard.cast": "Ice Shard flies", "ice_shard.impact": "Ice Shard shatters", "arcane_beam.start": "Arcane Beam ignites",

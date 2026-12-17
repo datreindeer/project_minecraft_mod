@@ -382,7 +382,7 @@ Hide bara i 60 % av fallen, och huden måste torka i solen utan att ruttna. Tota
 - **Tallow:** Lard (1) eller Bear Fat (2) på en Campfire (20 s). I bronsåldern ger en **Bronze Kettle** mer: Lard 2,
   Bear Fat 3, och 2 Bone ger 1 (se 02-bronze-age.md, Bronze Kettle).
 - **Candle:** `[Twine]` / `[Tallow]` / `[Tallow]` → 2 Candle (vanilla-receptet med Honeycomb borttaget). Tänds med
-  **Fire Drill** (60 %). Monster slår inte sönder ljus, men en zombiehord blåser ut dem.
+  **Fire Drill** (60 %). Monster slår inte sönder ljus, men en Draugr-hord blåser ut dem.
 
 ### Fire Drill
 Recept: `[Twine][Stick]` / `[Stick][ ]`. Hållbarhet 16.
@@ -480,7 +480,7 @@ till sig större räder.
   en större yta. Utomhus en hög, tät **rökpelare** (signalrök, stiger ca 50–60 block) som syns på långt håll, högre med mer ved. Smoking Rack över
   eller bredvid den röks som över en Campfire. Baking Stone bredvid fungerar.
 - **Regn och vind:** under öppen himmel slocknar den till glöd i regn efter i snitt **ca 19 min** (Campfire ca 6), i blåst
-  ca 9 min (Campfire ca 3). Hordernas zombier släcker den helt, en spade också.
+  ca 9 min (Campfire ca 3). Hordernas Draugr släcker den helt, en spade också.
 - **Lägerålder och räder:** en brinnande Fire Pit gör att lägret åldras **dubbelt så fort**. Brinner en Fire Pit i lägret
   när räden slås vid skymningen: **1,5× chans** och **+2 rädare** (högst 9 i stället för 7, band 5–6). Smyg + högerklick med
   tom hand visar lägrets ålder som på Campfire.
@@ -1073,7 +1073,7 @@ vanilla-loot direkt (Phantom Membrane kommer i omgång 2). Phantoms som brinner 
 
 **Monster:** dör ett monster, hur som helst (utom bossar och slimes) blir kroppen en Carcass, och monstrets vanliga drops
 ersätts av vad man får genom att stycka den (`Butchery.carcassMonster`, tabell i `Butchery.createYields`):
-- **Zombie, Husk, Drowned, Zombie Villager, Zombified Piglin:** bara Rotten Flesh (ett enda pass, ingen hud), plus t.ex. Gold Nugget.
+- **Draugr, Husk, Draug, Risen Villager, Zombified Piglin:** bara Rotten Flesh (ett enda pass, ingen hud), plus t.ex. Gold Nugget.
 - **Skeleton, Stray, Bogged, Wither Skeleton:** Bone (och Arrow, Coal, Wither Skeleton Skull); det som blir kvar är en **Bone Pile**.
 - **Creeper, Spider, Enderman, Blaze, Ghast, Witch:** sin egen del (Gunpowder, String, Ender Pearl, Blaze Rod ...).
 - **Hoglin** ger riktigt kött (Porkchop Scraps, hud).
@@ -1514,8 +1514,8 @@ Nytt item: **Wolf Pelt**: Wolf Hood, Wolf Fur-rustning, Wolf Rug och fäll på S
 - **Sovande djur:** vilda djur lägger sig och sover på natten. Kommer man inom 7 block (2,5 om man smyger) vaknar de och
   flyr i panik. De vaknar också när de skadas och när det blir morgon.
 - **Fler monster:** var 5:e sekund är det 45 % chans att ett extra monster spawnar 24–40 block från spelaren (på ytan,
-  i mörker, inte nära eld), tills det finns 12 monster inom 48 block. Zombie 50 %, Skeleton 22 %, Spider 16 %, Gloson eller Mushroom Man 12 %.
-- **Smygare:** 40 % av alla zombies smyger först runt spelaren på 12–18 blocks avstånd och tittar i 30–70 s
+  i mörker, inte nära eld), tills det finns 12 monster inom 48 block. Draugr 50 %, Skeleton 22 %, Spider 16 %, Gloson eller Mushroom Man 12 %.
+- **Smygare:** 40 % av alla Draugr smyger först runt spelaren på 12–18 blocks avstånd och tittar i 30–70 s
   innan de anfaller. De anfaller direkt om man slår dem eller går närmare än 5 block. **Gloson** gör samma sak på sitt
   eget sätt (cirklar 10–16 block bort med glödande ögon, anfaller och springer vidare).
 - **Ingen creeper:** creepern finns inte (inte heller i gamla världar). Där den skulle ha spawnat kommer i stället en
@@ -1536,7 +1536,7 @@ Nytt item: **Wolf Pelt**: Wolf Hood, Wolf Fur-rustning, Wolf Rug och fäll på S
 - **Blodmåne:** ungefär var sjunde natt (bestämt av världens seed, så en omstart ändrar inget) stiger månen full och
   blodröd vid skymningen och står kvar till gryningen. Himlen, dimman och månskenet blir röda, stjärnorna bleknar och natten
   blir lite ljusare i rött. Vid skymningen kommer ett meddelande ("The moon rises red...") och ett mörkt hornljud. Under
-  blodmånen spawnar dubbelt så många extra monster (upp till 20 inom 48 block i stället för 12) och zombiehorderna kommer.
+  blodmånen spawnar dubbelt så många extra monster (upp till 20 inom 48 block i stället för 12) och Draugr-horderna kommer.
   Monstren är rasande: de **slår sönder facklor** inom räckhåll även medan de jagar dig (och söker upp facklor i
   närheten oftare), och alla närstridsmonster som går på marken (inte Mushroom Men, skelett eller endermen) **slår in
   trädörrar**, som zombier gör på Hard. **Elden skyddar inte under blodmånen:** monstren håller sig inte undan från
@@ -1571,7 +1571,7 @@ Nytt item: **Wolf Pelt**: Wolf Hood, Wolf Fur-rustning, Wolf Rug och fäll på S
   - **Trötthet:** efter 2 min i dålig luft får man **Mining Fatigue I**, och springer man mer än ~4 s tappar man andan
     (sprinten bryts, kort Slowness). Det går över direkt när man kommer upp i bättre luft.
   - Advancement **Thin Air** (Stone Age, efter Friction): en fackla slocknar på dig.
-- **Zombiehorder:** bara under blodmåne, i två vågor (en tidigt på natten och en efter midnatt), med 8–12 zombies per våg
+- **Draugr-horder:** bara under blodmåne, i två vågor (en tidigt på natten och en efter midnatt), med 8–12 Draugr per våg
   32–48 block från en spelare. De håller ihop och
   går **först på ljuset**: de söker upp närmaste brinnande Campfire eller Clay Kiln (inom 48 block) och släcker den helt
   (ingen glöd kvar), och slår sönder facklor och lanterns inom 10 block. Först när det inte finns ljus kvar i närheten går
@@ -2773,27 +2773,39 @@ Monster spawnar **utan rustning av järn, guld, chainmail eller diamant**. Vapen
 bågar, järnsvärd, crossbows, tridents) har de kvar i handen, men de **släpps aldrig**. Saker ett monster själv plockat
 upp släpper det som vanligt.
 
-### Zombier och skelett i olika skepnader
-De odöda ser olika ut och slåss olika (`Undead.java`, skinn från `scripts/gen_undead_textures.py`). Skepnaden lottas
-viktat ur entitetens UUID, så den följer med när världen sparas och klienten vet den utan extra data. Gäller vanliga
-Zombie och Skeleton (även spawn egg, `/summon`, horder och spawners); Husk, Drowned, Zombie Villager, Stray, Bogged och
-babyzombier är som i vanilla.
-
-**Zombier** (vuxna), åtta stenålderskroppar med ruttet grönt kött, tomma ögonhålor, sår och trasiga kläder:
+### Draugr och skelett i olika skepnader
+Zombien är utbytt mot **Draugr** (`Undead.java`, `hostile/DraugrGoals.java`, `client/hostile/DraugrClient.java`; modeller och
+skinn från `scripts/gen_draugr.py`). I koden är den kvar som `minecraft:zombie`. Skepnaden lottas viktat ur entitetens UUID, så
+den följer med när världen sparas och klienten vet den utan extra data. Husk, Draug (Drowned) och Risen Villager (Zombie
+Villager) har var sin egen Draugr-kropp. Baby-varianter finns inte. Vanliga nätter kommer en tredjedel färre; Blood Moon som förut.
 
 | Skepnad | Vikt | Utseende | Egenskaper |
 |---|---|---|---|
-| Hide man | 20 | jägare i hudtunika, björnpäls över axlarna, tandhalsband | – |
-| Fur woman | 20 | kvinna i rökt grå hud, vargpälscape, flätor | – |
-| Bone elder | 14 | flintskallig gubbe med långt vitt skägg, pälsrock, benhalsband, mjölkvita ögon | – |
-| Painted | 14 | ung kvinna med ockra krigsmålning och hudsvep | – |
-| Bog body | 12 | gammal mosslik: brunt läderartat kött, rödfärgat hår, mossa | – |
-| **Brute** | 7 | jättestor man med bar ärrad bringa och björnskinnscape | +60 % liv (32), +0,6 knockback resistance, −20 % fart, +50 % skada, scale 1,25 |
-| **Gaunt** | 7 | utsvulten, grå, revben syns, smal (renderas 18 % smalare) | −35 % liv (13), +30 % fart, scale 1,05 |
-| **Clubber** | 6 | ung krigare med blå lerränder, fjäder, läderväst | bär en **Crude Stone Axe** som klubba |
+| Thrall | 22 | mosslik i tunika, snaran kvar om halsen | – |
+| Bearded | 20 | gammal karl med skägg till bältet, bronsringar | – |
+| Ribbed | 14 | öppen bröstkorg med kallt ljus, ena armen borta | – |
+| Helmed | 12 | glasögonhjälm, ringbrynja, pälskrage | – |
+| Shieldmaiden | 12 | långt hår, fläta, spännen, pälsmantel | – |
+| **Brute** | 7 | jätte under björnskinn, en enorm arm | +60 % liv, −20 % fart, +50 % skada, scale 1,25; slår marken (3,4 block, knuffar) |
+| **Gaunt** | 7 | utmärglad, armar till marken | −35 % liv, +30 % fart; på alla fyra, hoppar upp till 8 block |
+| **Warrior** | 6 | hjälm med galt, mantel, svärd och sköld | +50 % skada; skölden tar allt framifrån tills den bryts (4 slag eller ett yxhugg) |
 
-Egenskaperna är permanenta attribute modifiers (`mechanical:undead_variant`) som sätts första gången zombien kommer in i
+Alla gräver sig upp ur jord, sand, grus och snö, vädrar spelare inom 24 block och kastar sig fram (Brute och Warrior har sitt eget).
+En vanlig Draugr eller Husk som tar minst 3 skada och är nere på halva livet har 35 % chans att tappa benen: en **Crawler**, låg och 40 % långsammare.
+Egenskaperna är permanenta attribute modifiers (`mechanical:undead_variant`) som sätts första gången den kommer in i
 världen (taggen `mechanical.undead` hindrar att det lottas om).
+
+### Nattens magi
+Från den fjärde natten är vart nionde extra nattmonster ett av fyra magiska (`hostile/NightMagic.java`, modeller från
+`scripts/gen_night_magic.py`), fördelat 40/25/20/15 %. För en spelare som sover är det vart fjärde, och alltid en Mara.
+Eld skyddar mot alla fyra utom under Blood Moon. Necromancer, Mara och Gast försvinner i gryningen.
+
+| Monster | Liv | Vad den gör | Släpper |
+|---|---|---|---|
+| **Runic Draugr** | 34 | kastar en brinnande runa (5 skada, 2 block, Slowness) | styckas: 1–2 Arcane Dust; Rune of Stone 5 %, Rune of Blood 5 % |
+| **Gast** | 22 | flyger genom väggar, skriket ger Slowness III inom 8 block | 1–2 Arcane Dust; Rune of Gale 10 % |
+| **Mara** | 26 | sätter sig på sovande, tär på sinnesron, dyker upp bakom den som slår | 1–2 Arcane Dust; Rune of Mind 8 %, Rune of Shade 6 % |
+| **Necromancer** | 40 | kallar upp 3 Draugr (högst 6), avbryts av ett slag på minst 4; de dör med honom | 2–4 Arcane Dust; Rune of the Grave 15 % |
 
 **Skelett**: utseende vanilla (40), **mossigt** (25, mossa och lav på gulnat ben), **hudrester** (20, höftskynke,
 hudremsa över axeln, snörning, tandhalsband, fjädrar i pannbandet) och **myrben** (15, tebruna ben med torvfläckar och

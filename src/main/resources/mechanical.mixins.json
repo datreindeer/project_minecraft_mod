@@ -74,6 +74,7 @@
     "InventoryMenuMixin",
     "SlotAccessor",
     "PhantomAccessor",
+    "ZombieMixin",
     "MobSunBurnMixin",
     "MerchantMenuAccessor",
     "ItemEntityMixin",

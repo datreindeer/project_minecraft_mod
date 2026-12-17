@@ -31,7 +31,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * Dev only (like LogShots): with a file {@code bossshots.flag} in the game directory (its first line: an output folder),
  * the client opens the world "BossShots", builds a platform at y 200 and takes screenshots (boss_*.png) of the Elkwight
  * from the front and side, in each attack's telegraph pose, his glowing eyes at night, his carcass, the heavy axe and the
- * two trophies; then it quits. With "mother" on the flag's second line: the Mother Phantom instead (mother_*.png). Does nothing without the flag file.
+ * two trophies; then it quits. With "mother" on the flag's second line: the Mother Phantom instead (mother_*.png), with "draugr" the Draugr (draugr_*.png). Does nothing without the flag file.
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class BossShots {
@@ -43,7 +43,7 @@ public final class BossShots {
     private static final List<Step> steps = new ArrayList<>();
     private static Vec3 base;
     private static Elkwight boss;
-    private static boolean motherOnly;
+    private static boolean motherOnly, draugrOnly;
     private static com.mechanical.hostile.MotherPhantom mother;
 
     @SubscribeEvent
@@ -58,6 +58,7 @@ public final class BossShots {
                 }
                 List<String> lines = Files.readAllLines(flag.toPath());
                 motherOnly = lines.size() > 1 && lines.get(1).trim().equals("mother");
+                draugrOnly = lines.size() > 1 && lines.get(1).trim().equals("draugr");
                 out = new File(lines.get(0).trim());
                 out.mkdirs();
                 stage = 0;
@@ -82,6 +83,7 @@ public final class BossShots {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 server.execute(BossShots::setup);
                 if (motherOnly) motherPlan();
+                else if (draugrOnly) draugrPlan();
                 else plan();
                 stage = 2;
                 ticks = 0;
@@ -220,6 +222,125 @@ public final class BossShots {
         }));
     }
 
+    /** One draugr of the given kind (a ZombieLook, "crawler" or a vanilla type), held still unless {@code ai}; on the grass it comes up out of the ground. */
+    private static net.minecraft.world.entity.monster.zombie.Zombie draugr(String kind, double x, double z, float yaw, boolean ai) {
+        ServerLevel level = player().level();
+        var type = switch (kind) {
+            case "husk" -> net.minecraft.world.entity.EntityTypes.HUSK;
+            case "drowned" -> net.minecraft.world.entity.EntityTypes.DROWNED;
+            case "villager" -> net.minecraft.world.entity.EntityTypes.ZOMBIE_VILLAGER;
+            default -> net.minecraft.world.entity.EntityTypes.ZOMBIE;
+        };
+        var zombie = (net.minecraft.world.entity.monster.zombie.Zombie) type.create(level, EntitySpawnReason.COMMAND);
+        boolean crawler = kind.equals("crawler");
+        if (type == net.minecraft.world.entity.EntityTypes.ZOMBIE) {
+            var look = crawler ? Undead.ZombieLook.THRALL : Undead.ZombieLook.valueOf(kind);
+            do zombie.setUUID(java.util.UUID.randomUUID()); while (Undead.zombieLook(zombie) != look);
+        }
+        if (crawler) zombie.addTag(com.mechanical.hostile.DraugrGoals.CRAWLER_TAG);
+        zombie.snapTo(base.x + x, base.y, base.z + z, yaw, 0);
+        zombie.yBodyRot = zombie.yHeadRot = yaw;
+        level.addFreshEntity(zombie);
+        zombie.setNoAi(!ai);
+        if (!ai) zombie.setPose(crawler ? net.minecraft.world.entity.Pose.SITTING : net.minecraft.world.entity.Pose.STANDING);
+        return zombie;
+    }
+
+    private static net.minecraft.world.entity.Mob magic(int which, double x, double z, float yaw, boolean ai) {
+        var type = List.of(com.mechanical.hostile.NightMagic.NECROMANCER, com.mechanical.hostile.NightMagic.RUNIC_DRAUGR, com.mechanical.hostile.NightMagic.MARA,
+                com.mechanical.hostile.NightMagic.GAST).get(which).get();
+        var mob = (net.minecraft.world.entity.Mob) type.create(player().level(), EntitySpawnReason.COMMAND);
+        mob.snapTo(base.x + x, base.y, base.z + z, yaw, 0);
+        mob.yBodyRot = mob.yHeadRot = yaw;
+        player().level().addFreshEntity(mob);
+        mob.setNoAi(!ai);
+        if (!ai) mob.setPose(net.minecraft.world.entity.Pose.STANDING);
+        return mob;
+    }
+
+    private static void draugrPlan() {
+        List<net.minecraft.world.entity.monster.zombie.Zombie> row = new ArrayList<>();
+        var kinds = List.of("BRUTE", "GAUNT", "WARRIOR", "crawler");
+        var others = List.of("husk", "drowned", "villager");
+        steps.add(new Step(null, 80, () -> {
+            cmd("time set 12900");
+            cmd("clear @a");
+            cmd("effect give @a night_vision infinite 0 true");
+            look(base.add(0.5, 0.6, -4.5), 0, 4);
+        }));
+        steps.add(new Step("b_front", 40, () -> {
+            for (int i = 0; i < 4; i++) row.add(draugr(kinds.get(i), 3 - i * 1.8, 0, 180, false));
+        }));
+        steps.add(new Step("b_left", 30, () -> look(base.add(-4.4, 0.6, -3.2), -42, 6)));
+        steps.add(new Step("b_right", 30, () -> look(base.add(5.4, 0.6, -3.2), 42, 6)));
+        steps.add(new Step("b_back", 30, () -> look(base.add(0.5, 1.0, 4.8), 180, 8)));
+        steps.add(new Step("b_angry", 30, () -> {
+            look(base.add(-4.4, 0.6, -3.2), -42, 6);
+            row.forEach(z -> z.setAggressive(true));
+        }));
+        steps.add(new Step("b_angry_front", 20, () -> look(base.add(0.5, 0.6, -4.5), 0, 4)));
+        steps.add(new Step("b_wind", 17, () -> {
+            row.get(0).setPose(net.minecraft.world.entity.Pose.ROARING);
+            row.get(1).setPose(net.minecraft.world.entity.Pose.ROARING);
+            row.get(2).setPose(net.minecraft.world.entity.Pose.SLIDING);
+        }));
+        steps.add(new Step("b_slam", 5, () -> row.get(0).setPose(net.minecraft.world.entity.Pose.DIGGING)));
+        steps.add(new Step("b_dying", 9, () -> row.forEach(z -> z.kill(player().level()))));
+        steps.add(new Step("b_dead", 45, () -> look(base.add(-4.4, 1.6, -3.2), -42, 20)));
+        steps.add(new Step("c_front", 40, () -> {
+            cmd("kill @e[type=!player]");
+            row.clear();
+            for (int i = 0; i < 3; i++) row.add(draugr(others.get(i), 2 - i * 1.5, 0, 180, false));
+            look(base.add(0.5, 0.6, -3.6), 0, 4);
+        }));
+        steps.add(new Step("c_left", 30, () -> look(base.add(-3.4, 0.6, -2.8), -42, 6)));
+        steps.add(new Step("c_back", 30, () -> look(base.add(0.5, 1.0, 4.0), 180, 8)));
+        steps.add(new Step(null, 60, () -> { // up out of the ground, then after the golem
+            cmd("kill @e[type=!player]");
+            row.clear();
+            for (int i = 0; i < 4; i++) row.add(draugr(kinds.get(i), 3 - i * 1.8, 1, 180, true));
+        }));
+        steps.add(new Step(null, 8, () -> {
+            var golem = net.minecraft.world.entity.EntityTypes.IRON_GOLEM.create(player().level(), EntitySpawnReason.COMMAND);
+            golem.snapTo(base.x, base.y, base.z - 9, 0, 0);
+            golem.setNoAi(true);
+            player().level().addFreshEntity(golem);
+            row.forEach(z -> z.setTarget(golem));
+            look(base.add(-5.5, 0.6, -5.5), -90, 6);
+        }));
+        for (int i = 1; i <= 20; i++) steps.add(new Step("b_hunt" + i, 6, () -> {}));
+        // the magic of the night
+        List<net.minecraft.world.entity.Mob> four = new ArrayList<>();
+        steps.add(new Step("m_front", 40, () -> {
+            cmd("kill @e[type=!player]");
+            for (int i = 0; i < 4; i++) four.add(magic(i, 3 - i * 2, 0, 180, false));
+            look(base.add(0.5, 0.8, -5), 0, 4);
+        }));
+        steps.add(new Step("m_left", 30, () -> look(base.add(-4.4, 0.8, -3.2), -42, 6)));
+        steps.add(new Step("m_right", 30, () -> look(base.add(5.4, 0.8, -3.2), 42, 6)));
+        steps.add(new Step("m_back", 30, () -> look(base.add(0.5, 1.0, 5), 180, 8)));
+        steps.add(new Step("m_angry", 40, () -> {
+            look(base.add(-4.4, 0.8, -3.2), -42, 6);
+            four.forEach(z -> z.setAggressive(true));
+        }));
+        steps.add(new Step("m_act1", 14, () -> four.forEach(z -> z.setPose(net.minecraft.world.entity.Pose.ROARING))));
+        steps.add(new Step("m_act2", 18, () -> look(base.add(0.5, 0.8, -5), 0, 4)));
+        steps.add(new Step("m_dying", 10, () -> four.forEach(z -> z.kill(player().level()))));
+        for (int i = 0; i < 4; i++) { // each with a prey of its own
+            int k = i;
+            steps.add(new Step(null, 20, () -> {
+                cmd("kill @e[type=!player]");
+                var golem = net.minecraft.world.entity.EntityTypes.IRON_GOLEM.create(player().level(), EntitySpawnReason.COMMAND);
+                golem.snapTo(base.x + 1, base.y, base.z - 4, 0, 0);
+                golem.setNoAi(true);
+                player().level().addFreshEntity(golem);
+                magic(k, 1, 4, 180, true).setTarget(golem);
+                look(base.add(-6.5, 1.2, 0), -90, 8);
+            }));
+            for (int n = 1; n <= 12; n++) steps.add(new Step("m_hunt" + i + "_" + n, 9, () -> {}));
+        }
+    }
+
     private static ServerPlayer player() {
         return Minecraft.getInstance().getSingleplayerServer().getPlayerList().getPlayers().get(0);
     }
@@ -248,6 +369,7 @@ public final class BossShots {
         cmd("forceload add " + (x - 16) + " " + (z - 16) + " " + (x + 16) + " " + (z + 16));
         cmd("fill " + (x - 14) + " 199 " + (z - 14) + " " + (x + 14) + " 199 " + (z + 14) + " grass_block");
         cmd("fill " + (x - 14) + " 200 " + (z - 14) + " " + (x + 14) + " 212 " + (z + 14) + " air");
+        if (draugrOnly) return;
         if (motherOnly) {
             mother = com.mechanical.hostile.HostileMobs.MOTHER_PHANTOM.get().create(level, EntitySpawnReason.COMMAND);
             mother.snapTo(base.x, base.y + 5, base.z, 180, 0);

@@ -37,9 +37,29 @@ runor, liten chans på benstaven.
 - **Goblins:** små tjuvar i flock i skogen. Snor ett föremål och springer; man får tillbaka det om man hinner ikapp.
 - **Gargoyle:** ser ut som en staty vid ruiner tills man vänder ryggen till.
 
-## 5. Zombies (önskat 2026-12-16, gås igenom senare)
-Antingen byta ut dem mot andra monster eller göra dem bättre: egna animationer och flera modellvarianter. Gå igenom
-tillsammans med användaren innan något byggs.
+## 5. Draugr (byggt 2026-12-16)
+Zombies byts ut mot **Draugr**, nordiska gengångare. I koden är de kvar som `minecraft:zombie`, så Blood Moon-horder, smygare,
+jakt, loot och advancements fortsätter fungera. Egna modeller, rörelser och attacker:
+- **Draugr** (vanlig zombie): krokig, släpar ena benet, kastar sig fram i attacken. Kroppsvarianter: saknad arm, öppna
+  revben, skägg, hjälm, päls.
+- **Draugr Brute**: stor och bred, slår näven i marken så att man knuffas bort.
+- **Gaunt**: lång och mager, springer på alla fyra och hoppar.
+- **Draugr Warrior** (ersätter Clubber): rostigt vapen och trasig sköld som blockerar framifrån.
+- **Crawler**: en Draugr som tar mycket skada kan tappa benen och fortsätta krypa.
+- Animationer: gräver sig upp ur marken, vädrar, vacklar när de träffas, faller på olika sätt, slår sönder facklor.
+- Ungefär en tredjedel färre vanliga nätter, var och en farligare. Blood Moon lika full. Inga baby zombies.
+- Ordning: A) Draugr med varianter och animationer, visa bild. B) Brute, Gaunt, Warrior, Crawler. C) Husk (torr ökenvariant),
+  Drowned (**Draug** med sjögräs), Zombie Villager.
+
+## 6. Magiska nattmonster (byggt 2026-12-16)
+Idag är det i praktiken bara Enderman som ger magiska föremål en vanlig natt. Vanliga nattmonster släpper runor i 1 % av
+fallen (`magic/RuneDrops.java`), och folkloreväsen är sällsynta. Önskemål: fler magiska monster ute på natten.
+Godkänt 2026-12-16. Detaljer: `docs/ages/01-stone-age.md`, "Nattens magi". Necromancerns benstav blev inte av: stavar byggs av delar
+(`magic/Staffs.java`), så en färdig stav skulle behöva en egen sort.
+- **Necromancer** (steg 3) flyttad hit: kallar upp Draugr som faller ihop när Necromancern dör. Arcane Dust, Rune of the Grave.
+- **Runic Draugr**: sällsynt Draugr med lysande runor ristade i huden, kastar en runa. Arcane Dust, liten chans på en runa.
+- **Mara**: mardrömsväsen, en svart rökgestalt som dras till den som sover och mattar sinnet. Rune of Mind, Rune of Shade.
+- **Gast**: osalig ande som går genom väggar och skriker så att man saktas ned. Rune of Gale, Arcane Dust.
 
 ## Senare (inte beslutat)
 Harpy (klippor, lyfter och släpper), Barrow Wight (vaknar när man plundrar en gravhög), Wyvern (eget projekt).
