@@ -47,7 +47,7 @@ public final class TownLandTrial {
         }
         TownLand t = TownLands.plan(level, site);
         long t0 = System.nanoTime();
-        int c0 = (t.cx - t.R - 16) >> 4, c1 = (t.cx + t.R + 16) >> 4, d0 = (t.cz - t.R - 16) >> 4, d1 = (t.cz + t.R + 16) >> 4, n = 0;
+        int c0 = (t.cx - t.R - 64) >> 4, c1 = (t.cx + t.R + 64) >> 4, d0 = (t.cz - t.R - 64) >> 4, d1 = (t.cz + t.R + 64) >> 4, n = 0;
         for (int x = c0; x <= c1; x++) for (int z = d0; z <= d1; z++, n++) level.getChunk(x, z);
         double ms = (System.nanoTime() - t0) / 1e6;
         Mechanical.LOGGER.info("Town trial: {} chunks round {} {} in {} s, {} ms a chunk", n, t.cx, t.cz, Math.round(ms / 1000), Math.round(ms / n));
@@ -152,8 +152,8 @@ public final class TownLandTrial {
     private static void export(ServerLevel level, TownLand t) throws Exception {
         Map<BlockPos, BlockState> out = new LinkedHashMap<>();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int x = t.cx - 410; x <= t.cx + 410; x++)
-            for (int z = t.cz - 410; z <= t.cz + 410; z++) {
+        for (int x = t.cx - t.R - 48; x <= t.cx + t.R + 48; x++)
+            for (int z = t.cz - t.R - 48; z <= t.cz + t.R + 48; z++) {
                 int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z) - 1;
                 int low = top;
                 for (Direction d : Direction.Plane.HORIZONTAL) low = Math.min(low, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x + d.getStepX(), z + d.getStepZ()) - 1);
