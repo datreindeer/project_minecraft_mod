@@ -93,7 +93,9 @@ def variant(job, gi, idx):
     style = styles[(idx + jn * 2 + gi) % 7]
     if style == "scarf" and job.hat_always:
         style = "long"
-    names = ["black", "dark", "brown", "chestnut", "auburn", "blond", "fair", "ginger", "copper", "ash"]
+    if style == "long" and job.id == "farmer":  # bent over the hoe, loose hair is a stiff slab over the shoulders: tied back
+        style = "tail"
+    names =["black", "dark", "brown", "chestnut", "auburn", "blond", "fair", "ginger", "copper", "ash"]
     hname = names[(idx * 3 + jn * 5 + gi * 2 + int(rng.integers(0, 3))) % 10]
     if age == 2:
         hname = ["grey", "white"][(idx + jn) % 2]

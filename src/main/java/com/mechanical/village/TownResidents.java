@@ -190,15 +190,20 @@ public final class TownResidents {
         return s == null || s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
     }
 
-    /** Nothing of any of the town's plans at p or over it (no fountain, bench, stall or its awning) and no water under it: a spot to stand on in the open. */
+    /** Nothing of any of the town's plans at p or over it (no fountain, bench, stall or its awning), no bench beside it and no water under it: a spot to stand on in the open. */
     static boolean bare(TownLand t, BlockPos p) {
         int x = p.getX() - t.cx, z = p.getZ() - t.cz;
         for (TownLand.Building b : t.touching(x, z, x, z)) {
             Map<BlockPos, BlockState> m = t.drawn(b).plan().blocks;
             BlockState at = m.get(p), over = m.get(p.above()), under = m.get(p.below());
             if (at != null && !at.isAir() || over != null && !over.isAir() || under != null && !under.getFluidState().isEmpty()) return false;
+            for (Direction d : Direction.Plane.HORIZONTAL) if (bench(m.get(p.relative(d)))) return false; // they cannot sit: not crouched at a bench's back or front
         }
         return true;
+    }
+
+    private static boolean bench(@Nullable BlockState s) {
+        return s != null && net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath().contains("bench");
     }
 
     /** Room to stand at p in every one of the town's plans: nothing higher than a carpet at p or over it, no water at p or under it. */

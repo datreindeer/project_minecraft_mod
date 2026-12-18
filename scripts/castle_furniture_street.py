@@ -532,15 +532,16 @@ def register(F):
 
     # ---- the stall awning: red and cream cloth sloping to the street over the counter, poles at the ends of the run
     def awning(left, right):
-        slope = ("x", -22.5, (8, 14.6, 16))
+        up = 12  # the cloth high enough that the keeper standing behind the counter (hat and all) fits under it
+        slope = ("x", -22.5, (8, 14.6 + up, 16))
         cloth = {"*": "street_awning"}
-        els = [B((0, 14.3, -1), (16, 14.6, 16), cloth, rot=slope),
-               F.box((0, 11.9, -0.9), (16, 14.9, -0.9), "street_valance", faces=NS, uv={f: (0, 0, 16, 3) for f in NS}, rot=slope),
-               B((0, 13.6, -0.6), (16, 14.3, 0.2), OH, rot=slope), B((0, 13.6, 14.8), (16, 14.3, 15.6), OH, rot=slope)]
+        els = [B((0, 14.3 + up, -1), (16, 14.6 + up, 16), cloth, rot=slope),
+               F.box((0, 11.9 + up, -0.9), (16, 14.9 + up, -0.9), "street_valance", faces=NS, uv={f: (0, 0, 16, 3) for f in NS}, rot=slope),
+               B((0, 13.6 + up, -0.6), (16, 14.3 + up, 0.2), OH, rot=slope), B((0, 13.6 + up, 14.8), (16, 14.3 + up, 15.6), OH, rot=slope)]
         for at, on in ((0.3, left), (14.9, right)):
             if on:
-                els += [B((at, 0, 1.2), (at + 0.8, 8, 2), OV), B((at, 0, 14.6), (at + 0.8, 14, 15.4), OV), B((at, 13.6, 0), (at + 0.8, 14.3, 15.6), OH, rot=slope),
-                        B((at - 0.1, 7.2, 1.1), (at + 0.9, 7.8, 2.1), IR)]
+                els += [B((at, 0, 1.2), (at + 0.8, 8 + up, 2), OV), B((at, 0, 14.6), (at + 0.8, 14 + up, 15.4), OV),
+                        B((at, 13.6 + up, 0), (at + 0.8, 14.3 + up, 15.6), OH, rot=slope), B((at - 0.1, 7.2 + up, 1.1), (at + 0.9, 7.8 + up, 2.1), IR)]
         return els
     block("stall_awning", "Stall Awning", [awning(True, True), awning(True, False), awning(False, False), awning(False, True)], shape=(0, 7, 0, 16, 16, 16), collide=False)
 
