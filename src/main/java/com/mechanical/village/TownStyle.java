@@ -152,6 +152,11 @@ final class TownStyle {
         palm(put, x, y, z, seed, 1);
     }
 
+    /** The same palm; {@code upright} (one set by hand on a square or a street) leans only a little. */
+    static void palm(com.mechanical.capital.CapitalParade.Put put, int x, int y, int z, long seed, boolean upright) {
+        palm(put, x, y, z, seed, upright ? 0.25F : 1);
+    }
+
     /** {@link #palm}, its trunk leaning {@code bend} times as far as a wild one's (0: straight up). */
     static void palm(com.mechanical.capital.CapitalParade.Put put, int x, int y, int z, long seed, float bend) {
         net.minecraft.util.RandomSource r = net.minecraft.util.RandomSource.create(seed);

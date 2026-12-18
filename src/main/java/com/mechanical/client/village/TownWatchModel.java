@@ -33,7 +33,7 @@ public class TownWatchModel extends EntityModel<TownWatchModel.State> implements
     public static class State extends HumanoidRenderState {
         public Heraldry arms;
         public int gender, skin;
-        /** The night watch's lantern, drawn as the block hanging from {@link #lanternArm}'s fist (the item is a flat sprite, edge-on from the front). */
+        /** The night watch's lantern, drawn as the block held by its handle in {@link #lanternArm}'s fist (the item is a flat sprite, edge-on from the front). */
         public final net.minecraft.client.renderer.block.BlockModelRenderState lantern = new net.minecraft.client.renderer.block.BlockModelRenderState();
         public net.minecraft.world.entity.HumanoidArm lanternArm = net.minecraft.world.entity.HumanoidArm.LEFT;
         /** A spear at rest (no foe): stood upright in the fist beside him, drawn from {@link #spearArm}'s fist, not the item's slant through his body. */
@@ -78,7 +78,7 @@ public class TownWatchModel extends EntityModel<TownWatchModel.State> implements
         leftFore.xRot = elbow(s, HumanoidArm.LEFT, leftArm);
         // the spear at rest: the fist forward at the waist and a little out, the shaft upright clear of the body; the lantern held out before him
         if (!s.spear.isEmpty()) hold(s.spearArm, -0.25F, 0.18F, -1.05F);
-        if (!s.lantern.isEmpty()) hold(s.lanternArm, -0.7F, 0.1F, -0.75F); // the forearm near level before his chest, the lantern clear in front of him
+        if (!s.lantern.isEmpty()) hold(s.lanternArm, -1.3F, 0.1F, -1.0F); // the upper arm forward, the forearm up: the fist at his shoulder, the lantern under it before his chest
 
         // the stride: the hips dip at each footfall and the knees give so the feet stay down; the forward knee bends as the leg swings
         float walk = Mth.clamp(s.walkAnimationSpeed, 0.0F, 1.0F);

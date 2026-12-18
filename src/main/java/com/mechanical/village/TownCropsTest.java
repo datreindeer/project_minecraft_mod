@@ -67,6 +67,16 @@ public final class TownCropsTest {
                         c.bushes.stream().map(TownCrops.Plant::id).toList(), c.trees.stream().map(TownCrops.Plant::id).toList());
             }
         }
+        // every orchard tree grows in its sapling's own shape: a trunk and a crown of its own leaves
+        for (TownCrops.Plant p : TownCrops.TREES) {
+            var f = h.getLevel().registryAccess().lookupOrThrow(Registries.FEATURE).getValue(Identifier.fromNamespaceAndPath(MODID, p.id()));
+            check(h, f instanceof net.minecraft.world.level.levelgen.feature.TreeFeature, p.id() + " has no tree feature: " + f);
+            java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState> out = new java.util.HashMap<>();
+            TownCrops.grow((net.minecraft.world.level.levelgen.feature.TreeFeature) f, net.minecraft.util.RandomSource.create(1), out);
+            long logs = out.values().stream().filter(s -> s.is(net.minecraft.tags.BlockTags.LOGS)).count();
+            long leaves = out.values().stream().filter(s -> s.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock).count();
+            check(h, logs >= 2 && leaves >= 12, p.id() + " grew " + logs + " logs and " + leaves + " leaves");
+        }
         // drawn on a whole land, cold and hot: every column and every tree, and the cold land's fields hold its own crops
         for (var site : List.of(new com.mechanical.worldgen.region.TownSites.Site(0, -500, 99, 1, com.mechanical.worldgen.region.TownSites.SMALL, Medieval.Style.TEMPERATE, -0.35F),
                 new com.mechanical.worldgen.region.TownSites.Site(0, -500, 99, 1, com.mechanical.worldgen.region.TownSites.SMALL, Medieval.Style.DESERT, 0.6F))) {

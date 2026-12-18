@@ -270,7 +270,7 @@ final class TownBuildings {
 
     /** Shade in a desert town: the square's palms, and palms along the main streets, a side at a time, back on the sand off the way. */
     private static void shade(TownLand t) {
-        for (int[] p : squarePalms(t)) t.trees.add(new int[] {p[0], p[1], 0});
+        for (int[] p : squarePalms(t)) t.trees.add(new int[] {p[0], p[1], TownLand.UPRIGHT});
         // by each date grove's gate the cistern its channels are fed from, off the way in to it
         for (var e : t.fieldGates().entrySet()) {
             if (!t.dry(e.getKey())) continue;
@@ -314,7 +314,7 @@ final class TownBuildings {
                     int x = (int) Math.round(l[i][0] - dz / n * side * off), z = (int) Math.round(l[i][1] + dx / n * side * off);
                     if (t.past(x, z) > -16 || !t.clear(x - 2, z - 2, x + 2, z + 2, TownLand.GRASS)) continue;
                     if (t.small.stream().anyMatch(o -> Math.abs(o.ax - x) < 3 && Math.abs(o.az - z) < 3)) continue;
-                    t.trees.add(new int[] {x, z, 0});
+                    t.trees.add(new int[] {x, z, TownLand.UPRIGHT});
                     break palm;
                 }
         }
@@ -447,18 +447,17 @@ final class TownBuildings {
             for (int z = z0; z <= z1; z++) m.block(x, 0, z, x == x0 || x == x1 || z == z0 || z == z1 ? edge : field);
     }
 
-    /** A sitting place in the shade: a striped cloth over palm slats on four posts, a rug under it, jars by a post. */
+    /** A sitting place in the shade: a striped cloth on four posts (wool, so it reads as cloth from the side and from under it too), a rug under it, jars by a post. */
     private static void shadeYard(Medieval m, long seed) {
         Random r = new Random(seed);
         rug(m, -1, -1, 1, 2, r);
-        String stripe = RUG[r.nextInt(3)];
+        String stripe = RUG[r.nextInt(3)].replace("_carpet", "_wool");
         for (int x = -1; x <= 1; x++)
             for (int z = -1; z <= 2; z++) {
                 if (Math.abs(x) == 1 && (z == -1 || z == 2)) for (int y = 0; y <= 1; y++) m.block(x, y, z, "spruce_fence");
-                m.block(x, 2, z, "spruce_slab[type=top]");
-                m.block(x, 3, z, x == 0 ? "white_carpet" : stripe);
+                m.block(x, 2, z, x == 0 ? "white_wool" : stripe);
             }
-        m.block(2, 0, -1, "decorated_pot").block(2, 0, 0, "decorated_pot");
+        m.block(2, 0, -1, "decorated_pot").block(2, 0, 1, "decorated_pot"); // a step apart: two jars, never one read as on the other
         if (r.nextBoolean()) m.block(-2, 0, 2, "water_cauldron[level=3]");
     }
 

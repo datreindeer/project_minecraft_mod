@@ -1082,12 +1082,13 @@ public final class TownLand {
             if (!dry(i)) continue;
             int[] f = box(plan.fields[i], -3);
             grove[i] = f[0];
-            for (int x = f[0]; x <= f[2]; x += 6)
-                for (int z = f[1] + (x / 6 & 1) * 3; z <= f[3]; z += 6) if (kind(x, z) == FIELD && which(x, z) == i) trees.add(new int[] {x, z, 1});
+            for (int x = f[0]; x <= f[2]; x += 6) // 12 along a row, the next row's halfway between: the crops and channels show under the crowns
+                for (int z = f[1] + (Math.floorDiv(x - f[0], 6) & 1) * 6; z <= f[3]; z += 12) if (kind(x, z) == FIELD && which(x, z) == i) trees.add(new int[] {x, z, 1});
         }
         if (plan.orchard != null) {
             int[] o = box(plan.orchard, -3);
-            for (int x = o[0]; x <= o[2]; x += 7) for (int z = o[1]; z <= o[3]; z += 7) if (kind(x, z) == ORCHARD) trees.add(new int[] {x, z, 1});
+            for (int x = o[0]; x <= o[2]; x += 9) // grown fruit trees spread wide: 9 apart, each row half a step along from the last, crowns just apart
+                for (int z = o[1] + (Math.floorDiv(x - o[0], 9) & 1) * 4; z <= o[3]; z += 9) if (kind(x, z) == ORCHARD) trees.add(new int[] {x, z, 1});
         }
         if (plan.churchyard != null) {
             int[] y = box(plan.churchyard, -4);
@@ -1183,6 +1184,9 @@ public final class TownLand {
         }
     }
 
+    /** A tree's third number for a palm set by hand on the square or by a street: it stands nearly upright. */
+    static final int UPRIGHT = 3;
+
     /** A tree's blocks (world coordinates), standing at local x, z. */
     void tree(int[] t, CapitalParade.Put put) {
         long seed = site.seed() + t[0] * 7919L + t[1];
@@ -1192,7 +1196,7 @@ public final class TownLand {
             return;
         }
         switch (style) {
-            case DESERT -> TownStyle.palm(put, x, y, z, seed);
+            case DESERT -> TownStyle.palm(put, x, y, z, seed, t[2] == UPRIGHT);
             case SAVANNA -> {
                 if (t[2] == 0) TownStyle.acacia(put, x, y, z, seed);
                 else CapitalParade.tree(put, x, y, z, seed, false);
