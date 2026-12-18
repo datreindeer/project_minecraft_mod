@@ -43,11 +43,15 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * town_watch_plan: a large and a small town's watch: a gatekeeper by night at every gate, sentries by day, men on the wall.
  * town_gate_posts: each gatehouse of a wall built for real; at nightfall its gatekeeper walks from inside the town to his post on
  * the cobbles just inside the grille.
+ * town_alarm_home: a monster on the land, far past what a resident sees, sends it home. town_watch_rally: a guard who is hit
+ * draws the nearest free men from beyond earshot, and of a gate's two sentries one stays. town_watch_reserves: an alarm turns
+ * out reserves up to the cap and they go once it is over. town_foes_hunt: a mod monster and a phantom go for a resident.
  */
 @EventBusSubscriber(modid = MODID)
 public final class TownWatchTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] NAMES = {"town_gate_night", "town_gatekeeper", "town_no_monsters", "town_watch_fight", "town_village_fight", "town_watch_plan", "town_watch_shift", "town_gate_posts"};
+    private static final String[] NAMES = {"town_gate_night", "town_gatekeeper", "town_no_monsters", "town_watch_fight", "town_village_fight", "town_watch_plan", "town_watch_shift", "town_gate_posts",
+            "town_alarm_home", "town_watch_rally", "town_watch_reserves", "town_foes_hunt"};
 
     static {
         TEST_FUNCTIONS.register(NAMES[0], () -> TownWatchTest::gateNight);
@@ -58,6 +62,10 @@ public final class TownWatchTest {
         TEST_FUNCTIONS.register(NAMES[5], () -> TownWatchTest::plan);
         TEST_FUNCTIONS.register(NAMES[6], () -> TownWatchTest::shift);
         TEST_FUNCTIONS.register(NAMES[7], () -> TownWatchTest::gatePosts);
+        TEST_FUNCTIONS.register(NAMES[8], () -> TownWatchTest::alarmHome);
+        TEST_FUNCTIONS.register(NAMES[9], () -> TownWatchTest::rally);
+        TEST_FUNCTIONS.register(NAMES[10], () -> TownWatchTest::reserves);
+        TEST_FUNCTIONS.register(NAMES[11], () -> TownWatchTest::foesHunt);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -69,8 +77,12 @@ public final class TownWatchTest {
         var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "town_watch"), new TestEnvironmentDefinition.AllOf(List.of()));
         for (String n : NAMES)
             event.registerTest(Identifier.fromNamespaceAndPath(MODID, n), new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION,
-                    Identifier.fromNamespaceAndPath(MODID, n)), com.mechanical.TestArea.of(env, n.equals("town_gate_posts") ? 2400 : 1200, true)));
+                    Identifier.fromNamespaceAndPath(MODID, n)), com.mechanical.TestArea.of(ALARM.contains(n) ? event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, n),
+                    new TestEnvironmentDefinition.AllOf(List.of())) : env, n.equals("town_gate_posts") || n.equals("town_watch_reserves") ? 2400 : 1200, true)));
     }
+
+    /** The alarm's tests each run alone (an environment of their own): their foes and calls for help reach farther than the test grid's spacing. */
+    private static final java.util.Set<String> ALARM = java.util.Set.of("town_alarm_home", "town_watch_rally", "town_watch_reserves", "town_foes_hunt");
 
     private static void check(GameTestHelper h, boolean ok, String what) {
         if (!ok) throw h.assertionException(what);
@@ -349,6 +361,122 @@ public final class TownWatchTest {
                     });
         }
         seq.thenExecute(h::succeed);
+    }
+
+    /** A floor from -14 to 30 across, cleared above. */
+    private static void wideFloor(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        for (int x = -14; x <= 30; x++)
+            for (int z = -14; z <= 30; z++)
+                for (int y = 0; y <= 8; y++) level.setBlock(h.absolutePos(new BlockPos(x, y, z)), (y == 0 ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 2);
+    }
+
+    /** A foe that stands still and does not soon die. */
+    private static Mob still(GameTestHelper h, EntityType<? extends Mob> type, int x, int z) {
+        Mob m = h.spawn(type, new BlockPos(x, 1, z));
+        m.setNoAi(true);
+        m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        m.setHealth(1000);
+        m.setPersistenceRequired();
+        return m;
+    }
+
+    /** A town of {@code people} watched by its alarm over the test's floor. */
+    private static TownResidents.Town alarmed(GameTestHelper h, List<TownResidents.Person> people, long[] clock) {
+        TownResident.watched = true;
+        TownResidents.Town town = new TownResidents.Town(h.absolutePos(BlockPos.ZERO).asLong() ^ System.nanoTime() << 16, "test", people, STRAIGHT, l -> clock[0]);
+        TownAlarm.TESTED.put(town, net.minecraft.world.phys.AABB.encapsulatingFullBlocks(h.absolutePos(new BlockPos(-14, 0, -14)), h.absolutePos(new BlockPos(30, 8, 30))));
+        return town;
+    }
+
+    private static void alarmHome(GameTestHelper h) {
+        wideFloor(h);
+        ServerLevel level = h.getLevel();
+        long[] clock = {DAY};
+        BlockPos bed = h.absolutePos(new BlockPos(28, 1, 28)), post = h.absolutePos(new BlockPos(24, 1, 24));
+        TownResidents.Person farmer = new TownResidents.Person(0, "farmer", TownResidents.LOOKS.get("farmer"), bed, null, null, post, Direction.NORTH, null, null, false);
+        TownResidents.Person watch = new TownResidents.Person(1, "patrol", 0, h.absolutePos(new BlockPos(-14, 1, 30)), null, null, post, Direction.NORTH, null, null, false);
+        TownResidents.Town town = alarmed(h, List.of(farmer, watch), clock);
+        TownResident r = TownResident.TYPE.get().create(level, EntitySpawnReason.EVENT);
+        r.live(town, farmer, TownResidents.variant(town.key(), farmer, 0));
+        r.settle(level, TownResident.Place.WORK);
+        level.addFreshEntity(r);
+        h.startSequence()
+                .thenExecuteAfter(20, () -> {
+                    check(h, r.at == TownResident.Place.WORK && r.going == null, "by day the farmer should be at work, is " + r.at + " going " + r.going);
+                    still(h, EntityTypes.HUSK, -12, -12); // some 50 blocks off: far past what it sees itself
+                })
+                .thenWaitUntil(() -> check(h, r.going == TownResident.Place.HOME || r.at == TownResident.Place.HOME, "the alarm should send it home, it is " + r.at + " going " + r.going))
+                .thenExecute(() -> {
+                    TownAlarm.TESTED.remove(town);
+                    h.succeed();
+                });
+    }
+
+    private static void rally(GameTestHelper h) {
+        wideFloor(h);
+        TownGuard hit = h.spawn(TownFolk.GUARD.get(), new BlockPos(-11, 1, -12));
+        hit.setup(hit.blockPosition(), false);
+        Mob husk = still(h, EntityTypes.HUSK, -13, -12);
+        List<TownGuard> far = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) { // past earshot (48) and past what they see of the husk (32)
+            TownGuard g = h.spawn(TownFolk.GUARD.get(), new BlockPos(24 + 2 * (i % 2), 1, 24 + 2 * (i / 2)));
+            g.setup(g.blockPosition(), false);
+            far.add(g);
+        }
+        TownGuard[] sentries = new TownGuard[2];
+        for (int i = 0; i < 2; i++) {
+            sentries[i] = h.spawn(TownFolk.GUARD.get(), new BlockPos(29, 1, 26 + i));
+            sentries[i].setupSentry(h.absolutePos(new BlockPos(29, 1, 26)), 0, Heraldry.DEFAULT);
+        }
+        h.startSequence().thenExecuteAfter(10, () -> {
+            check(h, far.stream().noneMatch(g -> g.getTarget() != null), "the far guards should not see the husk themselves");
+            hit.hurtServer(h.getLevel(), h.getLevel().damageSources().mobAttack(husk), 1);
+            long called = far.stream().filter(g -> g.getTarget() == husk).count();
+            check(h, called >= 3, "a guard hit should draw at least 3 others: " + called);
+            int gone = (sentries[0].getTarget() == husk ? 1 : 0) + (sentries[1].getTarget() == husk ? 1 : 0);
+            check(h, gone <= 1, "one of a gate's two sentries should stay: " + gone + " went");
+        }).thenWaitUntil(() -> check(h, far.stream().filter(g -> g.distanceTo(husk) < 20).count() >= 3, "and they should come: "
+                + far.stream().map(g -> (int) g.distanceTo(husk) + " " + (g.getTarget() == husk ? "on it" : String.valueOf(g.getTarget())) + " " + g.getMainHandItem()).toList()))
+                .thenExecute(h::succeed);
+    }
+
+    private static void reserves(GameTestHelper h) {
+        wideFloor(h);
+        long[] clock = {DAY};
+        List<TownResidents.Person> watch = new java.util.ArrayList<>();
+        BlockPos door = h.absolutePos(new BlockPos(28, 1, 28));
+        for (int i = 0; i < 3; i++)
+            watch.add(new TownResidents.Person(i, "patrol", 0, h.absolutePos(new BlockPos(28, 1, 22 + i)), door, null, h.absolutePos(new BlockPos(20, 1, 20)), Direction.NORTH, null, null, false));
+        TownResidents.Town town = alarmed(h, watch, clock);
+        Mob[] husk = {null};
+        h.startSequence().thenExecute(() -> husk[0] = still(h, EntityTypes.HUSK, -12, -12))
+                .thenWaitUntil(() -> check(h, TownAlarm.reserves(town.key()).size() == 5, "a small town's alarm should turn out 5 reserves: " + TownAlarm.reserves(town.key()).size()))
+                .thenExecuteAfter(100, () -> {
+                    int out = h.getLevel().getEntitiesOfClass(TownWatch.class, new net.minecraft.world.phys.AABB(door).inflate(80)).size();
+                    check(h, out == 5, "never more than the cap out: " + out);
+                    check(h, TownAlarm.reserves(town.key()).stream().allMatch(r -> r.getTarget() == husk[0]), "the reserves should go for the foe");
+                    husk[0].discard();
+                })
+                .thenWaitUntil(() -> check(h, TownAlarm.reserves(town.key()).isEmpty() && !TownAlarm.alarmed(h.getLevel(), town.key()),
+                        "once the alarm is over the reserves should go: " + TownAlarm.reserves(town.key()).size()))
+                .thenExecute(() -> {
+                    TownAlarm.TESTED.remove(town);
+                    h.succeed();
+                });
+    }
+
+    private static void foesHunt(GameTestHelper h) {
+        floor(h);
+        TownResident r = h.spawnWithNoFreeWill(TownResident.TYPE.get(), 12, 1, 12);
+        Mob draugr = h.spawn(com.mechanical.hostile.NightMagic.RUNIC_DRAUGR.get(), new BlockPos(16, 1, 12));
+        Mob phantom = h.spawn(EntityTypes.PHANTOM, new BlockPos(12, 5, 16));
+        draugr.setPersistenceRequired();
+        phantom.setPersistenceRequired();
+        h.succeedWhen(() -> {
+            check(h, draugr.getTarget() == r, "a Runic Draugr should go for a resident: " + draugr.getTarget());
+            check(h, phantom.getTarget() == r, "a phantom should go for a resident: " + phantom.getTarget());
+        });
     }
 
     private TownWatchTest() {}

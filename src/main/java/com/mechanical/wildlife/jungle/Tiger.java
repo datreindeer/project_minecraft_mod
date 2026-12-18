@@ -50,7 +50,7 @@ public class Tiger extends CaveLion {
     protected boolean isPrey(LivingEntity e) {
         return !e.isBaby() && (e instanceof Tapir || e instanceof WaterBuffalo || e instanceof JungleFowl || e instanceof Peafowl
                 || e instanceof Orangutan || e instanceof ProboscisMonkey || e instanceof MonitorLizard || e instanceof WildBoar
-                || e instanceof RoeDeer || e instanceof com.mechanical.people.Tribesperson) || e instanceof WaterBuffalo && e.isBaby();
+                || e instanceof RoeDeer || com.mechanical.people.MonstersHuntPeople.person(e)) || e instanceof WaterBuffalo && e.isBaby();
     }
 
     /** Cover a tiger vanishes in: bamboo, ferns, tall grass, leaves, vines, saplings round its feet and shoulders. */

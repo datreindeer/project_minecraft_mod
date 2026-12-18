@@ -77,7 +77,7 @@ public class GreyWolf extends Predator {
     @Override
     protected boolean isPrey(LivingEntity e) {
         return e instanceof RoeDeer || e instanceof RedDeer && !((RedDeer) e).showsHorns() || e instanceof Reindeer
-                || e instanceof Hare || e instanceof Mouflon || e instanceof Sheep || e instanceof com.mechanical.people.Tribesperson;
+                || e instanceof Hare || e instanceof Mouflon || e instanceof Sheep || com.mechanical.people.MonstersHuntPeople.person(e);
     }
 
     @Override

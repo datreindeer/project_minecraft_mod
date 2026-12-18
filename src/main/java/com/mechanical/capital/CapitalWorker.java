@@ -398,9 +398,10 @@ public class CapitalWorker extends PathfinderMob {
         return false;
     }
 
+    /** The Capital's placeholders are no one's prey; a town land's residents are anyone's (monsters target them). */
     @Override
     public boolean canBeSeenAsEnemy() {
-        return false;
+        return mortal() && super.canBeSeenAsEnemy();
     }
 
     @Override

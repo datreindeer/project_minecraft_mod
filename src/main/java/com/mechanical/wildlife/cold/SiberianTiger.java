@@ -39,7 +39,7 @@ public class SiberianTiger extends CaveLion {
     @Override
     protected boolean isPrey(LivingEntity e) {
         return !e.isBaby() && (e instanceof RedDeer || e instanceof Reindeer || e instanceof WildBoar || e instanceof RoeDeer)
-                || e instanceof Moose && e.isBaby() || e instanceof com.mechanical.people.Tribesperson;
+                || e instanceof Moose && e.isBaby() || com.mechanical.people.MonstersHuntPeople.person(e);
     }
 
     @Override
