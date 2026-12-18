@@ -633,13 +633,23 @@ public final class TownLand {
         }
         // past the wall the ground goes back into the land it stands in; round a village, sooner
         int blend = village ? 30 : 44;
+        // the cleared ground outside rolls a little, as grazed land does, but never under a road, a field or a building
+        float[] open = new float[N * N];
+        for (int i = 0; i < open.length; i++) open[i] = kind[i] == WILD ? 1 : 0;
+        for (Building b : buildings) {
+            int[] f = b.box(4);
+            for (int x = Math.max(-R, f[0]); x <= Math.min(R, f[2]); x++) for (int z = Math.max(-R, f[1]); z <= Math.min(R, f[3]); z++) open[at(x, z)] = 0;
+        }
+        open = blur(open, 4);
         for (int x = -R; x <= R; x++)
             for (int z = -R; z <= R; z++) {
                 int i = at(x, z);
                 double p = Math.hypot(x, z) < inner ? -20 : past(x, z);
                 double w = village ? smooth(3, 22, p) : smooth(17, 42, p);
                 double own = smooth(blend - 14, blend, p); // the land's bumps come back last of all, so the road out stays even
-                h2[i] = (short) Math.round(h[i] * (1 - w) + 2 * (base[i] * (1 - own) + raw[i] * own) * w);
+                double roll = kind[i] != WILD ? 0 : (village ? smooth(2, 10, p) : smooth(6, 16, p)) * (1 - own) * open[i] * open[i]
+                        * (2.6 * (noise(x, z, 14, 71) - 0.5) + 1.2 * (noise(x, z, 6, 72) - 0.5)); // blocks
+                h2[i] = (short) Math.round(h[i] * (1 - w) + 2 * (base[i] * (1 - own) + raw[i] * own) * w + 2 * roll);
                 if (p > blend + 2 && kind[i] == WILD) h2[i] = Short.MIN_VALUE;
             }
         TownBuildings.dress(this);

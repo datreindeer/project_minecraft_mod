@@ -163,6 +163,7 @@ final class TownGround {
                 put.at(s, beat && n < 0.8 ? state(n < 0.55 ? "mechanical:trodden_earth" : "coarse_dirt") : GRASS);
                 if (!beat && m < (desert ? 0.03 : 0.16)) put.at(s + 1, state("short_grass"));
             }
+            case TownLand.WILD -> wild(x, z, s, true, out);
             case TownLand.PLOT -> put.at(s, t.which(x, z) == 1 ? n < 0.25 ? state("coarse_dirt") : GRASS : state("dirt"));
             default -> {
                 if (desert) { // sand drifted in ripples, a dry tuft or a dead bush, now and then a cactus
@@ -178,6 +179,63 @@ final class TownGround {
                 else if (n < 0.22) put.at(s + 1, state(m < 0.9 ? "short_grass" : m < 0.97 ? "fern" : "bush"));
             }
         }
+    }
+
+    /**
+     * The cleared ground outside a wall (a village's edge), at local x, z over its top block s: kept open for the watch to see far, but
+     * grazed and left to itself, not mown: tufts and tall grass, flowers in drifts, a bush, a stone, a stump of a tree felled for the
+     * view; more of it the farther out. {@code soil}: lay the top block too. The desert's is dry grass, dead bushes and stones in the sand,
+     * the savanna's tufts in dry grass, bare red earth and now and then a termite mound.
+     */
+    void wild(int x, int z, int s, boolean soil, Put out) {
+        double p = t.past(x, z), far = smooth(t.village ? 2 : 5, t.village ? 30 : 40, p);
+        double n = t.hash(x, z, 81), m = t.hash(x, z, 82), tuft = t.noise(x, z, 9, 83), drift = t.noise(x, z, 17, 84);
+        boolean thick = tuft > 0.6; // the grass grows in thicker patches here and there
+        String top;
+        String on = null, tall = null;
+        if (t.style == Medieval.Style.DESERT) {
+            top = drift > 0.8 && n < 0.5 ? "mechanical:packed_sand" : drift < 0.12 && n < 0.2 ? "coarse_dirt" : n > 0.992 ? "gravel" : "sand";
+            if (n < 0.008 + 0.03 * far * (thick ? 1.5 : 0.3)) on = m < 0.6 ? "short_dry_grass" : m < 0.8 ? "dead_bush" : null;
+            if (on == null && n < 0.006 + 0.02 * far * (thick ? 1.5 : 0.3) && m >= 0.8) tall = "tall_dry_grass";
+            else if (n > 0.993 - 0.006 * far) on = m < 0.6 ? "mechanical:loose_stone[size=" + (1 + (int) (m * 5)) + "]" : m < 0.85 ? "mechanical:loose_limestone[size=1]" : "dead_bush";
+        } else {
+            boolean savanna = t.style == Medieval.Style.SAVANNA;
+            top = drift > (savanna ? 0.8 : 0.88) && n < 0.3 || n < (savanna ? 0.03 : 0.006) ? "coarse_dirt" : "grass_block";
+            double grass = (savanna ? 0.22 : 0.18) + 0.3 * far + (thick ? 0.22 : -0.08);
+            if (n < grass) {
+                if (m < 0.1 + 0.25 * far * (thick ? 1 : 0.4)) tall = savanna && m < 0.06 ? "tall_dry_grass" : "tall_grass";
+                else if (savanna) on = m < 0.6 ? "short_grass" : "short_dry_grass";
+                else if (drift > 0.66 && m < 0.75) on = FLOWERS[(int) (t.noise(x, z, 31, 85) * 0.999 * FLOWERS.length)];
+                else on = m < 0.88 ? "short_grass" : "fern";
+            } else if (n > 0.994 - 0.01 * far) { // the odd thing a scythe went round
+                double r = t.hash(x, z, 86);
+                on = r < 0.35 ? "mechanical:loose_stone[size=" + (1 + (int) (m * 2.99)) + "]" : r < 0.6 && p > 10 ? (savanna ? "mechanical:acacia_stump" : m < 0.5 ? "mechanical:oak_stump" : "mechanical:spruce_stump")
+                        : r < 0.8 ? savanna ? "dead_bush" : "bush" : savanna && p > 12 ? "mechanical:termite_mound[tip=false]" : "mossy_cobblestone";
+            }
+        }
+        if (soil || !top.equals("grass_block") && !top.equals("sand")) out.at(s, state(top));
+        if (top.equals("coarse_dirt") || top.equals("gravel")) {
+            if (on != null && !on.contains("stone") && !on.contains("stump") && !on.contains("termite")) on = null; // nothing grows on the bare patches
+            tall = null;
+        }
+        if (tall != null) {
+            out.at(s + 1, state(tall.startsWith("tall_dry") ? tall : tall + "[half=lower]"));
+            if (!tall.startsWith("tall_dry")) out.at(s + 2, state(tall + "[half=upper]"));
+        } else if (on != null) {
+            if (on.equals("mossy_cobblestone")) { // a boulder sunk in the turf
+                out.at(s, state(m < 0.5 ? "mossy_cobblestone" : "cobblestone"));
+                out.at(s + 1, state(m < 0.3 ? "mechanical:loose_stone[size=3]" : "moss_carpet"));
+            } else if (on.startsWith("mechanical:termite_mound")) {
+                out.at(s + 1, state(on));
+                out.at(s + 2, state("mechanical:termite_mound[tip=" + (m < 0.5) + "]"));
+                if (m >= 0.5) out.at(s + 3, state("mechanical:termite_mound[tip=true]"));
+            } else out.at(s + 1, state(on));
+        }
+    }
+
+    private static double smooth(double a, double b, double v) {
+        double k = Math.clamp((v - a) / (b - a), 0, 1);
+        return k * k * (3 - 2 * k);
     }
 
     private boolean nearWay(int x, int z, int r) {
