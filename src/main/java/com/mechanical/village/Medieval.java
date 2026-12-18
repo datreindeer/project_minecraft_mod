@@ -1868,6 +1868,7 @@ public final class Medieval {
             if (open(W, 1, z) && open(W - 1, 1, z)) {
                 set(fx(W), fy(1), z, CapitalFurniture.of("cot", fd(E), 1));
                 set(fx(W - 1), fy(1), z, CapitalFurniture.of("cot", fd(E), 0));
+                post(fx(W), fy(1), z, "bed_watch", fd(E)); // a town's watchman sleeps here (TownWatch)
                 seat(W - 2, 1, z, "village_chest", WE);
                 n++;
             }

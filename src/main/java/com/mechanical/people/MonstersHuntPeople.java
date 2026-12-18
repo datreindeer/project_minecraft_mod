@@ -43,6 +43,7 @@ public final class MonstersHuntPeople {
             monster.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(monster, Tribesperson.class, true));
             monster.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(monster, Wizard.class, true));
             monster.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(monster, LindholtFolk.class, true));
+            monster.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(monster, com.mechanical.village.TownResident.class, true));
         } else if (huntsPeople(event.getEntity()) && event.getEntity() instanceof WildAnimal animal)
             for (Class<? extends net.minecraft.world.entity.LivingEntity> prey : java.util.List.of(Tribesperson.class, LindholtFolk.class))
                 animal.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(animal, prey, 10, true, false,

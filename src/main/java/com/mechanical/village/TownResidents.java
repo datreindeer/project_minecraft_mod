@@ -51,8 +51,8 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class TownResidents {
     static final int REPLACE_DAYS = 3;
-    /** Beds of folk who are not this phase's: the guards and soldiers (phase 8). */
-    private static final java.util.Set<String> AWAY = java.util.Set.of("soldier", "guard");
+    /** Beds the watch (TownWatch) and the soldiers keep: not residents' beds. */
+    private static final java.util.Set<String> AWAY = java.util.Set.of("soldier", "watch", "guard");
 
     /** Who rules a town (phase 9): its lord or its lady, by the town's seed (the other is the consort). */
     static String ruler(long seed) {
@@ -85,7 +85,7 @@ public final class TownResidents {
     @SubscribeEvent
     static void attributes(EntityAttributeCreationEvent event) {
         event.put(TownResident.TYPE.get(), PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.25)
-                .add(Attributes.FOLLOW_RANGE, 64.0).build());
+                .add(Attributes.FOLLOW_RANGE, 64.0).add(Attributes.ATTACK_DAMAGE, 3.0).build()); // a village's folk strike with their tools
     }
 
     // ---- the day ----
@@ -243,6 +243,7 @@ public final class TownResidents {
             out.add(person(t, out.size(), "farmer", b, hearth, world(t, f[0], f[1]), Direction.from2DDataValue((int) Math.floorMod(mix(f[0], f[1]), 4L)),
                     world(t, gate[0], gate[1]), square, middle));
         }
+        out.addAll(TownWatch.people(t, out.size())); // the watch (phase 8)
         return List.copyOf(out);
     }
 
@@ -473,11 +474,20 @@ public final class TownResidents {
                 continue;
             }
             UUID id = live.get(p.slot());
-            if (id != null && level.getEntity(id) instanceof TownResident e && e.isAlive()) continue;
+            if (id != null && level.getEntity(id) instanceof net.minecraft.world.entity.LivingEntity e && e.isAlive()) continue;
             if (made >= 12) continue; // a few a pass: a player walking in does not stall the server
+            boolean watch = TownWatch.JOBS.contains(p.job());
             Place due = due(clock, p);
-            BlockPos at = due == Place.BED || due == Place.HOME ? p.bed() : due == Place.BREAK && p.rest() != null ? p.rest() : p.post();
+            BlockPos at = watch ? TownWatch.onDuty(clock, p) ? p.post() : p.bed() : due == Place.BED || due == Place.HOME ? p.bed() : due == Place.BREAK && p.rest() != null ? p.rest() : p.post();
             if (!level.isPositionEntityTicking(at) || !anywhere && !level.hasNearbyAlivePlayer(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 2 * TownResident.NEAR)) continue;
+            if (watch) {
+                TownWatch w = TownWatch.make(level, town, p, generation(st));
+                if (w == null) continue;
+                level.addFreshEntity(w);
+                live.put(p.slot(), w.getUUID());
+                made++;
+                continue;
+            }
             TownResident e = TownResident.TYPE.get().create(level, EntitySpawnReason.EVENT);
             if (e == null) continue;
             e.live(town, p, variant(town.key(), p, generation(st)));

@@ -22,7 +22,9 @@ import net.minecraft.world.phys.AABB;
  * until it stands on the ground, and at dawn winds it back up into its slot in the vault. The grille is {@link #width}
  * wide along {@link #along} from {@link #ox}, {@link #oy}, {@link #oz} (its foot's left end when shut, relative to the
  * windlass) and {@link #height} high; {@link #raised} is how far its foot stands above that, 0 shut, height open. It
- * waits while anyone stands where the next course would come down.
+ * waits while anyone stands where the next course would come down. A town's gatekeeper winds it up for a while at night
+ * ({@link #letThrough}); under a Blood Moon monsters batter a shut grille until it breaks ({@link #batter}), and it is
+ * mended at dawn.
  */
 public class GateWinchBlockEntity extends BlockEntity {
     private static final int STEP_TICKS = 8;
@@ -30,6 +32,14 @@ public class GateWinchBlockEntity extends BlockEntity {
     Direction along = Direction.EAST;
     /** Kept shut day and night (the Capital's gates, closed for now: {@link CapitalGate}). */
     boolean locked;
+    /** Hits a shut grille takes before it breaks. */
+    public static final int HP = 60;
+    /** Kept up at night until this game time (not saved: a moment's opening). */
+    private long openUntil;
+    /** Tests: the night as they set it, else the sky's. */
+    public java.util.function.@org.jspecify.annotations.Nullable BooleanSupplier night;
+    private int harm;
+    private boolean broken;
 
     public GateWinchBlockEntity(BlockPos pos, BlockState state) {
         super(CapitalBlocks.GATE_WINCH_ENTITY.get(), pos, state);
@@ -49,8 +59,78 @@ public class GateWinchBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, GateWinchBlockEntity be) {
         if (be.width == 0 || level.getGameTime() % STEP_TICKS != 0) return;
-        boolean shut = be.locked || level.isDarkOutside();
+        boolean dark = be.night != null ? be.night.getAsBoolean() : level.isDarkOutside();
+        if (be.broken) {
+            if (!dark) be.mend();
+            return;
+        }
+        if (!dark) be.harm = 0;
+        boolean shut = be.locked || dark && level.getGameTime() >= be.openUntil;
         if (shut ? be.raised > 0 : be.raised < be.height) be.step(shut);
+    }
+
+    /** Wound up (or kept up) until {@code until}, whatever the hour; a broken or locked one stays as it is. */
+    public void letThrough(long until) {
+        openUntil = Math.max(openUntil, until);
+    }
+
+    /** Down and whole: nobody gets through. */
+    public boolean shut() {
+        return raised == 0 && !broken && width > 0;
+    }
+
+    public int width() {
+        return width;
+    }
+
+    public boolean broken() {
+        return broken;
+    }
+
+    /** The middle of the passage at the grille's foot (shut). */
+    public BlockPos middle() {
+        return cell(width / 2, 0);
+    }
+
+    /** How far p lies from the shut grille's line, across the passage. */
+    public double off(net.minecraft.world.phys.Vec3 p) {
+        BlockPos a = cell(0, 0), b = cell(width - 1, 0);
+        double ax = a.getX() + 0.5, az = a.getZ() + 0.5, dx = b.getX() - a.getX(), dz = b.getZ() - a.getZ(), len2 = dx * dx + dz * dz;
+        double t = len2 == 0 ? 0 : Math.clamp(((p.x - ax) * dx + (p.z - az) * dz) / len2, 0, 1);
+        return Math.hypot(p.x - ax - t * dx, p.z - az - t * dz);
+    }
+
+    /** A blow against the shut grille; true when this one broke it: its courses fall and the way stands open till it is mended at dawn. */
+    public boolean batter(int blow) {
+        if (!shut() || locked || !(getLevel() instanceof ServerLevel level)) return false;
+        harm += blow;
+        BlockPos mid = middle();
+        level.playSound(null, mid, SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, SoundSource.BLOCKS, 1.5F, 0.8F + level.getRandom().nextFloat() * 0.3F);
+        if (harm < HP) return false;
+        for (int i = 0; i < width; i++)
+            for (int y = 0; y < height; y++) {
+                BlockPos c = cell(i, y);
+                if (level.getBlockState(c).is(CapitalBlocks.PORTCULLIS.get())) level.destroyBlock(c, false);
+            }
+        level.playSound(null, mid, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 3.0F, 0.6F);
+        broken = true;
+        harm = 0;
+        setChanged();
+        return true;
+    }
+
+    /** At dawn a broken grille is hung anew, wound up in its slot. */
+    private void mend() {
+        Level level = getLevel();
+        for (int i = 0; i < width; i++)
+            for (int y = 0; y < height; y++) {
+                BlockState s = level.getBlockState(cell(i, height + y));
+                if (s.isAir() || s.canBeReplaced()) level.setBlock(cell(i, height + y), grille(y == 0), Block.UPDATE_ALL);
+            }
+        raised = height;
+        broken = false;
+        setChanged();
+        level.playSound(null, middle(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1.0F, 0.8F);
     }
 
     private BlockPos cell(int i, int y) {
@@ -99,6 +179,8 @@ public class GateWinchBlockEntity extends BlockEntity {
         output.putInt("raised", raised);
         output.putInt("along", along.get3DDataValue());
         output.putBoolean("locked", locked);
+        output.putBoolean("broken", broken);
+        output.putInt("harm", harm);
     }
 
     @Override
@@ -112,5 +194,7 @@ public class GateWinchBlockEntity extends BlockEntity {
         raised = input.getIntOr("raised", 0);
         along = Direction.from3DDataValue(input.getIntOr("along", Direction.EAST.get3DDataValue()));
         locked = input.getBooleanOr("locked", false);
+        broken = input.getBooleanOr("broken", false);
+        harm = input.getIntOr("harm", 0);
     }
 }
