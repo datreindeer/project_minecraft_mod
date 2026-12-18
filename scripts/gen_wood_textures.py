@@ -1420,7 +1420,7 @@ SPECIES.update({
     "sour_cherry": far("cherry", 1.3, 6.2, [(24, 54, 24), (34, 72, 28), (48, 94, 34), (68, 116, 42), (100, 146, 60)],
                        [(38, 28, 28), (56, 42, 40), (76, 58, 54), (98, 76, 68), (120, 96, 84), (146, 120, 104)], BRASS),
     "persimmon": far("dark_oak", 1.4, 6.4, [(26, 54, 26), (40, 76, 30), (58, 100, 38), (82, 124, 46), (120, 156, 62)],
-                     [(18, 16, 16), (32, 28, 27), (48, 42, 40), (64, 57, 53), (82, 74, 68), (102, 93, 85)], BRASS),
+                     [(44, 37, 33), (62, 54, 48), (82, 72, 64), (100, 89, 79), (120, 107, 95), (142, 128, 114)], BRASS),
     "damson": far("cherry", 1.2, 6.0, [(30, 50, 32), (44, 68, 40), (58, 88, 48), (78, 108, 60), (110, 136, 80)],
                   [(32, 28, 36), (48, 42, 52), (66, 58, 68), (84, 75, 84), (104, 93, 100), (128, 116, 120)], IRON),
     "mango": far("jungle", 1.3, 6.3, [(14, 44, 26), (22, 62, 32), (34, 84, 38), (52, 108, 46), (100, 146, 62)],
@@ -1460,7 +1460,7 @@ def bark_sour_cherry(p):
     return scatter(img, "scherry_split", 3, {1: (146, 76, 48), 2: b[0]}, [[(0, 0, 1), (0, 1, 1), (0, 2, 1), (1, 0, 2), (1, 1, 2), (1, 2, 2)]], 6)
 
 def bark_persimmon(p):
-    """the persimmon's alligator hide: near-black small square blocks, each lit on top"""
+    """the persimmon's alligator hide: small dark grey-brown square blocks, each lit on top, black cracks between"""
     return plates("persimmon_blocks", p["bark"], 20, 0.95, 0.75, (2.0, 2.4))
 
 def bark_damson(p):
