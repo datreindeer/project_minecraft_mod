@@ -36,6 +36,9 @@ public class TownWatchModel extends EntityModel<TownWatchModel.State> implements
         /** The night watch's lantern, drawn as the block hanging from {@link #lanternArm}'s fist (the item is a flat sprite, edge-on from the front). */
         public final net.minecraft.client.renderer.block.BlockModelRenderState lantern = new net.minecraft.client.renderer.block.BlockModelRenderState();
         public net.minecraft.world.entity.HumanoidArm lanternArm = net.minecraft.world.entity.HumanoidArm.LEFT;
+        /** A spear at rest (no foe): stood upright in the fist beside him, drawn from {@link #spearArm}'s fist, not the item's slant through his body. */
+        public final net.minecraft.client.renderer.item.ItemStackRenderState spear = new net.minecraft.client.renderer.item.ItemStackRenderState();
+        public net.minecraft.world.entity.HumanoidArm spearArm = net.minecraft.world.entity.HumanoidArm.RIGHT;
     }
 
     private final HumanoidModel<State> rig = new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F), 64, 64).bakeRoot());
@@ -73,6 +76,9 @@ public class TownWatchModel extends EntityModel<TownWatchModel.State> implements
         arm(leftArm, rig.leftArm);
         rightFore.xRot = elbow(s, HumanoidArm.RIGHT, rightArm);
         leftFore.xRot = elbow(s, HumanoidArm.LEFT, leftArm);
+        // the spear at rest: the fist forward at the waist and a little out, the shaft upright clear of the body; the lantern held out before him
+        if (!s.spear.isEmpty()) hold(s.spearArm, -0.25F, 0.18F, -1.05F);
+        if (!s.lantern.isEmpty()) hold(s.lanternArm, -0.35F, 0.12F, -0.95F);
 
         // the stride: the hips dip at each footfall and the knees give so the feet stay down; the forward knee bends as the leg swings
         float walk = Mth.clamp(s.walkAnimationSpeed, 0.0F, 1.0F);
@@ -91,6 +97,13 @@ public class TownWatchModel extends EntityModel<TownWatchModel.State> implements
         // the mail skirt and the flap: lifted by the leg that swings forward, tipped by the stride
         skirt.xRot += Math.min(0.0F, Math.min(rightLeg.xRot, leftLeg.xRot)) * 0.6F + Mth.sin(s.ageInTicks * 0.09F) * 0.02F;
         skirt.zRot += (hipR - hipL) * 0.1F;
+    }
+
+    /** An arm held still: its lift forward, how far out from the side, the elbow's bend. */
+    private void hold(HumanoidArm side, float lift, float out, float bend) {
+        boolean right = side == HumanoidArm.RIGHT;
+        (right ? rightArm : leftArm).setRotation(lift, 0.0F, right ? out : -out);
+        (right ? rightFore : leftFore).xRot = bend;
     }
 
     /** The rig's arm angles on an arm that hangs from the turned body (the rig's arms already carry the body's turn). */

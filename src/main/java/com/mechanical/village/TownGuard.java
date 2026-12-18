@@ -337,8 +337,10 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
 
         @Override
         public void tick() {
-            double d = distanceToSqr(post.getX() + 0.5, post.getY(), post.getZ() + 0.5);
-            if (d > 0.6) {
+            // across the ground only: a post a step off the floor he stands on (a gate passage's paving, sand laid over it) is still reached,
+            // and he turns out through his gate instead of walking at it for ever with his face wherever the last step left it
+            double dx = getX() - post.getX() - 0.5, dz = getZ() - post.getZ() - 0.5, d = dx * dx + dz * dz;
+            if (d > 0.6 || Math.abs(getY() - post.getY()) > 1.5) {
                 if (getNavigation().isDone()) getNavigation().moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 0.6);
                 return;
             }
