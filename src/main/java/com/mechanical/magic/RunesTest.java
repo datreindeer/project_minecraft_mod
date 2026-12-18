@@ -611,9 +611,10 @@ public final class RunesTest {
         foe.discard();
         for (int n = 0; n < 60; n++) run(three);
         h.assertTrue(three.stream().allMatch(s -> !s.isRemoved() && s.prey() == null && s.distanceTo(p) < 8), "no prey left: they keep watch over the caster");
-        Mob second = mob(h, EntityTypes.ZOMBIE, 8.5, 11.5);
+        Mob second = mob(h, EntityTypes.SKELETON, 8.5, 11.5); // not a zombie: some lurk (NightDangers) and will not take a target 7 off
+        p.setPermanentlyInvulnerable(false); // a FakePlayer is invulnerable, and Mob.setTarget/getTarget drop an invulnerable target
         second.setTarget(p);
-        for (int n = 0; n < 60; n++) run(three);
+        for (int n = 0; n < 110 && second.getHealth() == second.getMaxHealth(); n++) run(three); // a look every 10 ticks, a rest of 25-36, the flight over, a dive
         h.assertTrue(second.getHealth() < second.getMaxHealth(), "a mob that is after the caster is theirs too: " + second.getHealth());
         h.assertTrue(wolf.getHealth() == wolf.getMaxHealth() && p.getHealth() == p.getMaxHealth(), "neither wolf nor caster is bitten");
         for (int n = 0; n < BroodSpirit.LIFE; n++) run(three);
