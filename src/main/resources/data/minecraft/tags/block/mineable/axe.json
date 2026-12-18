@@ -1931,6 +1931,12 @@
     "mechanical:carob_firewood_pile",
     "mechanical:cornelian_cherry_firewood_pile",
     "mechanical:pawpaw_firewood_pile",
-    "mechanical:date_palm_trunk"
+    "mechanical:date_palm_trunk",
+    "mechanical:castle_square_shade_madder",
+    "mechanical:castle_square_shade_corner_madder",
+    "mechanical:castle_square_shade_ochre",
+    "mechanical:castle_square_shade_corner_ochre",
+    "mechanical:castle_square_shade_moss",
+    "mechanical:castle_square_shade_corner_moss"
   ]
 }

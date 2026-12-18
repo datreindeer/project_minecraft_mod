@@ -1,0 +1,79 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "square_shade_moss": "mechanical:block/castle/square_shade_moss",
+  "particle": "mechanical:block/castle/square_shade_moss"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.4,
+    0.0
+   ],
+   "to": [
+    16.0,
+    1.2,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#square_shade_moss",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#square_shade_moss",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#square_shade_moss",
+     "uv": [
+      0,
+      14.8,
+      16,
+      15.6
+     ]
+    },
+    "south": {
+     "texture": "#square_shade_moss",
+     "uv": [
+      0,
+      14.8,
+      16,
+      15.6
+     ]
+    },
+    "west": {
+     "texture": "#square_shade_moss",
+     "uv": [
+      0,
+      14.8,
+      16,
+      15.6
+     ]
+    },
+    "east": {
+     "texture": "#square_shade_moss",
+     "uv": [
+      0,
+      14.8,
+      16,
+      15.6
+     ]
+    }
+   }
+  }
+ ]
+}

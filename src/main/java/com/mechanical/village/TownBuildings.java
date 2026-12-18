@@ -227,7 +227,10 @@ final class TownBuildings {
             int x = sx + (int) Math.round(Math.cos(a) * ((t.site.turn() & 1) == 0 ? 30 : 19)), z = sz + (int) Math.round(Math.sin(a) * ((t.site.turn() & 1) == 0 ? 19 : 30)), n = i;
             if (t.kind(x, z) != TownLand.SQUARE) continue;
             if (i % 2 == 0) t.set(x, z, Rotation.NONE, 1, Medieval::lampPost);
-            else t.set(x, z, Rotation.NONE, 1, m -> m.piece(0, 0, 0, new String[] {"street_barrels", "street_crates", "street_sacks"}[n / 2 % 3], N));
+            else { // goods set down in twos, never a lone low pile of sacks on the open brick
+                String[] goods = {"street_barrels", "street_crates", "street_sacks"};
+                t.set(x, z, Rotation.NONE, 1, m -> m.piece(0, 0, 0, goods[n / 2 % 3], N).piece(1, 0, 0, goods[(n / 2 + 1) % 3], N));
+            }
         }
         // lamps by the main roads, on the grass at their edge, a side at a time
         for (String road : List.of("south", "west", "east", "north", "church", "guild", "mills")) {
@@ -447,24 +450,34 @@ final class TownBuildings {
             for (int z = z0; z <= z1; z++) m.block(x, 0, z, x == x0 || x == x1 || z == z0 || z == z1 ? edge : field);
     }
 
-    /** A sitting place in the shade: a striped cloth on four posts (wool, so it reads as cloth from the side and from under it too), a rug under it, jars by a post. */
+    /**
+     * A sitting place in the shade: a thin banded cloth over four posts, a scalloped hem round it (the Capital's shade cloth
+     * pieces, a cell a block: north and south ends, west and east sides, the corners tied on over the posts), a rug under
+     * it, a jar by each of two posts with two cells between them.
+     */
     private static void shadeYard(Medieval m, long seed) {
         Random r = new Random(seed);
         rug(m, -1, -1, 1, 2, r);
-        String stripe = RUG[r.nextInt(3)].replace("_carpet", "_wool");
+        String cloth = new String[] {"madder", "ochre", "moss"}[r.nextInt(3)];
         for (int x = -1; x <= 1; x++)
             for (int z = -1; z <= 2; z++) {
-                if (Math.abs(x) == 1 && (z == -1 || z == 2)) for (int y = 0; y <= 1; y++) m.block(x, y, z, "spruce_fence");
-                m.block(x, 2, z, x == 0 ? "white_wool" : stripe);
+                boolean end = z == -1 || z == 2;
+                Direction f = end ? (z == 2 ? Direction.SOUTH : N) : (x == 1 ? Direction.SOUTH : N); // half round: the far end, the east side
+                if (Math.abs(x) == 1 && end) {
+                    for (int y = 0; y <= 1; y++) m.block(x, y, z, "spruce_fence");
+                    // north-west and (turned half round) south-east are one corner, north-east and south-west the other
+                    m.set(x, 2, z, com.mechanical.capital.CapitalFurniture.of("square_shade_corner_" + cloth, f, (x == 1) == (z == -1) ? 1 : 0));
+                } else m.set(x, 2, z, com.mechanical.capital.CapitalFurniture.of("square_shade_" + cloth, f, end ? 1 : x != 0 ? 2 : 0));
             }
-        m.block(2, 0, -1, "decorated_pot").block(2, 0, 1, "decorated_pot"); // a step apart: two jars, never one read as on the other
+        m.block(2, 0, -1, "decorated_pot").block(2, 0, 2, "decorated_pot"); // two cells apart: two jars, never one read as on the other
         if (r.nextBoolean()) m.block(-2, 0, 2, "water_cauldron[level=3]");
     }
 
     /** Pots and jars stood together, sacks and a crate by them, a jar of water. */
     private static void potYard(Medieval m, long seed) {
         Random r = new Random(seed);
-        for (int[] p : new int[][] {{-1, 0}, {0, 0}, {-1, 1}, {0, -1}, {1, 1}, {-2, -1}}) if (r.nextInt(4) > 0) m.block(p[0], 0, p[1], "decorated_pot");
+        // a cell apart from each other (corner to corner at the closest): from low down no jar reads as stood on another
+        for (int[] p : new int[][] {{-1, 0}, {1, 0}, {0, 1}, {-2, 1}, {0, -1}, {-2, -1}}) if (r.nextInt(4) > 0) m.block(p[0], 0, p[1], "decorated_pot");
         m.block(1, 0, -1, "water_cauldron[level=3]");
         m.piece(-1, 0, -2, "street_sacks", N).piece(1, 0, 2, r.nextBoolean() ? "street_crates" : "street_sacks", Direction.WEST);
     }

@@ -52,6 +52,17 @@ def _fall(x, y, r):
     return (226, 240, 238) if s < 2 else (150, 198, 198) if s < 5 else (112, 170, 174) if s < 6 else None
 
 
+def _shade(colour):
+    """A shade cloth of homespun wool: bands of the colour and cream, four pixels wide, laid so the tile reads the same turned
+    half round (a cloth across cells facing either way keeps its bands), a dark thread at each band's edge, the weave showing."""
+    def fn(x, y, r):
+        band = (x + 2) % 8
+        c = colour if band < 4 else CREAM
+        edge = band in (0, 3) and c is colour
+        return tuple(max(0, v + (-22 if edge else 0) + (5 if (x + y) % 2 == 0 else -5) - (7 if (x * 3 + y * 5) % 11 == 0 else 0)) for v in c)
+    return fn
+
+
 def _stripes(colour):
     def fn(x, y, r):
         c = colour if x % 8 < 4 else CREAM
@@ -96,6 +107,8 @@ def _textures():
         t["square_awning_" + n] = _tex(_stripes(c), 910 + len(t), 3)
         t["square_valance_" + n] = _tex(_valance(c), 920 + len(t), 3)
         t["square_cloth_" + n] = _tex(lambda x, y, r, c=c: tuple(v + (6 if (x + y) % 4 == 0 else -5 if (x - y) % 4 == 2 else 0) for v in c), 930 + len(t), 3)
+    for i, (n, c) in enumerate(CLOTHS.items()):
+        t["square_shade_" + n] = _tex(_shade(c), 960 + i, 3)
     t["square_banner_madder"] = _tex(_banner(CLOTHS["madder"], (226, 186, 92)), 940, 2)
     t["square_banner_ochre"] = _tex(_banner(CLOTHS["ochre"], (120, 40, 34)), 941, 2)
     return t
@@ -349,6 +362,26 @@ def register(F):
                 B((cx - 0.4, y0, cz - 0.4), (cx + 0.4, y0 + 1, cz + 0.4), "wax"), F.cross((cx, y0 + 1, cz), 2.6, 2.6, "flame")]
     for cloth in CLOTHS:
         block("awning_lantern_" + cloth, f"Market Booth Awning with Lantern ({cloth.capitalize()})", [canopy(False, False, cloth) + lantern()], shape=(0, 10, 0, 16, 16, 16), light=13, collide=False)
+
+    # ---- a shade cloth over a sitting place in a desert town's yard (village/TownBuildings.shadeYard): one thin banded cloth
+    # ---- laid over the posts' heads, a cell a block, a scalloped hem hanging from its outer edges; over a post the cloth
+    # ---- tents up a little and a rope lashes it on. shade_: 0 within, 1 a north edge, 2 a west edge; shade_corner_: 0 north-west, 1 north-east
+    def shade(cloth, n=False, w=False, e=False, post=False):
+        sh, va = "square_shade_" + cloth, "square_valance_" + cloth
+        els = [B((0, 0.4, 0), (16, 1.2, 16), sh, uv={f: (0, 0, 16, 16) for f in ("up", "down")})]
+        if n:
+            els.append(B((0, -2.8, 0), (16, 0.4, 0.2), va, faces=NS, uv={f: (0, 0, 16, 3.2) for f in NS}))
+        for at, on in ((0, w), (15.8, e)):
+            if on:
+                els.append(B((at, -2.8, 0), (at + 0.2, 0.4, 16), va, faces=WE, uv={f: (0, 0, 16, 3.2) for f in WE}))
+        if post:
+            els += [B((6.2, 1.2, 6.2), (9.8, 1.8, 9.8), sh), B((7, 1.8, 7), (9, 2.2, 9), sh), sq(-0.6, 0.4, 1.3, ROPE), sq(-1.4, -0.6, 1.1, ROPE)]
+        return els
+    for cloth in CLOTHS:
+        block("shade_" + cloth, f"Shade Cloth ({cloth.capitalize()})", [shade(cloth), shade(cloth, n=True), shade(cloth, w=True)],
+              shape=(0, 0, 0, 16, 1.2, 16), collide=False)
+        block("shade_corner_" + cloth, f"Shade Cloth Corner ({cloth.capitalize()})", [shade(cloth, n=True, w=True, post=True), shade(cloth, n=True, e=True, post=True)],
+              shape=(0, 0, 0, 16, 2.2, 16), collide=False)
 
     # ---- the banner pole, four cells: a stone socket, the pole, its head with a cross bar and the hanging banner (madder, or ochre)
     def head(banner):

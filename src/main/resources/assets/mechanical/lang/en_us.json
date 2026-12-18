@@ -10564,5 +10564,11 @@
   "advancements.mechanical.wilderness.phantom_eye.title": "It Still Watches",
   "advancements.mechanical.wilderness.phantom_eye.description": "Butcher the Phantom Eye from a Mother Phantom's body. A magic gem of the wind: set it in a staff at the Castle Arcane Staff Bench",
   "advancements.mechanical.wilderness.brood_call.title": "Foster Mother",
-  "advancements.mechanical.wilderness.brood_call.description": "Inscribe a Rune of the Brood, from a Mother Phantom's body, on a staff and cast Brood Call: spirits of her brood hunt for you. One more comes to a Wind, Shadow or Soul staff"
+  "advancements.mechanical.wilderness.brood_call.description": "Inscribe a Rune of the Brood, from a Mother Phantom's body, on a staff and cast Brood Call: spirits of her brood hunt for you. One more comes to a Wind, Shadow or Soul staff",
+  "block.mechanical.castle_square_shade_madder": "Shade Cloth (Madder)",
+  "block.mechanical.castle_square_shade_corner_madder": "Shade Cloth Corner (Madder)",
+  "block.mechanical.castle_square_shade_ochre": "Shade Cloth (Ochre)",
+  "block.mechanical.castle_square_shade_corner_ochre": "Shade Cloth Corner (Ochre)",
+  "block.mechanical.castle_square_shade_moss": "Shade Cloth (Moss)",
+  "block.mechanical.castle_square_shade_corner_moss": "Shade Cloth Corner (Moss)"
 }
