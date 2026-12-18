@@ -471,6 +471,12 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
             public boolean canUse() {
                 return !isHolding(s -> s.getItem() instanceof BowItem) && super.canUse();
             }
+
+            // a spear has a minimum reach, but this goal walks right up to the foe: at arm's length they jab anyway, or they never hit again
+            @Override
+            protected boolean canPerformAttack(LivingEntity target) {
+                return super.canPerformAttack(target) || isTimeToAttack() && getAttackBoundingBox(1.0).intersects(target.getHitbox()) && getSensing().hasLineOfSight(target);
+            }
         });
         goalSelector.addGoal(3, new RaidGoal(this));
         goalSelector.addGoal(3, new NightHomeGoal(this));
