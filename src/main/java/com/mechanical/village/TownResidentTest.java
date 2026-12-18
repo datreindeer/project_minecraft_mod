@@ -201,7 +201,7 @@ public final class TownResidentTest {
     }
 
     private static void plan(GameTestHelper h) {
-        TownLand t = new TownLand(new com.mechanical.worldgen.region.TownSites.Site(3000, -500, 4242, 5), Heraldry.DEFAULT,
+        TownLand t = new TownLand(new com.mechanical.worldgen.region.TownSites.Site(3000, -500, 4242, 5, com.mechanical.worldgen.region.TownSites.LARGE), Heraldry.DEFAULT,
                 (x, z) -> 80 + (int) Math.round(7 * Math.sin(x / 60.0) * Math.cos(z / 75.0)));
         List<TownResidents.Person> people = TownResidents.people(t);
         TownResidents.Roads roads = new TownResidents.Roads(t);

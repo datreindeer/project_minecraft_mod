@@ -52,8 +52,8 @@ final class TownResidentTrial {
                     .min(java.util.Comparator.comparingDouble(s -> s.distance(0, 0))).orElse(null);
         }
         loadBegan = System.nanoTime();
-        for (int x = (site.x() - TownLand.R) >> 4; x <= (site.x() + TownLand.R) >> 4; x++)
-            for (int z = (site.z() - TownLand.R) >> 4; z <= (site.z() + TownLand.R) >> 4; z++) level.setChunkForced(x, z, true);
+        for (int x = (site.x() - site.reach()) >> 4; x <= (site.x() + site.reach()) >> 4; x++)
+            for (int z = (site.z() - site.reach()) >> 4; z <= (site.z() + site.reach()) >> 4; z++) level.setChunkForced(x, z, true);
         Mechanical.LOGGER.info("Resident trial at {} {}", site.x(), site.z());
     }
 
@@ -71,8 +71,8 @@ final class TownResidentTrial {
         if (phase == -1) {
             if (clock % 100 != 0) return;
             int n = 0, all = 0;
-            for (int x = (site.x() - TownLand.R) >> 4; x <= (site.x() + TownLand.R) >> 4; x++)
-                for (int z = (site.z() - TownLand.R) >> 4; z <= (site.z() + TownLand.R) >> 4; z++, all++) if (level.areEntitiesActuallyLoadedAndTicking(new ChunkPos(x, z))) n++;
+            for (int x = (site.x() - site.reach()) >> 4; x <= (site.x() + site.reach()) >> 4; x++)
+                for (int z = (site.z() - site.reach()) >> 4; z <= (site.z() + site.reach()) >> 4; z++, all++) if (level.areEntitiesActuallyLoadedAndTicking(new ChunkPos(x, z))) n++;
             Mechanical.LOGGER.info("Resident trial: {} of {} chunks", n, all);
             if (n < all || TownResidents.town(level, site) == null) return;
             report.add(String.format(Locale.ROOT, "land loaded in %.0f s, %d residents", (System.nanoTime() - loadBegan) / 1e9, TownResidents.town(level, site).people().size()));

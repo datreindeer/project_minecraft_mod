@@ -197,8 +197,8 @@ public final class TownResidents {
         // the rest work the fields: spots inside a field, a few to a field, the nearest free one; in through the field's gap in its fence
         Map<Integer, int[]> gates = t.fieldGates();
         List<int[]> spots = new ArrayList<>();
-        for (int x = -TownLand.R + 2; x <= TownLand.R - 2; x += 5)
-            for (int z = -TownLand.R + 2; z <= TownLand.R - 2; z += 5) {
+        for (int x = -t.R + 2; x <= t.R - 2; x += 5)
+            for (int z = -t.R + 2; z <= t.R - 2; z += 5) {
                 boolean in = gates.containsKey(t.which(x, z));
                 for (int d = -2; d <= 2 && in; d += 2) in = t.kind(x + d, z) == TownLand.FIELD && t.kind(x, z + d) == TownLand.FIELD && t.which(x + d, z) == t.which(x, z);
                 if (in) spots.add(new int[] {x, z, t.which(x, z)});
