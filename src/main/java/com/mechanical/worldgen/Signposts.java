@@ -200,7 +200,7 @@ public final class Signposts {
     /** The arm for a place the road network found, or null for the kinds that get none (huts, pyramids, camps...). */
     static Dest dest(long seed, ChunkPos start, RoadNetwork.Place p) {
         return switch (p.kind()) {
-            case TOWN -> new Dest("town", Villages.name(seed, start, "plains"), p.x(), p.z());
+            case TOWN -> new Dest(p.name().equals("poor_village") ? "village" : "town", Villages.name(seed, start, "plains"), p.x(), p.z());
             case CAMP -> p.name().contains("oak") ? new Dest("oak", "", p.x(), p.z()) : null;
             case SITE -> p.name().startsWith("village") ? new Dest("village", Villages.name(seed, start, Villages.kind(p.name())), p.x(), p.z()) : null;
             default -> null;

@@ -274,6 +274,9 @@ final class RoadNetwork {
         int r = TownSites.REACH; // a town land is so wide that it counts as soon as any of it lies in the box
         if (towns) for (TownSites.Site s : rivers.towns().within(x0 - r, z0 - r, x1 + r, z1 + r))
             if (!BareWorld.beyondRoads(s.x(), s.z())) out.add(Map.entry(TownLands.start(s), land(s)));
+        r = TownSites.VILLAGE_REACH; // the poor villages: a road from the nearest main road to each, never a hub of their own
+        if (towns) for (TownSites.Site s : rivers.towns().villages(x0 - r, z0 - r, x1 + r, z1 + r))
+            if (!BareWorld.beyondRoads(s.x(), s.z())) out.add(Map.entry(TownLands.start(s), land(s)));
         return out;
     }
 
@@ -284,8 +287,8 @@ final class RoadNetwork {
         return once(lands, s.seed(), () -> {
             List<Port> ports = new ArrayList<>();
             for (int[] g : TownLands.plan(rivers, s).gates()) ports.add(new Port(g[0], g[1], g[2], g[3], g[4]));
-            int r = TownSites.REACH - BERTH - 8;
-            return new Place(s.seed(), "town_land", Kind.TOWN, s.x(), s.z(), ports, new int[] {s.x() - r, s.z() - r, s.x() + r, s.z() + r}, 0, null);
+            int r = s.reach() - BERTH - 8;
+            return new Place(s.seed(), s.village() ? "poor_village" : "town_land", Kind.TOWN, s.x(), s.z(), ports, new int[] {s.x() - r, s.z() - r, s.x() + r, s.z() + r}, 0, null);
         });
     }
 

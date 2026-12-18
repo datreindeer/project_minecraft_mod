@@ -28,16 +28,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * stands on level ground of its own.
  */
 public final class TownLand {
-    public static final int R = TownSites.REACH, N = 2 * R + 1, NONE = Integer.MIN_VALUE;
+    public static final int NONE = Integer.MIN_VALUE;
     /** What covers a column. */
     static final byte WILD = 0, GRASS = 1, ROAD = 2, LANE = 3, PATH = 4, SQUARE = 5, FIELD = 6, WATER = 7, GRAVES = 8, GARDEN = 9, PLOT = 10, COURT = 11,
-            ORCHARD = 12, PASTURE = 13, VINES = 14, BRIDGE = 15, WALL = 16, RING = 17;
-    /** The middle of the wall's line at each fifteenth of the round, as on the map; a gate at the four quarters. */
-    private static final int[] RADII = {350, 346, 352, 340, 350, 356, 350, 346, 352, 344, 350, 342, 350, 352, 344, 350, 354, 346, 350, 342, 338, 348, 352, 344};
-    static final int GATE = 350, GATE_HALF = 16;
+            ORCHARD = 12, PASTURE = 13, VINES = 14, BRIDGE = 15, WALL = 16, RING = 17, GREEN = 18;
+    static final int GATE_HALF = 16;
     /** Level ground before and behind a gate. */
     private static final int PAD = 14;
-    private static final int SQUARE_Z = 94, SQUARE_RX = 34, SQUARE_RZ = 23;
 
     private record Way(String name, int width, double[][] points) {}
 
@@ -47,45 +44,106 @@ public final class TownLand {
         return new Way(name, width, out);
     }
 
-    /** The brook: straight where the mills stand on its north bank. */
-    private static final Way BROOK = way("brook", 9, -356, -150, -316, -130, -296, -95, -284, -40, -262, 30, -222, 95, -182, 168, -136, 214, -104, 224, -48, 224, -16, 236, 14, 240, 42, 232,
-            62, 226, 112, 226, 140, 234, 168, 244, 218, 272, 238, 285);
-    /** Main roads first; each ends on one laid before it or in a gate. */
-    private static final List<Way> ROADS = List.of(
-            way("south", 6, 0, 52, 0, 95, 6, 150, -3, 205, 0, 240, 3, 275, 6, 300, 0, 336, 0, 396),
-            way("west", 6, 0, 95, -76, 118, -150, 108, -240, 122, -300, 60, -330, 6, -350, 0, -396, 0),
-            way("east", 6, 0, 95, 90, 104, 180, 72, 270, 48, 336, 0, 396, 0),
-            way("north", 5, 86, 103, 94, 30, 84, -50, 44, -100, 30, -180, -8, -265, 0, -336, 0, -396),
-            way("mine", 4, 44, -100, -40, -96, -125, -135, -192, -178, -226, -168),
-            way("link", 4, -125, -135, -165, -40, -150, 108),
-            way("barley", 4, 30, -180, 95, -205, 165, -200, 215, -180),
-            way("meadow", 4, 180, 72, 196, 120, 232, 165, 262, 190),
-            way("wood", 4, 5, 286, -55, 284, -120, 268, -165, 258),
-            way("church", 4, -118, 112, -124, 150, -104, 180, -72, 192),
-            way("guild", 4, 90, 104, 102, 140, 92, 178, 66, 192),
-            way("fold", 4, 94, 30, 160, 12, 215, 22, 270, 48),
-            way("ridge", 4, 84, -50, 150, -68, 215, -64, 286, -78),
-            way("reeds", 4, -240, 122, -264, 160, -240, 205),
-            way("farms", 4, 5, 286, 70, 284, 145, 284),
-            way("brookside", 4, -165, -40, -215, -48, -266, -58),
-            way("mills", 4, -72, 192, -30, 188, 4, 184, 40, 188, 66, 192));
-
-    /** Homes along a road: between which x and z, how far apart, and what kind (0 the town's timber houses, 1 cottages, 2 stone). */
+    /** Homes along a road: between which x and z, how far apart, and what kind (0 the town's timber houses, 1 cottages, 2 stone, 3 a poor village's). */
     private record Row(String road, int x0, int x1, int z0, int z1, int every, int look) {}
 
-    private static final List<Row> ROWS = List.of(new Row("south", -30, 30, 118, 226, 15, 0), new Row("west", -190, -42, 90, 130, 15, 0),
-            new Row("east", 40, 176, 60, 112, 15, 0), new Row("church", -140, -84, 120, 190, 15, 0), new Row("guild", 84, 112, 116, 184, 15, 0),
-            new Row("mills", -60, 60, 180, 196, 16, 0), new Row("north", 60, 100, -60, 90, 18, 0), new Row("mine", -185, -20, -180, -90, 22, 2), new Row("barley", 44, 210, -230, -170, 21, 1),
-            new Row("meadow", 180, 262, 85, 192, 19, 1), new Row("wood", -150, -10, 245, 295, 22, 1), new Row("ridge", 100, 280, -90, -45, 24, 1),
-            new Row("fold", 108, 250, 0, 48, 24, 1), new Row("reeds", -275, -230, 130, 205, 20, 1), new Row("farms", 16, 145, 270, 292, 24, 1),
-            new Row("brookside", -262, -176, -70, -35, 23, 1), new Row("link", -175, -130, -110, 92, 23, 1), new Row("north", -20, 60, -320, -110, 26, 1),
-            new Row("south", -10, 14, 296, 330, 18, 1), new Row("west", -300, -200, 60, 130, 24, 1), new Row("east", 190, 300, 30, 80, 24, 1));
+    /**
+     * A drawn plan (docs/town-lands-plan.md): the line of its wall (a village: of its edge) at each fifteenth of the round,
+     * how far out its gates' roads run, the quarters they lie in (bits N, E, S, W), its brook, roads (main roads first, each
+     * ending on one laid before it or in a gate), rows of homes, fields {middle x, z, width, depth} and the other land, and
+     * its square (a village's green) at x 0, z {@code squareZ}.
+     */
+    private record Layout(String name, int[] radii, int ends, int gates, Way brook, List<Way> roads, List<Row> rows, int[][] fields, int[] pasture, int[] vines, int[] orchard,
+            int[] churchyard, int[] pond, int squareZ, int squareRx, int squareRz, int[][] wells) {}
 
-    /** Fields: middle x, z, width, depth. */
-    private static final int[][] FIELDS = {{62, -262, 54, 40}, {120, -258, 50, 40}, {178, -246, 46, 34}, {110, -160, 48, 28}, {166, -158, 44, 28}, {246, 112, 32, 44}, {286, 122, 30, 44},
-            {158, 174, 40, 44}, {204, 204, 36, 30}, {-240, -118, 40, 36}, {-316, -34, 26, 36}, {276, -134, 38, 36}, {108, 310, 36, 20}, {64, 312, 36, 24}, {122, -20, 38, 34}, {186, -20, 34, 34},
-            {-212, 34, 44, 40}, {-70, -170, 44, 36}, {222, -226, 34, 30}, {-190, 262, 34, 34}};
-    private static final int[] PASTURE_AT = {262, -20, 78, 52}, VINES_AT = {140, -112, 48, 26}, ORCHARD_AT = {226, -150, 42, 42}, CHURCHYARD = {-110, 34, 52, 34}, POND = {146, 56, 27, 18};
+    /** The large town, as on the approved map (docs/maps/town-land-v2.png). */
+    private static final Layout LARGE = new Layout("large",
+            new int[] {350, 346, 352, 340, 350, 356, 350, 346, 352, 344, 350, 342, 350, 352, 344, 350, 354, 346, 350, 342, 338, 348, 352, 344}, 396, 15,
+            // the brook: straight where the mills stand on its north bank
+            way("brook", 9, -356, -150, -316, -130, -296, -95, -284, -40, -262, 30, -222, 95, -182, 168, -136, 214, -104, 224, -48, 224, -16, 236, 14, 240, 42, 232,
+                    62, 226, 112, 226, 140, 234, 168, 244, 218, 272, 238, 285),
+            List.of(way("south", 6, 0, 52, 0, 95, 6, 150, -3, 205, 0, 240, 3, 275, 6, 300, 0, 336, 0, 396),
+                    way("west", 6, 0, 95, -76, 118, -150, 108, -240, 122, -300, 60, -330, 6, -350, 0, -396, 0),
+                    way("east", 6, 0, 95, 90, 104, 180, 72, 270, 48, 336, 0, 396, 0),
+                    way("north", 5, 86, 103, 94, 30, 84, -50, 44, -100, 30, -180, -8, -265, 0, -336, 0, -396),
+                    way("mine", 4, 44, -100, -40, -96, -125, -135, -192, -178, -226, -168),
+                    way("link", 4, -125, -135, -165, -40, -150, 108),
+                    way("barley", 4, 30, -180, 95, -205, 165, -200, 215, -180),
+                    way("meadow", 4, 180, 72, 196, 120, 232, 165, 262, 190),
+                    way("wood", 4, 5, 286, -55, 284, -120, 268, -165, 258),
+                    way("church", 4, -118, 112, -124, 150, -104, 180, -72, 192),
+                    way("guild", 4, 90, 104, 102, 140, 92, 178, 66, 192),
+                    way("fold", 4, 94, 30, 160, 12, 215, 22, 270, 48),
+                    way("ridge", 4, 84, -50, 150, -68, 215, -64, 286, -78),
+                    way("reeds", 4, -240, 122, -264, 160, -240, 205),
+                    way("farms", 4, 5, 286, 70, 284, 145, 284),
+                    way("brookside", 4, -165, -40, -215, -48, -266, -58),
+                    way("mills", 4, -72, 192, -30, 188, 4, 184, 40, 188, 66, 192)),
+            List.of(new Row("south", -30, 30, 118, 226, 15, 0), new Row("west", -190, -42, 90, 130, 15, 0),
+                    new Row("east", 40, 176, 60, 112, 15, 0), new Row("church", -140, -84, 120, 190, 15, 0), new Row("guild", 84, 112, 116, 184, 15, 0),
+                    new Row("mills", -60, 60, 180, 196, 16, 0), new Row("north", 60, 100, -60, 90, 18, 0), new Row("mine", -185, -20, -180, -90, 22, 2), new Row("barley", 44, 210, -230, -170, 21, 1),
+                    new Row("meadow", 180, 262, 85, 192, 19, 1), new Row("wood", -150, -10, 245, 295, 22, 1), new Row("ridge", 100, 280, -90, -45, 24, 1),
+                    new Row("fold", 108, 250, 0, 48, 24, 1), new Row("reeds", -275, -230, 130, 205, 20, 1), new Row("farms", 16, 145, 270, 292, 24, 1),
+                    new Row("brookside", -262, -176, -70, -35, 23, 1), new Row("link", -175, -130, -110, 92, 23, 1), new Row("north", -20, 60, -320, -110, 26, 1),
+                    new Row("south", -10, 14, 296, 330, 18, 1), new Row("west", -300, -200, 60, 130, 24, 1), new Row("east", 190, 300, 30, 80, 24, 1)),
+            new int[][] {{62, -262, 54, 40}, {120, -258, 50, 40}, {178, -246, 46, 34}, {110, -160, 48, 28}, {166, -158, 44, 28}, {246, 112, 32, 44}, {286, 122, 30, 44},
+                    {158, 174, 40, 44}, {204, 204, 36, 30}, {-240, -118, 40, 36}, {-316, -34, 26, 36}, {276, -134, 38, 36}, {108, 310, 36, 20}, {64, 312, 36, 24}, {122, -20, 38, 34}, {186, -20, 34, 34},
+                    {-212, 34, 44, 40}, {-70, -170, 44, 36}, {222, -226, 34, 30}, {-190, 262, 34, 34}},
+            new int[] {262, -20, 78, 52}, new int[] {140, -112, 48, 26}, new int[] {226, -150, 42, 42}, new int[] {-110, 34, 52, 34}, new int[] {146, 56, 27, 18}, 94, 34, 23,
+            new int[][] {{-128, 128}, {114, 126}, {140, -208}, {222, 148}, {-118, -124}, {-84, 270}, {148, -60}, {-176, -30}});
+
+    /** The smaller town: the same castle, a square, church, inn, guild and workshops in a wall half as long; the brook behind the castle. */
+    private static final Layout SMALL = new Layout("small",
+            new int[] {222, 218, 224, 214, 222, 228, 222, 216, 224, 216, 222, 214, 222, 224, 216, 222, 226, 218, 222, 214, 212, 220, 224, 216}, 266, 15,
+            way("brook", 8, -270, -58, -222, -78, -176, -108, -128, -138, -84, -152, -30, -152, 14, -148, 58, -142, 104, -128, 150, -116, 196, -104, 270, -84),
+            List.of(way("south", 6, 0, 52, 0, 92, 5, 134, -2, 176, 0, 222, 0, 266),
+                    way("west", 6, 0, 92, -62, 108, -118, 98, -164, 62, -200, 10, -222, 0, -266, 0),
+                    way("east", 6, 0, 92, 66, 104, 124, 86, 172, 42, 204, 4, 222, 0, 266, 0),
+                    way("north", 5, 66, 104, 88, 40, 86, -40, 56, -92, 18, -150, 0, -222, 0, -266),
+                    way("link", 4, -118, 98, -132, 30, -116, -52, -66, -98, 56, -92),
+                    way("church", 4, -62, 108, -80, 142, -66, 172, -38, 188),
+                    way("orchard", 4, 5, 134, 56, 150, 104, 144, 150, 112),
+                    way("ridge", 4, 86, -40, 140, -62, 188, -58)),
+            List.of(new Row("south", -26, 26, 110, 200, 20, 0), new Row("west", -175, -40, 80, 120, 22, 0), new Row("east", 30, 185, 30, 112, 28, 0),
+                    new Row("church", -95, -40, 112, 192, 26, 0), new Row("north", 60, 100, -96, 92, 40, 0), new Row("link", -150, -60, -110, 96, 44, 1),
+                    new Row("ridge", 90, 190, -80, -30, 40, 1), new Row("orchard", 10, 155, 100, 165, 40, 1)),
+            new int[][] {{-130, -112, 40, 34}, {-70, -156, 44, 30}, {64, -158, 40, 28}, {142, -12, 36, 32}, {-172, -28, 30, 40}, {-122, 142, 36, 28}, {90, 166, 36, 24},
+                    {120, -112, 34, 28}, {176, 76, 26, 36}},
+            null, null, new int[] {-150, 104, 34, 30}, new int[] {-100, 34, 40, 28}, null, 92, 28, 18,
+            new int[][] {{-104, 116}, {94, 124}, {-70, -84}, {136, -36}, {-140, 20}});
+
+    /** A poor village along one street, its crofts behind the houses, fields beyond them. */
+    private static final Layout STREET = new Layout("street",
+            new int[] {98, 104, 108, 112, 106, 102, 104, 110, 114, 108, 100, 96, 98, 104, 110, 108, 104, 100, 106, 112, 110, 104, 98, 96}, 134, 2 | 8,
+            null,
+            List.of(way("street", 5, -134, 0, -108, 4, -74, 8, -40, -2, -6, 4, 28, -4, 62, 4, 94, -2, 134, 0),
+                    way("croft", 3, -6, 4, -2, -30, 6, -62, 0, -88),
+                    way("back", 3, 28, -4, 36, 28, 24, 62)),
+            List.of(new Row("street", -104, 104, -30, 30, 18, 3), new Row("croft", -20, 20, -80, -20, 16, 3), new Row("back", 10, 50, 20, 70, 16, 3)),
+            new int[][] {{-62, -54, 44, 30}, {50, -52, 40, 30}, {-56, 54, 40, 30}, {76, 54, 30, 28}, {-28, -84, 36, 20}},
+            new int[] {-92, -28, 22, 26}, null, new int[] {58, -84, 30, 22}, null, null, 20, 13, 8,
+            new int[][] {{-2, 18}});
+
+    /** A poor village round its green, three lanes out to the fields. */
+    private static final Layout ROUND = new Layout("round",
+            new int[] {104, 100, 96, 100, 106, 110, 106, 100, 98, 102, 108, 112, 108, 102, 98, 96, 100, 106, 110, 106, 100, 96, 98, 102}, 134, 2 | 4,
+            null,
+            List.of(way("ring", 4, 0, -26, 22, -19, 32, 0, 22, 19, 0, 26, -22, 19, -32, 0, -22, -19, 0, -26),
+                    way("south", 4, 0, 26, 5, 60, -3, 94, 0, 134),
+                    way("east", 4, 32, 0, 66, 6, 98, -4, 134, 0),
+                    way("field", 3, 0, -26, -6, -60, 4, -92)),
+            List.of(new Row("ring", -60, 60, -60, 60, 9, 3), new Row("south", -20, 20, 30, 90, 16, 3), new Row("east", 36, 96, -20, 20, 16, 3)),
+            new int[][] {{-58, -56, 40, 32}, {52, -58, 40, 30}, {-62, 52, 36, 34}, {62, 56, 38, 30}},
+            new int[] {-78, 2, 26, 30}, null, new int[] {30, -88, 28, 20}, null, null, 0, 17, 12,
+            new int[][] {{5, 4}});
+
+    private static Layout layout(TownSites.Site site) {
+        return switch (site.size()) {
+            case TownSites.LARGE -> LARGE;
+            case TownSites.SMALL -> SMALL;
+            default -> (site.seed() >>> 52 & 1) == 0 ? STREET : ROUND;
+        };
+    }
 
     /** A building: its plot's corner, turn and floor, and what draws it. */
     public static final class Building {
@@ -129,10 +187,18 @@ public final class TownLand {
     public final TownSites.Site site;
     final Heraldry arms;
     final int cx, cz;
+    /** How far its plan reaches from its middle, and the side of its square of columns. */
+    public final int R, N;
+    private final Layout plan;
+    /** Its gates' quarters (bits N, E, S, W): a smaller town has two or three of the four, as its seed says. */
+    private final int gateBits;
+    /** Inside this round every column lies inside the wall (the edge). */
+    private final int inner;
+    final boolean village;
     /** Walk height in half blocks, what covers the column, and for a field, garden or road its number or wear. */
-    private final short[] h2 = new short[N * N];
-    final byte[] kind = new byte[N * N];
-    private final short[] which = new short[N * N];
+    private final short[] h2;
+    final byte[] kind;
+    private final short[] which;
     /** The brook's or pond's first free y above the water. */
     private final Map<Integer, Integer> water = new HashMap<>();
     public final List<Building> buildings = new ArrayList<>();
@@ -149,6 +215,18 @@ public final class TownLand {
         this.arms = arms;
         cx = site.x();
         cz = site.z();
+        R = site.reach();
+        N = 2 * R + 1;
+        plan = layout(site);
+        village = site.village();
+        h2 = new short[N * N];
+        kind = new byte[N * N];
+        which = new short[N * N];
+        int drop = site.size() == TownSites.SMALL ? (int) Math.floorMod(site.seed() >>> 36, 6L) : -1; // 0-2: one of N, E, W shut (three gates); 3-5: two of them (two gates)
+        int bits = plan.gates;
+        if (drop >= 0) bits &= ~(new int[] {1, 2, 8, 1 | 2, 1 | 8, 2 | 8}[drop]);
+        gateBits = bits;
+        inner = Arrays.stream(plan.radii).min().orElseThrow() - 30;
         random = new Random(site.seed());
         wall = wallLine();
         float[] raw = new float[N * N];
@@ -201,19 +279,45 @@ public final class TownLand {
         return out.toArray(double[][]::new);
     }
 
-    /** The wall's corners, clockwise from the north; each gate in the middle of a straight stretch of its own. */
-    private static double[][] wallLine() {
+    /** Which drawn plan it follows: large, small, street or round. */
+    String layoutName() {
+        return plan.name;
+    }
+
+    /** Whether its brook runs through it. */
+    boolean brook;
+
+    /** Its gates' quarters (bit q: 0 north, 1 east, 2 south, 3 west) as drawn. */
+    boolean gate(int q) {
+        return (gateBits >> q & 1) != 0;
+    }
+
+    /** Where each gate's two corners start in {@link #wall}, in order. */
+    private final List<Integer> gateCorners = new ArrayList<>();
+
+    /** The wall's corners, clockwise from the north as drawn, turned as the land stands; each gate in the middle of a straight stretch of its own. */
+    private double[][] wallLine() {
         List<double[]> out = new ArrayList<>();
+        int[] radii = plan.radii;
+        int gate = radii[0];
         for (int i = 0; i < 24; i++) {
-            if (i % 6 == 0) {
-                int q = i / 6, sx = q == 1 ? 1 : q == 3 ? -1 : 0, sz = q == 0 ? -1 : q == 2 ? 1 : 0;
-                for (int s : new int[] {-1, 1}) out.add(new double[] {sx * GATE - sz * s * GATE_HALF, sz * GATE + sx * s * GATE_HALF});
+            int q = i / 6;
+            if (i % 6 == 0 && gate(q) && !village) {
+                int sx = q == 1 ? 1 : q == 3 ? -1 : 0, sz = q == 0 ? -1 : q == 2 ? 1 : 0;
+                gateCorners.add(out.size());
+                for (int s : new int[] {-1, 1}) out.add(new double[] {sx * gate - sz * s * GATE_HALF, sz * gate + sx * s * GATE_HALF});
             } else {
                 double a = Math.toRadians(i * 15);
-                out.add(new double[] {Math.round(RADII[i] * Math.sin(a)), Math.round(-RADII[i] * Math.cos(a))});
+                out.add(new double[] {Math.round(radii[i] * Math.sin(a)), Math.round(-radii[i] * Math.cos(a))});
             }
         }
-        return out.toArray(double[][]::new);
+        List<double[]> turned = new ArrayList<>(out.stream().map(p -> turned(p[0], p[1])).toList());
+        if (site.turn() > 3) { // mirrored: back to clockwise
+            java.util.Collections.reverse(turned);
+            gateCorners.replaceAll(i -> out.size() - 2 - i);
+            java.util.Collections.sort(gateCorners);
+        }
+        return turned.toArray(double[][]::new);
     }
 
     /** Signed distance from the wall's line, positive outside. */
@@ -231,11 +335,11 @@ public final class TownLand {
 
     // ---- columns ----
 
-    private static int at(int x, int z) {
+    private int at(int x, int z) {
         return (x + R) * N + z + R;
     }
 
-    static boolean holds(int x, int z) {
+    boolean holds(int x, int z) {
         return x >= -R && x <= R && z >= -R && z <= R;
     }
 
@@ -263,12 +367,37 @@ public final class TownLand {
 
     /** Where a road comes in from outside, at the end of each gate's own (world): {x, z, way out x, way out z, walk height}. */
     public int[][] gates() {
-        int[][] out = new int[4][];
+        List<int[]> out = new ArrayList<>();
         for (int q = 0; q < 4; q++) {
-            int dx = q == 1 ? 1 : q == 3 ? -1 : 0, dz = q == 0 ? -1 : q == 2 ? 1 : 0;
-            out[q] = new int[] {cx + dx * 396, cz + dz * 396, dx, dz, ground(dx * 396, dz * 396)};
+            if (!gate(q)) continue;
+            double[] d = turned(q == 1 ? 1 : q == 3 ? -1 : 0, q == 0 ? -1 : q == 2 ? 1 : 0);
+            int dx = (int) d[0], dz = (int) d[1], e = plan.ends;
+            out.add(new int[] {cx + dx * e, cz + dz * e, dx, dz, ground(dx * e, dz * e)});
         }
-        return out;
+        return out.toArray(int[][]::new);
+    }
+
+    /** The middle of its square (a village's green), local. */
+    double[] square() {
+        return turned(0, plan.squareZ);
+    }
+
+    /** Within this of its middle a point is surely inside the wall (the edge); past {@link #outer} surely not. */
+    public int inner() {
+        return inner;
+    }
+
+    public int outer() {
+        return Arrays.stream(plan.radii).max().orElseThrow() + 5;
+    }
+
+    /** The roads that pass for main roads (lamps along them in a town). */
+    List<String> mainRoads() {
+        return roads.keySet().stream().filter(n -> !n.equals("brook")).limit(4).toList();
+    }
+
+    int[][] wells() {
+        return plan.wells;
     }
 
     private TownWall built;
@@ -278,11 +407,8 @@ public final class TownLand {
         if (built == null) {
             double[][] corners = Arrays.stream(wall).map(p -> new double[] {p[0] + cx, p[1] + cz}).toArray(double[][]::new);
             boolean[] tower = new boolean[corners.length];
-            List<Integer> gates = new ArrayList<>();
-            for (int i = 0; i < corners.length; i++) // each gate's two corners follow on one another, then five towers
-                if (i % 7 == 0) gates.add(i);
-                else tower[i] = i % 7 != 1;
-            built = new TownWall(corners, tower, gates.stream().mapToInt(i -> i).toArray(), (x, z) -> ground(x - cx, z - cz),
+            for (int i = 0; i < corners.length; i++) tower[i] = !gateCorners.contains(i) && !gateCorners.contains(i - 1); // none at a gate's two corners
+            built = new TownWall(corners, tower, gateCorners.stream().mapToInt(i -> i).toArray(), (x, z) -> ground(x - cx, z - cz),
                     (x, z) -> kind(x - cx, z - cz) == WATER ? water(x - cx, z - cz) : NONE, arms, site.seed());
         }
         return built;
@@ -299,7 +425,7 @@ public final class TownLand {
         return t * t * (3 - 2 * t);
     }
 
-    private static float[] blur(float[] in, int r) {
+    private float[] blur(float[] in, int r) {
         float[] mid = new float[in.length], out = new float[in.length];
         for (int x = 0; x < N; x++) {
             double sum = 0;
@@ -392,53 +518,62 @@ public final class TownLand {
     private void plan(float[] base, float[] raw) {
         int[] want = new int[N * N];
         for (int i = 0; i < want.length; i++) want[i] = Math.round(2 * base[i]);
-        // the wall's own strip, and what lies outside it
+        // the wall's own strip, and what lies outside it (a village: only its edge)
         for (int x = -R; x <= R; x++)
             for (int z = -R; z <= R; z++) {
-                double p = Math.hypot(x, z) < 320 ? -30 : past(x, z);
-                kind[at(x, z)] = p > 3.5 ? WILD : p > -3.5 ? WALL : p > -13 ? RING : GRASS;
+                double p = Math.hypot(x, z) < inner ? -30 : past(x, z);
+                kind[at(x, z)] = village ? p > 0 ? WILD : GRASS : p > 3.5 ? WILD : p > -3.5 ? WALL : p > -13 ? RING : GRASS;
             }
         // level places first: the gates, the castle, the square before it
-        int[][] gatePads = new int[4][];
+        int gate = plan.radii[0];
         for (int q = 0; q < 4; q++) {
-            int sx = q == 1 ? 1 : q == 3 ? -1 : 0, sz = q == 0 ? -1 : q == 2 ? 1 : 0, x = sx * GATE, z = sz * GATE, u = GATE_HALF + 4;
-            gatePads[q] = pin(x - (sx == 0 ? u : PAD), z - (sx == 0 ? PAD : u), x + (sx == 0 ? u : PAD), z + (sx == 0 ? PAD : u), want[at(x, z)]);
+            if (village || !gate(q)) continue;
+            double[] d = turned(q == 1 ? 1 : q == 3 ? -1 : 0, q == 0 ? -1 : q == 2 ? 1 : 0);
+            int sx = (int) d[0], sz = (int) d[1], x = sx * gate, z = sz * gate, u = GATE_HALF + 4;
+            pin(x - (sx == 0 ? u : PAD), z - (sx == 0 ? PAD : u), x + (sx == 0 ? u : PAD), z + (sx == 0 ? PAD : u), want[at(x, z)]);
         }
-        double mean = 0;
-        int n = 0;
-        for (int x = -60; x <= 60; x += 4) for (int z = -60; z <= 56; z += 4) { mean += base[at(x, z)]; n++; }
-        int court = 2 * (int) Math.round(mean / n + 1);
-        int[] c0 = box(new int[] {0, -3, 134, 128}, 0);
-        pin(c0[0], c0[1], c0[2], c0[3], court);
-        for (int x = c0[0]; x <= c0[2]; x++) for (int z = c0[1]; z <= c0[3]; z++) kind[at(x, z)] = COURT;
-        // the castle stands on the court, its gate toward the square
-        buildings.add(new Building("castle", 0, 0, 1, 1, 70, Rotation.values()[site.turn() & 3], 0, m -> TownCastle.build(m, site.seed())));
-        double[] sq = turned(0, SQUARE_Z);
-        int[] sb = box(new int[] {0, SQUARE_Z, 2 * SQUARE_RX, 2 * SQUARE_RZ}, 0);
+        if (!village) {
+            double mean = 0;
+            int n = 0;
+            for (int x = -60; x <= 60; x += 4) for (int z = -60; z <= 56; z += 4) { mean += base[at(x, z)]; n++; }
+            int court = 2 * (int) Math.round(mean / n + 1);
+            int[] c0 = box(new int[] {0, -3, 134, 128}, 0);
+            pin(c0[0], c0[1], c0[2], c0[3], court);
+            for (int x = c0[0]; x <= c0[2]; x++) for (int z = c0[1]; z <= c0[3]; z++) kind[at(x, z)] = COURT;
+            // the castle stands on the court, its gate toward the square
+            buildings.add(new Building("castle", 0, 0, 1, 1, 70, Rotation.values()[site.turn() & 3], 0, m -> TownCastle.build(m, site.seed())));
+        }
+        double[] sq = square();
+        int[] sb = box(new int[] {0, plan.squareZ, 2 * plan.squareRx, 2 * plan.squareRz}, 0);
         pin(sb[0], sb[1], sb[2], sb[3], want[at((int) sq[0], (int) sq[1])]);
 
-        // the brook runs from whichever end stands higher, never uphill
-        double[][] brook = line(BROOK);
-        int L = brook.length;
-        if (want[near(brook[0])] < want[near(brook[L - 1])]) for (int i = 0; i < L / 2; i++) { double[] t = brook[i]; brook[i] = brook[L - 1 - i]; brook[L - 1 - i] = t; }
-        int[] fall = new int[L];
-        int low = want[near(brook[0])] / 2 - 1;
-        for (int i = 0; i < L; i++) fall[i] = low = Math.min(low, want[near(brook[i])] / 2 - 1);
-        for (int i = 0; i < L; i += 6) pins.add(new int[] {(int) brook[i][0] - 7, (int) brook[i][1] - 7, (int) brook[i][0] + 7, (int) brook[i][1] + 7, 2 * fall[i]});
-        for (int i = 0; i < L; i++) wet(brook[i], i < 16 || i > L - 16 ? 5.5 : 4.5, fall[i]);
-        int[] pb = box(POND, 1);
-        int[] pond = pin(pb[0] - 1, pb[1] - 1, pb[2] + 1, pb[3] + 1, want[at((pb[0] + pb[2]) / 2, (pb[1] + pb[3]) / 2)]);
-        if (pond != null) for (int x = pb[0]; x <= pb[2]; x++) for (int z = pb[1]; z <= pb[3]; z++) {
-            double ex = (x - (pb[0] + pb[2]) / 2.0) / ((pb[2] - pb[0]) / 2.0), ez = (z - (pb[1] + pb[3]) / 2.0) / ((pb[3] - pb[1]) / 2.0);
-            if (ex * ex + ez * ez <= 1 - 0.16 * noise(x, z, 5, 3)) {
-                kind[at(x, z)] = WATER;
-                water.put(at(x, z), pond[4] / 2);
+        // the brook runs from whichever end stands higher, never uphill; half the smaller towns have none
+        if (plan.brook != null && (site.size() != TownSites.SMALL || (site.seed() >>> 40 & 1) == 0)) {
+            this.brook = true;
+            double[][] brook = line(plan.brook);
+            int L = brook.length;
+            if (want[near(brook[0])] < want[near(brook[L - 1])]) for (int i = 0; i < L / 2; i++) { double[] t = brook[i]; brook[i] = brook[L - 1 - i]; brook[L - 1 - i] = t; }
+            int[] fall = new int[L];
+            int low = want[near(brook[0])] / 2 - 1;
+            for (int i = 0; i < L; i++) fall[i] = low = Math.min(low, want[near(brook[i])] / 2 - 1);
+            for (int i = 0; i < L; i += 6) pins.add(new int[] {(int) brook[i][0] - 7, (int) brook[i][1] - 7, (int) brook[i][0] + 7, (int) brook[i][1] + 7, 2 * fall[i]});
+            for (int i = 0; i < L; i++) wet(brook[i], i < 16 || i > L - 16 ? 5.5 : 4.5, fall[i]);
+        }
+        if (plan.pond != null) {
+            int[] pb = box(plan.pond, 1);
+            int[] pond = pin(pb[0] - 1, pb[1] - 1, pb[2] + 1, pb[3] + 1, want[at((pb[0] + pb[2]) / 2, (pb[1] + pb[3]) / 2)]);
+            if (pond != null) for (int x = pb[0]; x <= pb[2]; x++) for (int z = pb[1]; z <= pb[3]; z++) {
+                double ex = (x - (pb[0] + pb[2]) / 2.0) / ((pb[2] - pb[0]) / 2.0), ez = (z - (pb[1] + pb[3]) / 2.0) / ((pb[3] - pb[1]) / 2.0);
+                if (ex * ex + ez * ez <= 1 - 0.16 * noise(x, z, 5, 3)) {
+                    kind[at(x, z)] = WATER;
+                    water.put(at(x, z), pond[4] / 2);
+                }
             }
         }
 
         // the roads; over the brook each on a bridge
-        for (Way w : ROADS) {
-            double[][] l = line(w);
+        for (Way w : plan.roads) {
+            double[][] l = line(shut(w));
             roads.put(w.name, l);
             stroke(l, w.width, w.width > 4 ? ROAD : LANE, 0, (x, z) -> {
                 byte k = kind[at(x, z)];
@@ -456,17 +591,17 @@ public final class TownLand {
         for (int x = sb[0]; x <= sb[2]; x++)
             for (int z = sb[1]; z <= sb[3]; z++) {
                 double ex = (x - sq[0]) / ((sb[2] - sb[0]) / 2.0), ez = (z - sq[1]) / ((sb[3] - sb[1]) / 2.0);
-                if (ex * ex * ex * ex + ez * ez * ez * ez <= 1) kind[at(x, z)] = SQUARE;
+                if (village ? ex * ex + ez * ez <= 1 - 0.12 * noise(x, z, 4, 9) && kind[at(x, z)] == GRASS : ex * ex * ex * ex + ez * ez * ez * ez <= 1) kind[at(x, z)] = village ? GREEN : SQUARE;
             }
         int[] h = relaxed(want);
 
         // what the land is for
-        area(CHURCHYARD, GRAVES, 0, h);
-        area(PASTURE_AT, PASTURE, 0, h);
-        area(VINES_AT, VINES, 0, h);
-        area(ORCHARD_AT, ORCHARD, 0, h);
+        if (plan.churchyard != null) area(plan.churchyard, GRAVES, 0, h);
+        if (plan.pasture != null) area(plan.pasture, PASTURE, 0, h);
+        if (plan.vines != null) area(plan.vines, VINES, 0, h);
+        if (plan.orchard != null) area(plan.orchard, ORCHARD, 0, h);
         TownBuildings.works(this, h);
-        for (int i = 0; i < FIELDS.length; i++) area(FIELDS[i], FIELD, i, h);
+        for (int i = 0; i < plan.fields.length; i++) area(plan.fields[i], FIELD, i, h);
         rows(h);
         h = relaxed(want);
         level(h);
@@ -475,21 +610,31 @@ public final class TownLand {
             int[] f = b.box(0);
             b.floor = Math.floorDiv(h[at((f[0] + f[2]) / 2, (f[1] + f[3]) / 2)], 2);
         }
-        // past the wall the ground goes back into the land it stands in
+        // past the wall the ground goes back into the land it stands in; round a village, sooner
+        int blend = village ? 30 : 44;
         for (int x = -R; x <= R; x++)
             for (int z = -R; z <= R; z++) {
                 int i = at(x, z);
-                double p = Math.hypot(x, z) < 330 ? -20 : past(x, z);
-                double w = smooth(17, 42, p);
-                double own = smooth(30, 44, p); // the land's bumps come back last of all, so the road out stays even
+                double p = Math.hypot(x, z) < inner ? -20 : past(x, z);
+                double w = village ? smooth(3, 22, p) : smooth(17, 42, p);
+                double own = smooth(blend - 14, blend, p); // the land's bumps come back last of all, so the road out stays even
                 h2[i] = (short) Math.round(h[i] * (1 - w) + 2 * (base[i] * (1 - own) + raw[i] * own) * w);
-                if (p > 46 && kind[i] == WILD) h2[i] = Short.MIN_VALUE;
+                if (p > blend + 2 && kind[i] == WILD) h2[i] = Short.MIN_VALUE;
             }
         TownBuildings.dress(this);
         woods();
     }
 
-    private static int near(double[] p) {
+    /** A road as drawn, or where it would lead to a gate this land has not got, ending well inside the wall. */
+    private Way shut(Way w) {
+        double[] end = w.points[w.points.length - 1];
+        if (village || Math.hypot(end[0], end[1]) < inner) return w;
+        int q = Math.abs(end[0]) > Math.abs(end[1]) ? end[0] > 0 ? 1 : 3 : end[1] < 0 ? 0 : 2;
+        if (gate(q)) return w;
+        return new Way(w.name, w.width, Arrays.stream(w.points).filter(p -> Math.hypot(p[0], p[1]) < plan.radii[0] - 40).toArray(double[][]::new));
+    }
+
+    private int near(double[] p) {
         return at((int) Math.clamp(Math.round(p[0]), -R, R), (int) Math.clamp(Math.round(p[1]), -R, R));
     }
 
@@ -526,7 +671,7 @@ public final class TownLand {
     /** The roads' and lanes' ground made level across, each cell as high as the middle of the road beside it. */
     private void level(int[] h) {
         int[] out = h.clone();
-        for (Way w : ROADS) {
+        for (Way w : plan.roads) {
             double[][] l = roads.get(w.name);
             double[] mid = new double[l.length];
             for (int i = 0; i < l.length; i++) { // the middle's height, its bumps taken off
@@ -575,7 +720,7 @@ public final class TownLand {
     }
 
     /** s 1: lowers every cell to at most a half block over its neighbours; -1: raises it to at most that under them. */
-    private static void sweep(int[] a, int s) {
+    private void sweep(int[] a, int s) {
         for (int x = 0; x < N; x++)
             for (int z = 0; z < N; z++) {
                 int i = x * N + z, v = a[i] * s;
@@ -599,7 +744,7 @@ public final class TownLand {
             for (int z = b[1]; z <= b[3]; z++) {
                 int in = Math.min(Math.min(x - b[0], b[2] - x), Math.min(z - b[1], b[3] - z));
                 if (in < 3 * noise(x, z, 11, 20 + value) - 0.8 || !holds(x, z) || kind(x, z) != GRASS || !clear(x - 2, z - 2, x + 2, z + 2, k)) continue;
-                if (past(x, z) > -16) continue;
+                if (past(x, z) > (village ? -3 : -16)) continue;
                 kind[at(x, z)] = k;
                 which[at(x, z)] = (short) value;
             }
@@ -720,13 +865,16 @@ public final class TownLand {
 
     /** The homes, in rows along their roads, each with a garden behind it where there is room. */
     private void rows(int[] h) {
-        for (Row row : ROWS) {
+        double[] sq = back(square());
+        int left = village ? 9 + (int) Math.floorMod(site.seed() >>> 24, 6L) : Integer.MAX_VALUE; // a poor village: 9 to 14 homes
+        for (Row row : plan.rows) {
             double[][] l = roads.get(row.road);
-            Way w = ROADS.stream().filter(r -> r.name.equals(row.road)).findFirst().orElseThrow();
+            Way w = plan.roads.stream().filter(r -> r.name.equals(row.road)).findFirst().orElseThrow();
             double[][] drawn = new double[l.length][];
             for (int i = 0; i < l.length; i++) drawn[i] = back(l[i]);
-            for (int side = -1; side <= 1; side += 2)
-                for (int i = side > 0 ? row.every : 4; i < l.length - 4; i += 3) {
+            for (int pass = village ? 1 : -1; pass <= 1; pass += 2) // a village's homes stand on either side as it falls, in one pass
+                for (int i = pass > 0 ? row.every : 4; i < l.length - 4; i += 3) {
+                    int side = village ? random.nextBoolean() ? 1 : -1 : pass;
                     if (drawn[i][0] < row.x0 || drawn[i][0] > row.x1 || drawn[i][1] < row.z0 || drawn[i][1] > row.z1) continue;
                     double dx = l[i + 4][0] - l[i - 4][0], dz = l[i + 4][1] - l[i - 4][1], len = Math.max(0.1, Math.hypot(dx, dz));
                     double nx = -dz / len * side, nz = dx / len * side;
@@ -735,10 +883,11 @@ public final class TownLand {
                     Rotation r = Math.abs(nx) > Math.abs(nz) ? nx > 0 ? Rotation.COUNTERCLOCKWISE_90 : Rotation.CLOCKWISE_90 : nz > 0 ? Rotation.NONE : Rotation.CLOCKWISE_180;
                     Building b = placeAt(home, (int) Math.round(l[i][0] + nx * off), (int) Math.round(l[i][1] + nz * off), 1, 2, 9, h, r);
                     if (b == null) continue;
-                    garden(b, row.look == 0 ? 5 : 8);
+                    garden(b, row.look == 0 ? 5 : row.look == 3 ? 6 : 8);
+                    if (--left == 0) return;
                     // close together round the square, farther and farther apart out on the land
-                    double out = Math.clamp((Math.hypot(drawn[i][0], drawn[i][1] - SQUARE_Z) - 60) / 90, 0, 1);
-                    i += (int) (2 * row.every * (1 + 1.7 * out)) - 6;
+                    double out = village ? 0.15 : Math.clamp((Math.hypot(drawn[i][0] - sq[0], drawn[i][1] - sq[1]) - 60) / 90, 0, 1);
+                    i += village ? 2 * row.every + random.nextInt(2 * row.every) - 6 : (int) (2 * row.every * (1 + 1.7 * out)) - 6; // a village's: at odd gaps
                 }
         }
     }
@@ -774,16 +923,22 @@ public final class TownLand {
 
     /** Groves where the land is left to itself, single trees here and there, the orchard's and the churchyard's. */
     private void woods() {
-        for (int x = -340; x <= 340; x += 6)
-            for (int z = -340; z <= 340; z += 6) {
+        int far = R - 60, wall = plan.radii[0];
+        for (int x = -far; x <= far; x += 6)
+            for (int z = -far; z <= far; z += 6) {
                 int tx = x + (int) (hash(x, z, 41) * 6), tz = z + (int) (hash(x, z, 42) * 6);
-                double wild = noise(tx, tz, 70, 43) * 0.7 + noise(tx, tz, 24, 44) * 0.3 + 0.10 * Math.hypot(tx, tz) / 350;
-                if (wild < 0.60 && hash(tx, tz, 45) > 0.05 || !clear(tx - 4, tz - 4, tx + 4, tz + 4, GRASS) || past(tx, tz) > -18) continue;
+                double wild = noise(tx, tz, 70, 43) * 0.7 + noise(tx, tz, 24, 44) * 0.3 + 0.10 * Math.hypot(tx, tz) / wall;
+                if (wild < (village ? 0.56 : 0.60) && hash(tx, tz, 45) > (village ? 0.08 : 0.05) || !clear(tx - 4, tz - 4, tx + 4, tz + 4, GRASS) || past(tx, tz) > (village ? -4 : -18)) continue;
                 trees.add(new int[] {tx, tz, 0});
             }
-        int[] o = box(ORCHARD_AT, -3), y = box(CHURCHYARD, -4);
-        for (int x = o[0]; x <= o[2]; x += 7) for (int z = o[1]; z <= o[3]; z += 7) if (kind(x, z) == ORCHARD) trees.add(new int[] {x, z, 1});
-        for (int[] p : new int[][] {{y[0], y[1]}, {y[2], y[1]}, {y[0], y[3]}}) if (kind(p[0], p[1]) == GRAVES) trees.add(new int[] {p[0], p[1], 2});
+        if (plan.orchard != null) {
+            int[] o = box(plan.orchard, -3);
+            for (int x = o[0]; x <= o[2]; x += 7) for (int z = o[1]; z <= o[3]; z += 7) if (kind(x, z) == ORCHARD) trees.add(new int[] {x, z, 1});
+        }
+        if (plan.churchyard != null) {
+            int[] y = box(plan.churchyard, -4);
+            for (int[] p : new int[][] {{y[0], y[1]}, {y[2], y[1]}, {y[0], y[3]}}) if (kind(p[0], p[1]) == GRAVES) trees.add(new int[] {p[0], p[1], 2});
+        }
     }
 
     // ---- drawing ----

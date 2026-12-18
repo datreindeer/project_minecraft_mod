@@ -1385,6 +1385,8 @@ TABS["wilderness"][1].extend([
     # walled towns (village/Towns.java, TownGuard, TownMayor, MayorQuests; granted from Java)
     ("town_gate", "village_land", "minecraft:stone_bricks", T, "Within the Walls",
      "Walk through the gate of a walled town. Its folk judge you by what you do there: break nothing, steal nothing", by_code()),
+    ("poor_village", "village_land", "minecraft:hay_block", T, "Thatch and Mud",
+     "Find one of the poor villages between the walled towns. No wall and no watch: its folk keep their own fields, and remember who tramples them", by_code()),
     ("town_mayor", "town_gate", "minecraft:bell", T, "An Audience",
      "Speak with a town's mayor in the town hall on the square. He will not see you if the town dislikes you", by_code()),
     ("town_exchange", "town_mayor", "gold_coin", T, "Small Change",

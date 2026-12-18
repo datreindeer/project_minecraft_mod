@@ -10,22 +10,40 @@ import com.mechanical.worldgen.BareWorld;
 /**
  * Where the walled town lands stand (docs/town-lands-plan.md), from the seed alone: the world in cells of {@link #CELL}
  * blocks, at most one town to a cell, on the gentlest dry ground in it clear of rivers, and never two within
- * {@link #APART} of each other. Chosen from the world's shape and the river network, so no region map is needed (the
- * terrain asks for the sites while it is made).
+ * {@link #APART} of each other; a third of them the large town, the rest the smaller one. Between them, on a finer grid of
+ * {@link #VILLAGE_CELL}, the poor villages: one on the best ground of most cells, well clear of every town and of each other.
+ * Chosen from the world's shape and the river network, so no region map is needed (the terrain asks for the sites while it
+ * is made).
  */
 public final class TownSites {
-    /** A town land: the middle of its castle, its own seed, and how its drawn plan is turned (0-3 quarter turns, +4 mirrored first). */
-    public record Site(int x, int z, long seed, int turn) {
+    /**
+     * A town land: the middle of its castle (a village's: its green), its own seed, how its drawn plan is turned (0-3 quarter
+     * turns, +4 mirrored first), and its size: {@link #LARGE}, {@link #SMALL} or {@link #VILLAGE}.
+     */
+    public record Site(int x, int z, long seed, int turn, int size) {
         public double distance(double bx, double bz) {
             return Math.hypot(bx - x, bz - z);
         }
+
+        /** Farther out than this from its middle the land changes nothing. */
+        public int reach() {
+            return size == LARGE ? REACH : size == SMALL ? SMALL_REACH : VILLAGE_REACH;
+        }
+
+        public boolean village() {
+            return size == VILLAGE;
+        }
     }
+
+    public static final int VILLAGE = 0, SMALL = 1, LARGE = 2;
 
     static final int CELL = 3584;
     /** The least between two towns' castles: about 2 000 blocks from wall to wall. */
     static final int APART = 2700;
-    /** Farther out than this from its castle a town changes nothing. */
-    public static final int REACH = 400;
+    /** Farther out than this from its castle a large town changes nothing; the smaller town, a village. */
+    public static final int REACH = 400, SMALL_REACH = 280, VILLAGE_REACH = 150;
+    /** The villages' grid, and how near they may come to a town's middle, to each other, to spawn and to the Capital. */
+    static final int VILLAGE_CELL = 1152, VILLAGE_OFF_TOWN = REACH + 420, VILLAGE_APART = 700, VILLAGE_SPAWN = 900, VILLAGE_CAPITAL = 1900;
     /** How much the ground may rise over a site (the middle nine tenths of it). */
     private static final int RISE = 34;
     private static final int SPAWN = 2600, CAPITAL = 2600;
@@ -39,7 +57,7 @@ public final class TownSites {
     private final RiverNetwork rivers;
     private final long seed;
     /** The best ground of each cell, before its neighbours are asked; and the towns that stand. */
-    private final Map<Long, Found> best = new ConcurrentHashMap<>(), towns = new ConcurrentHashMap<>();
+    private final Map<Long, Found> best = new ConcurrentHashMap<>(), towns = new ConcurrentHashMap<>(), villageBest = new ConcurrentHashMap<>(), villages = new ConcurrentHashMap<>();
 
     TownSites(WorldShape shape, RiverNetwork rivers, long seed) {
         this.shape = shape;
@@ -47,18 +65,45 @@ public final class TownSites {
         this.seed = seed;
     }
 
-    /** The town whose land reaches within {@code margin} of x, z, or null. {@code margin} at most CELL - REACH. */
+    /** The town or village whose land reaches within {@code margin} of x, z, or null. {@code margin} at most VILLAGE_CELL - REACH. */
     public Site near(double x, double z, double margin) {
+        Site s = town(x, z, margin);
+        return s != null ? s : village(x, z, margin);
+    }
+
+    /** The town (not village) whose land reaches within {@code margin} of x, z, or null. */
+    public Site town(double x, double z, double margin) {
         double r = REACH + margin;
         for (int cx = Math.floorDiv((int) Math.floor(x - r), CELL); cx <= Math.floorDiv((int) Math.floor(x + r), CELL); cx++)
             for (int cz = Math.floorDiv((int) Math.floor(z - r), CELL); cz <= Math.floorDiv((int) Math.floor(z + r), CELL); cz++) {
                 Site s = town(cx, cz);
+                if (s != null && s.distance(x, z) < s.reach() + margin) return s;
+            }
+        return null;
+    }
+
+    private Site village(double x, double z, double margin) {
+        double r = VILLAGE_REACH + margin;
+        for (int cx = Math.floorDiv((int) Math.floor(x - r), VILLAGE_CELL); cx <= Math.floorDiv((int) Math.floor(x + r), VILLAGE_CELL); cx++)
+            for (int cz = Math.floorDiv((int) Math.floor(z - r), VILLAGE_CELL); cz <= Math.floorDiv((int) Math.floor(z + r), VILLAGE_CELL); cz++) {
+                Site s = village(cx, cz);
                 if (s != null && s.distance(x, z) < r) return s;
             }
         return null;
     }
 
-    /** Every town whose castle lies in the box. */
+    /** Every village whose middle lies in the box. */
+    public List<Site> villages(int minX, int minZ, int maxX, int maxZ) {
+        List<Site> out = new ArrayList<>();
+        for (int cx = Math.floorDiv(minX, VILLAGE_CELL); cx <= Math.floorDiv(maxX, VILLAGE_CELL); cx++)
+            for (int cz = Math.floorDiv(minZ, VILLAGE_CELL); cz <= Math.floorDiv(maxZ, VILLAGE_CELL); cz++) {
+                Site s = village(cx, cz);
+                if (s != null && s.x >= minX && s.x <= maxX && s.z >= minZ && s.z <= maxZ) out.add(s);
+            }
+        return out;
+    }
+
+    /** Every town (not village) whose castle lies in the box. */
     public List<Site> within(int minX, int minZ, int maxX, int maxZ) {
         List<Site> out = new ArrayList<>();
         for (int cx = Math.floorDiv(minX, CELL); cx <= Math.floorDiv(maxX, CELL); cx++)
@@ -72,7 +117,7 @@ public final class TownSites {
     /** How calm the 3D noise is at x, z: 1 over a town's land, so its ground is the engine's height and no cave opens in it. */
     float calm(double x, double z) {
         Site s = near(x, z, CALM - REACH);
-        return s == null ? 0 : (float) (1 - WorldShape.smooth(REACH, CALM, s.distance(x, z)));
+        return s == null ? 0 : (float) (1 - WorldShape.smooth(s.reach(), s.reach() + CALM - REACH, s.distance(x, z)));
     }
 
     private Site town(int cx, int cz) {
@@ -110,10 +155,83 @@ public final class TownSites {
             double s = fit(x, z);
             if (s < score) {
                 score = s;
-                won = new Site(x, z, h, (int) (h >>> 40 & 7));
+                won = new Site(x, z, h, (int) (h >>> 40 & 7), Math.floorMod(h >>> 44, 3) == 0 ? LARGE : SMALL);
             }
         }
         return won == null ? NONE : new Found(won, 1 / score + (won.seed & 0xFFFF) * 1e-9);
+    }
+
+    private Site village(int cx, int cz) {
+        long key = RiverNetwork.key(cx, cz);
+        Found f = villages.get(key);
+        if (f == null) {
+            Found mine = villageBest(cx, cz);
+            for (int dx = -1; dx <= 1 && mine.site != null; dx++)
+                for (int dz = -1; dz <= 1 && mine.site != null; dz++) {
+                    Found o = dx == 0 && dz == 0 ? NONE : villageBest(cx + dx, cz + dz);
+                    if (o.site != null && o.rank > mine.rank && o.site.distance(mine.site.x, mine.site.z) < VILLAGE_APART) mine = NONE;
+                }
+            villages.put(key, f = mine);
+        }
+        return f.site;
+    }
+
+    private Found villageBest(int cx, int cz) {
+        long key = RiverNetwork.key(cx, cz);
+        Found f = villageBest.get(key);
+        if (f == null) villageBest.put(key, f = villageSearch(cx, cz));
+        return f;
+    }
+
+    /** Most cells get a village (one in five none), on the gentlest of sixteen spots of the cell well off every town. */
+    private Found villageSearch(int cx, int cz) {
+        long cell = Simplex.mix(seed ^ Simplex.mix(cx * 0x632BE59BD9B4E019L + cz * 0x9E3779B97F4A7C15L + 0x76696C6CL));
+        if ((cell >>> 12 & 7) < 2) return NONE;
+        Site won = null;
+        double score = Double.MAX_VALUE;
+        RiverNetwork.Capital cap = rivers.capital();
+        int step = VILLAGE_CELL / 4;
+        for (int i = 0; i < 16; i++) {
+            long h = Simplex.mix(cell + i * 0xD6E8FEB86659FD93L);
+            int x = cx * VILLAGE_CELL + (i & 3) * step + 40 + (int) ((h >>> 8 & 0x3FF) * (step - 80) / 1024), z = cz * VILLAGE_CELL + (i >> 2) * step + 40 + (int) ((h >>> 24 & 0x3FF) * (step - 80) / 1024);
+            if (Math.hypot(x, z) < VILLAGE_SPAWN && !BareWorld.ON || Math.hypot(x - cap.x0, z - cap.z0) < VILLAGE_CAPITAL || town(x, z, VILLAGE_OFF_TOWN - REACH) != null) continue;
+            double s = villageFit(x, z);
+            if (s < score) {
+                score = s;
+                won = new Site(x, z, h, (int) (h >>> 40 & 7), VILLAGE);
+            }
+        }
+        return won == null ? NONE : new Found(won, 1 / score + (won.seed & 0xFFFF) * 1e-9);
+    }
+
+    /** As {@link #fit}, over a village's smaller ground; the climate may be any but desert, savanna, snow and jungle. */
+    private double villageFit(int x, int z) {
+        WorldShape.Sample s = new WorldShape.Sample();
+        shape.sample(x, z, s);
+        double t = RouterValues.temperature(s.temperature, s.height);
+        if (s.height < WorldShape.SEA + 3 || s.height > 140 || s.mountain > 0.25 || t < -0.4 || t > 0.4) return Double.MAX_VALUE;
+        RegionRivers near = rivers.near(x - 130, z - 130, x + 130, z + 130, (int) RegionRivers.REACH);
+        RegionRivers.Hit hit = new RegionRivers.Hit();
+        double lo = 1e9, hi = -1e9, steep = 0;
+        int n = 0;
+        for (int dz = -112; dz <= 112; dz += 16) {
+            double last = Double.NaN;
+            for (int dx = -112; dx <= 112; dx += 16) {
+                if (dx * dx + dz * dz > 112 * 112) continue;
+                double g = shape.groundHeight(x + dx, z + dz);
+                if (g < WorldShape.SEA + 2) return Double.MAX_VALUE;
+                if (!near.isEmpty()) {
+                    near.nearest(x + dx, z + dz, hit);
+                    if (hit.dist < 16) return Double.MAX_VALUE;
+                }
+                lo = Math.min(lo, g);
+                hi = Math.max(hi, g);
+                if (!Double.isNaN(last)) steep += (g - last) * (g - last);
+                last = g;
+                n++;
+            }
+        }
+        return hi - lo > 18 ? Double.MAX_VALUE : 1 + hi - lo + steep / n;
     }
 
     /** How uneven the land is round x, z (lower is better), or MAX_VALUE where no town can stand. */

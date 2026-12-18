@@ -35,32 +35,37 @@ public final class TownLands {
         return RegionEngine.of(RegionCheck.engineSeed(level.getSeed()));
     }
 
-    /** The town whose wall holds pos, or null. */
+    /** The town whose wall holds pos (a village: within its edge), or null. */
     public static TownSites.@Nullable Site at(ServerLevel level, BlockPos pos) {
         if (level.dimension() != Level.OVERWORLD) return null;
         TownSites.Site s = site(level, pos.getX(), pos.getZ(), 0);
-        // every stretch of the wall lies between 325 and 365 from the castle
-        return s == null || s.distance(pos.getX(), pos.getZ()) > 365 || s.distance(pos.getX(), pos.getZ()) > 325 && !plan(level, s).inside(pos.getX(), pos.getZ()) ? null : s;
+        if (s == null) return null;
+        double d = s.distance(pos.getX(), pos.getZ());
+        TownLand t = plan(level, s);
+        return d > t.outer() || d > t.inner() && !t.inside(pos.getX(), pos.getZ()) ? null : s;
     }
 
     public static String name(long seed, TownSites.Site site) {
-        return Villages.name(seed, start(site), Villages.kind("medieval_town"));
+        return Villages.name(seed, start(site), site.village() ? "plains" : Villages.kind("medieval_town"));
     }
 
-    /** The nearest town whose castle lies within {@code reach} of x, z, or null. */
-    public static TownSites.@Nullable Site nearest(ServerLevel level, int x, int z, int reach) {
-        return CapitalSite.hasRoads(level) ? engine(level).towns().within(x - reach, z - reach, x + reach, z + reach).stream()
-                .min(java.util.Comparator.comparingDouble(s -> s.distance(x, z))).orElse(null) : null;
+    /** The nearest town (or with {@code villages}, poor village) whose middle lies within {@code reach} of x, z, or null. */
+    public static TownSites.@Nullable Site nearest(ServerLevel level, int x, int z, int reach, boolean villages) {
+        if (!CapitalSite.hasRoads(level)) return null;
+        TownSites sites = engine(level).towns();
+        return (villages ? sites.villages(x - reach, z - reach, x + reach, z + reach) : sites.within(x - reach, z - reach, x + reach, z + reach)).stream()
+                .min(java.util.Comparator.comparingDouble(s -> s.distance(x, z))).orElse(null);
     }
 
     /** Builds a town's land again over what stands, as {@code later} work a chunk at a time; returns how many chunks. Its folk stay. */
     public static int rebuild(ServerLevel level, TownSites.Site site, java.util.function.Consumer<java.util.function.BooleanSupplier> later) {
         TownLand land = plan(level, site);
         int n = 0;
-        for (int x = site.x() - TownSites.REACH >> 4; x <= site.x() + TownSites.REACH >> 4; x++)
-            for (int z = site.z() - TownSites.REACH >> 4; z <= site.z() + TownSites.REACH >> 4; z++) {
+        int r = site.reach();
+        for (int x = site.x() - r >> 4; x <= site.x() + r >> 4; x++)
+            for (int z = site.z() - r >> 4; z <= site.z() + r >> 4; z++) {
                 ChunkPos c = new ChunkPos(x, z);
-                if (site.distance(c.getMiddleBlockX(), c.getMiddleBlockZ()) > TownSites.REACH + 12) continue;
+                if (site.distance(c.getMiddleBlockX(), c.getMiddleBlockZ()) > r + 12) continue;
                 n++;
                 later.accept(() -> {
                     TownLandFeature.build(level, land, c);
@@ -76,11 +81,11 @@ public final class TownLands {
     }
 
     public static TownLand plan(RegionEngine engine, TownSites.Site site) {
-        if (PLANS.size() > 12) PLANS.clear(); // a plan is a few MB and made again in a second or two
+        if (PLANS.size() > 24) PLANS.clear(); // a town's plan is a few MB (a village's a tenth of that) and made again in a second or two
         FutureTask<TownLand> task = PLANS.computeIfAbsent(site.seed(), k -> new FutureTask<>(() -> {
             long t0 = System.nanoTime();
             TownLand land = new TownLand(site, Heraldry.of(Towns.id(start(site))), (x, z) -> Math.round(engine.get(RegionEngine.Field.HEIGHT, x, z)) + 1);
-            Mechanical.LOGGER.info("Town land at {} {}: {} buildings, {} trees, planned in {} ms", site.x(), site.z(), land.buildings.size(), land.trees.size(), (System.nanoTime() - t0) / 1_000_000);
+            Mechanical.LOGGER.info("{} land at {} {}: {} buildings, {} trees, planned in {} ms", land.layoutName(), site.x(), site.z(), land.buildings.size(), land.trees.size(), (System.nanoTime() - t0) / 1_000_000);
             return land;
         }));
         task.run();

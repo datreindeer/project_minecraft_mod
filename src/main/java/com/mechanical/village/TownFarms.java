@@ -1001,6 +1001,80 @@ public final class TownFarms {
         return m;
     }
 
+    public static final int HOVEL_W = 13, HOVEL_D = 10, HOVEL_DOOR = 5;
+
+    /**
+     * A poor village's hut: low walls under a deep thatch that comes down to the door's head, one room open to the rafters
+     * round a fire on the floor (its smoke out through a hole at the ridge), and a lean-to of firewood and hay against one
+     * gable. {@code look} 0 wattle and daub between oak posts, 1 packed mud on a rubble course, 2 rough boards (those mirrored).
+     */
+    public static Medieval hovel(Medieval m, long seed, int look) {
+        return new TownFarms(m, seed).hovel(look);
+    }
+
+    private Medieval hovel(int look) {
+        if (look == 2 || noise(9, 9, 9) < 40) flip = 12;
+        String fill = look == 0 ? "mechanical:wattle_and_daub" : look == 1 ? "packed_mud" : null;
+        for (int x = 1; x <= 9; x++)
+            for (int z = 1; z <= 7; z++) {
+                boolean end = x == 1 || x == 9, wall = end || z == 1 || z == 7, corner = end && (z == 1 || z == 7);
+                if (!wall) {
+                    put(x, -1, z, noise(x, 0, z) < 70 ? EARTH : "coarse_dirt");
+                    continue;
+                }
+                rubble(x, -3, z, x, look == 1 ? 0 : -1, z);
+                boolean post = corner || (end ? z == 4 : x == 5 && look != 1);
+                for (int y = look == 1 ? 1 : 0; y <= 1; y++)
+                    put(x, y, z, post && look != 1 ? beam('y') : fill != null ? fill : "mechanical:slum_boards[kind=" + noise(x, y, z) % 3 + "]");
+                if (look == 1 && corner) put(x, 1, z, "mechanical:fieldstone");
+                if (!end) put(x, 2, z, beam('x'));
+            }
+        int[] under = roof(true, 0, 10, 0, 8, 2, STEEP, THATCH, THATCH);
+        for (int x : new int[] {1, 9}) gable(true, x, 0, under, 2, 0, fill != null ? fill : BOARDS);
+        for (int z : new int[] {1, 7}) for (int x : new int[] {1, 9}) put(x, 2, z, beam('y'));
+        put(5, under[4] + 1, 4, "air"); // the smoke hole in the ridge
+        // the door under the eaves, two shuttered holes beside it, one in the back
+        door(5, 0, 1, look == 2 ? "dark_oak" : "spruce", SOUTH, false);
+        put(5, -1, 0, EARTH);
+        for (int x : new int[] {3, 7}) {
+            put(x, 1, 1, "air");
+            put(x + (x < 5 ? -1 : 1), 1, 0, "spruce_trapdoor[open=true,facing=north]");
+        }
+        put(3, 1, 7, "air");
+        put(3, 1, 8, "spruce_trapdoor[open=true,facing=south]");
+        for (int x = 3; x <= 7; x += 4) for (int z = 2; z <= 6; z++) put(x, 3, z, beam('z'));
+        // the fire on a ring of stones in the floor
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) put(4 + dx, -1, 4 + dz, dx == 0 && dz == 0 ? "cobblestone" : noise(dx, 5, dz) < 50 ? "cobblestone" : "mossy_cobblestone");
+        put(4, 0, 4, "campfire[lit=true,signal_fire=false,facing=east]");
+        spot(5, 0, 4, "hearth", WEST);
+        // sleeping on the right, what they own along the left wall
+        bed(8, 0, 6, EAST, look == 1 ? "brown" : "light_gray", "farmer");
+        if (look != 1) bed(8, 0, 2, EAST, "brown", "farmer");
+        else piece(8, 0, 2, "prison_straw", NORTH, 0);
+        piece(8, 0, 4, "village_chest", WEST, 0);
+        piece(2, 0, 2, "village_firewood", EAST, noise(2, 0, 2) % 2);
+        piece(2, 0, 3, "street_sacks", EAST, 0);
+        piece(2, 0, 6, look == 2 ? "street_barrels" : "village_washtub", EAST, 0);
+        piece(3, 0, 6, "village_stool", NORTH, 0);
+        piece(2, 0, 5, "village_shelf", EAST, 0);
+        // the lean-to against the right gable: two posts, a thatch slope, firewood and hay under it
+        for (int z = 1; z <= 7; z++) {
+            put(10, 2, z, stair(THATCH, WEST, false));
+            put(11, 2, z, THATCH + "_slab");
+            put(12, 1, z, THATCH + "_slab[type=top]");
+        }
+        for (int z : new int[] {2, 6}) put(12, 0, z, "spruce_fence");
+        piece(10, 0, 2, "village_firewood", WEST, 1);
+        piece(10, 0, 3, "village_firewood", WEST, 0);
+        put(10, 0, 5, "hay_block");
+        if (noise(10, 0, 6) < 60) put(10, 1, 5, "hay_block");
+        put(11, 0, 6, "oak_log[axis=y]"); // the chopping block
+        // by the door: a water butt and a bench
+        piece(8, 0, 0, "street_barrels", NORTH, 0);
+        if (look != 2) piece(2, 0, 0, "village_bench", NORTH, 0);
+        return m;
+    }
+
     // ---- the mine ----
 
     public static final int MINE_W = 30, MINE_D = 26;

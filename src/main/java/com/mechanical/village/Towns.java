@@ -345,7 +345,9 @@ public final class Towns {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (player.tickCount % 40 == 0) { // through the gate of a walled town
             StructureStart in = townAt((ServerLevel) player.level(), player.blockPosition());
-            if (in != null && in.getPieces().getFirst() instanceof MedievalTownStructure.Piece || TownLands.at((ServerLevel) player.level(), player.blockPosition()) != null) award(player, "town_gate");
+            TownSites.Site land = TownLands.at((ServerLevel) player.level(), player.blockPosition());
+            if (land != null && land.village()) award(player, "poor_village");
+            else if (in != null && in.getPieces().getFirst() instanceof MedievalTownStructure.Piece || land != null) award(player, "town_gate");
         }
         if (player.tickCount % 200 != 0) return;
         long day = com.mechanical.Calendar.day(((ServerLevel) player.level()).getOverworldClockTime()), last = player.getData(MENDED);

@@ -36,20 +36,26 @@ public final class TownLandTrial {
         if (System.getenv("MECHANICAL_TOWNTRIAL") == null) return;
         ServerLevel level = event.getServer().overworld();
         TownSites.Site site = null;
-        for (int far = 2000; site == null; far += 2000) {
+        String want = System.getenv("MECHANICAL_TOWNTRIAL"); // "small", "large" or "village": the nearest of that size; else the nearest town
+        var sites = com.mechanical.worldgen.region.RegionEngine.of(com.mechanical.worldgen.region.RegionCheck.engineSeed(level.getSeed())).towns();
+        for (int far = 2000; site == null && far < 40000; far += 2000) {
             int f = far;
-            site = com.mechanical.worldgen.region.RegionEngine.of(com.mechanical.worldgen.region.RegionCheck.engineSeed(level.getSeed())).towns().within(-f, -f, f, f).stream()
+            site = (want.equals("village") ? sites.villages(-f, -f, f, f) : sites.within(-f, -f, f, f)).stream()
+                    .filter(s -> !want.equals("small") || s.size() == TownSites.SMALL).filter(s -> !want.equals("large") || s.size() == TownSites.LARGE)
                     .min(java.util.Comparator.comparingDouble(s -> s.distance(0, 0))).orElse(null);
         }
         TownLand t = TownLands.plan(level, site);
         long t0 = System.nanoTime();
-        int c0 = (t.cx - TownLand.R - 16) >> 4, c1 = (t.cx + TownLand.R + 16) >> 4, d0 = (t.cz - TownLand.R - 16) >> 4, d1 = (t.cz + TownLand.R + 16) >> 4, n = 0;
+        int c0 = (t.cx - t.R - 16) >> 4, c1 = (t.cx + t.R + 16) >> 4, d0 = (t.cz - t.R - 16) >> 4, d1 = (t.cz + t.R + 16) >> 4, n = 0;
         for (int x = c0; x <= c1; x++) for (int z = d0; z <= d1; z++, n++) level.getChunk(x, z);
         double ms = (System.nanoTime() - t0) / 1e6;
         Mechanical.LOGGER.info("Town trial: {} chunks round {} {} in {} s, {} ms a chunk", n, t.cx, t.cz, Math.round(ms / 1000), Math.round(ms / n));
 
         List<BlockPos> gates = new ArrayList<>();
-        for (int[] g : new int[][] {{0, -372}, {372, 0}, {0, 372}, {-372, 0}}) gates.add(new BlockPos(t.cx + g[0], t.ground(g[0], g[1]), t.cz + g[1]));
+        for (int[] g : t.gates()) { // just outside each gate
+            int x = g[0] - t.cx - g[2] * 24, z = g[1] - t.cz - g[3] * 24;
+            gates.add(new BlockPos(t.cx + x, t.ground(x, z), t.cz + z));
+        }
         LongOpenHashSet seen = walk(level, t, gates.getFirst());
         for (BlockPos g : gates) Mechanical.LOGGER.info("Town trial: gate {} {}", g.toShortString(), near(seen, g, 2) ? "joined" : "CUT OFF");
         int doors = 0, beds = 0, lost = 0;
@@ -129,7 +135,7 @@ public final class TownLandTrial {
                 int low = top;
                 for (Direction d : Direction.Plane.HORIZONTAL) low = Math.min(low, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x + d.getStepX(), z + d.getStepZ()) - 1);
                 int lx = x - t.cx, lz = z - t.cz;
-                if (TownLand.holds(lx, lz) && t.half(lx, lz) != Short.MIN_VALUE) low = Math.min(low, t.ground(lx, lz) - 4);
+                if (t.holds(lx, lz) && t.half(lx, lz) != Short.MIN_VALUE) low = Math.min(low, t.ground(lx, lz) - 4);
                 for (int y = top; y >= low - 1; y--) {
                     BlockState s = level.getBlockState(p.set(x, y, z));
                     if (s.isAir()) continue;
