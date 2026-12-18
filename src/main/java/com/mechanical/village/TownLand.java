@@ -457,10 +457,11 @@ public final class TownLand {
     /**
      * How much the ground at x, z gives way to the real surface of the land, 0 to 1: the plan only knows that surface roughly, so
      * where the plan hands over to the wild ground the column follows what is really there, else a straight bank would show.
+     * Never a road: it keeps the plan's even slope out to its end, where the land's road takes it on at that height ({@link #gates}).
      */
     double yields(int x, int z) {
         byte k = kind(x, z);
-        if (k != WILD && k != ROAD && k != LANE && k != PATH || Math.hypot(x, z) < inner) return 0;
+        if (k != WILD && k != PATH || Math.hypot(x, z) < inner) return 0;
         return smooth(blend() - 16, blend() + 2, past(x, z));
     }
 
@@ -825,10 +826,12 @@ public final class TownLand {
      */
     Building place(Wish w, double px, double pz, int shift, int from, int to, int[] h) {
         double[] c = turned(px, pz);
-        return placeAt(w, (int) Math.round(c[0]), (int) Math.round(c[1]), shift, from, to, h, null);
+        Building b = placeAt(w, (int) Math.round(c[0]), (int) Math.round(c[1]), shift, from, to, h, null, true);
+        return b != null ? b : placeAt(w, (int) Math.round(c[0]), (int) Math.round(c[1]), shift, from, to, h, null, false); // nowhere under the wall top: rather tall than missing
     }
 
-    private Building placeAt(Wish w, int x, int z, int shift, int from, int to, int[] h, Rotation only) {
+    /** {@code low}: only where it keeps under the wall's top ({@link #overWall}). */
+    private Building placeAt(Wish w, int x, int z, int shift, int from, int to, int[] h, Rotation only, boolean low) {
         int[] tall = {-1};
         for (int s = 0; s <= shift; s++) {
             Building best = null;
@@ -840,7 +843,7 @@ public final class TownLand {
                     BlockPos mid = new BlockPos(w.w / 2, 0, w.d / 2).rotate(r);
                     Building b = new Building(w.name, x + 2 * dx - mid.getX(), z + 2 * dz - mid.getZ(), w.w, w.d, w.reach, r, w.door, w.draw);
                     int[] f = b.box(1);
-                    if (!clear(f[0], f[1], f[2], f[3], GRASS) || overWall(b, w, h, tall)) continue;
+                    if (!clear(f[0], f[1], f[2], f[3], GRASS) || low && overWall(b, w, h, tall)) continue;
                     int way = toRoad(b, from, to);
                     if (way < 0) continue;
                     int cost = way + (int) (hash(b.ax, b.az, 31) * 3);
@@ -860,15 +863,15 @@ public final class TownLand {
         return null;
     }
 
-    /** Within this of the wall's line a home must keep under the top of the wall's parapet. */
+    /** Within this of the wall's line a building must keep under the top of the wall's parapet. */
     private static final int UNDER_WALL = 24;
 
     /**
-     * Whether a home close behind the wall would stand up over it: seen from outside, no roof should top the wall right
+     * Whether a building close behind the wall would stand up over it: seen from outside, no roof should top the wall right
      * behind it. Its height ({@code tall}, worked out once) against the walk over the wall's foot nearest it.
      */
     private boolean overWall(Building b, Wish w, int[] h, int[] tall) {
-        if (village || !w.name().equals("home")) return false;
+        if (village) return false;
         int[] f = b.box(0);
         double near = -Double.MAX_VALUE;
         int nx = 0, nz = 0;
@@ -977,9 +980,9 @@ public final class TownLand {
                     double off = w.width / 2.0 + 3 + home.d / 2.0 + random.nextInt(3);
                     Rotation r = Math.abs(nx) > Math.abs(nz) ? nx > 0 ? Rotation.COUNTERCLOCKWISE_90 : Rotation.CLOCKWISE_90 : nz > 0 ? Rotation.NONE : Rotation.CLOCKWISE_180;
                     int hx = (int) Math.round(l[i][0] + nx * off), hz = (int) Math.round(l[i][1] + nz * off);
-                    Building b = placeAt(home, hx, hz, 1, 2, 9, h, r);
+                    Building b = placeAt(home, hx, hz, 1, 2, 9, h, r, true);
                     for (int tries = 0; b == null && !village && tries < 3 && past(hx, hz) > -UNDER_WALL - home.d; tries++) // too tall so near the wall: a low cottage
-                        b = placeAt(TownBuildings.home(3, random, style), hx, hz, 1, 2, 9, h, r);
+                        b = placeAt(TownBuildings.home(3, random, style), hx, hz, 1, 2, 9, h, r, true);
                     if (b == null) continue;
                     if (!huddled) garden(b, row.look == 0 ? 5 : row.look == 3 ? 6 : 8);
                     if (--left == 0) return;

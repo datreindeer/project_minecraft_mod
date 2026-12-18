@@ -235,9 +235,9 @@ final class TownBuildings {
             if (l == null) continue;
             for (int i = 30, side = 1; i < l.length - 8; i += 44, side = -side) {
                 double dx = l[i + 4][0] - l[i - 4][0], dz = l[i + 4][1] - l[i - 4][1], n = Math.max(0.1, Math.hypot(dx, dz));
-                for (double off = 3; off <= 5; off++) {
+                for (double off = 3; off <= 7; off++) {
                     int x = (int) Math.round(l[i][0] - dz / n * side * off), z = (int) Math.round(l[i][1] + dx / n * side * off);
-                    if (t.kind(x, z) != TownLand.GRASS && t.kind(x, z) != TownLand.RING) continue;
+                    if (t.kind(x, z) != TownLand.GRASS && t.kind(x, z) != TownLand.RING || !offRoad(t, x, z)) continue;
                     t.set(x, z, Rotation.NONE, 1, Medieval::lampPost);
                     break;
                 }
@@ -254,16 +254,26 @@ final class TownBuildings {
         for (int q = 0; q < 4; q++) {
             if (!t.gate(q)) continue;
             double[] d = t.turn(q == 1 ? 1 : q == 3 ? -1 : 0, q == 0 ? -1 : q == 2 ? 1 : 0);
-            for (int along : new int[] {r + 15, r - 11})
+            for (int along : new int[] {r + 20, r - 11}) // outside: well past the watchmen's posts (11 out, 5 aside)
                 for (int side = -1; side <= 1; side += 2)
-                    for (int off = 4; off <= 8; off++) {
+                    for (int off = 4; off <= 10; off++) {
                         int x = (int) Math.round(d[0] * along - d[1] * side * off), z = (int) Math.round(d[1] * along + d[0] * side * off);
                         byte k = t.kind(x, z);
-                        if (k != TownLand.GRASS && k != TownLand.RING && k != TownLand.WILD) continue;
+                        if (k != TownLand.GRASS && k != TownLand.RING && k != TownLand.WILD || !offRoad(t, x, z)) continue;
                         t.set(x, z, Rotation.NONE, 1, Medieval::lampPost);
                         break;
                     }
         }
+    }
+
+    /** No road, lane or bridge within two blocks: a lamp post stands back from the way, not on its edge. */
+    private static boolean offRoad(TownLand t, int x, int z) {
+        for (int dx = -2; dx <= 2; dx++)
+            for (int dz = -2; dz <= 2; dz++) {
+                byte k = t.kind(x + dx, z + dz);
+                if (k == TownLand.ROAD || k == TownLand.LANE || k == TownLand.BRIDGE) return false;
+            }
+        return true;
     }
 
     /**

@@ -71,13 +71,13 @@ final class TownGround {
                 double past = Math.hypot(x, z) < t.inner() ? -20 : t.past(x, z);
                 boolean edge = edge(x, z, k);
                 if (t.village || past > 8 + 4 * t.noise(x, z, 4, 53)) { // outside the gates the road is trodden earth, and all a village's ways
-                    put.at(s, edge && n < 0.35 ? GRASS : state(n < 0.7 ? "mechanical:trodden_earth" : n < 0.85 ? "coarse_dirt" : "gravel"));
+                    put.at(s, edge && n < 0.35 ? GRASS : state(n < 0.75 ? "mechanical:trodden_earth" : "coarse_dirt"));
                     return;
                 }
                 boolean lane = k == TownLand.LANE;
                 double wild = t.noise(x, z, 9, 54);
                 if (edge && n < (lane ? 0.45 : 0.16) + 0.3 * wild - 0.1) {
-                    put.at(s, m < 0.4 ? GRASS : state(m < 0.75 ? "mechanical:trodden_earth" : "gravel"));
+                    put.at(s, m < 0.4 ? GRASS : state(m < 0.75 ? "mechanical:trodden_earth" : "coarse_dirt"));
                     return;
                 }
                 int wear = t.noise(x, z, 12, 55) + n * 0.25 > (lane ? 0.78 : 0.92) || edge && n < 0.5 ? 2 : t.noise(x, z, 7, 56) + m * 0.3 > (lane ? 0.5 : 0.66) ? 1 : 0;

@@ -423,7 +423,7 @@ final class TownCastleYard {
         r.run(-49, 0, -36, 2, 1, 0, "street_bench", S);
         r.pc(-40, 0, -28, "beehive", N);
         r.pc(-42, 0, -28, "beehive", N);
-        tree(-46, -22, 5, "cherry");
+        tree(-46, -22, 5, "oak"); // no lone cherry: its pink crown stood out as a cube against the green
         tree(-46, -12, 5, "oak");
         for (int[] t : new int[][] {{43, -38}, {48, -31}, {42, -25}, {48, -19}, {43, -12}, {47, -6}}) tree(t[0], t[1], 4 + c.noise(t[0], 1, t[1]) % 3, "oak");
         r.run(24, 0, -37, 4, 1, 0, "street_woodpile", S);
