@@ -607,7 +607,10 @@ public final class Trails extends StoneAgeFeature {
             // the bank the road runs on, sloping gently down to the land; under a high fill the stone wall at the edge holds the
             // road and the land beyond is left alone (else a sheer face of earth pillars)
             int b = bank(deck, out);
-            for (int y = g.getY() + 1; y < b; y++) set(level, new BlockPos(x, y, z), Blocks.DIRT.defaultBlockState());
+            // in badlands and desert the bank is built of the land's own clay or sandstone, never a brown band of dirt under it
+            BlockState fill = topping.is(BlockTags.TERRACOTTA) ? topping
+                    : topping.is(BlockTags.SAND) || topping.is(Blocks.SANDSTONE) ? Blocks.SANDSTONE.defaultBlockState() : Blocks.DIRT.defaultBlockState();
+            for (int y = g.getY() + 1; y < b; y++) set(level, new BlockPos(x, y, z), fill);
             for (int y = b + 1; y <= b + 2; y++) clear(level, new BlockPos(x, y, z));
             set(level, new BlockPos(x, b, z), topping);
             if (topping.is(Blocks.GRASS_BLOCK)) set(level, g, Blocks.DIRT.defaultBlockState());

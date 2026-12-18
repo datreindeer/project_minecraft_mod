@@ -272,5 +272,50 @@ public final class TownLandFeature implements Feature {
         // over to the real land rise in half steps, not in raw blocks. Only well clear of the wall and its gates; farther out it runs by itself
         double out = t.past(x0 + 8, z0 + 8);
         if (!t.village && out > 34 && out <= CLEARED + 22) SmoothGround.smooth(level, c.getMinBlockX(), c.getMinBlockZ(), 16);
+        if (t.style == Medieval.Style.DESERT) drift(level, t, x0, z0, floorMap, p);
+    }
+
+    /**
+     * Where a desert land hands over to badlands: the small pits of its gullies filled with red sand, a block at a time, and sand
+     * blown up against the foot of each block-high shelf of terracotta (and of the sand by it), a slab of red sand, so the cleared
+     * ground, its roads and the land's own terraces meet in half steps, not in a cliff or a pit. Only round the land's edge, from a
+     * little inside where the ground yields to the land, out past it.
+     */
+    private static void drift(WorldGenLevel level, TownLand t, int x0, int z0, Heightmap.Types floorMap, BlockPos.MutableBlockPos p) {
+        int edge = t.blend();
+        for (int pass = 0; pass < 4; pass++)
+            for (int x = x0; x < x0 + 16; x++)
+                for (int z = z0; z < z0 + 16; z++) {
+                    double past = t.past(x, z);
+                    byte k = t.kind(x, z);
+                    if (past < edge - 18 || past > edge + 24 || !t.holds(x, z) || k != TownLand.WILD && k != TownLand.RING && k != TownLand.GRASS && k != TownLand.ROAD && k != TownLand.LANE && k != TownLand.PATH) continue;
+                    int X = t.cx + x, Z = t.cz + z, s = groundTop(level, X, level.getHeight(floorMap, X, Z) - 1, Z, p);
+                    BlockState top = level.getBlockState(p.set(X, s, Z)), on = level.getBlockState(p.set(X, s + 1, Z));
+                    if (!sandy(top) || !on.isAir() && !(on.canBeReplaced() && on.getFluidState().isEmpty())) continue; // a tuft or a dead bush goes under the sand
+                    BlockState high = null;
+                    int higher = 0;
+                    for (Direction d : Direction.Plane.HORIZONTAL) {
+                        int nx = X + d.getStepX(), nz = Z + d.getStepZ(), ns = groundTop(level, nx, level.getHeight(floorMap, nx, nz) - 1, nz, p);
+                        BlockState n = level.getBlockState(p.set(nx, ns, nz));
+                        if (ns > s) higher++;
+                        if (ns == s + 1 && sandy(n) && !(level.getBlockState(p.set(nx, ns + 1, nz)).getBlock() instanceof net.minecraft.world.level.block.SlabBlock)) high = n;
+                    }
+                    if (pass < 3) { // a pit: higher ground on three sides or all four
+                        if (higher < 3) continue;
+                        if (on.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) level.setBlock(p.set(X, s + 2, Z), Blocks.AIR.defaultBlockState(), FLAGS);
+                        level.setBlock(p.set(X, s + 1, Z), Blocks.RED_SAND.defaultBlockState(), FLAGS);
+                        continue;
+                    }
+                    if (high == null) continue;
+                    Block slab = high.is(Blocks.SAND) || top.is(Blocks.SAND) ? SmoothGround.slab(Blocks.SAND) : SmoothGround.slab(Blocks.RED_SAND);
+                    if (slab == Blocks.AIR) continue;
+                    if (on.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) level.setBlock(p.set(X, s + 2, Z), Blocks.AIR.defaultBlockState(), FLAGS);
+                    level.setBlock(p.set(X, s + 1, Z), slab.defaultBlockState(), FLAGS);
+                }
+    }
+
+    private static boolean sandy(BlockState s) {
+        return s.is(net.minecraft.tags.BlockTags.TERRACOTTA) || s.is(Blocks.RED_SAND) || s.is(Blocks.SAND) || s.is(com.mechanical.EarthBlocks.PACKED_SAND.get())
+                || s.is(com.mechanical.EarthBlocks.PACKED_RED_SAND.get());
     }
 }
