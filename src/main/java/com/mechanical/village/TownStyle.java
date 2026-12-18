@@ -40,8 +40,9 @@ final class TownStyle {
                 "polished_deepslate_stairs", "mechanical:capital_roof_tiles_red_stairs", "cobbled_deepslate", "red_sandstone", "polished_deepslate", "smooth_red_sandstone"));
         for (String roof : new String[] {"royal_slate", "capital_roof_tiles_umber", "capital_roof_tiles_green"})
             for (String part : new String[] {"", "_slab", "_stairs"}) d.put("mechanical:" + roof + part, "mechanical:capital_roof_tiles_red" + part);
-        paving(d, new String[] {"cut_sandstone", "smooth_sandstone", "sandstone"}, new String[] {"smooth_sandstone", "cut_sandstone", "sandstone"},
-                new String[] {"cut_sandstone", "smooth_sandstone", "chiseled_sandstone"}, new String[] {"cut_sandstone_slab", "smooth_sandstone_slab", "sandstone_slab"});
+        // streets of sun-dried brick and rubble worn to packed mud: sandstone's top is the sand's own colour, and they vanished in it
+        paving(d, new String[] {"mechanical:adobe_bricks", "mechanical:mudstone", "packed_mud"}, new String[] {"smooth_sandstone", "cut_sandstone", "sandstone"},
+                new String[] {"mechanical:adobe_bricks", "mechanical:mudstone", "packed_mud"}, new String[] {"mechanical:adobe_brick_slab", "mud_brick_slab", "mud_brick_slab"});
         // no grey gravel or speckled coarse dirt blotches in the sand: ground packed by feet
         d.putAll(Map.of("gravel", "mechanical:packed_sand", "coarse_dirt", "mechanical:packed_sand"));
         // the fighters' guild and its yard wall, the library: grey and green stone in a sandstone town otherwise

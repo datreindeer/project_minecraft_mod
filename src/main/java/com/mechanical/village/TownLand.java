@@ -1059,11 +1059,11 @@ public final class TownLand {
                 if (style == Medieval.Style.DESERT && !nearWater(tx, tz, 12) && hash(tx, tz, 46) > 0.06) continue; // palms by the water
                 trees.add(new int[] {tx, tz, 0});
             }
-        if (!village && style != Medieval.Style.DESERT) // inside the wall, now and then a tree of its own on the open grass: shade by the ways and the yards
+        if (!village) // inside the wall, now and then a tree of its own on the open grass (the desert's a palm on the sand): shade by the ways and the yards
             for (int x = -far; x <= far; x += 9)
                 for (int z = -far; z <= far; z += 9) {
                     int tx = x + (int) (hash(x, z, 47) * 7) - 3, tz = z + (int) (hash(x, z, 48) * 7) - 3;
-                    if (hash(tx, tz, 49) > (style == Medieval.Style.SAVANNA ? 0.22 : 0.4) || past(tx, tz) > -16 || !clear(tx - 3, tz - 3, tx + 3, tz + 3, GRASS)) continue;
+                    if (hash(tx, tz, 49) > (style == Medieval.Style.TEMPERATE ? 0.4 : 0.22) || past(tx, tz) > -16 || !clear(tx - 3, tz - 3, tx + 3, tz + 3, GRASS)) continue;
                     if (trees.stream().anyMatch(o -> Math.abs(o[0] - tx) < 7 && Math.abs(o[1] - tz) < 7) || small.stream().anyMatch(o -> Math.abs(o.ax - tx) < 4 && Math.abs(o.az - tz) < 4)) continue;
                     trees.add(new int[] {tx, tz, 0});
                 }

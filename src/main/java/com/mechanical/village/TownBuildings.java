@@ -247,7 +247,40 @@ final class TownBuildings {
         }
         wells(t);
         gateLamps(t);
+        if (t.style == Medieval.Style.DESERT) shade(t);
         life(t);
+    }
+
+    /** A desert town's palms on its square (local x, z): two at its ends, two between the stall rows, each in a bed of its own (TownGround). */
+    static List<int[]> squarePalms(TownLand t) {
+        if (t.village || t.style != Medieval.Style.DESERT) return List.of();
+        double[] c = t.square();
+        Rotation r = Rotation.values()[t.site.turn() & 3];
+        List<int[]> out = new java.util.ArrayList<>();
+        for (int[] s : new int[][] {{-27, 0}, {23, 0}, {-4, -15}, {-4, 15}}) {
+            BlockPos p = new BlockPos(s[0], 0, s[1]).rotate(r);
+            int x = (int) c[0] + p.getX(), z = (int) c[1] + p.getZ();
+            if (t.kind(x, z) == TownLand.SQUARE) out.add(new int[] {x, z});
+        }
+        return out;
+    }
+
+    /** Shade in a desert town: the square's palms, and palms along the main streets, a side at a time, back on the sand off the way. */
+    private static void shade(TownLand t) {
+        for (int[] p : squarePalms(t)) t.trees.add(new int[] {p[0], p[1], 0});
+        for (String road : List.of("south", "west", "east", "north", "church", "guild", "mills")) {
+            double[][] l = t.roads.get(road);
+            if (l == null) continue;
+            for (int i = 52, side = -1; i < l.length - 8; i += 22, side = -side)
+                palm: for (double off = 5; off <= 8; off++) {
+                    double dx = l[i + 4][0] - l[i - 4][0], dz = l[i + 4][1] - l[i - 4][1], n = Math.max(0.1, Math.hypot(dx, dz));
+                    int x = (int) Math.round(l[i][0] - dz / n * side * off), z = (int) Math.round(l[i][1] + dx / n * side * off);
+                    if (t.past(x, z) > -16 || !t.clear(x - 2, z - 2, x + 2, z + 2, TownLand.GRASS)) continue;
+                    if (t.small.stream().anyMatch(o -> Math.abs(o.ax - x) < 3 && Math.abs(o.az - z) < 3)) continue;
+                    t.trees.add(new int[] {x, z, 0});
+                    break palm;
+                }
+        }
     }
 
     /** Lamps either side of the way through each gate, outside and in (TownGate hangs lanterns in the arch): no gate is a dark hole at night. */
@@ -300,16 +333,27 @@ final class TownBuildings {
      */
     private static void life(TownLand t) {
         int gardens = 0;
-        for (int gx = -t.R; gx <= t.R; gx += 15)
-            for (int gz = -t.R; gz <= t.R; gz += 15) {
+        boolean desert = t.style == Medieval.Style.DESERT;
+        int step = desert ? 12 : 15; // the desert's yards closer together: the open sand between its houses is no meadow
+        for (int gx = -t.R; gx <= t.R; gx += step)
+            for (int gz = -t.R; gz <= t.R; gz += step) {
                 int x = gx + (int) (t.hash(gx, gz, 91) * 9) - 4, z = gz + (int) (t.hash(gx, gz, 92) * 9) - 4;
-                if (t.hash(x, z, 93) > 0.6 || t.past(x, z) > -16 || !t.clear(x - 4, z - 4, x + 4, z + 4, TownLand.GRASS) || !level(t, x, z, 3)) continue;
+                if (t.hash(x, z, 93) > (desert ? 0.8 : 0.6) || t.past(x, z) > -16 || !t.clear(x - 4, z - 4, x + 4, z + 4, TownLand.GRASS) || !level(t, x, z, 3)) continue;
                 if (t.buildings.stream().noneMatch(b -> Math.abs(b.ax - x) < 26 && Math.abs(b.az - z) < 26)) continue; // by the houses, not out on the open land
                 if (t.small.stream().anyMatch(o -> Math.abs(o.ax - x) < 7 && Math.abs(o.az - z) < 7)) continue;
+                if (t.trees.stream().anyMatch(o -> Math.abs(o[0] - x) < 5 && Math.abs(o[1] - z) < 5)) continue;
                 double pick = t.hash(x, z, 94);
                 Rotation turn = Rotation.values()[(int) (t.hash(x, z, 95) * 3.99)];
                 long seed = t.site.seed() ^ x * 7919L ^ z * 104729L;
-                if (pick < 0.32) { // a kitchen garden, fenced, its beds in rows
+                if (desert && pick >= 0.25) { // under a shade cloth, pots and jars, rugs laid out, a cart
+                    t.mark(x - 2, z - 2, x + 2, z + 2, TownLand.PLOT, 1);
+                    if (pick < 0.45) t.set(x, z, turn, 3, m -> shadeYard(m, seed));
+                    else if (pick < 0.62) t.set(x, z, turn, 3, m -> potYard(m, seed));
+                    else if (pick < 0.8) t.set(x, z, turn, 3, m -> rugYard(m, seed));
+                    else t.set(x, z, turn, 3, m -> cartYard(m, seed));
+                    continue;
+                }
+                if (pick < (desert ? 0.25 : 0.32)) { // a kitchen garden, fenced, its beds in rows
                     int w = 2 + (int) (t.hash(x, z, 96) * 1.99), d = 1 + (int) (t.hash(x, z, 97) * 1.99);
                     t.mark(x - w, z - d, x + w, z + d, TownLand.GARDEN, 20000 + gardens++);
                     continue;
@@ -355,6 +399,47 @@ final class TownBuildings {
         m.block(0, 0, 2, r.nextBoolean() ? "mechanical:oak_stump" : "mechanical:spruce_stump");
         m.piece(-1, 0, 2, "village_firewood", Direction.SOUTH);
         for (int x = -1; x <= 1; x++) if (r.nextInt(3) == 0) m.block(x, 0, -1, "oak_log[axis=x]");
+    }
+
+    private static final String[] RUG = {"red_carpet", "orange_carpet", "brown_carpet", "cyan_carpet", "yellow_carpet", "white_carpet"};
+
+    /** A rug of carpet x0..x1, z0..z1 on the ground: a border of one colour round a field of another. */
+    private static void rug(Medieval m, int x0, int z0, int x1, int z1, Random r) {
+        String edge = RUG[r.nextInt(RUG.length)], field = RUG[r.nextInt(RUG.length)];
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++) m.block(x, 0, z, x == x0 || x == x1 || z == z0 || z == z1 ? edge : field);
+    }
+
+    /** A sitting place in the shade: a striped cloth over palm slats on four posts, a rug under it, jars by a post. */
+    private static void shadeYard(Medieval m, long seed) {
+        Random r = new Random(seed);
+        rug(m, -1, -1, 1, 2, r);
+        String stripe = RUG[r.nextInt(3)];
+        for (int x = -1; x <= 1; x++)
+            for (int z = -1; z <= 2; z++) {
+                if (Math.abs(x) == 1 && (z == -1 || z == 2)) for (int y = 0; y <= 1; y++) m.block(x, y, z, "spruce_fence");
+                m.block(x, 2, z, "spruce_slab[type=top]");
+                m.block(x, 3, z, x == 0 ? "white_carpet" : stripe);
+            }
+        m.block(2, 0, -1, "decorated_pot").block(2, 0, 0, "decorated_pot");
+        if (r.nextBoolean()) m.block(-2, 0, 2, "water_cauldron[level=3]");
+    }
+
+    /** Pots and jars stood together, sacks and a crate by them, a jar of water. */
+    private static void potYard(Medieval m, long seed) {
+        Random r = new Random(seed);
+        for (int[] p : new int[][] {{-1, 0}, {0, 0}, {-1, 1}, {0, -1}, {1, 1}, {-2, -1}}) if (r.nextInt(4) > 0) m.block(p[0], 0, p[1], "decorated_pot");
+        m.block(1, 0, -1, "water_cauldron[level=3]");
+        m.piece(-1, 0, -2, "street_sacks", N).piece(1, 0, 2, r.nextBoolean() ? "street_crates" : "street_sacks", Direction.WEST);
+    }
+
+    /** Rugs laid out on the sand to sell or to air, a crate and a jar by them. */
+    private static void rugYard(Medieval m, long seed) {
+        Random r = new Random(seed);
+        rug(m, -2, -2, 0, 1, r);
+        rug(m, 1, -1, 2, 2, r);
+        m.piece(-2, 0, 2, "street_crates", N);
+        m.block(0, 0, 2, "decorated_pot");
     }
 
     /** A handcart left in a yard with barrels, sacks and crates round it. */
