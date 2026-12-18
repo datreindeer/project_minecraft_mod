@@ -435,6 +435,21 @@ public final class TownLand {
         return holds(x, z) && past(x, z) < 0;
     }
 
+    /** How far past the wall the ground goes back into the land it stands in. */
+    private int blend() {
+        return village ? 30 : 44;
+    }
+
+    /**
+     * How much the ground at x, z gives way to the real surface of the land, 0 to 1: the plan only knows that surface roughly, so
+     * where the plan hands over to the wild ground the column follows what is really there, else a straight bank would show.
+     */
+    double yields(int x, int z) {
+        byte k = kind(x, z);
+        if (k != WILD && k != ROAD && k != LANE && k != PATH || Math.hypot(x, z) < inner) return 0;
+        return smooth(blend() - 16, blend() + 2, past(x, z));
+    }
+
     private static double smooth(double a, double b, double v) {
         double t = Math.clamp((v - a) / (b - a), 0, 1);
         return t * t * (3 - 2 * t);
@@ -632,7 +647,7 @@ public final class TownLand {
             b.floor = Math.floorDiv(h[at((f[0] + f[2]) / 2, (f[1] + f[3]) / 2)], 2);
         }
         // past the wall the ground goes back into the land it stands in; round a village, sooner
-        int blend = village ? 30 : 44;
+        int blend = blend();
         // the cleared ground outside rolls a little, as grazed land does, but never under a road, a field or a building
         float[] open = new float[N * N];
         for (int i = 0; i < open.length; i++) open[i] = kind[i] == WILD ? 1 : 0;

@@ -114,8 +114,10 @@ public final class TownLandFeature implements Feature {
                     if (wild && t.past(x, z) < (t.village ? CLEARED / 2 : CLEARED) + 34) dress(level, t, ground, x, z, level.getHeight(floorMap, X, Z) - 1, p);
                     continue;
                 }
-                int wet = t.water(x, z), s = (wet == TownLand.NONE || t.kind(x, z) != TownLand.WATER ? t.ground(x, z) : wet - 3) - 1;
+                int wet = t.water(x, z), s0 = (wet == TownLand.NONE || t.kind(x, z) != TownLand.WATER ? t.ground(x, z) : wet - 3) - 1;
                 int top = level.getHeight(floorMap, X, Z) - 1, sky = level.getHeight(skyMap, X, Z) - 1;
+                double yields = wet == TownLand.NONE ? t.yields(x, z) : 0;
+                int s = s0 + (int) Math.round(Math.clamp(top - s0, -8, 8) * yields);
                 if (wild && top == s && sky <= s + 2) {
                     dress(level, t, ground, x, z, s, p);
                     continue;
