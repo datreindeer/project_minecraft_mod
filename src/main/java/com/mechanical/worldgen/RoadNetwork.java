@@ -1289,8 +1289,20 @@ final class RoadNetwork {
             for (int m = Math.max(0, k - 4); m <= Math.min(n - 1, k + 4); m++, c++) sum += target[m];
             smooth[k] = sum / c;
         }
-        return RoadPlanner.profile(smooth, new int[] {0}, new float[] {p.y});
+        if (town.style != null) return RoadPlanner.profile(smooth, new int[] {0}, new float[] {p.y});
+        // a town land lays its own road at the port's height a few blocks past the port (over these samples): keep level
+        // that far, so this road only starts down or up to the real ground where the town's has ended, without a step
+        int[] at = new int[LAND_HOLD + 1];
+        float[] y = new float[LAND_HOLD + 1];
+        for (int k = 0; k <= LAND_HOLD; k++) {
+            at[k] = k;
+            y[k] = p.y;
+        }
+        return RoadPlanner.profile(smooth, at, y);
     }
+
+    /** How many blocks past its port a town land still lays its road at the port's height: half its widest road (6) and one more. */
+    private static final int LAND_HOLD = 4;
 
     /** The ground a town leaves round its walls (MedievalTown.outside, without its ragged edge). */
     private static float townGround(Place town, Port gate, double x, double z, float natural) {
