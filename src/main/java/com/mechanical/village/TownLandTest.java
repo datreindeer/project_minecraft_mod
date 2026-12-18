@@ -60,6 +60,10 @@ public final class TownLandTest {
         TownLands.plan(h.getLevel(), site); // a test's ticks outrun the planner thread: made here, then found as the map finds it
         h.succeedWhen(() -> {
             java.util.Set<Long> chunks = TownLands.chunks(h.getLevel(), site);
+            if (chunks == null) { // other tests' plans (in the whole suite) can drop it from the cache of 24: made again here
+                TownLands.plan(h.getLevel(), site);
+                chunks = TownLands.chunks(h.getLevel(), site);
+            }
             check(h, chunks != null, "plan not made yet");
             long middle = net.minecraft.world.level.ChunkPos.pack(site.x() >> 4, site.z() >> 4), corner = net.minecraft.world.level.ChunkPos.pack(site.x() + 390 >> 4, site.z() + 390 >> 4);
             check(h, chunks.contains(middle) && !chunks.contains(corner) && chunks.size() > 1300 && chunks.size() < 2100, "map land: " + chunks.size() + " chunks");
