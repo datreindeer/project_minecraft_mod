@@ -58,6 +58,7 @@ public final class TownLandTrial {
         }
         LongOpenHashSet seen = walk(level, t, gates.getFirst());
         for (BlockPos g : gates) Mechanical.LOGGER.info("Town trial: gate {} {}", g.toShortString(), near(seen, g, 2) ? "joined" : "CUT OFF");
+        for (int[] g : t.gates()) profile(level, g);
         int doors = 0, beds = 0, lost = 0;
         for (TownLand.Building b : t.buildings) {
             BlockPos door = new BlockPos(t.cx + b.doorX, b.floor, t.cz + b.doorZ);
@@ -76,6 +77,27 @@ public final class TownLandTrial {
         Mechanical.LOGGER.info("Town trial: {} buildings, {} beds, {} out of reach, {} spots walked", doors, beds, lost, seen.size());
         export(level, t);
         Runtime.getRuntime().halt(0);
+    }
+
+    /**
+     * The walking height along a gate's road, from 50 inside its end (the land's road's port) to 35 past it, and the biggest
+     * step between neighbours: the town's road and the land's must meet without one.
+     */
+    private static void profile(ServerLevel level, int[] g) {
+        StringBuilder s = new StringBuilder();
+        double last = Double.NaN, worst = 0;
+        int at = 0;
+        for (int k = -50; k <= 35; k++) {
+            int x = g[0] + g[2] * k, z = g[1] + g[3] * k, y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+            double h = y + top(level, new BlockPos(x, y, z));
+            if (!Double.isNaN(last) && Math.abs(h - last) > worst) {
+                worst = Math.abs(h - last);
+                at = k;
+            }
+            last = h;
+            s.append(k).append(":").append(h).append(level.getBlockState(new BlockPos(x, y, z)).is(com.mechanical.EarthBlocks.TRODDEN_EARTH.get()) ? "t" : "").append(" ");
+        }
+        Mechanical.LOGGER.info("Town trial: road at port {} {} out {} {}: worst step {} at {}; {}", g[0], g[1], g[2], g[3], worst, at, s);
     }
 
     private static boolean near(LongOpenHashSet seen, BlockPos p, int r) {
