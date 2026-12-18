@@ -81,6 +81,9 @@ public final class Trails extends StoneAgeFeature {
     /** Beside the edge, earth is banked up at most this high over the land; a higher fill stands behind the stone wall. */
     static final int LOW_FILL = 3;
 
+    /** On sand a bank runs out this far past the shoulder, in half steps (sandBank). */
+    static final int SAND_BANK = 8;
+
     /** The top of the bank {@code out} columns beside a road at {@code deck}: a verge level with it, then down one for every two out. */
     static int bank(int deck, int out) {
         return deck - out / 2;
@@ -285,7 +288,7 @@ public final class Trails extends StoneAgeFeature {
                 OldBridge.weather(level, r, p, box); // inside The Old Ward: The Old Bridge
             }
         Reach[] reach = new Reach[roads.size()];
-        for (int n = 0; n < roads.size(); n++) reach[n] = Reach.of(roads.get(n), box, MAX_HALF + SHOULDER);
+        for (int n = 0; n < roads.size(); n++) reach[n] = Reach.of(roads.get(n), box, MAX_HALF + SHOULDER + SAND_BANK);
         boolean any = !bridges.isEmpty();
         long[] bed = new long[4]; // the columns snow must keep off (Mechanical.ROAD_BED)
         for (int k = 0; k < 256; k++) {
@@ -296,7 +299,7 @@ public final class Trails extends StoneAgeFeature {
             }
             // the first road (main roads come first) whose bed holds the column has it; else the nearest shoulder
             int core = -1, side = -1;
-            double beyond = SHOULDER;
+            double beyond = SHOULDER + SAND_BANK;
             for (int n = 0; n < reach.length && core < 0; n++) {
                 if (reach[n] == null || reach[n].away[k] == Float.MAX_VALUE) continue;
                 double over = reach[n].away[k] - halfWidth(roads.get(n), reach[n].sample[k]);
@@ -314,7 +317,8 @@ public final class Trails extends StoneAgeFeature {
                 RoadNetwork.Road r = roads.get(side);
                 int i = reach[side].sample[k];
                 int out = (int) Math.ceil(beyond);
-                if (fromTown(r, i) >= SHOULDERS_FROM || out <= SOLID) shoulder(level, x, z, r, i, out);
+                if (fromTown(r, i) >= SHOULDERS_FROM && out <= SHOULDER || out <= SOLID) shoulder(level, x, z, r, i, out);
+                else sandBank(level, x, z, r, i, out); // past the shoulder only a bank on sand runs on out
             }
         }
         if (any) {
@@ -533,6 +537,7 @@ public final class Trails extends StoneAgeFeature {
         int deck = Math.floorDiv(r.h()[i], 2) - 1;
         BlockPos g = ground(level, x, z);
         BlockState gs = level.getBlockState(g);
+        if (sandBank(level, x, z, r, i, out)) return; // on sand and red sand: a drift of the land's own sand, no stone edge or turf
         // an open hollow beside the road (a cave mouth, or a cave floor far under it, whatever it is made of): filled to the edge
         if (out <= SOLID && !tunnel(r, i) && !wet(level, g) && (gs.isAir() || g.getY() < deck - out - 1 && (!earthen(gs) || out > 4))) {
             int floor = gs.isAir() ? level.getMinY() : g.getY();
@@ -615,6 +620,35 @@ public final class Trails extends StoneAgeFeature {
             set(level, new BlockPos(x, b, z), topping);
             if (topping.is(Blocks.GRASS_BLOCK)) set(level, g, Blocks.DIRT.defaultBlockState());
         }
+    }
+
+    /**
+     * In sand and badlands a road on a fill: its bank slopes down to the land beside it in half steps of the land's own sand
+     * (sand or red sand and their slabs), from a verge level with the road, half a block lower for each column out, as far as
+     * {@link #SHOULDER} + {@link #SAND_BANK}: never a cliff or a stone wall where the road stands over a sandy hollow. True where
+     * that is done or the land stands as high already; false (nothing done) off sand, in water, in a cut or under a fill too high.
+     */
+    private static boolean sandBank(WorldGenLevel level, int x, int z, RoadNetwork.Road r, int i, int out) {
+        int deck = Math.floorDiv(r.h()[i], 2) - 1;
+        if (tunnel(r, i)) return false;
+        BlockPos g = ground(level, x, z);
+        BlockState gs = level.getBlockState(g);
+        boolean red = gs.is(Blocks.RED_SAND) || gs.is(EarthBlocks.RED_SAND_SLAB) || gs.is(EarthBlocks.PACKED_RED_SAND) || gs.is(EarthBlocks.PACKED_RED_SAND_SLAB) || gs.is(BlockTags.TERRACOTTA);
+        boolean sand = red || gs.is(BlockTags.SAND) || gs.is(EarthBlocks.SAND_SLAB) || gs.is(EarthBlocks.PACKED_SAND) || gs.is(EarthBlocks.PACKED_SAND_SLAB);
+        if (!sand || wet(level, g) || deck - g.getY() > SHOULDER + SAND_BANK) return false; // higher: the stone edge holds it
+        boolean slab = gs.getBlock() instanceof SlabBlock;
+        if (g.getY() > deck) return false; // a cut: laid back as everywhere
+        int want = 2 * (deck + 1) - (out - 1), have = 2 * (g.getY() + 1) - (slab ? 1 : 0); // half blocks
+        if (want <= have) return true;
+        BlockState full = (red ? Blocks.RED_SAND : Blocks.SAND).defaultBlockState(), half = (red ? EarthBlocks.RED_SAND_SLAB : EarthBlocks.SAND_SLAB).get().defaultBlockState();
+        int y = slab ? g.getY() : g.getY() + 1;
+        for (; 2 * (y + 1) <= want; y++) set(level, new BlockPos(x, y, z), full);
+        if ((want & 1) == 1) set(level, new BlockPos(x, y++, z), half);
+        for (int k = 0; k < 2; k++, y++) { // what grew on the old ground is buried, not left standing in the air over it
+            BlockPos p = new BlockPos(x, y, z);
+            if (growth(level, p, level.getBlockState(p))) set(level, p, AIR);
+        }
+        return true;
     }
 
     /**
