@@ -203,9 +203,14 @@ public final class EdgeBlend {
 
     /** Can {@code over} fray over {@code base}: stronger, shares a group, its top level with ours or a step (1/16) higher; ground up to half a block higher. */
     private static boolean frays(@Nullable Top over, Top base) {
+        return frays(over, base, 0);
+    }
+
+    /** {@code lift}: how many blocks above ours the neighbour stands (1: a slab of ground one up, the town's half steps). */
+    private static boolean frays(@Nullable Top over, Top base, int lift) {
         if (over == null || over.snowy || over.entry.sheet == null || over.entry.strength <= base.entry.strength
                 || (over.entry.groups & base.entry.groups) == 0) return false;
-        float dy = over.depth() - base.depth();
+        float dy = lift + over.depth() - base.depth();
         // ground also spills down onto a slab half a block lower (sand over a road's slab), stones and planks keep the step clean
         return dy > -1E-4F && (dy < STEP || (over.entry.groups & base.entry.groups & GROUND) != 0 && dy < 0.5F + 1E-4F);
     }
@@ -214,6 +219,14 @@ public final class EdgeBlend {
     private static boolean covered(BlockAndTintGetter level, BlockPos p, Direction dir) {
         BlockPos front = p.relative(dir);
         return level.getBlockState(front).isFaceSturdy(level, front, dir.getOpposite());
+    }
+
+    /** The ground slab one block up from the neighbour at n that frays down over our top across a half step, or null. */
+    private static @Nullable Top raised(BlockAndTintGetter level, BlockPos n, Map<BlockState, Top[]> map, Top self) {
+        BlockPos up = n.above();
+        Top[] ts = map.get(level.getBlockState(up));
+        Top t = ts == null || covered(level, up, Direction.UP) ? null : ts[Direction.UP.get3DDataValue()];
+        return t != null && (t.entry.groups & self.entry.groups & GROUND) != 0 && frays(t, self, 1) ? t : null;
     }
 
     private record Overlay(Top over, int tile, BlockState state, BlockPos pos) {}
@@ -266,6 +279,10 @@ public final class EdgeBlend {
                     edge[d] = t;
                     edgeState[d] = ns;
                     edgePos[d] = n.immutable();
+                } else if (face == Direction.UP && (t = raised(level, n, map, self)) != null) {
+                    edge[d] = t;
+                    edgeState[d] = level.getBlockState(n.above());
+                    edgePos[d] = n.above();
                 }
             }
             List<Overlay> found = null;
@@ -293,8 +310,14 @@ public final class EdgeBlend {
                 BlockState ns = level.getBlockState(n);
                 Top[] ts = map.get(ns);
                 Top t = ts == null || covered(level, n, face) ? null : ts[fi];
+                if (!frays(t, self)) {
+                    t = face == Direction.UP ? raised(level, n, map, self) : null;
+                    if (t == null) continue;
+                    n.move(Direction.UP);
+                    ns = level.getBlockState(n);
+                }
                 // the two edges beside this corner already cover it when either is the same block
-                if (!frays(t, self) || !t.entry.corners || edge[c] != null && edge[c].entry == t.entry || edge[(c + 1) % 4] != null && edge[(c + 1) % 4].entry == t.entry) continue;
+                if (!t.entry.corners || edge[c] != null && edge[c].entry == t.entry || edge[(c + 1) % 4] != null && edge[(c + 1) % 4].entry == t.entry) continue;
                 Entry e = t.entry;
                 int px = ux + (CX[c] > 0 ? 1 : 0), pz = uz + (CZ[c] > 0 ? 1 : 0);
                 if (found == null) found = new ArrayList<>(4);

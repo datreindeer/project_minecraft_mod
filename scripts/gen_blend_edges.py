@@ -168,6 +168,10 @@ def table():
     for k in ["cobble", "fan", "flag"]:
         for w in ["", "_worn", "_mossy"]:
             add(f"mechanical:capital_paving_{k}{w}", G, None)
+    # the same paving in a hot town (village.TownStyle): sand, grass and bare ground fray over its sandstone and mud, and the square's coping
+    for b in ["mechanical:rampart_coping", "sandstone", "smooth_sandstone", "cut_sandstone", "chiseled_sandstone",
+              "red_sandstone", "smooth_red_sandstone", "cut_red_sandstone", "chiseled_red_sandstone"]:
+        add(b, G | S, None)
     # planks only meet planks
     for b in planks():
         add(b, P, "plank")
