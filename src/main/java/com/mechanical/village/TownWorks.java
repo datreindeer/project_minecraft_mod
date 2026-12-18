@@ -771,7 +771,8 @@ final class TownWorks {
         m.part(27, 0, 29, "melee_water_barrel", W, 0);
         m.part(27, 0, 31, "melee_practice_bin", W, 0);
         for (int x : new int[] {12, 26}) for (int z : new int[] {21, 35}) m.part(x, 0, z, "melee_brazier", N, 0);
-        m.post(8, 0, 23, "guild_train", S).post(8, 0, 28, "guild_train", S).post(17, 0, 28, "guild_train", E).post(20, 0, 28, "guild_train", W);
+        // two cells before the dummy and the pell, as at the magic yard: a blade swung from the next cell cut through them
+        m.post(8, 0, 22, "guild_train", S).post(8, 0, 27, "guild_train", S).post(17, 0, 28, "guild_train", E).post(20, 0, 28, "guild_train", W);
     }
 
     // ---------------------------------------------------------------- the town mage

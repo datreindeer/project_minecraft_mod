@@ -33,10 +33,13 @@ public class CapitalWorkerModel extends EntityModel<CapitalWorkerModel.State> {
         public float w0 = 1.0F, w1, w2;
         /** What it carries on its back (the town residents' loads). */
         public final net.minecraft.client.renderer.item.ItemStackRenderState carried = new net.minecraft.client.renderer.item.ItemStackRenderState();
+        /** A town resident: its trade's tools only at work; off work what it has in its left hand (held), else nothing. */
+        public boolean town;
+        public final net.minecraft.client.renderer.item.ItemStackRenderState held = new net.minecraft.client.renderer.item.ItemStackRenderState();
     }
 
     private final int job, gender;
-    private final boolean yoke;
+    private final boolean yoke, basket;
     private final float legLen;
     private final ModelPart body, head, rightArm, rightFore, rightHand, leftArm, leftFore, leftHand, rightLeg, leftLeg, rightShin, leftShin, toolR, toolL, aux;
     private final ModelPart apronLow, skirt, site, siteWork; // null where the job has none
@@ -57,6 +60,7 @@ public class CapitalWorkerModel extends EntityModel<CapitalWorkerModel.State> {
         this.gender = gender;
         legLen = gender == 0 ? 11.0F : 10.5F;
         yoke = name.equals("watercarrier");
+        basket = name.equals("seller");
         body = root.getChild("body");
         head = body.getChild("head");
         rightArm = body.getChild("right_arm");
@@ -110,6 +114,16 @@ public class CapitalWorkerModel extends EntityModel<CapitalWorkerModel.State> {
     public void toBody(com.mojang.blaze3d.vertex.PoseStack pose) {
         root().translateAndRotate(pose);
         body.translateAndRotate(pose);
+    }
+
+    /** Moves the pose to where vanilla's ItemInHandLayer takes an arm's pivot to be (as TownWatchModel.translateToHand: same body). */
+    public void toHand(com.mojang.blaze3d.vertex.PoseStack pose, boolean right) {
+        root().translateAndRotate(pose);
+        body.translateAndRotate(pose);
+        (right ? rightArm : leftArm).translateAndRotate(pose);
+        (right ? rightFore : leftFore).translateAndRotate(pose);
+        (right ? rightHand : leftHand).translateAndRotate(pose);
+        pose.translate((right ? 1.0F : -1.0F) / 16.0F, -8.0F / 16.0F, 0.0F);
     }
 
     @Override
@@ -193,7 +207,16 @@ public class CapitalWorkerModel extends EntityModel<CapitalWorkerModel.State> {
         for (ModelPart[] row : tasks)
             for (int k = 0; k < 4; k++) if (row[k] != null) row[k].visible = k == tk;
         boolean asleep = s.hasPose(net.minecraft.world.entity.Pose.SLEEPING); // a town resident in its bed: lies still, nothing in hand
-        toolR.visible = toolL.visible = aux.visible = !asleep;
+        boolean tools = !s.town || w[2] / sum >= 0.5F;
+        toolR.visible = toolL.visible = aux.visible = !asleep && tools;
+        if (basket && s.town) toolL.visible = false; // a town's stall keeper has his goods on the counter: the basket on his arm only cut through it
+        if (!tools) { // empty hands on the way: the arms swing loose in the stride instead of closing on tools that are not there
+            float k = w[1] / sum, hold = s.held.isEmpty() ? 0.0F : 1.0F; // a thing in the left hand is carried before the body
+            rightArm.setRotation(Mth.lerp(k, rightArm.xRot, -c * 0.6F * walk), Mth.lerp(k, rightArm.yRot, 0.0F), Mth.lerp(k, rightArm.zRot, 0.06F));
+            rightFore.setRotation(Mth.lerp(k, rightFore.xRot, -0.15F), Mth.lerp(k, rightFore.yRot, 0.0F), Mth.lerp(k, rightFore.zRot, 0.0F));
+            leftArm.setRotation(Mth.lerp(k, leftArm.xRot, (1.0F - hold) * c * 0.6F * walk - 0.15F * hold), Mth.lerp(k, leftArm.yRot, 0.0F), Mth.lerp(k, leftArm.zRot, -0.06F));
+            leftFore.setRotation(Mth.lerp(k, leftFore.xRot, -0.15F - 0.75F * hold), Mth.lerp(k, leftFore.yRot, 0.0F), Mth.lerp(k, leftFore.zRot, 0.0F));
+        }
         if (asleep) {
             allParts().forEach(ModelPart::resetPose);
             if (site != null) site.visible = false;

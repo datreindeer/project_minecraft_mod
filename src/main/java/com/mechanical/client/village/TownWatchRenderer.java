@@ -77,6 +77,7 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
         addLayer(new Tint(this, 2));
         addLayer(new ItemInHandLayer<>(this));
         addLayer(new Lantern(this));
+        addLayer(new Spear(this));
     }
 
     @Override
@@ -95,6 +96,19 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
         state.gender = face < MEN ? 0 : 1;
         state.skin = face < MEN ? face : face - MEN;
         state.lantern.clear();
+        state.spear.clear();
+        ItemStack main = watchman.getMainHandItem();
+        if (main.is(net.minecraft.tags.ItemTags.SPEARS) && !watchman.isAggressive() && watchman.getCurrentSwing() == null) { // at rest: stood upright, not slanted through him
+            state.spearArm = watchman.getMainArm();
+            itemModelResolver.updateForLiving(state.spear, main, net.minecraft.world.item.ItemDisplayContext.GROUND, watchman);
+            if (state.spearArm == HumanoidArm.RIGHT) {
+                state.rightHandItemState.clear();
+                state.rightArmPose = HumanoidModel.ArmPose.ITEM;
+            } else {
+                state.leftHandItemState.clear();
+                state.leftArmPose = HumanoidModel.ArmPose.ITEM;
+            }
+        }
         for (HumanoidArm arm : HumanoidArm.values())
             if (watchman.getItemHeldByArm(arm).is(Items.LANTERN)) { // hung from the fist as the block, not the flat item in the hand
                 blocks.update(state.lantern, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), EndermanRenderer.BLOCK_DISPLAY_CONTEXT);
@@ -143,9 +157,34 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
             poseStack.last().set(body); // the body's frame again (y down), kept at the fist
             poseStack.last().pose().setTranslation(at);
             poseStack.rotateDegrees(Axis.XP, 180.0F + 10.0F * Mth.sin(state.walkAnimationPos * 0.6662F) * Math.min(1.0F, state.walkAnimationSpeed)); // y up, swinging with the stride
-            poseStack.scale(0.6F, 0.6F, 0.6F);
+            poseStack.scale(0.85F, 0.85F, 0.85F); // big enough to read as a lantern, not a bead at his hip
             poseStack.translate(-0.5F, -15.0F / 16.0F, -0.5F); // the hanging lantern's hook (top middle, 15 px up) at the fist
             state.lantern.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, state.outlineColor);
+            poseStack.popPose();
+        }
+    }
+
+    /** The spear at rest: upright in the fist whatever the arm does, its butt by his foot, its head over his helmet. */
+    private static final class Spear extends RenderLayer<TownWatchModel.State, TownWatchModel> {
+        Spear(RenderLayerParent<TownWatchModel.State, TownWatchModel> parent) {
+            super(parent);
+        }
+
+        @Override
+        public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, TownWatchModel.State state, float yRot, float xRot) {
+            if (state.spear.isEmpty() || state.isInvisible) return;
+            PoseStack.Pose body = poseStack.last().copy();
+            poseStack.pushPose();
+            getParentModel().translateToHand(state, state.spearArm, poseStack);
+            poseStack.translate(0.0F, 10.0F / 16.0F, 0.0F); // the middle of the fist
+            Vector3f at = poseStack.last().pose().getTranslation(new Vector3f());
+            poseStack.last().set(body); // the body's frame again (y down), kept at the fist
+            poseStack.last().pose().setTranslation(at);
+            poseStack.rotateDegrees(Axis.XP, 180.0F); // y up
+            poseStack.translate(0.0F, 0.25F, 0.0F); // the grip below the shaft's middle: the butt comes down to the ground
+            poseStack.rotateDegrees(Axis.ZP, 45.0F); // the sprite's slant (butt low left, head high right) stood upright
+            poseStack.scale(3.0F, 3.0F, 3.0F); // the ground view draws it at half size: about two blocks long
+            state.spear.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
     }

@@ -268,9 +268,13 @@ public final class TownResidentTest {
             if (p.job().equals("stallkeeper") && !ahead.contains("stall_counter")) bad.add(who + " should face the stall's counter, not " + ahead);
             if (p.job().equals(ruler) && !behind.contains("high_seat")) bad.add(who + " should stand at the high seat, not before " + behind);
             if (ahead.isEmpty() && !p.job().equals("farmer")) facingNothing.add(p.job());
-            if (p.job().equals("guild_train")) // room to swing a staff or a blade: nothing but its mark next to it
+            if (p.job().equals("guild_train")) { // room to swing a staff or a blade: nothing next to it, its mark a cell off
                 for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL)
                     if (d != p.facing() && !TownResidents.roomy(t, p.post().relative(d))) bad.add(who + " trains pressed against " + id(block(t, p.post().relative(d))));
+                if (!TownResidents.roomy(t, p.post().relative(p.facing()))) bad.add(who + " stands right in its mark, " + id(block(t, p.post().relative(p.facing()))));
+            }
+            if ((p.job().equals("farmer") || p.job().equals("farmhand")) && !TownResidents.swing(t, p.post(), p.facing()))
+                bad.add(who + " has no room for its hoe facing " + p.facing());
         }
         com.mechanical.Mechanical.LOGGER.info("town_resident_plan {}{} breaks on distinct spots; posts facing nothing: {}", what, rests.size(), facingNothing);
         check(h, bad.isEmpty(), what + bad.size() + " badly placed: " + bad);

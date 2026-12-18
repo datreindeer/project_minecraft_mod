@@ -28,6 +28,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.item.trading.TradeSet;
@@ -106,6 +107,28 @@ public final class TownWork {
     static ItemStack load(Trip t) {
         Item i = BuiltInRegistries.ITEM.getValue(Identifier.parse(t.load()));
         return new ItemStack(i);
+    }
+
+    /** What a trade's folk may have in hand off work (on the way to the break or home): one of its goods or tools. */
+    private static final Map<String, List<Item>> HELD = new HashMap<>();
+
+    static {
+        Item[][] goods = {{Items.BREAD}, {Items.IRON_INGOT, Items.IRON_PICKAXE, Items.IRON_SHOVEL}, {Items.WHEAT, Items.WHEAT, Items.CARROT, Items.BEETROOT},
+                {Items.EGG}, {Items.MILK_BUCKET, Items.BUCKET}, {Items.WATER_BUCKET, Items.BUCKET}, {Items.BOWL}, {Items.GLASS_BOTTLE}, {Items.COD, Items.SALMON},
+                {Items.IRON_AXE, Items.STICK}, {Items.CHARCOAL}, {Items.STICK, Items.OAK_PLANKS}, {Items.RAW_IRON}, {Items.BRICK}, {Items.PORKCHOP, Items.BEEF},
+                {Items.STRING}, {Items.LEATHER}, {Items.FLOWER_POT}, {Items.ARROW}, {Items.BOOK, Items.PAPER, Items.MAP}, {Items.CANDLE},
+                {Items.HONEY_BOTTLE, Items.HONEYCOMB}, {Items.CARROT, Items.WHEAT}, {Items.GOLD_INGOT, Items.GOLD_NUGGET}, {Items.APPLE}, {Items.IRON_SWORD, Items.IRON_INGOT}};
+        String[][] jobs = {{"baker"}, {"smith", "smith_help", "armorer", "toolsmith"}, {"farmer", "farmhand", "miller"}, {"hen_keeper"}, {"milker"}, {"servant", "attendant"},
+                {"cook"}, {"innkeeper", "tapster", "alewife", "herbalist"}, {"fisher", "fisherman"}, {"woodcutter"}, {"charcoaler"}, {"carpenter", "sawyer"}, {"miner"}, {"mason"},
+                {"butcher"}, {"weaver", "clothier", "shepherd"}, {"tanner", "leatherworker"}, {"potter"}, {"fletcher"}, {"librarian", "cartographer", "steward", "storekeeper"},
+                {"priest", "cleric"}, {"beekeeper"}, {"stablehand"}, {"goldsmith", "moneychanger"}, {"stallkeeper", "child"}, {"weaponsmith"}};
+        for (int i = 0; i < jobs.length; i++) for (String j : jobs[i]) HELD.put(j, List.of(goods[i]));
+    }
+
+    /** What a resident carries off work: most often nothing, else something of its trade (none for the rest: lords, minstrels, the guild). */
+    static ItemStack errand(String job, net.minecraft.util.RandomSource r) {
+        List<Item> in = HELD.get(job);
+        return in == null || r.nextInt(5) < 3 ? ItemStack.EMPTY : new ItemStack(in.get(r.nextInt(in.size())));
     }
 
     /** The sound a job makes at work, or null for a quiet one. Played softly now and then while it works near a player. */

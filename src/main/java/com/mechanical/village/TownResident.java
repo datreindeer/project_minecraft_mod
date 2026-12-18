@@ -82,6 +82,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
     public TownResident(EntityType<? extends TownResident> type, Level level) {
         super(type, level);
         setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0); // what it carries is the town's
+        setDropChance(net.minecraft.world.entity.EquipmentSlot.OFFHAND, 0);
         getNavigation().setCanOpenDoors(true);
         setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.TRAPDOOR, -1); // a shut trapdoor at head height (a shop's shutter) counts as open to the search
         getNavigation().setRequiredPathLength(128); // the search stops at 64 blocks walked: from a castle chamber round to its stair and back is more
@@ -112,6 +113,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
         going = null;
         way.clear();
         setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+        setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
         BlockPos s = spot(level, p);
         snapTo(s.getX() + 0.5, s.getY(), s.getZ() + 0.5, p == Place.WORK ? person.facing().toYRot() : getRandom().nextFloat() * 360, 0);
         yBodyRot = yHeadRot = getYRot();
@@ -239,6 +241,9 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
         going = to;
         next = 0;
         tries = still = hopTicks = 0;
+        // off to its break or home, now and then with something of its trade in hand; empty-handed to work, to bed and with a load on its back
+        setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, to == Place.BREAK || to == Place.HOME ? TownWork.errand(person.job(), getRandom())
+                : net.minecraft.world.item.ItemStack.EMPTY);
         setMode(1);
         hop();
     }
