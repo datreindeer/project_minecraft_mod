@@ -859,7 +859,7 @@ final class TownWorks {
         m.put(cx, 2, cz - 5, d.cut);
         for (int x = cx - 1; x <= cx + 1; x++) stair(m, x, 2, cz - 6, d.tile, S, false);
         for (int x : new int[] {cx - 1, cx + 1}) m.put(x, 1, cz - 6, "air");
-        m.part(cx + 1, 1, cz - 6, "arcane_sconce", N, 0);
+        m.part(cx + 1, 1, cz - 6, "library_wall_lantern", N, 0);
         // the stair, the chimney by the far wall with the shop's hearth in its foot
         for (int y : new int[] {0, 4}) {
             box(m, cx - 1, y + 3, cz + 1, cx + 1, y + 3, cz + 3, "air");
@@ -876,30 +876,34 @@ final class TownWorks {
         run(m, 5, 0, 16, E, 6, "arcane_herb_planter", N);
         m.part(1, 0, 16, "beehive", E, 0);
         m.part(3, 0, 16, "library_bee_skep", N, 0);
-        m.part(4, 0, 3, "arcane_cauldron", N, 0);
+        m.put(4, 0, 3, "water_cauldron[level=2]"); // a plain kettle for the garden's simples, no witch's pot
         m.part(4, 0, 5, "village_stool", N, 0);
-        m.part(13, 0, 3, "arcane_moon_dial", N, 0);
+        m.put(13, 0, 3, d.cut);
+        m.part(13, 1, 3, "library_sundial", N, 0); // a sundial on its pier, not a moon dial
         m.part(14, 0, 16, "village_firewood", N, 0);
         m.part(15, 0, 16, "street_gutter_barrel", N, 0);
         run(m, 16, 0, 8, S, 2, "garden_bench", W);
-        for (int z : new int[] {2, 4}) for (int x : new int[] {7, 10}) if (z == 2) tall(m, x, 0, z, "arcane_lamp", N, 3);
+        for (int z : new int[] {2, 4}) for (int x : new int[] {7, 10}) if (z == 2) tall(m, x, 0, z, "library_lamp_standard", N, 3);
         for (int[] f : new int[][] {{3, 8}, {15, 12}, {12, 2}, {2, 9}, {16, 14}, {5, 2}, {12, 4}, {14, 15}}) m.put(f[0], 0, f[1], (f[0] + f[1]) % 2 == 0 ? "allium" : "fern");
         for (int y = 1; y <= 5; y++) for (int z = cz - 1; z <= cz + 1; z++) if (z != cz && noise(y, 8, z) < 75) m.put(cx - 6, y, z, "vine[east=true]");
     }
 
     private static void mageRooms(Medieval m, int cx, int cz) {
-        // the shop: the counter across from the door, potions behind it, a chair for who waits
+        // the shop of a village mage, no master's: a trestle counter across from the door, jars and drying herbs behind it,
+        // a chair for who waits; nothing of the Mage Guild's arcane furniture
         for (int i = -1; i <= 1; i++) {
             m.part(cx + 4, 0, cz + i, "village_hearth", W, i + 1);
             m.part(cx + 4, 1, cz + i, "village_hearth", W, 3);
         }
-        run(m, cx - 2, 0, cz - 1, E, 3, "arcane_alchemy_bench", N);
-        m.part(cx - 4, 0, cz, "arcane_scroll_rack", E, 0);
-        tall(m, cx - 4, 0, cz + 1, "arcane_potion_shelf", E, 2);
-        tall(m, cx - 4, 0, cz - 1, "arcane_herb_rack", E, 2);
-        m.part(cx - 3, 0, cz - 3, "arcane_chair", S, 0);
-        m.part(cx + 3, 0, cz - 3, "arcane_crystal_ball", N, 0);
-        m.part(cx - 3, 0, cz + 3, "arcane_alembic", E, 0);
+        run(m, cx - 2, 0, cz - 1, E, 3, "village_table", N);
+        m.part(cx - 4, 0, cz, "temple_herb_rack", E, 0);
+        m.part(cx - 4, 0, cz + 1, "temple_jar_shelf", E, 0);
+        m.part(cx - 4, 0, cz - 1, "sacks", E, 0);
+        m.part(cx - 4, 2, cz - 1, "lindholt_herb_bundle", E, 0); // hung from the boards above
+        m.part(cx - 3, 2, cz, "lindholt_herb_bundle", E, 1);
+        m.part(cx - 3, 0, cz - 3, "village_chair", S, 0);
+        m.part(cx + 3, 0, cz - 3, "village_candle_stand", N, 0);
+        m.part(cx - 3, 0, cz + 3, "eldrin_books", E, 0);
         m.part(cx + 3, 0, cz + 3, "crate", W, 0);
         m.part(cx, 2, cz - 2, "lantern", N, 0);
         m.post(cx - 1, 0, cz, "town_mage", N);
@@ -907,11 +911,14 @@ final class TownWorks {
         for (int i = -1; i <= 1; i += 2) tall(m, cx - 4, 4, cz + i, "bookcase", E, 2);
         for (int z : new int[] {cz - 1, cz}) tall(m, cx + 4, 4, z, "bookcase", W, 2);
         tall(m, cx - 3, 4, cz - 3, "bookcase", S, 2);
-        m.part(cx, 4, cz - 3, "arcane_desk", N, 0);
-        m.part(cx, 4, cz - 2, "arcane_chair", N, 0);
-        m.part(cx + 3, 4, cz - 3, "arcane_floating_books", S, 0);
-        m.part(cx - 3, 4, cz + 3, "arcane_tome_stand", E, 0);
-        m.part(cx + 3, 4, cz + 3, "arcane_staff_bench", W, 0);
+        // the study: a scholar's desk under the window, heaped books, a lectern, and the Novice Staff Maker's Bench, the
+        // cheap one a player can use too, not the Order's
+        m.part(cx, 4, cz - 3, "eldrin_desk", N, 0);
+        m.part(cx, 4, cz - 2, "eldrin_stool", N, 0);
+        m.part(cx - 1, 4, cz - 2, "eldrin_papers", N, 1);
+        m.part(cx + 3, 4, cz - 3, "eldrin_books", S, 1);
+        m.part(cx - 3, 4, cz + 3, "library_lectern", E, 0);
+        m.put(cx + 3, 4, cz + 3, "mechanical:novice_staff_bench[facing=west]");
         m.part(cx + 2, 6, cz - 1, "lantern", N, 0);
         // the bedchamber
         bed(m, cx + 5, 8, cz, E, "purple", "mage");
@@ -922,7 +929,7 @@ final class TownWorks {
         m.part(cx - 1, 8, cz - 4, "coffer", S, 0);
         m.part(cx + 4, 8, cz + 3, "eldrin_books", W, 1);
         box(m, cx + 1, 8, cz - 2, cx + 2, 8, cz - 1, "purple_carpet");
-        m.part(cx + 1, 10, cz - 1, "arcane_chandelier", N, 0);
+        m.put(cx + 1, 10, cz - 1, "lantern[hanging=true]");
     }
 
     // ---------------------------------------------------------------- the smithy
