@@ -194,19 +194,20 @@ public final class TownResidents {
             Bed b = beds.get(bedOf[i]);
             out.add(person(t, out.size(), j.job, b, hearth, j.at, j.facing, door(t, j.in), square, middle));
         }
-        // the rest work the fields: spots inside a field, a few to a field, the nearest free one
+        // the rest work the fields: spots inside a field, a few to a field, the nearest free one; in through the field's gap in its fence
+        Map<Integer, int[]> gates = t.fieldGates();
         List<int[]> spots = new ArrayList<>();
         for (int x = -TownLand.R + 2; x <= TownLand.R - 2; x += 5)
             for (int z = -TownLand.R + 2; z <= TownLand.R - 2; z += 5) {
-                boolean in = true;
-                for (int d = -2; d <= 2 && in; d += 2) in = t.kind(x + d, z) == TownLand.FIELD && t.kind(x, z + d) == TownLand.FIELD;
+                boolean in = gates.containsKey(t.which(x, z));
+                for (int d = -2; d <= 2 && in; d += 2) in = t.kind(x + d, z) == TownLand.FIELD && t.kind(x, z + d) == TownLand.FIELD && t.which(x + d, z) == t.which(x, z);
                 if (in) spots.add(new int[] {x, z, t.which(x, z)});
             }
         Map<Integer, Integer> perField = new HashMap<>();
         boolean[] taken = new boolean[spots.size()];
         for (int k = 0; k < beds.size(); k++) {
             Bed b = beds.get(k);
-            if (used[k] || b.in.name.equals("inn")) continue; // the inn's other beds are for guests
+            if (used[k] || b.in.name.equals("inn") || b.in.name.equals("castle")) continue; // the inn's other beds are for guests, the castle's for its own folk
             int best = -1;
             double bd = Double.MAX_VALUE;
             for (int s = 0; s < spots.size(); s++) {
@@ -221,7 +222,9 @@ public final class TownResidents {
             taken[best] = true;
             int[] f = spots.get(best);
             perField.merge(f[2], 1, Integer::sum);
-            out.add(person(t, out.size(), "farmer", b, hearth, world(t, f[0], f[1]), Direction.from2DDataValue((int) Math.floorMod(mix(f[0], f[1]), 4L)), null, square, middle));
+            int[] gate = gates.get(f[2]);
+            out.add(person(t, out.size(), "farmer", b, hearth, world(t, f[0], f[1]), Direction.from2DDataValue((int) Math.floorMod(mix(f[0], f[1]), 4L)),
+                    world(t, gate[0], gate[1]), square, middle));
         }
         return List.copyOf(out);
     }
@@ -241,9 +244,18 @@ public final class TownResidents {
         private final TownLand t;
         private final double[][] nodes;
         private final int[][] links;
+        /** The way in to each field from its road: from just outside its gate to the road, every few cells (by the gate's world cell). */
+        private final Map<Long, List<BlockPos>> fields = new HashMap<>();
 
         Roads(TownLand t) {
             this.t = t;
+            t.fieldPaths().forEach((w, cells) -> {
+                List<BlockPos> l = new ArrayList<>();
+                for (int i = 0; i < cells.size(); i += 5) l.add(at(cells.get(i)[0], cells.get(i)[1]));
+                if ((cells.size() - 1) % 5 != 0) l.add(at(cells.getLast()[0], cells.getLast()[1]));
+                int[] g = t.fieldGates().get(w);
+                fields.put(world(t, g[0], g[1]).asLong(), l);
+            });
             List<double[]> n = new ArrayList<>();
             List<int[]> road = new ArrayList<>(); // first and last node of each
             List<List<Integer>> join = new ArrayList<>();
@@ -286,6 +298,14 @@ public final class TownResidents {
 
         @Override
         public List<BlockPos> between(BlockPos from, BlockPos to) {
+            List<BlockPos> out = fields.get(from.asLong()), in = fields.get(to.asLong()), all = new ArrayList<>();
+            if (out != null) all.addAll(out);
+            all.addAll(route(out != null ? out.getLast() : from, in != null ? in.getLast() : to));
+            if (in != null) all.addAll(in.reversed());
+            return all;
+        }
+
+        private List<BlockPos> route(BlockPos from, BlockPos to) {
             double fx = from.getX() - t.cx, fz = from.getZ() - t.cz, tx = to.getX() - t.cx, tz = to.getZ() - t.cz;
             int a = nearest(fx, fz), b = nearest(tx, tz);
             List<BlockPos> out = new ArrayList<>();

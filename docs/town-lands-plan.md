@@ -122,7 +122,7 @@ Allt finns på branchen `feat/town-lands`, i worktree `mm_wt/town-lands`. Inget 
 - Snabbare testvärldar: `MECHANICAL_BAREWORLD=6000` ger vägar ut till 6 000 block.
 
 **Inte gjort:**
-- **Invånarna (fas 6–9):** ny AI, dygnsrytm, arbete, vakter och portar på natten, och lordens uppdrag. Inte påbörjat, hellre än halvgjort. Byggnaderna har redan arbetsplatser (`posts`) för det.
+- **Invånarna (fas 7–9):** arbete på riktigt, vakter och portar på natten, och lordens uppdrag. Fas 6 (dygnsrytm, gång och ersättare) finns på `feat/tl-residents`, se nedan.
 - De gamla byarnas strukturer genereras fortfarande. De tas bort när invånarna finns, annars blir världen utan bybor.
 - Inte sett i en spelklient: fällgaller som sänks, fanor med vapen, belysning på natten och hur det ser ut i snö.
 - Den mindre staden (450), de fattiga byarna och öken- och savannstil.
@@ -130,7 +130,7 @@ Allt finns på branchen `feat/town-lands`, i worktree `mm_wt/town-lands`. Inget 
 
 ## Fas 6: invånarna (branchen `feat/tl-residents`, 2026-12-18)
 
-- **Vilka som bor där:** en invånare för varje säng i stadens plan. Undantag är soldaternas, vakternas, gillets och magikerns sängar (fas 8–9) och värdshusets gästsängar. Arbetsplatserna (`posts`) går först till dem som sover i samma hus, sedan till närmaste lediga säng i ett vanligt hem. Alla andra arbetar på en åker, högst 8 på varje. Bagaren och värdshusvärden har fått egna arbetsplatser i `Medieval`. Antalet räknas fram ur planen och är inte hårdkodat.
+- **Vilka som bor där:** en invånare för varje säng i stadens plan. Undantag är soldaternas, vakternas, gillets och magikerns sängar (fas 8–9) och värdshusets gästsängar. Arbetsplatserna (`posts`) går först till dem som sover i samma hus, sedan till närmaste lediga säng i ett vanligt hem. Alla andra arbetar på en åker, högst 8 på varje. Varje åker har nu en öppning i staketet, mot den väg som ligger närmast, och dit går de längs en stig. Slottets sängar blir aldrig åkerarbetare. Bagaren och värdshusvärden har fått egna arbetsplatser i `Medieval`. Antalet räknas fram ur planen och är inte hårdkodat.
 - **Utseende:** Capitals figurer och animationer. Varje yrke har fått den figur som passar bäst, till exempel smeden som Capitals smed, garvaren som läderarbetare, mjölnaren som bärare och gruvarbetaren som stenhuggare. Entiteten heter `town_resident` ("Townsperson") och har ett eget spawn egg och två repliker per yrke.
 - **Dygnet:** sover 21–06, är hemma 06–07, arbetar 07–12, har rast 12–13 (på torget för den som arbetar inom 200 block, annars vid arbetsplatsen), arbetar 13–18, och halva staden är på torget 18–20, sedan hemma. Var och en är upp till 20 minuter före eller efter de andra. Värdshusvärden arbetar till 23. På natten ligger de i sin egen säng.
 - **Gång:** vägarna är ett nät av punkter med ca 6 blocks mellanrum. De går kortaste vägen i nätet och tar korta hopp med Minecrafts vägsökning mellan punkterna, på höger sida av vägen, så att de som möts går förbi varandra. Från dörren till vägen och från vägen till nästa dörr är det också korta hopp. Dörrar öppnas och stängs efter dem. De kliver åt sidan för en spelare och stannar aldrig i en dörr. Den som inte kommer närmare på tre försök sätts ned på nästa punkt och räknas som fast.
@@ -141,6 +141,17 @@ Allt finns på branchen `feat/town-lands`, i worktree `mm_wt/town-lands`. Inget 
 - **Kommandon:** `/town residents` visar invånarna i staden man står i, och `/town residents respawn` sätter ned alla på nytt.
 - **Advancement:** `town_neighbour` ("Neighbours"), att tala med en invånare.
 - **Prov:** gametesterna `town_resident_day`, `_unstuck`, `_replace` och `_plan`. Serverprov: miljövariabeln `MECHANICAL_RESIDENTTRIAL` (`TownResidentTrial`).
+- **Vägsökningen:** Minecrafts sökning slutar efter 64 gångna block. Från en kammare i slottet runt till trappan och tillbaka är det längre, så invånarna söker upp till 128 block. Stängda fallluckor i huvudhöjd (fönsterluckor) räknas som hinder, för sökningen tror annars att man kan gå under dem.
+- **Serverprovet** (stor stad, 197 invånare, 328 sängar, ny värld med `MECHANICAL_BAREWORLD=6000`, 2400 tick per fas):
+
+  | Fas | Tick i snitt | p95 | Invånarna per tick | Framme | Fast |
+  |---|---|---|---|---|---|
+  | Till arbetet 06:40 | 17,2 ms | 28,7 | 2,43 ms | 55 | 0 |
+  | Till torget 11:55 | 21,1 ms | 30,9 | 2,73 ms | 169 | 0 |
+  | Hem 17:55 | 12,7 ms | 25,6 | 2,12 ms | 121 | 0 |
+  | Till arbetet, ingen nära | 11,9 ms | 22,0 | 1,15 ms | 145 | 0 |
+
+- **Inte klart:** 197 invånare i den stora staden, fler än de ca 150 som var tänkt, eftersom varje hemsäng får en invånare. 156 av dem arbetar på åkrarna tills fas 7 ger fler arbetsplatser. Sovställningen och figurerna är inte sedda i en klient.
 
 ## Öppet
 

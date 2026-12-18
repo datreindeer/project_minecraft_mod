@@ -826,6 +826,72 @@ public final class TownLand {
         CapitalParade.tree(put, cx + t[0], ground(t[0], t[1]) - 1, cz + t[1], site.seed() + t[0] * 7919L + t[1], false);
     }
 
+    private Map<Integer, int[]> fieldGates;
+    private Map<Integer, List<int[]>> fieldPaths;
+
+    /** Each field's gap in its fence (local x, z, by field number): the edge cell with the shortest way over open grass to a road, lane or path. */
+    synchronized Map<Integer, int[]> fieldGates() {
+        if (fieldGates != null) return fieldGates;
+        // outward from every way over open ground: how far, and the step back toward the way
+        int[] dist = new int[N * N], back = new int[N * N];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        java.util.ArrayDeque<Integer> open = new java.util.ArrayDeque<>();
+        for (int i = 0; i < N * N; i++) {
+            byte k = kind[i];
+            if (k == ROAD || k == LANE || k == PATH || k == SQUARE) {
+                dist[i] = 0;
+                back[i] = -1;
+                open.add(i);
+            }
+        }
+        int[] steps = {N, -N, 1, -1};
+        while (!open.isEmpty()) {
+            int i = open.poll();
+            for (int s : steps) {
+                int j = i + s;
+                if (j < 0 || j >= N * N || Math.abs(j / N - i / N) + Math.abs(j % N - i % N) != 1 || dist[j] != Integer.MAX_VALUE) continue;
+                if (kind[j] != GRASS && kind[j] != RING) continue;
+                dist[j] = dist[i] + 1;
+                back[j] = i;
+                open.add(j);
+            }
+        }
+        Map<Integer, int[]> gates = new HashMap<>();
+        Map<Integer, Integer> best = new HashMap<>(), from = new HashMap<>();
+        for (int i = 0; i < N * N; i++) {
+            if (kind[i] != FIELD) continue;
+            for (int s : steps) {
+                int j = i + s;
+                if (j < 0 || j >= N * N || Math.abs(j / N - i / N) + Math.abs(j % N - i % N) != 1 || dist[j] == Integer.MAX_VALUE) continue;
+                if (dist[j] < best.getOrDefault((int) which[i], Integer.MAX_VALUE)) {
+                    best.put((int) which[i], dist[j]);
+                    gates.put((int) which[i], new int[] {i / N - R, i % N - R});
+                    from.put((int) which[i], j);
+                }
+            }
+        }
+        Map<Integer, List<int[]>> paths = new HashMap<>();
+        from.forEach((w, j) -> {
+            List<int[]> p = new ArrayList<>();
+            for (int c = j; c >= 0; c = back[c]) p.add(new int[] {c / N - R, c % N - R});
+            paths.put(w, p);
+        });
+        fieldPaths = paths;
+        return fieldGates = gates;
+    }
+
+    /** The way in to each field: cells from just outside its gate to the road, lane or path it is reached from. */
+    Map<Integer, List<int[]>> fieldPaths() {
+        fieldGates();
+        return fieldPaths;
+    }
+
+    /** Whether local x, z lies in a field's gap (its gate cell and the cells beside it). */
+    boolean fieldGate(int x, int z) {
+        int[] g = kind(x, z) == FIELD ? fieldGates().get(which(x, z)) : null;
+        return g != null && Math.abs(g[0] - x) <= 1 && Math.abs(g[1] - z) <= 1;
+    }
+
     /** Beds in all its houses. */
     public int beds() {
         return buildings.stream().mapToInt(b -> { // the kit's households count theirs, the other buildings mark them as posts

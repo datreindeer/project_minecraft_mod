@@ -68,14 +68,16 @@ public class TownResident extends CapitalWorker {
     @Nullable Place going;
     final List<BlockPos> way = new ArrayList<>();
     int next;
-    private int tries, still, yield, workTimer;
-    private double best = Double.MAX_VALUE;
+    private int tries, still, hopTicks, yield, workTimer;
+    private Vec3 lastPos = Vec3.ZERO;
     private boolean near = true;
     private final List<BlockPos> opened = new ArrayList<>();
 
     public TownResident(EntityType<? extends TownResident> type, Level level) {
         super(type, level);
         getNavigation().setCanOpenDoors(true);
+        setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.TRAPDOOR, -1); // a shut trapdoor at head height (a shop's shutter) counts as open to the search
+        getNavigation().setRequiredPathLength(128); // the search stops at 64 blocks walked: from a castle chamber round to its stair and back is more
     }
 
     public static void init() {}
@@ -211,8 +213,7 @@ public class TownResident extends CapitalWorker {
         way.add(spot(level, to));
         going = to;
         next = 0;
-        tries = still = 0;
-        best = Double.MAX_VALUE;
+        tries = still = hopTicks = 0;
         setMode(1);
         hop();
     }
@@ -241,8 +242,7 @@ public class TownResident extends CapitalWorker {
                 return;
             }
             next++;
-            tries = still = 0;
-            best = Double.MAX_VALUE;
+            tries = still = hopTicks = 0;
             if (near) hop();
             return;
         }
@@ -262,12 +262,15 @@ public class TownResident extends CapitalWorker {
             getMoveControl().setWantedPosition(to.x, to.y, to.z, SPEED * 0.6);
         } else if (getNavigation().isDone() || tickCount % 60 == 0) hop();
         openDoors(level);
-        if (off < best - 0.3) {
-            best = off;
-            still = 0;
-        } else if (++still > 60) { // three seconds without getting nearer: look for the way again, and at the third time set it down there
-            still = 0;
-            if (++tries >= 3) {
+        if (tickCount % 20 == 0) { // not moving (a detour round a stair still counts as moving)
+            still = position().distanceToSqr(lastPos) < 0.25 ? still + 20 : 0;
+            lastPos = position();
+        }
+        if (still >= 60 || ++hopTicks > 900) { // three seconds on the spot, or half a minute on one hop: look for the way again; at the third time set it down there
+            still = hopTicks = 0;
+            if (last && off < 1.5 && Math.abs(to.y - getY()) < 1.5) { // its spot, a step away past a table's edge: steps onto it
+                teleportTo(to.x, to.y, to.z);
+            } else if (++tries >= 3) {
                 stuck++;
                 Mechanical.LOGGER.warn("Town resident {} ({}) got nowhere at {} on its way to {}, set down there", person.slot(), person.job(), blockPosition().toShortString(), t.toShortString());
                 teleportTo(to.x, to.y, to.z);

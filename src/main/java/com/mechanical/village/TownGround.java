@@ -172,7 +172,7 @@ final class TownGround {
         BlockState f = Blocks.SPRUCE_FENCE.defaultBlockState();
         for (Direction d : Direction.Plane.HORIZONTAL) {
             int nx = x + d.getStepX(), nz = z + d.getStepZ();
-            if (t.kind(nx, nz) == t.kind(x, z) && t.which(nx, nz) == t.which(x, z) && border(nx, nz) && t.ground(nx, nz) - 1 == s)
+            if (t.kind(nx, nz) == t.kind(x, z) && t.which(nx, nz) == t.which(x, z) && border(nx, nz) && !t.fieldGate(nx, nz) && t.ground(nx, nz) - 1 == s)
                 f = f.setValue(CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(d), true);
         }
         return f;
@@ -182,7 +182,7 @@ final class TownGround {
         int w = t.which(x, z);
         if (border(x, z)) { // a fence round it, open where a road is near
             put.at(s, GRASS);
-            if (!nearWay(x, z, 3)) put.at(s + 1, n < 0.12 ? state("oak_leaves[persistent=true]") : fence(x, z, s));
+            if (!nearWay(x, z, 3) && !t.fieldGate(x, z)) put.at(s + 1, n < 0.12 ? state("oak_leaves[persistent=true]") : fence(x, z, s));
             return;
         }
         boolean along = (w & 1) == 0;

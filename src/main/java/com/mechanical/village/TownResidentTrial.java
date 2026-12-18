@@ -30,7 +30,7 @@ final class TownResidentTrial {
     private static final List<Phase> PHASES = List.of(new Phase("to work 06:40", 670, true), new Phase("to the square 11:55", 5920, true),
             new Phase("home 17:55", 11920, true), new Phase("to work, nobody near", 670, false));
     private static TownSites.Site site;
-    private static int phase = -2, clock;
+    private static int phase = -1, clock;
     private static long began, loadBegan;
     private static int stuck0, arrivals0;
     private static long nanos0;
@@ -68,7 +68,7 @@ final class TownResidentTrial {
         long took = System.nanoTime() - began;
         ServerLevel level = event.getServer().overworld();
         clock++;
-        if (phase == -2) {
+        if (phase == -1) {
             if (clock % 100 != 0) return;
             int n = 0, all = 0;
             for (int x = (site.x() - TownLand.R) >> 4; x <= (site.x() + TownLand.R) >> 4; x++)
