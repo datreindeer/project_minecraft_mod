@@ -174,6 +174,7 @@ public class Ibex extends MountainBovid {
 
         @Override
         public void tick() {
+            if (rival == null) return; // the rival's own goal stopped first this tick and let go of us
             getLookControl().setLookAt(rival, 30.0F, 30.0F);
             double d = distanceTo(rival);
             entityData.set(BUTTING, d < 5);

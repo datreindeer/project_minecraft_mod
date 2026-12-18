@@ -477,7 +477,8 @@ public final class TownResidents {
 
         /** The way's cell at x, z; on the square the nearest one off its fountain, benches and stalls (the roads meet in its middle). */
         private BlockPos at(double x, double z) {
-            int ix = (int) Math.round(x), iz = (int) Math.round(z);
+            // one who set off from past the land's edge (a watchman after a foe) heads in by its edge
+            int ix = Math.clamp(Math.round(x), -t.R, t.R), iz = Math.clamp(Math.round(z), -t.R, t.R);
             BlockPos p = world(t, ix, iz);
             if (t.kind(ix, iz) != TownLand.SQUARE || roomy(t, p)) return p;
             for (int r = 1; r <= 4; r++)
