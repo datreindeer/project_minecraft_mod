@@ -229,7 +229,7 @@ public final class TownLand {
         int bits = plan.gates;
         if (drop >= 0) bits &= ~(new int[] {1, 2, 8, 1 | 2, 1 | 8, 2 | 8}[drop]);
         gateBits = bits;
-        inner = Arrays.stream(plan.radii).min().orElseThrow() - 30;
+        inner = inner(site);
         random = new Random(site.seed());
         wall = wallLine();
         float[] raw = new float[N * N];
@@ -395,6 +395,11 @@ public final class TownLand {
     /** Within this of its middle a point is surely inside the wall (the edge); past {@link #outer} surely not. */
     public int inner() {
         return inner;
+    }
+
+    /** {@link #inner()} without the plan, from the site alone. */
+    static int inner(TownSites.Site site) {
+        return Arrays.stream(layout(site).radii).min().orElseThrow() - 30;
     }
 
     public int outer() {

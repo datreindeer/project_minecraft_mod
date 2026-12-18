@@ -41,7 +41,8 @@ public final class TownLands {
         TownSites.Site s = site(level, pos.getX(), pos.getZ(), 0);
         if (s == null) return null;
         double d = s.distance(pos.getX(), pos.getZ());
-        TownLand t = plan(level, s);
+        TownLand t = planned(engine(level), s);
+        if (t == null) return d <= TownLand.inner(s) ? s : null; // being planned off this thread: only the ring surely inside counts meanwhile
         return d > t.outer() || d > t.inner() && !t.inside(pos.getX(), pos.getZ()) ? null : s;
     }
 
@@ -75,19 +76,13 @@ public final class TownLands {
         return n;
     }
 
-    /** The plan of a site; worked out on the thread that asks first, the others wait for it. */
+    /** The plan of a site; worked out on the thread that asks first, the others wait for it. Not for the server thread: see {@link #planned}. */
     public static TownLand plan(WorldGenLevel level, TownSites.Site site) {
         return plan(engine(level), site);
     }
 
     public static TownLand plan(RegionEngine engine, TownSites.Site site) {
-        if (PLANS.size() > 24) PLANS.clear(); // a town's plan is a few MB (a village's a tenth of that) and made again in a second or two
-        FutureTask<TownLand> task = PLANS.computeIfAbsent(site.seed(), k -> new FutureTask<>(() -> {
-            long t0 = System.nanoTime();
-            TownLand land = new TownLand(site, Heraldry.of(Towns.id(start(site))), (x, z) -> Math.round(engine.get(RegionEngine.Field.HEIGHT, x, z)) + 1);
-            Mechanical.LOGGER.info("{} land at {} {}: {} buildings, {} trees, planned in {} ms", land.layoutName(), site.x(), site.z(), land.buildings.size(), land.trees.size(), (System.nanoTime() - t0) / 1_000_000);
-            return land;
-        }));
+        FutureTask<TownLand> task = task(engine, site);
         task.run();
         try {
             return task.get();
@@ -98,6 +93,44 @@ public final class TownLands {
             PLANS.remove(site.seed(), task);
             throw new IllegalStateException("town land failed", e.getCause());
         }
+    }
+
+    /** Plans made ahead, for callers that must not wait (the server thread). */
+    private static final java.util.concurrent.ExecutorService AHEAD = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "mechanical-town-planner");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        return t;
+    });
+    private static final java.util.Set<Long> QUEUED = ConcurrentHashMap.newKeySet();
+
+    /** The plan of a site if it is made; else null, and it is set to be made on a thread of its own (never waits). */
+    static @Nullable TownLand planned(RegionEngine engine, TownSites.Site site) {
+        FutureTask<TownLand> task = task(engine, site);
+        if (task.isDone()) try {
+            return task.get();
+        } catch (InterruptedException | ExecutionException e) {
+            PLANS.remove(site.seed(), task);
+            return null;
+        }
+        if (QUEUED.add(site.seed())) AHEAD.execute(() -> {
+            try {
+                task.run(); // a no-op if another thread is making it already
+            } finally {
+                QUEUED.remove(site.seed());
+            }
+        });
+        return null;
+    }
+
+    private static FutureTask<TownLand> task(RegionEngine engine, TownSites.Site site) {
+        if (PLANS.size() > 24) PLANS.clear(); // a town's plan is a few MB (a village's a tenth of that) and made again in a second or two
+        return PLANS.computeIfAbsent(site.seed(), k -> new FutureTask<>(() -> {
+            long t0 = System.nanoTime();
+            TownLand land = new TownLand(site, Heraldry.of(Towns.id(start(site))), (x, z) -> Math.round(engine.get(RegionEngine.Field.HEIGHT, x, z)) + 1);
+            Mechanical.LOGGER.info("{} land at {} {}: {} buildings, {} trees, planned in {} ms", land.layoutName(), site.x(), site.z(), land.buildings.size(), land.trees.size(), (System.nanoTime() - t0) / 1_000_000);
+            return land;
+        }));
     }
 
     /** The chunk a town is known by (its castle's): what its name, arms and standing hang on. */
