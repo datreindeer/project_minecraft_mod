@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
 import com.mechanical.capital.GateWinchBlockEntity;
+import com.mechanical.worldgen.SmoothGround;
 import com.mechanical.worldgen.region.TownSites;
 import com.mojang.serialization.MapCodec;
 
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -97,6 +99,25 @@ public final class TownLandFeature implements Feature {
         ground.wild(x, z, s, false, (y, state) -> level.setBlock(p.set(X, y, Z), state, FLAGS));
     }
 
+    /**
+     * The plan's ground runs in half blocks: where a column stands half a block over its full block, a slab of its own ground
+     * (grass, trodden earth, sand ...) on top, the grass under it turned to dirt, so slopes rise in half steps, not in terraces.
+     * Called only where it stands so. Never on paving, under water or where anything but a small plant stands.
+     */
+    private static void halfStep(WorldGenLevel level, TownLand t, int x, int z, int s, BlockPos.MutableBlockPos p) {
+        byte k = t.kind(x, z);
+        if (k == TownLand.SQUARE || k == TownLand.COURT || k == TownLand.BRIDGE || k == TownLand.WATER || k == TownLand.PLOT) return;
+        int X = t.cx + x, Z = t.cz + z;
+        BlockState top = level.getBlockState(p.set(X, s, Z));
+        Block slab = SmoothGround.slab(top.getBlock());
+        if (slab == Blocks.AIR || !(SmoothGround.ground(top) || top.is(com.mechanical.EarthBlocks.TRODDEN_EARTH.get()))) return;
+        BlockState on = level.getBlockState(p.set(X, s + 1, Z));
+        if (!on.isAir() && (on.hasBlockEntity() || !on.getFluidState().isEmpty() || !(on.canBeReplaced() || on.is(net.minecraft.tags.BlockTags.FLOWERS)))) return;
+        if (on.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) level.setBlock(p.set(X, s + 2, Z), Blocks.AIR.defaultBlockState(), FLAGS);
+        level.setBlock(p.set(X, s + 1, Z), slab.defaultBlockState(), FLAGS);
+        if (top.is(Blocks.GRASS_BLOCK) || top.is(Blocks.PODZOL)) level.setBlock(p.set(X, s, Z), Blocks.DIRT.defaultBlockState(), FLAGS);
+    }
+
     /** Writes the town's share of chunk c, into a chunk being generated or one already loaded. */
     static void build(WorldGenLevel level, TownLand t, ChunkPos c) {
         int x0 = c.getMinBlockX() - t.cx, z0 = c.getMinBlockZ() - t.cz;
@@ -117,9 +138,12 @@ public final class TownLandFeature implements Feature {
                 int wet = t.water(x, z), s0 = (wet == TownLand.NONE || t.kind(x, z) != TownLand.WATER ? t.ground(x, z) : wet - 3) - 1;
                 int top = level.getHeight(floorMap, X, Z) - 1, sky = level.getHeight(skyMap, X, Z) - 1;
                 double yields = wet == TownLand.NONE ? t.yields(x, z) : 0;
-                int s = s0 + (int) Math.round(Math.clamp(top - s0, -8, 8) * yields);
+                // in half blocks, so that where the plan hands over to the real ground it still rises in half steps
+                int hh = 2 * s0 + (t.half(x, z) & 1) + (int) Math.round(2 * Math.clamp(top - s0, -8, 8) * yields), s = hh >> 1;
+                boolean odd = (hh & 1) == 1;
                 if (wild && top == s && sky <= s + 2) {
                     dress(level, t, ground, x, z, s, p);
+                    if (odd) halfStep(level, t, x, z, s, p);
                     continue;
                 }
                 BlockState soil = wild ? level.getBlockState(p.set(X, top, Z)) : null;
@@ -129,12 +153,14 @@ public final class TownLandFeature implements Feature {
                 if (soil != null && (soil.is(net.minecraft.tags.BlockTags.DIRT) || soil.is(Blocks.GRASS_BLOCK) || soil.is(Blocks.PODZOL) || soil.is(net.minecraft.tags.BlockTags.SAND))) {
                     level.setBlock(p.set(X, s, Z), soil, FLAGS);
                     dress(level, t, ground, x, z, s, p);
+                    if (odd) halfStep(level, t, x, z, s, p);
                     continue;
                 }
                 ground.cover(x, z, s, (y, state) -> {
                     level.setBlock(p.set(X, y, Z), state, FLAGS);
                     if (y >= s) set.add(p.immutable());
                 });
+                if (odd) halfStep(level, t, x, z, s, p);
             }
         List<TownLand.Building> here = t.touching(x0, z0, x0 + 15, z0 + 15);
         List<TownLand.Drawn> drawn = new ArrayList<>();
@@ -155,7 +181,7 @@ public final class TownLandFeature implements Feature {
             t.tree(tree, (x, y, z, s) -> {
                 if (x >> 4 != c.x() || z >> 4 != c.z()) return;
                 BlockState old = level.getBlockState(p.set(x, y, z));
-                if (s.getBlock() instanceof LeavesBlock ? old.isAir() : old.isAir() || old.canBeReplaced() || old.getBlock() instanceof LeavesBlock || y < t.ground(tree[0], tree[1])) level.setBlock(p, s, FLAGS);
+                if (s.getBlock() instanceof LeavesBlock ? old.isAir() : old.isAir() || old.canBeReplaced() || old.getBlock() instanceof LeavesBlock || y <= t.ground(tree[0], tree[1])) level.setBlock(p, s, FLAGS);
             });
         }
         // stair corners and the joints of panes, fences and walls, once everything stands
