@@ -622,32 +622,46 @@ def palm_hang(p, seed="hang"):
     return img
 
 # widths of a date bunch row by row: one heavy bunch, or a slimmer one for hanging in pairs
-BUNCH = [3, 5, 7, 8, 8, 8, 7, 5, 3]
-BUNCH_SMALL = [2, 4, 5, 6, 5, 4, 2]
+BUNCH = [4, 6, 7, 7, 7, 6, 6, 5, 3]
+BUNCH_SMALL = [3, 4, 5, 5, 5, 4, 3]
 # per variant: bunches (centre x, top y, shape)
 PALM_VARIANTS = [[(8, 6, BUNCH)], [(4, 6, BUNCH_SMALL), (11, 8, BUNCH_SMALL)], [(6, 7, BUNCH), (13, 5, BUNCH_SMALL)],
                  [(10, 6, BUNCH), (3, 8, BUNCH_SMALL)]]
 
 def palm_bunch(img, st, bunches):
-    stalk = {1: (196, 180, 116), 2: (188, 146, 66), 3: (150, 102, 50)}[st]
-    lit, mid, dark, hi = {1: ((238, 230, 184), (222, 210, 150), (176, 166, 110), (250, 246, 214)),
-                          2: ((222, 186, 84), (200, 150, 56), (142, 100, 36), (244, 224, 140)),
-                          3: ((160, 76, 42), (122, 50, 30), (70, 26, 18), (214, 146, 108))}[st]
+    """A date bunch on its crossed planes. 1: a split leathery spathe with a short broom of cream flowers; 2: khalal, a
+    bunch of small oval yellow-orange dates; 3: ripe, amber to dark red-brown dates. Each bunch hangs from a thick orange
+    stalk and spreads into strands; the dates sit in staggered pairs of pixels down the strands, so each reads as one
+    small oval and the bunch as many."""
+    r = random.Random(f"bunch{st}{bunches}")
+    stalk, strand = {1: ((150, 132, 70), (150, 132, 70)), 2: ((222, 150, 48), (236, 176, 70)), 3: ((206, 128, 44), (222, 150, 62))}[st]
+    dates = {2: [((252, 214, 86), (236, 168, 42), (178, 104, 22)), ((250, 190, 60), (226, 138, 34), (162, 84, 20))],
+             3: [((216, 132, 54), (178, 92, 36), (114, 54, 24)), ((190, 90, 46), (148, 58, 32), (90, 32, 20)),
+                 ((160, 78, 40), (118, 46, 26), (70, 26, 16))]}
     for cx, top, shape in bunches:
-        for y in range(3, top): put(img, cx, y, stalk)
-        if st == 1:  # cream flower strands hanging from a short cross stalk
-            half = len(shape) // 3 + 1
-            for x in range(cx - half, cx + half + 1): put(img, x, top - 1, stalk)
-            for k, x0 in enumerate(range(cx - half, cx + half + 1, 2)):
-                for i in range(len(shape) - (k % 2) * 2): put(img, x0, top + i, lit if (i + x0) % 2 else mid)
+        for y in range(3, top): put(img, cx + (1 if y >= top - 2 and cx < 8 else 0), y, stalk)
+        if st == 1:
+            for j, (dx, c) in enumerate(((0, (120, 86, 48)), (0, (134, 120, 64)), (-1, (112, 80, 44)), (1, (140, 126, 70)))):
+                put(img, cx + dx, top + j - 1, c)        # the spathe split open, brown and green
+            for k, x in enumerate(range(cx - 2, cx + 3)):
+                n = 3 + (2 - abs(x - cx)) + r.randint(0, 1)
+                for i in range(n):
+                    yy = top + 1 + i
+                    put(img, x, yy, (246, 240, 212) if (i + k) % 2 == 0 else (232, 220, 160) if i < n - 1 else (214, 196, 120))
             continue
+        half = len(shape) // 2
+        for x in range(cx - half, cx + half + 1):  # the stalk spreads into strands that arch out and down
+            put(img, x, top + abs(x - cx) // 2, strand)
         for j, w in enumerate(shape):
-            x0 = cx - w // 2
-            for x in range(x0, x0 + w):
-                edge = x in (x0, x0 + w - 1)
-                put(img, x, top + j, dark if (x + j) % 2 and (edge or j % 2) else (mid if edge or j > len(shape) // 2 else lit))
-        for dx, dy in ((-1, 1), (1, 3), (-2, 4)):
-            put(img, cx + dx, top + dy, hi)   # shine on single dates
+            y = top + 1 + j
+            if y > 15: break
+            for x in range(cx - w // 2, cx - w // 2 + w):
+                if not 0 <= x < 16 or y <= top + abs(x - cx) // 2: continue
+                if (x == cx - w // 2 or x == cx - w // 2 + w - 1) and r.random() < 0.35:
+                    put(img, x, y, strand); continue       # a bare strand at the edge
+                pal = dates[st][(x * 7 + (j + x) // 2 * 3) % len(dates[st])] if st == 3 else dates[2][(x + (j + x) // 2) % 2]
+                part = (j + x) % 2                             # top or bottom half of a date
+                put(img, x, y, pal[0] if part == 0 and (x + j) % 3 else pal[1] if part == 0 else pal[2] if x == cx + w // 2 - 1 or r.random() < 0.3 else pal[1])
     return img
 
 def palm_crown(p):
