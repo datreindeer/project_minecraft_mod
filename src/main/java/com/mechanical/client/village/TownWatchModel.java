@@ -76,8 +76,12 @@ public class TownWatchModel extends EntityModel<TownWatchModel.State> implements
         arm(leftArm, rig.leftArm);
         rightFore.xRot = elbow(s, HumanoidArm.RIGHT, rightArm);
         leftFore.xRot = elbow(s, HumanoidArm.LEFT, leftArm);
-        // the spear at rest: the fist forward at the waist and a little out, the shaft upright clear of the body; the lantern held out before him
-        if (!s.spear.isEmpty()) hold(s.spearArm, -0.25F, 0.18F, -1.05F);
+        // the spear at rest: its arm down at his side and a little out, the forearm a touch forward, so the grounded shaft stands
+        // beside his hip; the shield arm still at the other side, the shield side-on along it; the lantern held out before him
+        if (!s.spear.isEmpty()) {
+            hold(s.spearArm, -0.2F, 0.22F, -0.45F);
+            hold(s.spearArm.getOpposite(), -0.08F, 0.12F, -0.2F);
+        }
         if (!s.lantern.isEmpty()) hold(s.lanternArm, -1.3F, 0.1F, -1.0F); // the upper arm forward, the forearm up: the fist at his shoulder, the lantern under it before his chest
 
         // the stride: the hips dip at each footfall and the knees give so the feet stay down; the forward knee bends as the leg swings
