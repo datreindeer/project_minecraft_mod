@@ -1458,7 +1458,7 @@ public final class TownFarms {
         piece(16, 0, 8, "street_barrels", NORTH, 0); // water at hand, should a clamp break into flame
         piece(16, 0, 1, "forecourt_log_seat", NORTH, 0);
         put(9, 0, 13, "mechanical:oak_stump");
-        spot(10, 0, 2, "charcoaler", EAST);
+        spot(9, 0, 2, "charcoaler", EAST); // just outside the opened clamp, raking at its coal (not on it)
         return m;
     }
 

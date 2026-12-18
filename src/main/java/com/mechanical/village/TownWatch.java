@@ -143,7 +143,7 @@ public class TownWatch extends TownGuard {
             spots.add(new Spot("guard_wall", p.at(), p.facing(), false));
             paceTo.put(p.at(), walk.get((i + 1) % walk.size()).at());
         }
-        double[] sq = t.turn(0, 94);
+        double[] sq = t.square();
         for (int s = -1; s <= 1; s += 2) spots.add(new Spot("patrol", world(t, (int) sq[0] + 8 * s, (int) sq[1]), Direction.NORTH, false));
         List<Person> out = new ArrayList<>();
         boolean[] used = new boolean[beds.size()];

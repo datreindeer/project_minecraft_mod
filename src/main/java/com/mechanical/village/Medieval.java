@@ -2119,13 +2119,13 @@ public final class Medieval {
     public Medieval marketStall(int ox, int oz, int seed) {
         var n = net.minecraft.core.Direction.NORTH;
         String[] goods = {"street_barrels", "street_crates", "street_sacks"};
+        int keeper = noise(seed, 53, 2) >= 66 ? 2 : 1; // the keeper's cell behind the counter: no goods there, so he stands at it, not behind a crate
         for (int k = 0; k <= 3; k++) {
             part(ox + k, 0, oz, "street_stall_counter", n, noise(seed, 51, k) % 4);
             String g = goods[noise(seed, 52, k) % 3];
-            if (noise(seed, 53, k) < 66) part(ox + k, 0, oz + 1, g, n, noise(seed, 54, k) % 3);
+            if (k != keeper && noise(seed, 53, k) < 66) part(ox + k, 0, oz + 1, g, n, noise(seed, 54, k) % 3);
         }
-        int free = noise(seed, 53, 1) >= 66 ? 1 : noise(seed, 53, 2) >= 66 ? 2 : -1; // the keeper behind the counter, between the goods or behind them
-        post(ox + (free < 0 ? 1 : free), 0, oz + (free < 0 ? 2 : 1), "stallkeeper", n);
+        post(ox + keeper, 0, oz + 1, "stallkeeper", n);
         return run(ox, 1, oz, 4, "street_stall_awning", n);
     }
 
