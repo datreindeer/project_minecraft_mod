@@ -366,6 +366,7 @@ final class TownGate {
         for (int s : new int[] {-1, 1}) {
             for (int y = 7; y <= 8; y++) m.set(s * 10, y, BACK, CapitalBlocks.WINDOW_LIT.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, SOUTH));
             m.set(s * 4, 5, BACK + 2, CapitalBlocks.SCONCE.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, SOUTH));
+            m.set(s * 6, 3, BACK + 1, CapitalBlocks.SCONCE.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, SOUTH)); // low, to light the street inside the gate
             m.set(s * 5, 4, TZ - 4, CapitalBlocks.SCONCE.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, NORTH));
         }
         for (int[] b : BANNERS) m.block(b[0], b[1], b[2], wall.arms.field().getSerializedName() + "_wall_banner[facing=north]");

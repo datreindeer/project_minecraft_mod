@@ -220,6 +220,9 @@ public final class TownResidentTest {
                 double gap = Math.sqrt(way.get(i).distSqr(way.get(i - 1)));
                 check(h, gap < 12, p.job() + " " + p.slot() + ": a gap of " + Math.round(gap) + " between waypoints at " + way.get(i).toShortString());
                 far = Math.max(far, (int) gap);
+                BlockPos w = way.get(i);
+                if (i < way.size() - 1 && t.kind(w.getX() - t.cx, w.getZ() - t.cz) == TownLand.SQUARE) // the doors and posts at the ends are checked as such
+                    check(h, TownResidents.roomy(t, w), p.job() + " " + p.slot() + ": a waypoint on the square's " + id(block(t, w)) + " at " + w.toShortString());
             }
         }
         com.mechanical.Mechanical.LOGGER.info("town_resident_plan: {} residents ({} beds), {} break on the square, widest step {}; {}", people.size(), t.beds(), square, far, jobs);
