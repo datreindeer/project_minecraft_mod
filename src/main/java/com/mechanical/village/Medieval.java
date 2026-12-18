@@ -1814,6 +1814,11 @@ public final class Medieval {
         for (int z = D - 4; z >= 3; z -= 3) board(0, 4, W - 4, z, "bench");
         line(1, 0, 1, 0, 1, stairZ() - 1, "village_bench", E);
         seat(W, 0, 1, "keg", WE);
+        for (int x : new int[] {W - 2, 3}) // the innkeeper at the end of the bar, at the kegs
+            if (open(x, 0, D - 1)) {
+                post(fx(x), fy(0), D - 1, "innkeeper", S);
+                break;
+            }
         if (ups() < 1) return this;
         int zf = front(1);
         sleep(1, 4, BEDS[noise(seed, 16, 0) % BEDS.length]);
@@ -1975,6 +1980,11 @@ public final class Medieval {
             if (x % 2 == 1) hang(x, 0, D - 2, k.ground() - 1, "hanging_food", N);
         }
         seat(W - 2, 0, D - 2, "village_stool", WE);
+        for (int x = 4; x <= W - 3; x++) // the baker at a worktable
+            if (open(x, 0, D - 3)) {
+                post(fx(x), fy(0), D - 3, "baker", S);
+                break;
+            }
         for (int x = 3; x <= W; x++) {
             String name = new String[] {"sacks", "larder", "street_sacks", "larder", "keg"}[x % 5];
             if (lean(x, 0, D, name, N) && name.equals("larder") && clear(fx(x), 1, D) && !pane(fx(x), 1, D + 1)) set(fx(x), 1, D, CapitalFurniture.of("larder", N, 0));

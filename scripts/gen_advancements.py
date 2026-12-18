@@ -1407,6 +1407,8 @@ TABS["wilderness"][1].extend([
      "Speak with the Captain of the Guard at a gate of Kingsreach. The great city is closed to travellers, for now", by_code()),
     ("town_alarm", "town_gate", "minecraft:bell", T, "To Arms!",
      "Be there when a town rings its bell and the reserve guard turns out", by_code()),
+    ("town_neighbour", "town_gate", "minecraft:white_bed", T, "Neighbours",
+     "Speak with one of the people who live in a walled town land. They keep to their day: at work by day, at home of an evening, asleep at night", by_code()),
     ("tribe_guests", "tribe_visit", "minecraft:campfire", T, "A Night by the Fire",
      "When the leader asks at dusk, let the band stay the night. At dawn they leave you a gift", by_code()),
     ("tribe_neighbours", "tribe_guests", "hide_tent_slope", G, "Neighbours",
