@@ -707,7 +707,8 @@ final class TownWorks {
         for (int x : new int[] {9, 20}) tall(m, x, 0, 35, "arcane_target", N, 2);
         for (int x : new int[] {14, 17}) tall(m, x, 0, 35, "arcane_practice_dummy", N, 2);
         m.part(11, 0, 19, "arcane_moon_dial", S, 0);
-        m.post(9, 0, 32, "guild_train", S).post(20, 0, 32, "guild_train", S).post(12, 0, 27, "guild_train", E).post(17, 0, 28, "guild_train", W);
+        // at the targets, a step clear of the standing stones beside them
+        m.post(8, 0, 32, "guild_train", S).post(21, 0, 32, "guild_train", S).post(12, 0, 27, "guild_train", E).post(17, 0, 28, "guild_train", W);
     }
 
     private static void archeryYard(Medieval m, Dress d) {

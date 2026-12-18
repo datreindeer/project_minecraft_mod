@@ -6,9 +6,12 @@ import com.mechanical.Mechanical;
 import com.mechanical.village.Heraldry;
 import com.mechanical.village.TownWatch;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import org.joml.Vector3f;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EndermanRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -16,12 +19,17 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -53,6 +61,7 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
     }
 
     private final TownWatchModel[] models;
+    private final net.minecraft.client.renderer.block.BlockModelResolver blocks;
 
     public TownWatchRenderer(EntityRendererProvider.Context context) {
         this(context, new TownWatchModel[] {new TownWatchModel(context.bakeLayer(TownWatchModel.layer(0)), 0),
@@ -62,10 +71,12 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
     private TownWatchRenderer(EntityRendererProvider.Context context, TownWatchModel[] models) {
         super(context, models[0], 0.45F);
         this.models = models;
+        this.blocks = context.getBlockModelResolver();
         addLayer(new Tint(this, 0));
         addLayer(new Tint(this, 1));
         addLayer(new Tint(this, 2));
         addLayer(new ItemInHandLayer<>(this));
+        addLayer(new Lantern(this));
     }
 
     @Override
@@ -83,6 +94,13 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
         int face = Math.floorMod(watchman.face(), TownWatch.FACES);
         state.gender = face < MEN ? 0 : 1;
         state.skin = face < MEN ? face : face - MEN;
+        state.lantern.clear();
+        for (HumanoidArm arm : HumanoidArm.values())
+            if (watchman.getItemHeldByArm(arm).is(Items.LANTERN)) { // hung from the fist as the block, not the flat item in the hand
+                blocks.update(state.lantern, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), EndermanRenderer.BLOCK_DISPLAY_CONTEXT);
+                state.lanternArm = arm;
+                (arm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
+            }
     }
 
     @Override
@@ -106,6 +124,30 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
         }
         if (HumanoidMobRenderer.usesSpearPose(held, arm, watchman)) return HumanoidModel.ArmPose.SPEAR;
         return held.getItem() instanceof ShieldItem && watchman.isBlocking() ? HumanoidModel.ArmPose.BLOCK : HumanoidModel.ArmPose.ITEM;
+    }
+
+    /** The lantern hanging by its chain from the fist, upright whatever the arm does, lit: its glass and flame at full light. */
+    private static final class Lantern extends RenderLayer<TownWatchModel.State, TownWatchModel> {
+        Lantern(RenderLayerParent<TownWatchModel.State, TownWatchModel> parent) {
+            super(parent);
+        }
+
+        @Override
+        public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, TownWatchModel.State state, float yRot, float xRot) {
+            if (state.lantern.isEmpty() || state.isInvisible) return;
+            PoseStack.Pose body = poseStack.last().copy();
+            poseStack.pushPose();
+            getParentModel().translateToHand(state, state.lanternArm, poseStack);
+            poseStack.translate(0.0F, 10.5F / 16.0F, -0.5F / 16.0F); // the end of the fist
+            Vector3f at = poseStack.last().pose().getTranslation(new Vector3f());
+            poseStack.last().set(body); // the body's frame again (y down), kept at the fist
+            poseStack.last().pose().setTranslation(at);
+            poseStack.rotateDegrees(Axis.XP, 180.0F + 10.0F * Mth.sin(state.walkAnimationPos * 0.6662F) * Math.min(1.0F, state.walkAnimationSpeed)); // y up, swinging with the stride
+            poseStack.scale(0.6F, 0.6F, 0.6F);
+            poseStack.translate(-0.5F, -15.0F / 16.0F, -0.5F); // the hanging lantern's hook (top middle, 15 px up) at the fist
+            state.lantern.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, state.outlineColor);
+            poseStack.popPose();
+        }
     }
 
     /** A part of the tabard in grey or white on his layout, tinted with a colour of his town's arms (red and gold until they are known). */

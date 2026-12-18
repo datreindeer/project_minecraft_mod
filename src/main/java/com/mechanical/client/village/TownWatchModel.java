@@ -33,6 +33,9 @@ public class TownWatchModel extends EntityModel<TownWatchModel.State> implements
     public static class State extends HumanoidRenderState {
         public Heraldry arms;
         public int gender, skin;
+        /** The night watch's lantern, drawn as the block hanging from {@link #lanternArm}'s fist (the item is a flat sprite, edge-on from the front). */
+        public final net.minecraft.client.renderer.block.BlockModelRenderState lantern = new net.minecraft.client.renderer.block.BlockModelRenderState();
+        public net.minecraft.world.entity.HumanoidArm lanternArm = net.minecraft.world.entity.HumanoidArm.LEFT;
     }
 
     private final HumanoidModel<State> rig = new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F), 64, 64).bakeRoot());
