@@ -111,7 +111,7 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
         }
         for (HumanoidArm arm : HumanoidArm.values())
             if (watchman.getItemHeldByArm(arm).is(Items.LANTERN)) { // hung from the fist as the block, not the flat item in the hand
-                blocks.update(state.lantern, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), EndermanRenderer.BLOCK_DISPLAY_CONTEXT);
+                blocks.update(state.lantern, Blocks.LANTERN.defaultBlockState(), EndermanRenderer.BLOCK_DISPLAY_CONTEXT); // the standing one: no chain, its handle in the fist
                 state.lanternArm = arm;
                 (arm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
             }
@@ -140,7 +140,7 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
         return held.getItem() instanceof ShieldItem && watchman.isBlocking() ? HumanoidModel.ArmPose.BLOCK : HumanoidModel.ArmPose.ITEM;
     }
 
-    /** The lantern hanging by its chain from the fist, upright whatever the arm does, lit: its glass and flame at full light. */
+    /** The lantern held up by its handle in the fist, upright whatever the arm does, lit: its glass and flame at full light. */
     private static final class Lantern extends RenderLayer<TownWatchModel.State, TownWatchModel> {
         Lantern(RenderLayerParent<TownWatchModel.State, TownWatchModel> parent) {
             super(parent);
@@ -157,8 +157,8 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
             poseStack.last().set(body); // the body's frame again (y down), kept at the fist
             poseStack.last().pose().setTranslation(at);
             poseStack.rotateDegrees(Axis.XP, 180.0F + 10.0F * Mth.sin(state.walkAnimationPos * 0.6662F) * Math.min(1.0F, state.walkAnimationSpeed)); // y up, swinging with the stride
-            poseStack.scale(1.2F, 1.2F, 1.2F); // a lantern a hand across, read at a glance, not a bead at his hip
-            poseStack.translate(-0.5F, -15.0F / 16.0F, -0.5F); // the hanging lantern's hook (top middle, 15 px up) at the fist
+            poseStack.scale(1.1F, 1.1F, 1.1F); // a lantern a hand across, read at a glance
+            poseStack.translate(-0.5F, -10.5F / 16.0F, -0.5F); // gripped by its handle (10.5 of the standing lantern's 11 px up): hung close under the fist, no chain
             state.lantern.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }

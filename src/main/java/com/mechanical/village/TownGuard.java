@@ -326,6 +326,8 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
 
     /** A sentry goes back to his spot and stands still there, facing out through the gate. */
     class StandGuardGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private int nudge;
+
         StandGuardGoal() {
             setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
@@ -340,11 +342,20 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
             // across the ground only: a post a step off the floor he stands on (a gate passage's paving, sand laid over it) is still reached,
             // and he turns out through his gate instead of walking at it for ever with his face wherever the last step left it
             double dx = getX() - post.getX() - 0.5, dz = getZ() - post.getZ() - 0.5, d = dx * dx + dz * dz;
-            if (d > 0.6 || Math.abs(getY() - post.getY()) > 1.5) {
+            boolean level = Math.abs(getY() - post.getY()) <= 1.5;
+            if (d > 2.25 || !level) {
+                nudge = 0;
                 if (getNavigation().isDone()) getNavigation().moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 0.6);
                 return;
             }
             getNavigation().stop();
+            // a step from it (vanilla's path calls itself done a block short, or a door or a slab is in the way): straight onto it,
+            // and if that gets nowhere set down on it; facing out meanwhile, never left turned to the wall the last step faced
+            if (d > 0.36 && ++nudge < 60) getMoveControl().setWantedPosition(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 0.5);
+            else if (d > 0.36) {
+                teleportTo(post.getX() + 0.5, Math.max(getY(), post.getY()), post.getZ() + 0.5);
+                nudge = 0;
+            }
             setYRot(facing);
             setYHeadRot(facing);
             yBodyRot = facing;

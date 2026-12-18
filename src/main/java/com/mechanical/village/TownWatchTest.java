@@ -335,7 +335,13 @@ public final class TownWatchTest {
                 clock[0] = NIGHT;
             }).thenWaitUntil(() -> check(h, keeper[0].posted && keeper[0].going == null && keeper[0].position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(at)) < 1.0,
                     "at nightfall the gatekeeper should reach his post " + at.toShortString() + " at the gate facing " + g.out() + ", now at " + keeper[0].position()))
-                    .thenExecute(() -> {
+                    .thenExecuteAfter(40, () -> { // stood a while: body, head and look all out through the gate, not at a wall or a door
+                        float want = g.out().toYRot();
+                        com.mechanical.Mechanical.LOGGER.info("town_gate_posts: gate out {} ({}): yRot {} body {} head {} at {} post {}", g.out(), want, keeper[0].getYRot(),
+                                keeper[0].yBodyRot, keeper[0].getYHeadRot(), keeper[0].position(), at.toShortString());
+                        for (float yaw : new float[] {keeper[0].getYRot(), keeper[0].yBodyRot, keeper[0].getYHeadRot()})
+                            check(h, Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw - want)) < 30, "at his post he should face out through the gate (" + g.out() + ", "
+                                    + want + "): yRot " + keeper[0].getYRot() + " body " + keeper[0].yBodyRot + " head " + keeper[0].getYHeadRot());
                         check(h, TownWatch.stuck == stuck0, "he should never get stuck on the way");
                         check(h, keeper[0].getOffhandItem().is(net.minecraft.world.item.Items.LANTERN), "the night watch should carry a lantern");
                         com.mechanical.Mechanical.LOGGER.info("town_gate_posts: gatekeeper at his post facing {} after {} ticks", g.out(), keeper[0].tickCount);
