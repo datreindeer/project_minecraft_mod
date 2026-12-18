@@ -118,6 +118,36 @@ public final class TownLandFeature implements Feature {
         if (top.is(Blocks.GRASS_BLOCK) || top.is(Blocks.PODZOL)) level.setBlock(p.set(X, s, Z), Blocks.DIRT.defaultBlockState(), FLAGS);
     }
 
+    /** The top natural ground block at or under y in world column X, Z: down through trunks, stumps, mounds and plants. */
+    private static int groundTop(WorldGenLevel level, int X, int y, int Z, BlockPos.MutableBlockPos p) {
+        for (int g = y; g > y - 16; g--) {
+            BlockState s = level.getBlockState(p.set(X, g, Z));
+            if (SmoothGround.ground(s) || s.is(net.minecraft.tags.BlockTags.DIRT) || s.is(com.mechanical.EarthBlocks.TRODDEN_EARTH.get())) return g;
+        }
+        return y;
+    }
+
+    /** How far round a column {@link #realGround} reads the real ground. */
+    private static final int RM = 3, RW = 16 + 2 * RM;
+
+    /** The real ground's mean height over the 7 x 7 columns round each column of the chunk at world X0, Z0 (and RM beyond). */
+    private static double[] realGround(WorldGenLevel level, Heightmap.Types floorMap, int X0, int Z0, BlockPos.MutableBlockPos p) {
+        int n = 16 + 4 * RM;
+        int[] g = new int[n * n];
+        for (int i = 0; i < g.length; i++) {
+            int X = X0 - 2 * RM + i % n, Z = Z0 - 2 * RM + i / n;
+            g[i] = groundTop(level, X, level.getHeight(floorMap, X, Z) - 1, Z, p);
+        }
+        double[] out = new double[RW * RW];
+        for (int a = 0; a < RW; a++)
+            for (int b = 0; b < RW; b++) {
+                double sum = 0;
+                for (int i = 0; i <= 2 * RM; i++) for (int j = 0; j <= 2 * RM; j++) sum += g[(a + i) + (b + j) * n];
+                out[a + b * RW] = sum / ((2 * RM + 1) * (2 * RM + 1));
+            }
+        return out;
+    }
+
     /** Writes the town's share of chunk c, into a chunk being generated or one already loaded. */
     static void build(WorldGenLevel level, TownLand t, ChunkPos c) {
         int x0 = c.getMinBlockX() - t.cx, z0 = c.getMinBlockZ() - t.cz;
@@ -126,6 +156,7 @@ public final class TownLandFeature implements Feature {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         TownGround ground = new TownGround(t);
         List<BlockPos> set = new ArrayList<>();
+        double[] real = null;
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
                 if (!t.holds(x, z)) continue;
@@ -138,8 +169,12 @@ public final class TownLandFeature implements Feature {
                 int wet = t.water(x, z), s0 = (wet == TownLand.NONE || t.kind(x, z) != TownLand.WATER ? t.ground(x, z) : wet - 3) - 1;
                 int top = level.getHeight(floorMap, X, Z) - 1, sky = level.getHeight(skyMap, X, Z) - 1;
                 double yields = wet == TownLand.NONE ? t.yields(x, z) : 0;
-                // in half blocks, so that where the plan hands over to the real ground it still rises in half steps
-                int hh = 2 * s0 + (t.half(x, z) & 1) + (int) Math.round(2 * Math.clamp(top - s0, -8, 8) * yields), s = hh >> 1;
+                if (yields > 0 || wild) top = groundTop(level, X, top, Z, p); // not the top of a trunk, a stump or a mound
+                if (yields > 0 && real == null) real = realGround(level, floorMap, t.cx + x0, t.cz + z0, p);
+                // in half blocks, so that where the plan hands over to the real ground it still rises in half steps; to the real
+                // ground's mean round the column, so its 1-block terraces come out as an even slope, not copied step for step
+                double under = yields > 0 ? real[(x - x0 + RM) + (z - z0 + RM) * RW] : top;
+                int hh = 2 * s0 + (t.half(x, z) & 1) + (int) Math.round(2 * Math.clamp(under - s0, -8, 8) * yields), s = hh >> 1;
                 boolean odd = (hh & 1) == 1;
                 if (wild && top == s && sky <= s + 2) {
                     dress(level, t, ground, x, z, s, p);
@@ -150,7 +185,7 @@ public final class TownLandFeature implements Feature {
                 for (int y = sky; y > s; y--) if (!level.getBlockState(p.set(X, y, Z)).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
                 // up from the old ground, or three under a cut, so that no hole opens beneath it
                 for (int y = Math.min(top + 1, s - 3); y < s; y++) level.setBlock(p.set(X, y, Z), TownStyle.apply(t.style, (y < s - 5 ? Blocks.STONE : Blocks.DIRT).defaultBlockState()), FLAGS);
-                if (soil != null && (soil.is(net.minecraft.tags.BlockTags.DIRT) || soil.is(Blocks.GRASS_BLOCK) || soil.is(Blocks.PODZOL) || soil.is(net.minecraft.tags.BlockTags.SAND))) {
+                if (soil != null && !soil.is(Blocks.DIRT) && (soil.is(net.minecraft.tags.BlockTags.DIRT) || soil.is(Blocks.GRASS_BLOCK) || soil.is(Blocks.PODZOL) || soil.is(net.minecraft.tags.BlockTags.SAND))) {
                     level.setBlock(p.set(X, s, Z), soil, FLAGS);
                     dress(level, t, ground, x, z, s, p);
                     if (odd) halfStep(level, t, x, z, s, p);

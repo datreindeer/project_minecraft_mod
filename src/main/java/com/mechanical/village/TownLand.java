@@ -462,7 +462,16 @@ public final class TownLand {
     double yields(int x, int z) {
         byte k = kind(x, z);
         if (k != WILD && k != PATH || Math.hypot(x, z) < inner) return 0;
-        return smooth(blend() - 16, blend() + 2, past(x, z));
+        double p = past(x, z), y = smooth(blend() - 16, blend() + 2, p);
+        if (y == 0) return 0;
+        // beside a road the land leans to the road's height, so no bank opens along it; at the land's edge it is the land's own
+        int d2 = 257;
+        for (int i = -16; i <= 16; i++)
+            for (int j = -16; j <= 16; j++) {
+                byte n = kind(x + i, z + j);
+                if ((n == ROAD || n == LANE || n == BRIDGE) && i * i + j * j < d2) d2 = i * i + j * j;
+            }
+        return y * Math.max(smooth(2, 16, Math.sqrt(d2)), smooth(blend() - 6, blend() + 2, p));
     }
 
     private static double smooth(double a, double b, double v) {

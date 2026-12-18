@@ -234,13 +234,15 @@ final class TownBuildings {
             double[][] l = t.roads.get(road);
             if (l == null) continue;
             for (int i = 30, side = 1; i < l.length - 8; i += 44, side = -side) {
-                double dx = l[i + 4][0] - l[i - 4][0], dz = l[i + 4][1] - l[i - 4][1], n = Math.max(0.1, Math.hypot(dx, dz));
-                for (double off = 3; off <= 7; off++) {
-                    int x = (int) Math.round(l[i][0] - dz / n * side * off), z = (int) Math.round(l[i][1] + dx / n * side * off);
-                    if (t.kind(x, z) != TownLand.GRASS && t.kind(x, z) != TownLand.RING || !offRoad(t, x, z)) continue;
-                    t.set(x, z, Rotation.NONE, 1, Medieval::lampPost);
-                    break;
-                }
+                lamp: for (int s = 0; s < 10; s++) // on level ground a little up or down the road if there is any; else where it was
+                    for (double off = 3; off <= 7; off++) {
+                        int pass = s < 9 ? 0 : 1, j = i + (s % 9 + 1) / 2 * (s % 2 == 0 ? 1 : -1);
+                        double dx = l[j + 4][0] - l[j - 4][0], dz = l[j + 4][1] - l[j - 4][1], n = Math.max(0.1, Math.hypot(dx, dz));
+                        int x = (int) Math.round(l[j][0] - dz / n * side * off), z = (int) Math.round(l[j][1] + dx / n * side * off);
+                        if (t.kind(x, z) != TownLand.GRASS && t.kind(x, z) != TownLand.RING || !offRoad(t, x, z, pass == 0)) continue;
+                        t.set(x, z, Rotation.NONE, 1, Medieval::lampPost);
+                        break lamp;
+                    }
             }
         }
         wells(t);
@@ -256,18 +258,24 @@ final class TownBuildings {
             double[] d = t.turn(q == 1 ? 1 : q == 3 ? -1 : 0, q == 0 ? -1 : q == 2 ? 1 : 0);
             for (int along : new int[] {r + 20, r - 11}) // outside: well past the watchmen's posts (11 out, 5 aside)
                 for (int side = -1; side <= 1; side += 2)
-                    for (int off = 4; off <= 10; off++) {
-                        int x = (int) Math.round(d[0] * along - d[1] * side * off), z = (int) Math.round(d[1] * along + d[0] * side * off);
-                        byte k = t.kind(x, z);
-                        if (k != TownLand.GRASS && k != TownLand.RING && k != TownLand.WILD || !offRoad(t, x, z)) continue;
-                        t.set(x, z, Rotation.NONE, 1, Medieval::lampPost);
-                        break;
-                    }
+                    lamp: for (int shift = 0; shift < 18; shift++) // a little in or out for level ground; if there is none, where it was
+                        for (int off = 4; off <= 10; off++) {
+                            int a = along + (shift % 9 + 1) / 2 * (shift % 2 == 0 ? 1 : -1);
+                            int x = (int) Math.round(d[0] * a - d[1] * side * off), z = (int) Math.round(d[1] * a + d[0] * side * off);
+                            byte k = t.kind(x, z);
+                            if (k != TownLand.GRASS && k != TownLand.RING && k != TownLand.WILD || !offRoad(t, x, z, shift < 9)) continue;
+                            t.set(x, z, Rotation.NONE, 1, Medieval::lampPost);
+                            break lamp;
+                        }
         }
     }
 
-    /** No road, lane or bridge within two blocks: a lamp post stands back from the way, not on its edge. */
-    private static boolean offRoad(TownLand t, int x, int z) {
+    /**
+     * No road, lane or bridge within two blocks: a lamp post stands back from the way, not on its edge. And on level ground:
+     * ({@code flat}) no step beside its foot, so it neither stands down a step nor has a block raised by it.
+     */
+    private static boolean offRoad(TownLand t, int x, int z, boolean flat) {
+        if (flat && !level(t, x, z, 1)) return false;
         for (int dx = -2; dx <= 2; dx++)
             for (int dz = -2; dz <= 2; dz++) {
                 byte k = t.kind(x + dx, z + dz);
