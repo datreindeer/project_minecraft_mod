@@ -1090,22 +1090,21 @@ public final class TownLand {
 
     // ---- drawing ----
 
-    /**
-     * Where the level 3 x 3 round local x, z stands half a block up (each on a slab), lifts it the other half: a post's foot is
-     * narrower than a block, so on its full block amid slabs it would show a pit round it. A low plinth instead, or where the
-     * ground round it falls away, the 3 x 3 sunk the half: never a whole block's step at its edge.
-     */
-    void plinth(int x, int z) {
-        int v = h2[at(x, z)];
-        if ((v & 1) == 0) return;
-        boolean lower = false, higher = false;
-        for (int i = -2; i <= 2; i++)
-            for (int j = -2; j <= 2; j++) {
-                lower |= h2[at(x + i, z + j)] < v;
-                higher |= h2[at(x + i, z + j)] > v;
+    /** The nearest point of a road's middle line to local x, z, within 4 (local, rounded), or null. */
+    int[] middle(int x, int z) {
+        double best = 16;
+        int[] out = null;
+        for (var e : roads.entrySet()) {
+            if (e.getKey().equals("brook")) continue;
+            for (double[] q : e.getValue()) {
+                double d = (q[0] - x) * (q[0] - x) + (q[1] - z) * (q[1] - z);
+                if (d < best) {
+                    best = d;
+                    out = new int[] {(int) Math.round(q[0]), (int) Math.round(q[1])};
+                }
             }
-        if (lower && higher) return;
-        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) h2[at(x + i, z + j)] += lower ? -1 : 1;
+        }
+        return out;
     }
 
     /** Something small drawn at local x, z (a lamp, a stall), its own plot of nothing. */

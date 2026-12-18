@@ -175,13 +175,25 @@ public final class TownLandFeature implements Feature {
                 int wet = t.water(x, z), s0 = (wet == TownLand.NONE || t.kind(x, z) != TownLand.WATER ? t.ground(x, z) : wet - 3) - 1;
                 int top = level.getHeight(floorMap, X, Z) - 1, sky = level.getHeight(skyMap, X, Z) - 1;
                 int cx = x, cz = z;
-                double yields = wet == TownLand.NONE ? t.yields(x, z, taken.stream().noneMatch(g -> Math.hypot(cx - g[0], cz - g[1]) < TAKEN)) : 0;
+                boolean free = taken.stream().noneMatch(g -> Math.hypot(cx - g[0], cz - g[1]) < TAKEN);
+                double yields = wet == TownLand.NONE ? t.yields(x, z, free) : 0;
                 if (yields > 0 || wild) top = groundTop(level, X, top, Z, p); // not the top of a trunk, a stump or a mound
                 if (yields > 0 && real == null) real = realGround(level, floorMap, t.cx + x0, t.cz + z0, p);
+                // a road going back into the land takes its height from its middle line, so each half step runs straight across
+                // it (stepped across the way, the side faces of the steps would show as dark slits along it)
+                int hx = x, hz = z;
+                byte k = t.kind(x, z);
+                int[] mid = yields > 0 && (k == TownLand.ROAD || k == TownLand.LANE) ? t.middle(x, z) : null;
+                if (mid != null && t.kind(mid[0], mid[1]) == k) {
+                    hx = Math.clamp(mid[0], x0 - RM, x0 + 15 + RM);
+                    hz = Math.clamp(mid[1], z0 - RM, z0 + 15 + RM);
+                    s0 = t.ground(hx, hz) - 1;
+                    yields = t.yields(hx, hz, free);
+                }
                 // in half blocks, so that where the plan hands over to the real ground it still rises in half steps; to the real
                 // ground's mean round the column, so its 1-block terraces come out as an even slope, not copied step for step
-                double under = yields > 0 ? real[(x - x0 + RM) + (z - z0 + RM) * RW] : top;
-                int hh = 2 * s0 + (t.half(x, z) & 1) + (int) Math.round(2 * Math.clamp(under - s0, -8, 8) * yields), s = hh >> 1;
+                double under = yields > 0 ? real[(hx - x0 + RM) + (hz - z0 + RM) * RW] : top;
+                int hh = 2 * s0 + (t.half(hx, hz) & 1) + (int) Math.round(2 * Math.clamp(under - s0, -8, 8) * yields), s = hh >> 1;
                 boolean odd = (hh & 1) == 1;
                 if (wild && top == s && sky <= s + 2) {
                     dress(level, t, ground, x, z, s, p);
