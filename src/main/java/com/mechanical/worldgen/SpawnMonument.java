@@ -216,12 +216,22 @@ public final class SpawnMonument {
             com.mechanical.LoadStatus.clear();
             return;
         }
-        BlockPos forest = forestNear(level, BlockPos.ZERO, FOREST_RADIUS);
-        Mechanical.LOGGER.info("World spawn forest: {}", forest == null ? "none within " + FOREST_RADIUS + ", keeping vanilla's spawn" : forest);
-        // forest all round the ruin if there is such ground, else forest at its middle, else vanilla's spawn
-        BlockPos at = forest == null ? null : site(level, forest, p -> forestAround(level, p, true));
-        if (at == null && forest != null) at = site(level, forest, p -> forestAround(level, p, false));
-        if (at == null) at = site(level, level.getRespawnData().pos());
+        // no wall (classic.mainquest=false): the seed put the monument where its road from the network ends (RoadNetwork.spawn)
+        RoadNetwork.Spawn planned = net == null ? null : net.spawn().orElse(null);
+        BlockPos at;
+        if (planned != null) {
+            at = planned.at();
+            RoadNetwork.Road road = planned.road().roads().isEmpty() ? null : planned.road().roads().getFirst();
+            Mechanical.LOGGER.info("World spawn road: {}", road == null ? "none (no main road within reach)"
+                    : road.size() + " blocks from " + (int) road.x()[0] + " " + (int) road.z()[0] + " to " + (int) road.x()[road.size() - 1] + " " + (int) road.z()[road.size() - 1]);
+        } else {
+            BlockPos forest = forestNear(level, BlockPos.ZERO, FOREST_RADIUS);
+            Mechanical.LOGGER.info("World spawn forest: {}", forest == null ? "none within " + FOREST_RADIUS + ", keeping vanilla's spawn" : forest);
+            // forest all round the ruin if there is such ground, else forest at its middle, else vanilla's spawn
+            at = forest == null ? null : site(level, forest, p -> forestAround(level, p, true));
+            if (at == null && forest != null) at = site(level, forest, p -> forestAround(level, p, false));
+            if (at == null) at = site(level, level.getRespawnData().pos());
+        }
         BlockPos c = establish(level, at.getX(), at.getZ());
         Mechanical.LOGGER.info("World spawn monument built at {}", c);
         if (!MainQuestSetting.enabled) { // classic.mainquest=false: the monument only, no Eldrin, Lindholt or Ashford
@@ -307,17 +317,13 @@ public final class SpawnMonument {
         // in a world with The Old Ward the roads were planned round the tower at the seed's spawn: build it as they expect
         RoadNetwork net = Trails.network(level, level.getChunkSource().getGenerator());
         RoadNetwork.Inner in = net == null ? null : net.inner().orElse(null);
+        RoadNetwork.Spawn sp = net == null || in != null ? null : net.spawn().orElse(null);
         BlockPos c;
-        if (in != null && in.anchors().spawn().getX() == x && in.anchors().spawn().getZ() == z) {
-            Set<Long> keep = new HashSet<>();
-            for (RoadNetwork.Road r : in.roads())
-                for (int k = 0; k < r.size(); k++) {
-                    int rx = (int) Math.floor(r.x()[k]), rz = (int) Math.floor(r.z()[k]);
-                    if (Math.abs(rx - x) > 64 || Math.abs(rz - z) > 64) continue;
-                    for (int ox = -2; ox <= 2; ox++) for (int oz = -2; oz <= 2; oz++) keep.add(BlockPos.asLong(rx + ox, 0, rz + oz));
-                }
-            c = place(level, x, z, in.entrance(), in.tower(), keep);
-        } else c = place(level, x, z);
+        if (in != null && in.anchors().spawn().getX() == x && in.anchors().spawn().getZ() == z)
+            c = place(level, x, z, in.entrance(), in.tower(), keep(in.roads(), x, z));
+        else if (sp != null && sp.at().getX() == x && sp.at().getZ() == z) // classic.mainquest=false: its road leaves by the arch
+            c = place(level, x, z, sp.entrance(), sp.tower(), keep(sp.road().roads(), x, z));
+        else c = place(level, x, z);
         Data data = Data.get(level);
         data.pending = false;
         data.centre = c;
@@ -325,6 +331,18 @@ public final class SpawnMonument {
         level.getServer().setRespawnData(LevelData.RespawnData.of(Level.OVERWORLD, c, 180.0F, 0.0F)); // facing north, at the spirit
         level.getGameRules().set(GameRules.RESPAWN_RADIUS, SPAWN_RADIUS, level.getServer());
         return c;
+    }
+
+    /** The columns (BlockPos.asLong at y 0) within 64 of x, z that the roads cross, two to spare: kept free of rubble. */
+    private static Set<Long> keep(List<RoadNetwork.Road> roads, int x, int z) {
+        Set<Long> keep = new HashSet<>();
+        for (RoadNetwork.Road r : roads)
+            for (int k = 0; k < r.size(); k++) {
+                int rx = (int) Math.floor(r.x()[k]), rz = (int) Math.floor(r.z()[k]);
+                if (Math.abs(rx - x) > 64 || Math.abs(rz - z) > 64) continue;
+                for (int ox = -2; ox <= 2; ox++) for (int oz = -2; oz <= 2; oz++) keep.add(BlockPos.asLong(rx + ox, 0, rz + oz));
+            }
+        return keep;
     }
 
     /** The monument, its spirit and its map mark, without touching the world spawn (game tests). Returns the centre. */
