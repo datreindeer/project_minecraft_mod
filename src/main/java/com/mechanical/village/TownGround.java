@@ -65,9 +65,9 @@ final class TownGround {
         boolean half = (t.half(x, z) & 1) == 1;
         switch (k) {
             case TownLand.ROAD, TownLand.LANE -> {
-                double past = Math.hypot(x, z) < 320 ? -20 : t.past(x, z);
+                double past = Math.hypot(x, z) < t.inner() ? -20 : t.past(x, z);
                 boolean edge = edge(x, z, k);
-                if (past > 8 + 4 * t.noise(x, z, 4, 53)) { // outside the gates the road is trodden earth
+                if (t.village || past > 8 + 4 * t.noise(x, z, 4, 53)) { // outside the gates the road is trodden earth, and all a village's ways
                     put.at(s, edge && n < 0.35 ? GRASS : state(n < 0.7 ? "mechanical:trodden_earth" : n < 0.85 ? "coarse_dirt" : "gravel"));
                     return;
                 }
@@ -81,9 +81,14 @@ final class TownGround {
                 put.at(s, CapitalBlocks.paving(Paving.COBBLE, wear, at));
                 if (half) put.at(s + 1, CapitalBlocks.pavingSlab(Paving.COBBLE, wear, at));
             }
-            case TownLand.PATH -> put.at(s, n < 0.4 ? CapitalBlocks.paving(Paving.FLAG, m < 0.5 ? 1 : 2, at) : n < 0.8 ? state("mechanical:trodden_earth") : state("gravel"));
+            case TownLand.PATH -> put.at(s, n < 0.4 && !t.village ? CapitalBlocks.paving(Paving.FLAG, m < 0.5 ? 1 : 2, at) : n < 0.8 ? state("mechanical:trodden_earth") : state(t.village ? "coarse_dirt" : "gravel"));
+            case TownLand.GREEN -> { // the village green: worn bare where folk cross it, daisies at its edges
+                double worn = t.noise(x, z, 6, 65);
+                put.at(s, worn > 0.72 && n < 0.6 ? state(n < 0.3 ? "mechanical:trodden_earth" : "coarse_dirt") : GRASS);
+                if (worn <= 0.72 && n < 0.18) put.at(s + 1, state(m < 0.5 ? "short_grass" : m < 0.8 ? "oxeye_daisy" : "dandelion"));
+            }
             case TownLand.SQUARE -> {
-                double[] c = t.turn(0, 94);
+                double[] c = t.square();
                 double ring = Math.hypot(x - c[0], z - c[1]);
                 int wear = t.noise(x, z, 9, 57) + n * 0.2 > 0.9 ? 2 : t.noise(x, z, 6, 58) + m * 0.2 > 0.65 ? 1 : 0;
                 boolean border = false;

@@ -65,7 +65,9 @@ public final class TownLandFeature implements Feature {
         ChunkPos c = ChunkPos.containing(origin);
         int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
         TownSites.Site site = TownLands.site(level, x, z, 12);
-        if (site == null || site.distance(x, z) > 340 && TownLands.plan(level, site).past(x - site.x(), z - site.z()) > CLEARED + 22) return false; // a tree whose chunk middle is nearer has its trunk on ground the land reshapes
+        if (site == null) return false;
+        TownLand t = TownLands.plan(level, site);
+        if (site.distance(x, z) > t.inner() && t.past(x - site.x(), z - site.z()) > (site.village() ? CLEARED / 2 : CLEARED) + 22) return false; // a tree whose chunk middle is nearer has its trunk on ground the land reshapes
         Set<PlacedFeature> s = surface;
         if (s == null) surface = s = onLand(level);
         return s.contains(placed);
@@ -96,7 +98,7 @@ public final class TownLandFeature implements Feature {
         List<BlockPos> set = new ArrayList<>();
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
-                if (!TownLand.holds(x, z) || t.half(x, z) == Short.MIN_VALUE) continue;
+                if (!t.holds(x, z) || t.half(x, z) == Short.MIN_VALUE) continue;
                 int X = t.cx + x, Z = t.cz + z, wet = t.water(x, z), s = (wet == TownLand.NONE || t.kind(x, z) != TownLand.WATER ? t.ground(x, z) : wet - 3) - 1;
                 int top = level.getHeight(floorMap, X, Z) - 1, sky = level.getHeight(skyMap, X, Z) - 1;
                 boolean wild = t.kind(x, z) == TownLand.WILD;
@@ -126,8 +128,8 @@ public final class TownLandFeature implements Feature {
                 set.add(e.getKey());
             }
         }
-        TownWall wall = t.wall();
-        wall.emit(c.getMinBlockX(), c.getMinBlockZ(), c.getMaxBlockX(), c.getMaxBlockZ(), (at, s) -> level.setBlock(at, s, FLAGS));
+        TownWall wall = t.village ? null : t.wall(); // a poor village has none
+        if (wall != null) wall.emit(c.getMinBlockX(), c.getMinBlockZ(), c.getMaxBlockX(), c.getMaxBlockZ(), (at, s) -> level.setBlock(at, s, FLAGS));
         for (int[] tree : t.trees) {
             if (tree[0] < x0 - 9 || tree[0] > x0 + 24 || tree[1] < z0 - 9 || tree[1] > z0 + 24) continue;
             t.tree(tree, (x, y, z, s) -> {
@@ -142,9 +144,9 @@ public final class TownLandFeature implements Feature {
             if (shaped != old && !shaped.isAir()) level.setBlock(at, shaped, FLAGS);
         }
         java.util.function.Predicate<BlockPos> inChunk = at -> at.getX() >> 4 == c.x() && at.getZ() >> 4 == c.z();
-        for (TownWall.Gate g : wall.gates())
+        if (wall != null) for (TownWall.Gate g : wall.gates())
             if (inChunk.test(g.winch()) && level.getBlockEntity(g.winch()) instanceof GateWinchBlockEntity winch) winch.configure(g.foot(), g.along(), g.width(), g.height(), g.height());
-        Medieval.dress(level, t.arms, wall.banners(), inChunk);
+        if (wall != null) Medieval.dress(level, t.arms, wall.banners(), inChunk);
         for (TownLand.Building b : here) if (b.name.equals("castle")) { // its portcullis on its windlass, drawn raised
             BlockPos o = new BlockPos(t.cx + b.ax, b.floor, t.cz + b.az), winch = o.offset(TownCastle.GRILLE_WINCH.rotate(b.turn));
             if (inChunk.test(winch) && level.getBlockEntity(winch) instanceof GateWinchBlockEntity w)

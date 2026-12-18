@@ -46,6 +46,9 @@ public final class TownPreview {
         PLANS.put("farmhouse0", m -> TownFarms.farmhouse(m, 1, 0));
         PLANS.put("farmhouse1", m -> TownFarms.farmhouse(m, 2, 1));
         PLANS.put("farmhouse2", m -> TownFarms.farmhouse(m, 3, 2));
+        PLANS.put("hovel0", m -> TownFarms.hovel(m, 4, 0));
+        PLANS.put("hovel1", m -> TownFarms.hovel(m, 5, 1));
+        PLANS.put("hovel2", m -> TownFarms.hovel(m, 6, 2));
         PLANS.put("mine", m -> TownFarms.mineHead(m, 1));
         PLANS.put("charcoal", m -> TownFarms.charcoal(m, 1));
         PLANS.put("woodcutters", m -> TownFarms.woodcutters(m, 1));
@@ -74,8 +77,9 @@ public final class TownPreview {
         event.enqueueWork(() -> {
             int failed = 0;
             for (String name : want.split(",")) try {
-                if (name.startsWith("land")) { // "land:<world seed>": the first town land of that world, whole
-                    land(Long.parseLong(name.substring(5)));
+                if (name.matches("(land|large|small|village)(:-?\\d+){1,2}")) { // "land:<world seed>": the first town land of that world, whole; large/small/village: the first of that size, [:n] the n-th
+                    String[] part = name.split(":");
+                    land(part[0], Long.parseLong(part[1]), part.length > 2 ? Integer.parseInt(part[2]) : 0);
                     continue;
                 }
                 Medieval m = new Medieval();
@@ -93,16 +97,19 @@ public final class TownPreview {
         });
     }
 
-    /** A whole town land: preview_land.json (its top blocks and buildings) and preview_land.png, a map. */
-    private static void land(long seed) throws IOException {
+    /** A whole town land: preview_KIND.json (its top blocks and buildings) and preview_KIND.png, a map. */
+    private static void land(String kind, long seed, int nth) throws IOException {
         var engine = com.mechanical.worldgen.region.RegionEngine.of(com.mechanical.worldgen.region.RegionCheck.engineSeed(seed));
         long t0 = System.nanoTime();
-        var sites = engine.towns().within(-10000, -10000, 10000, 10000);
-        Mechanical.LOGGER.info("Town preview: {} towns within 10 000 blocks of seed {} in {} ms: {}", sites.size(), seed, (System.nanoTime() - t0) / 1_000_000, sites);
-        TownLand t = TownLands.plan(engine, sites.getFirst());
-        int n = TownLand.N, r = TownLand.R;
+        var sites = new ArrayList<>(kind.equals("village") ? engine.towns().villages(-6000, -6000, 6000, 6000) : engine.towns().within(-10000, -10000, 10000, 10000));
+        sites.sort(java.util.Comparator.comparingDouble(s -> s.distance(0, 0)));
+        if (kind.equals("large")) sites.removeIf(s -> s.size() != com.mechanical.worldgen.region.TownSites.LARGE);
+        if (kind.equals("small")) sites.removeIf(s -> s.size() != com.mechanical.worldgen.region.TownSites.SMALL);
+        Mechanical.LOGGER.info("Town preview: {} {} sites near seed {} in {} ms: {}", sites.size(), kind, seed, (System.nanoTime() - t0) / 1_000_000, sites.subList(0, Math.min(8, sites.size())));
+        TownLand t = TownLands.plan(engine, sites.get(nth));
+        int n = t.N, r = t.R;
         var img = new java.awt.image.BufferedImage(n * 2, n * 2, java.awt.image.BufferedImage.TYPE_INT_RGB);
-        int[] colours = {0x7a9a5a, 0x86a858, 0xc8bca8, 0xb8a890, 0xa08050, 0xd8c8a0, 0xc8a848, 0x4080c0, 0x708060, 0x80603c, 0x904030, 0xa0a0a0, 0x98b850, 0x9ac468, 0x909040, 0x787878, 0x404040, 0x98a070};
+        int[] colours = {0x7a9a5a, 0x86a858, 0xc8bca8, 0xb8a890, 0xa08050, 0xd8c8a0, 0xc8a848, 0x4080c0, 0x708060, 0x80603c, 0x904030, 0xa0a0a0, 0x98b850, 0x9ac468, 0x909040, 0x787878, 0x404040, 0x98a070, 0xa8c878};
         Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
         TownGround ground = new TownGround(t);
         for (int x = -r; x <= r; x++)
@@ -118,13 +125,14 @@ public final class TownPreview {
                 ground.cover(x, z, s, (y, state) -> blocks.put(new BlockPos(X, y, Z), state));
             }
         for (TownLand.Building b : t.touching(-r, -r, r, r)) blocks.putAll(t.drawn(b).plan().blocks);
-        t.wall().emit(t.cx - r, t.cz - r, t.cx + r, t.cz + r, blocks::put);
+        if (!t.village) t.wall().emit(t.cx - r, t.cz - r, t.cx + r, t.cz + r, blocks::put);
         for (int[] tree : t.trees) t.tree(tree, (x, y, z, s) -> blocks.putIfAbsent(new BlockPos(x, y, z), s));
-        javax.imageio.ImageIO.write(img, "png", Path.of("preview_land.png").toFile());
+        kind += nth == 0 ? "" : nth;
+        javax.imageio.ImageIO.write(img, "png", Path.of("preview_" + kind + ".png").toFile());
         Map<String, Integer> count = new java.util.TreeMap<>();
         for (TownLand.Building b : t.buildings) count.merge(b.name, 1, Integer::sum);
-        Mechanical.LOGGER.info("Town preview land: centre {} {}, {} beds, {}", t.cx, t.cz, t.beds(), count);
-        write(Path.of("preview_land.json"), blocks);
+        Mechanical.LOGGER.info("Town preview {}: {} centre {} {} turn {}, {} beds, {} gates, {}", kind, t.layoutName(), t.cx, t.cz, t.site.turn(), t.beds(), t.gates().length, count);
+        write(Path.of("preview_" + kind + ".json"), blocks);
     }
 
     /** Names the posts nobody can walk to over the plain ground before the building's front. */

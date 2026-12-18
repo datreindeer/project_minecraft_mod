@@ -15,14 +15,30 @@ import net.minecraft.world.level.block.Rotation;
 final class TownBuildings {
     private static final Direction N = Direction.NORTH;
 
-    /** What every town has. */
+    /** What every large town has. */
     static final List<String> LANDMARKS = List.of("castle", "church", "guild", "mage_tower", "smithy", "tannery", "weavers", "potter", "carpenter", "bathhouse", "inn", "bakehouse", "stable", "almshouse", "tithe_barn", "watch", "watermill", "sawmill", "fish_hut", "windmill",
             "mine", "charcoal", "woodcutters", "barn", "cowhouse", "sheepfold", "henhouse", "bee_yard", "stone_circle");
+    /** What every smaller town has; besides, a watermill or a windmill, and a mine or a woodcutters' yard. */
+    static final List<String> SMALL_LANDMARKS = List.of("castle", "church", "guild", "mage_tower", "smithy", "weavers", "carpenter", "inn", "bakehouse", "watch", "barn", "henhouse");
+    /** What every poor village has besides its homes. */
+    static final List<String> VILLAGE_LANDMARKS = List.of("barn", "henhouse");
+
+    static List<String> landmarks(int size) {
+        return size == com.mechanical.worldgen.region.TownSites.LARGE ? LANDMARKS : size == com.mechanical.worldgen.region.TownSites.SMALL ? SMALL_LANDMARKS : VILLAGE_LANDMARKS;
+    }
 
     private TownBuildings() {}
 
     /** The buildings with a place of their own on the map, the hardest to fit first. */
     static void works(TownLand t, int[] h) {
+        switch (t.layoutName()) {
+            case "large" -> large(t, h);
+            case "small" -> small(t, h);
+            default -> village(t, h);
+        }
+    }
+
+    private static void large(TownLand t, int[] h) {
         int q = (int) (t.site.seed() >>> 8 & 0x7FFF);
         var home = CapitalKit.Front.HOME;
         var cart = CapitalKit.Front.CART;
@@ -62,10 +78,52 @@ final class TownBuildings {
         farm(t, "henhouse", TownFarms.HENHOUSE_W, TownFarms.HENHOUSE_D, 5, TownFarms::henhouse, 234, 148, h);
         farm(t, "bee_yard", TownFarms.BEEYARD_W, TownFarms.BEEYARD_D, 8, TownFarms::beeYard, 140, 268, h);
         farm(t, "stone_circle", TownFarms.STONECIRCLE_W, TownFarms.STONECIRCLE_D, 12, TownFarms::stoneCircle, -112, -52, h);
-        for (int[] g : new int[][] {{14, -312}, {14, 318}, {312, 26}, {-316, 14}}) { // the watch, a house by each gate
-            CapitalKit.Spec watch = spec(9, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, false, true, false, stone, q + 4 + g[0]);
-            kit(t, "watch", watch, g[0], g[1], 12, h, m -> m.label(1, 2, "Watch").watchHouse(watch, q + 4));
+        watch(t, q, 312, h);
+    }
+
+    /** The watch, a house by each gate {@code r} out. */
+    private static void watch(TownLand t, int q, int r, int[] h) {
+        int[][] at = {{14, -r}, {r, 26}, {14, r + 6}, {-r - 4, 14}};
+        for (int g = 0; g < 4; g++) {
+            if (!t.gate(g)) continue;
+            int x = at[g][0];
+            CapitalKit.Spec watch = spec(9, 9, 1, 4, false, 0, CapitalKit.SLATE, CapitalKit.Front.HOME, false, false, true, false, CapitalKit.Style.STONE, q + 4 + x);
+            kit(t, "watch", watch, x, at[g][1], 12, h, m -> m.label(1, 2, "Watch").watchHouse(watch, q + 4));
         }
+    }
+
+    /** The smaller town: the castle's square with church, inn and bakery, the guild and the mage's tower, three workshops, a mill and a mine or a woodcutters' yard. */
+    private static void small(TownLand t, int[] h) {
+        int q = (int) (t.site.seed() >>> 8 & 0x7FFF);
+        var home = CapitalKit.Front.HOME;
+        var timber = CapitalKit.Style.TIMBER;
+        t.place(new TownLand.Wish("church", 17, 25, 1, 8, Medieval::parishChurch), -98, 62, 10, 2, 34, h);
+        CapitalKit.Spec inn = spec(13, 10, 2, 4, false, 1, CapitalKit.UMBER, home, false, true, true, false, timber, q + 3);
+        kit(t, "inn", inn, -42, 78, 8, h, m -> m.innSigns(13).inn(inn, q + 3).piece(2, 0, -1, "street_bench", N).piece(10, 0, -1, "street_bench", N));
+        CapitalKit.Spec bakery = spec(11, 9, 1, 4, false, 1, CapitalKit.RED, CapitalKit.Front.SHOP, false, false, true, false, timber, q + 8);
+        kit(t, "bakehouse", bakery, 42, 78, 8, h, m -> m.label(5, 2, "Bakery").bakehouse(bakery, q + 8));
+        int guild = (int) Math.floorMod(t.site.seed() >>> 20, 3L);
+        work(t, "guild", TownWorks.GUILD_W, TownWorks.GUILD_D, 15, m -> TownWorks.guild(m, guild, q), 58, 136, h);
+        work(t, "mage_tower", TownWorks.MAGE_W, TownWorks.MAGE_D, 8, m -> TownWorks.mageTower(m, q), 112, 48, h);
+        work(t, "smithy", TownWorks.SMITHY_W, TownWorks.SMITHY_D, 12, m -> TownWorks.smithy(m, q), -40, -116, h);
+        work(t, "weavers", TownWorks.WEAVERS_W, TownWorks.WEAVERS_D, 6, m -> TownWorks.weavers(m, q), 140, 104, h);
+        work(t, "carpenter", TownWorks.CARPENTER_W, TownWorks.CARPENTER_D, 12, m -> TownWorks.carpenter(m, q), -150, 104, h);
+        if (t.brook) t.byWater(new TownLand.Wish("watermill", TownFarms.WATERMILL_W, TownFarms.WATERMILL_D, 5, 11, m -> TownFarms.watermill(m, q, false)), -57, -147, true, 14, 18);
+        else farm(t, "windmill", TownFarms.WINDMILL_W, TownFarms.WINDMILL_D, 8, TownFarms::windmill, -168, -78, h);
+        if ((t.site.seed() >>> 44 & 1) == 0) farm(t, "mine", TownFarms.MINE_W, TownFarms.MINE_D, 14, TownFarms::mineHead, 160, -92, h);
+        else farm(t, "woodcutters", TownFarms.WOODCUTTERS_W, TownFarms.WOODCUTTERS_D, 5, TownFarms::woodcutters, 160, -92, h);
+        farm(t, "barn", TownFarms.BARN_W, TownFarms.BARN_D, 7, TownFarms::barn, 96, -134, h);
+        farm(t, "henhouse", TownFarms.HENHOUSE_W, TownFarms.HENHOUSE_D, 5, TownFarms::henhouse, 150, 140, h);
+        watch(t, q, 186, h);
+    }
+
+    /** A poor village's farm buildings: the barn and the henhouse every one has, a sheepfold or a bee yard. */
+    private static void village(TownLand t, int[] h) {
+        boolean street = t.layoutName().equals("street");
+        farm(t, "barn", TownFarms.BARN_W, TownFarms.BARN_D, 7, TownFarms::barn, street ? -34 : 44, street ? -40 : -44, h);
+        farm(t, "henhouse", TownFarms.HENHOUSE_W, TownFarms.HENHOUSE_D, 5, TownFarms::henhouse, street ? 58 : -42, street ? 26 : 44, h);
+        if ((t.site.seed() >>> 30 & 1) == 0) farm(t, "sheepfold", TownFarms.SHEEPFOLD_W, TownFarms.SHEEPFOLD_D, 7, TownFarms::sheepfold, street ? -88 : -70, street ? 30 : -30, h);
+        else farm(t, "bee_yard", TownFarms.BEEYARD_W, TownFarms.BEEYARD_D, 8, TownFarms::beeYard, street ? 84 : 46, street ? -30 : 44, h);
     }
 
     private static void work(TownLand t, String name, int w, int d, int door, Consumer<Medieval> draw, int x, int z, int[] h) {
@@ -86,8 +144,14 @@ final class TownBuildings {
         return TownLand.spec(w, d, storeys, ground, gable, true, jetty, 1, roof, front, hoist, dormers, chimney, rich, style, seed);
     }
 
-    /** A home drawn at random: 0 the town's timber houses, 1 country cottages, 2 the miners' of stone. */
+    /** A home drawn at random: 0 the town's timber houses, 1 country cottages, 2 the miners' of stone, 3 a poor village's huts and cottages. */
     static TownLand.Wish home(int look, Random r) {
+        if (look == 3) {
+            int kind = r.nextInt(10);
+            long seed = r.nextLong();
+            if (kind < 7) return new TownLand.Wish("home", TownFarms.HOVEL_W, TownFarms.HOVEL_D, 4, TownFarms.HOVEL_DOOR, m -> TownFarms.hovel(m, seed, kind % 3));
+            return new TownLand.Wish("home", TownFarms.FARMHOUSE_W, TownFarms.FARMHOUSE_D, 4, 6, m -> TownFarms.farmhouse(m, seed, kind < 9 ? 0 : 2));
+        }
         if (look == 1) {
             int kind = r.nextInt(3);
             long seed = r.nextLong();
@@ -108,10 +172,14 @@ final class TownBuildings {
         return new TownLand.Wish("home", w, d, 4, CapitalKit.doorX(k), m -> m.kit(k).household(k, beds, (int) (seed & 0xFFFFF), false, look == 1));
     }
 
-    /** The square's furniture, the lamps along the main roads, the wells, the churchyard's and the pasture's things. */
+    /** The square's furniture, the lamps along the main roads, the wells; a village's well and its wayside shrine. */
     static void dress(TownLand t) {
+        if (t.village) {
+            villageDress(t);
+            return;
+        }
         int q = (int) (t.site.seed() >>> 4 & 0x7FFF);
-        double[] c = middle(t);
+        double[] c = t.square();
         int sx = (int) c[0], sz = (int) c[1];
         Rotation r = Rotation.values()[t.site.turn() & 3];
         t.set(sx, sz, r, 4, Medieval::fountain);
@@ -134,6 +202,7 @@ final class TownBuildings {
         // lamps by the main roads, on the grass at their edge, a side at a time
         for (String road : List.of("south", "west", "east", "north", "church", "guild", "mills")) {
             double[][] l = t.roads.get(road);
+            if (l == null) continue;
             for (int i = 30, side = 1; i < l.length - 8; i += 44, side = -side) {
                 double dx = l[i + 4][0] - l[i - 4][0], dz = l[i + 4][1] - l[i - 4][1], n = Math.max(0.1, Math.hypot(dx, dz));
                 for (double off = 3; off <= 5; off++) {
@@ -144,7 +213,11 @@ final class TownBuildings {
                 }
             }
         }
-        for (int[] w : new int[][] {{-128, 128}, {114, 126}, {140, -208}, {222, 148}, {-118, -124}, {-84, 270}, {148, -60}, {-176, -30}}) {
+        wells(t);
+    }
+
+    private static void wells(TownLand t) {
+        for (int[] w : t.wells()) {
             double[] p = t.turn(w[0], w[1]);
             spot(t, (int) p[0], (int) p[1], 3, (x, z) -> {
                 t.set(x, z, Rotation.NONE, 3, Medieval::well);
@@ -153,8 +226,32 @@ final class TownBuildings {
         }
     }
 
-    private static double[] middle(TownLand t) {
-        return t.turn(0, 94);
+    /** The well on the green, the wayside shrine where the first way comes in, a bench or two of logs by the well. */
+    private static void villageDress(TownLand t) {
+        for (int[] w : t.wells()) {
+            double[] p = t.turn(w[0], w[1]);
+            int x = (int) Math.round(p[0]), z = (int) Math.round(p[1]);
+            if (t.kind(x, z) != TownLand.GREEN) continue;
+            t.set(x, z, Rotation.NONE, 3, Medieval::well);
+            Rotation r = Rotation.values()[t.site.turn() & 3];
+            for (int s = -1; s <= 1; s += 2) {
+                BlockPos b = new BlockPos(4 * s, 0, 2).rotate(r);
+                if (t.kind(x + b.getX(), z + b.getZ()) == TownLand.GREEN) t.set(x + b.getX(), z + b.getZ(), r, 2, m -> m.piece(0, 0, 0, "village_bench", N));
+            }
+        }
+        // the shrine by the first road in, on the grass at its edge
+        double[][] l = t.roads.values().iterator().next();
+        for (int i : new int[] {l.length - 40, 30}) {
+            if (i < 8 || i >= l.length - 8) continue;
+            double dx = l[i + 4][0] - l[i - 4][0], dz = l[i + 4][1] - l[i - 4][1], n = Math.max(0.1, Math.hypot(dx, dz));
+            for (double off = 3; off <= 6; off++) {
+                int x = (int) Math.round(l[i][0] - dz / n * off), z = (int) Math.round(l[i][1] + dx / n * off);
+                if (!t.clear(x - 1, z - 1, x + 1, z + 1, TownLand.GRASS)) continue;
+                Direction face = Math.abs(dz) > Math.abs(dx) ? dz > 0 ? Direction.WEST : Direction.EAST : dx > 0 ? Direction.SOUTH : Direction.NORTH;
+                t.set(x, z, Rotation.NONE, 2, m -> m.piece(0, 0, 0, "forecourt_wayside_shrine", face));
+                return;
+            }
+        }
     }
 
     /** The first open spot round x, z with {@code room} of grass on every side. */

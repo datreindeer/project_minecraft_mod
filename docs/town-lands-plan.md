@@ -128,6 +128,19 @@ Allt finns på branchen `feat/town-lands`, i worktree `mm_wt/town-lands`. Inget 
 - Den mindre staden (450), de fattiga byarna och öken- och savannstil.
 - **Testsviten på branchen:** `tribe_downed` felar 3 av 3 gånger sedan kvällens ändringar (en kamrat ska skjuta en husk och resa upp en nedslagen; tiden tar slut med husken på 2 hp). `rune_brood` och `lindholt_village` felar redan på main. Orsaken är inte hittad.
 
+## Fas 10: den mindre staden och de fattiga byarna (2026-12-18)
+
+Byggt på branchen `feat/tl-small` (från `feat/town-lands`), inte sammanslaget.
+
+- **Två storlekar:** var tredje stad är den stora (ca 700 block), resten den mindre (ca 450 block), efter seeden (`TownSites.Site.size`). Den mindre har samma mur, torn och porthus, men bara två eller tre portar (söderporten mot torget finns alltid). Samma borg, torg, kyrka med kyrkogård, värdshus, bageri, gille, magikertorn, smedja, väveri, snickare, vakthus vid varje port, lada och hönshus. Halva de mindre städerna har en bäck bakom borgen med vattenkvarn, de andra en väderkvarn. Gruva eller vedhuggare efter seeden. Ca 45 hem och 125 sängar (borgen inräknad).
+- **Planerna:** `TownLand` har nu ritade planer (`Layout`): `large` (den godkända kartan), `small`, och två byformer, `street` (hus längs en gata) och `round` (hus runt en byäng). Allt annat (markens höjd, vägar, broar, hus vid vägar, trädgårdar, åkrar) är samma maskineri.
+- **Fattiga byar:** ett eget rutnät (1 152 block), i fyra rutor av fem en by på den lugnaste marken, aldrig närmare än ca 820 block från en stads mitt eller 700 från en annan by. Ca 6 byar per stad. Ingen mur, inga vakter, 9–14 hem: låga hyddor av flätverk och lera, lerväggar eller bräder under tjockt halmtak, med eldstad i golvet, rökhål och vedskjul (`TownFarms.hovel`), och några bondgårdar. Lada, hönshus och fårfålla eller bigård, brunn på byängen, ett vägkors vid infarten, staket, trädgårdar och åkrar. Bara upptrampade vägar.
+- **Identitet och skydd:** en by är ett eget folk med eget namn och rykte (samma `TownLands.at` som städerna). Marken inom byns kant är skyddad som i dagens bondbyar.
+- **Vägar:** byarna får en väg från närmaste huvudväg (som en stad, men aldrig en egen knutpunkt). Vägvisare pekar på dem som byar.
+- **Kommandon:** `/locate poor_village` visar närmaste by, `/town rebuild` bygger om stad eller by man står i. Advancementet `poor_village` ("Thatch and Mud") ges när man går in i en by.
+- **Prov:** gametest `town_land` provar alla tre storlekarna i 8 vridningar (landmärken, hem, portar, sluttning) och att byarna ligger mellan städerna. Bilder: `run/small_3d.png`, `run/v0_3d.png`, `run/v1_3d.png` i worktree `mm_wt/tl-small`.
+- **Inte gjort:** byarnas invånare (kommer med fas 6), kapell i byarna (bara vägkors nu), öken- och savannstil (fas 11).
+
 ## Öppet
 
 - Ska spelare senare kunna köpa en tomt?

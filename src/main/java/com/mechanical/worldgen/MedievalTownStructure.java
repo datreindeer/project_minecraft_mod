@@ -93,7 +93,7 @@ public final class MedievalTownStructure extends Structure {
                     .then(Commands.literal("villager_town").executes(ctx -> {
                         ServerLevel level = ctx.getSource().getLevel();
                         BlockPos at = BlockPos.containing(ctx.getSource().getPosition());
-                        var land = com.mechanical.village.TownLands.nearest(level, at.getX(), at.getZ(), 12000);
+                        var land = com.mechanical.village.TownLands.nearest(level, at.getX(), at.getZ(), 12000, false);
                         if (land != null) return located(ctx.getSource(), at, new BlockPos(land.x(), 0, land.z()));
                         var town = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ID).orElseThrow();
                         var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(town), at, 100, false);
@@ -102,12 +102,25 @@ public final class MedievalTownStructure extends Structure {
                             return 0;
                         }
                         return located(ctx.getSource(), at, found.getFirst());
+                    }))
+                    .then(Commands.literal("poor_village").executes(ctx -> { // the poor villages between the town lands (docs/town-lands-plan.md phase 10)
+                        BlockPos at = BlockPos.containing(ctx.getSource().getPosition());
+                        var village = com.mechanical.village.TownLands.nearest(ctx.getSource().getLevel(), at.getX(), at.getZ(), 6000, true);
+                        if (village == null) {
+                            ctx.getSource().sendFailure(Component.literal("No Poor Village nearby"));
+                            return 0;
+                        }
+                        return located(ctx.getSource(), at, new BlockPos(village.x(), 0, village.z()), "Poor Village ");
                     })));
         }
 
         private static int located(net.minecraft.commands.CommandSourceStack source, BlockPos at, BlockPos p) {
+            return located(source, at, p, "Villager Town ");
+        }
+
+        private static int located(net.minecraft.commands.CommandSourceStack source, BlockPos at, BlockPos p, String what) {
             int dist = (int) Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ());
-            source.sendSuccess(() -> Component.literal("Villager Town ").append(ComponentUtils.wrapInSquareBrackets(
+            source.sendSuccess(() -> Component.literal(what).append(ComponentUtils.wrapInSquareBrackets(
                                 Component.literal(p.getX() + ", ~, " + p.getZ())).withStyle(s -> s.withColor(ChatFormatting.GREEN)
                                 .withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + p.getX() + " ~ " + p.getZ()))))
                                 .append(" distance " + dist), false);
@@ -130,7 +143,7 @@ public final class MedievalTownStructure extends Structure {
                         ServerLevel level = ctx.getSource().getLevel();
                         BlockPos pos = BlockPos.containing(ctx.getSource().getPosition());
                         var land = com.mechanical.village.TownLands.at(level, pos);
-                        if (land != null) return say(ctx.getSource(), "Rebuilding the town land: " + com.mechanical.village.TownLands.rebuild(level, land, JOBS::add) + " chunks");
+                        if (land != null) return say(ctx.getSource(), (land.village() ? "Rebuilding the village: " : "Rebuilding the town land: ") + com.mechanical.village.TownLands.rebuild(level, land, JOBS::add) + " chunks");
                         java.util.function.BooleanSupplier build = () -> {
                             String why = rebuild(level, pos);
                             if (why.startsWith("!")) ctx.getSource().sendFailure(Component.literal(why.substring(1)));

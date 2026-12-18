@@ -23,7 +23,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Town lands: never two near each other, and on hilly ground, turned every way, each gets its landmarks, homes and an even ground. */
+/**
+ * Town lands: never two near each other, poor villages between them and never within one's reach; and on hilly ground,
+ * turned every way, each size (large, smaller, village) gets its landmarks, homes, gates and an even ground.
+ */
 @EventBusSubscriber(modid = MODID)
 public final class TownLandTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
@@ -49,28 +52,59 @@ public final class TownLandTest {
     }
 
     private static void test(GameTestHelper h) {
-        int found = 0;
+        int found = 0, villages = 0;
         for (long seed : new long[] {12345, 777}) {
-            var sites = RegionEngine.of(RegionCheck.engineSeed(seed)).towns().within(-9000, -9000, 9000, 9000);
+            TownSites all = RegionEngine.of(RegionCheck.engineSeed(seed)).towns();
+            var sites = all.within(-9000, -9000, 9000, 9000);
             found += sites.size();
             for (TownSites.Site a : sites) for (TownSites.Site b : sites) check(h, a == b || a.distance(b.x(), b.z()) >= 2700, "two towns too near each other: " + a + " " + b);
+            var vs = all.villages(-9000, -9000, 9000, 9000);
+            villages += vs.size();
+            for (TownSites.Site v : vs) {
+                check(h, v.village(), "a town among the villages: " + v);
+                for (TownSites.Site t : sites) check(h, v.distance(t.x(), t.z()) > t.reach() + v.reach() + 200, "a village within a town's reach: " + v + " " + t);
+                for (TownSites.Site w : vs) check(h, v == w || v.distance(w.x(), w.z()) >= 700, "two villages too near each other: " + v + " " + w);
+            }
         }
         check(h, found >= 2, "only " + found + " towns within 9 000 blocks of two worlds");
+        check(h, villages >= 3 * found, "only " + villages + " villages for " + found + " towns within 9 000 blocks of two worlds");
+        java.util.function.IntBinaryOperator hills = (x, z) -> 80 + (int) Math.round(7 * Math.sin(x / 60.0) * Math.cos(z / 75.0) + 5 * Math.sin((x - z) / 130.0));
         for (int turn = 0; turn < 8; turn++) {
-            TownLand t = new TownLand(new TownSites.Site(1000 * turn, -500, 99 + turn, turn), Heraldry.DEFAULT,
-                    (x, z) -> 80 + (int) Math.round(7 * Math.sin(x / 60.0) * Math.cos(z / 75.0) + 5 * Math.sin((x - z) / 130.0)));
-            Map<String, Integer> got = new TreeMap<>();
-            for (TownLand.Building b : t.buildings) got.merge(b.name, 1, Integer::sum);
-            String at = " (turn " + turn + ": " + got + ")";
-            for (String name : TownBuildings.LANDMARKS) check(h, got.containsKey(name), "no " + name + at);
-            check(h, got.get("home") >= 90, "too few homes" + at);
-            int steep = 0;
-            for (int x = -340; x <= 340; x++) for (int z = -340; z <= 340; z++) {
-                if (Math.hypot(x, z) > 330 || t.kind(x, z) == TownLand.WATER || t.kind(x, z) == TownLand.BRIDGE) continue;
-                for (int[] d : new int[][] {{1, 0}, {0, 1}}) if (t.kind(x + d[0], z + d[1]) != TownLand.WATER && t.kind(x + d[0], z + d[1]) != TownLand.BRIDGE && Math.abs(t.half(x, z) - t.half(x + d[0], z + d[1])) > 2) steep++;
+            // the large town; the smaller with or without its brook, a mine or woodcutters, two or three gates; a village of each kind
+            long small = 99 + turn + ((long) turn << 36) + ((long) (turn & 1) << 40) + ((long) (turn >> 1 & 1) << 44), village = 99 + turn + ((long) (turn & 1) << 52);
+            for (TownSites.Site site : List.of(new TownSites.Site(1000 * turn, -500, 99 + turn, turn, TownSites.LARGE), new TownSites.Site(1000 * turn, -500, small, turn, TownSites.SMALL),
+                    new TownSites.Site(1000 * turn, -500, village, turn, TownSites.VILLAGE))) {
+                TownLand t = new TownLand(site, Heraldry.DEFAULT, hills);
+                Map<String, Integer> got = new TreeMap<>();
+                for (TownLand.Building b : t.buildings) got.merge(b.name, 1, Integer::sum);
+                String at = " (" + t.layoutName() + ", turn " + turn + ": " + got + ")";
+                for (String name : TownBuildings.landmarks(site.size())) check(h, got.containsKey(name), "no " + name + at);
+                int homes = got.getOrDefault("home", 0), r = t.inner() + 20, gates = t.gates().length;
+                switch (site.size()) {
+                    case TownSites.LARGE -> {
+                        check(h, homes >= 90, "too few homes" + at);
+                        check(h, gates == 4, "not four gates" + at);
+                    }
+                    case TownSites.SMALL -> {
+                        check(h, got.containsKey(t.brook ? "watermill" : "windmill"), "no mill" + at);
+                        check(h, got.containsKey("mine") || got.containsKey("woodcutters"), "neither mine nor woodcutters" + at);
+                        check(h, homes >= 25 && homes <= 48, homes + " homes" + at);
+                        check(h, gates >= 2 && gates <= 3 && t.wall().gates().size() == gates, gates + " gates" + at);
+                        if (turn < 2) check(h, t.beds() >= 80 && t.beds() <= 150, t.beds() + " beds" + at);
+                    }
+                    default -> {
+                        check(h, homes >= 8 && homes <= 16, homes + " homes" + at);
+                        check(h, gates == 2, "not two ways in" + at);
+                        check(h, t.buildings.stream().noneMatch(b -> b.name.equals("castle")), "a castle in a village" + at);
+                    }
+                }
+                int steep = 0;
+                for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
+                    if (Math.hypot(x, z) > r - 10 || t.kind(x, z) == TownLand.WATER || t.kind(x, z) == TownLand.BRIDGE) continue;
+                    for (int[] d : new int[][] {{1, 0}, {0, 1}}) if (t.kind(x + d[0], z + d[1]) != TownLand.WATER && t.kind(x + d[0], z + d[1]) != TownLand.BRIDGE && Math.abs(t.half(x, z) - t.half(x + d[0], z + d[1])) > 2) steep++;
+                }
+                check(h, steep < 60, steep + " steps over a block" + at);
             }
-            check(h, steep < 60, steep + " steps over a block" + at);
-            check(h, t.wall().gates().size() == 4, "not four gates" + at);
         }
         h.succeed();
     }
