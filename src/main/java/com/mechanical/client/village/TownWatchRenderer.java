@@ -1,7 +1,6 @@
 package com.mechanical.client.village;
 
-import java.util.function.Function;
-import java.util.function.ToIntFunction;
+import java.util.Arrays;
 
 import com.mechanical.Mechanical;
 import com.mechanical.village.Heraldry;
@@ -9,100 +8,122 @@ import com.mechanical.village.TownWatch;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShieldItem;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
- * A town land's watchman: a man of the town on the player model (scripts/gen_town_watch.py), kettle helmet, mail and boots in
- * his skin, and over it the tabard in his town's arms: the cloth tinted with the field, its edge and charge with the metal.
- * Draws his bow, winds his crossbow and holds his spear as the old town guards do.
+ * A town land's watchman on the town's people's body ({@link TownWatchModel}, scripts/gen_town_watch.py): four men's and two women's
+ * faces under a kettle hat, mail, bracers and boots in the skin, and over it the tabard in his town's arms: the cloth tinted with the
+ * field, its edge and charge with the metal. Draws his bow, winds his crossbow and holds his spear and shield as the old town guards do.
  */
-public class TownWatchRenderer extends HumanoidMobRenderer<TownWatch, TownWatchRenderer.State, HumanoidModel<TownWatchRenderer.State>> {
-    private static final Identifier[] FACES = new Identifier[TownWatch.FACES];
-    private static final Identifier TABARD = tex("watchman_tabard"), TRIM = tex("watchman_trim");
-    private static final Identifier[] CHARGES = java.util.Arrays.stream(Heraldry.CHARGES).map(c -> tex("watchman_charge_" + c)).toArray(Identifier[]::new);
+public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.State, TownWatchModel> {
+    /** Faces of men first, then of women (TownWatch.FACES in all). */
+    private static final int MEN = 4;
+    private static final Identifier[][] SKIN = {new Identifier[MEN], new Identifier[TownWatch.FACES - MEN]};
+    private static final Identifier[] TABARD = {tex("m_tabard"), tex("f_tabard")}, TRIM = {tex("m_trim"), tex("f_trim")};
+    private static final Identifier[][] CHARGES = {charges("m"), charges("f")};
 
     static {
-        for (int i = 0; i < FACES.length; i++) FACES[i] = tex("watchman_" + i);
+        for (int g = 0; g < 2; g++)
+            for (int n = 0; n < SKIN[g].length; n++) SKIN[g][n] = tex((g == 0 ? "m_" : "f_") + n);
     }
 
     private static Identifier tex(String name) {
-        return Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/town/" + name + ".png");
+        return Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/town/watchman_" + name + ".png");
     }
 
-    public static class State extends HumanoidRenderState {
-        Heraldry arms;
-        int face;
+    private static Identifier[] charges(String gender) {
+        return Arrays.stream(Heraldry.CHARGES).map(c -> tex(gender + "_charge_" + c)).toArray(Identifier[]::new);
     }
+
+    private final TownWatchModel[] models;
 
     public TownWatchRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
-        addLayer(new Tint(this, arms -> TABARD, Heraldry::fieldRgb, 3));
-        addLayer(new Tint(this, arms -> TRIM, Heraldry::metalRgb, 4));
-        addLayer(new Tint(this, arms -> CHARGES[arms.charge()], Heraldry::metalRgb, 5));
+        this(context, new TownWatchModel[] {new TownWatchModel(context.bakeLayer(TownWatchModel.layer(0)), 0),
+                new TownWatchModel(context.bakeLayer(TownWatchModel.layer(1)), 1)});
+    }
+
+    private TownWatchRenderer(EntityRendererProvider.Context context, TownWatchModel[] models) {
+        super(context, models[0], 0.45F);
+        this.models = models;
+        addLayer(new Tint(this, 0));
+        addLayer(new Tint(this, 1));
+        addLayer(new Tint(this, 2));
+        addLayer(new ItemInHandLayer<>(this));
     }
 
     @Override
-    public State createRenderState() {
-        return new State();
+    public TownWatchModel.State createRenderState() {
+        return new TownWatchModel.State();
     }
 
     @Override
-    public void extractRenderState(TownWatch watchman, State state, float partialTicks) {
+    public void extractRenderState(TownWatch watchman, TownWatchModel.State state, float partialTicks) {
         super.extractRenderState(watchman, state, partialTicks);
+        HumanoidMobRenderer.extractHumanoidRenderState(watchman, state, partialTicks, itemModelResolver);
+        state.leftArmPose = armPose(watchman, HumanoidArm.LEFT);
+        state.rightArmPose = armPose(watchman, HumanoidArm.RIGHT);
         state.arms = watchman.arms();
-        state.face = Math.floorMod(watchman.face(), FACES.length);
+        int face = Math.floorMod(watchman.face(), TownWatch.FACES);
+        state.gender = face < MEN ? 0 : 1;
+        state.skin = face < MEN ? face : face - MEN;
     }
 
     @Override
-    public Identifier getTextureLocation(State state) {
-        return FACES[state.face];
+    public void submit(TownWatchModel.State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        model = models[state.gender];
+        super.submit(state, poseStack, collector, camera);
     }
 
     @Override
-    protected HumanoidModel.ArmPose getArmPose(TownWatch watchman, HumanoidArm arm) {
+    public Identifier getTextureLocation(TownWatchModel.State state) {
+        return SKIN[state.gender][state.skin];
+    }
+
+    private static HumanoidModel.ArmPose armPose(TownWatch watchman, HumanoidArm arm) {
         ItemStack held = watchman.getItemHeldByArm(arm);
         if (held.isEmpty()) return HumanoidModel.ArmPose.EMPTY;
         if (watchman.getMainArm() == arm) {
             if (held.getItem() instanceof BowItem && watchman.isAggressive()) return HumanoidModel.ArmPose.BOW_AND_ARROW;
-            if (held.getItem() instanceof net.minecraft.world.item.CrossbowItem) // wound while he winds it, levelled while he aims
+            if (held.getItem() instanceof CrossbowItem) // wound while he winds it, levelled while he aims
                 return watchman.isUsingItem() ? HumanoidModel.ArmPose.CROSSBOW_CHARGE : watchman.isAggressive() ? HumanoidModel.ArmPose.CROSSBOW_HOLD : HumanoidModel.ArmPose.ITEM;
         }
-        if (usesSpearPose(held, arm, watchman)) return HumanoidModel.ArmPose.SPEAR;
-        return held.getItem() instanceof net.minecraft.world.item.ShieldItem && watchman.isBlocking() ? HumanoidModel.ArmPose.BLOCK : HumanoidModel.ArmPose.ITEM;
+        if (HumanoidMobRenderer.usesSpearPose(held, arm, watchman)) return HumanoidModel.ArmPose.SPEAR;
+        return held.getItem() instanceof ShieldItem && watchman.isBlocking() ? HumanoidModel.ArmPose.BLOCK : HumanoidModel.ArmPose.ITEM;
     }
 
-    /** A part of the tabard in grey or white, tinted with a colour of his town's arms (red and gold until they are known). */
-    private static final class Tint extends RenderLayer<State, HumanoidModel<State>> {
-        private final Function<Heraldry, Identifier> texture;
-        private final ToIntFunction<Heraldry> colour;
-        private final int order;
+    /** A part of the tabard in grey or white on his layout, tinted with a colour of his town's arms (red and gold until they are known). */
+    private static final class Tint extends RenderLayer<TownWatchModel.State, TownWatchModel> {
+        private final int part; // 0 the cloth (field), 1 the edge (metal), 2 the charge (metal)
 
-        Tint(RenderLayerParent<State, HumanoidModel<State>> parent, Function<Heraldry, Identifier> texture, ToIntFunction<Heraldry> colour, int order) {
+        Tint(RenderLayerParent<TownWatchModel.State, TownWatchModel> parent, int part) {
             super(parent);
-            this.texture = texture;
-            this.colour = colour;
-            this.order = order;
+            this.part = part;
         }
 
         @Override
-        public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, State state, float yRot, float xRot) {
+        public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, TownWatchModel.State state, float yRot, float xRot) {
             if (state.isInvisible) return;
             Heraldry arms = state.arms != null ? state.arms : Heraldry.DEFAULT;
-            renderColoredCutoutModel(getParentModel(), texture.apply(arms), poseStack, collector, light, state, colour.applyAsInt(arms), order);
+            int g = state.gender;
+            Identifier texture = part == 0 ? TABARD[g] : part == 1 ? TRIM[g] : CHARGES[g][arms.charge()];
+            renderColoredCutoutModel(getParentModel(), texture, poseStack, collector, light, state, part == 0 ? arms.fieldRgb() : arms.metalRgb(), 3 + part);
         }
     }
 
@@ -111,6 +132,14 @@ public class TownWatchRenderer extends HumanoidMobRenderer<TownWatch, TownWatchR
         @SubscribeEvent
         static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(TownWatch.TYPE.get(), TownWatchRenderer::new);
+        }
+
+        @SubscribeEvent
+        static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+            for (int g = 0; g < 2; g++) {
+                int gender = g;
+                event.registerLayerDefinition(TownWatchModel.layer(gender), () -> TownWatchGeometry.of(gender));
+            }
         }
     }
 }

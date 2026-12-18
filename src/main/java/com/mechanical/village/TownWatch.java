@@ -54,7 +54,7 @@ public class TownWatch extends TownGuard {
     static final Set<String> JOBS = Set.of("guard_gate", "gatekeeper", "castle_gate", "guard_wall", "guard_castle", "patrol");
     private static final List<String> DAY = List.of("guard_gate", "castle_gate", "patrol", "guard_wall", "guard_castle");
     private static final List<String> NIGHT = List.of("gatekeeper", "castle_gate", "patrol", "guard_wall", "guard_castle", "guard_gate");
-    /** Faces under the helmet (textures/entity/town/watchman_&lt;n&gt;.png). */
+    /** Faces under the helmet: four men, then two women (client/village/TownWatchRenderer). */
     public static final int FACES = 6;
     private static final EntityDataAccessor<Integer> FACE = SynchedEntityData.defineId(TownWatch.class, EntityDataSerializers.INT);
 
