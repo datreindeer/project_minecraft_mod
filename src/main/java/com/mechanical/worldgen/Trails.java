@@ -116,6 +116,12 @@ public final class Trails extends StoneAgeFeature {
         }
     }
 
+    /** Whether a road of the network leaves the town land of site s by its gate whose port is at x, z ({@code TownLand.gates}). */
+    public static boolean leavesBy(WorldGenLevel level, com.mechanical.worldgen.region.TownSites.Site s, int x, int z) {
+        RoadNetwork net = network(level, level.getLevel().getChunkSource().getGenerator());
+        return net != null && !BareWorld.beyondRoads(s.x(), s.z()) && net.leavesBy(s, x, z);
+    }
+
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
         RoadNetwork net = network(level, generator);
@@ -688,6 +694,10 @@ public final class Trails extends StoneAgeFeature {
             for (Direction dir : Direction.values()) {
                 BlockPos q = e.getKey().relative(dir);
                 if (leaves.containsKey(q)) continue;
+                if (!writable(level, q)) { // past what this step may read: rather keep the leaf than guess
+                    best = 1;
+                    continue;
+                }
                 BlockState qs = level.getBlockState(q);
                 if (qs.is(BlockTags.LOGS)) best = 1;
                 else if (qs.hasProperty(LeavesBlock.DISTANCE)) best = Math.min(best, qs.getValue(LeavesBlock.DISTANCE) + 1);
@@ -770,6 +780,7 @@ public final class Trails extends StoneAgeFeature {
                     for (int dz = -1; dz <= 1; dz++) {
                         BlockPos q = p.offset(dx, dy, dz);
                         if (logs.contains(q)) continue;
+                        if (!writable(level, q)) return null; // it may reach on past what this step may read
                         BlockState qs = level.getBlockState(q);
                         if (qs.is(BlockTags.LOGS)) {
                             if (logs.size() >= TREE_MAX) return null;

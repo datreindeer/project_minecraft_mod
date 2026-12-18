@@ -457,11 +457,12 @@ public final class TownLand {
     /**
      * How much the ground at x, z gives way to the real surface of the land, 0 to 1: the plan only knows that surface roughly, so
      * where the plan hands over to the wild ground the column follows what is really there, else a straight bank would show.
-     * Never a road: it keeps the plan's even slope out to its end, where the land's road takes it on at that height ({@link #gates}).
+     * A road only where none of the land's roads takes it on ({@code free}): else it keeps the plan's even slope out to its
+     * end, where the land's road goes on at that height ({@link #gates}); a dead end goes back into the land as the ground round it.
      */
-    double yields(int x, int z) {
+    double yields(int x, int z, boolean free) {
         byte k = kind(x, z);
-        if (k != WILD && k != PATH || Math.hypot(x, z) < inner) return 0;
+        if (k != WILD && k != PATH && !(free && (k == ROAD || k == LANE)) || Math.hypot(x, z) < inner) return 0;
         double p = past(x, z), y = smooth(blend() - 16, blend() + 2, p);
         if (y == 0) return 0;
         // beside a road the land leans to the road's height, so no bank opens along it; at the land's edge it is the land's own
@@ -469,7 +470,7 @@ public final class TownLand {
         for (int i = -16; i <= 16; i++)
             for (int j = -16; j <= 16; j++) {
                 byte n = kind(x + i, z + j);
-                if ((n == ROAD || n == LANE || n == BRIDGE) && i * i + j * j < d2) d2 = i * i + j * j;
+                if ((n == BRIDGE || !free && (n == ROAD || n == LANE)) && i * i + j * j < d2) d2 = i * i + j * j; // a free road goes back into the land too
             }
         return y * Math.max(smooth(2, 16, Math.sqrt(d2)), smooth(blend() - 6, blend() + 2, p));
     }

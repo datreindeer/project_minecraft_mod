@@ -127,6 +127,9 @@ public final class TownLandFeature implements Feature {
         return y;
     }
 
+    /** Within this of a gate's port the town's road keeps the plan's height for the land's road to take on (TownLand.yields). */
+    private static final int TAKEN = 40;
+
     /** How far round a column {@link #realGround} reads the real ground. */
     private static final int RM = 3, RW = 16 + 2 * RM;
 
@@ -157,6 +160,9 @@ public final class TownLandFeature implements Feature {
         TownGround ground = new TownGround(t);
         List<BlockPos> set = new ArrayList<>();
         double[] real = null;
+        // the ports of the gates a road of the land's network leaves by: a road ending anywhere else goes back into the land
+        List<int[]> taken = new ArrayList<>();
+        for (int[] g : t.gates()) if (com.mechanical.worldgen.Trails.leavesBy(level, t.site, g[0], g[1])) taken.add(new int[] {g[0] - t.cx, g[1] - t.cz});
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
                 if (!t.holds(x, z)) continue;
@@ -168,7 +174,8 @@ public final class TownLandFeature implements Feature {
                 }
                 int wet = t.water(x, z), s0 = (wet == TownLand.NONE || t.kind(x, z) != TownLand.WATER ? t.ground(x, z) : wet - 3) - 1;
                 int top = level.getHeight(floorMap, X, Z) - 1, sky = level.getHeight(skyMap, X, Z) - 1;
-                double yields = wet == TownLand.NONE ? t.yields(x, z) : 0;
+                int cx = x, cz = z;
+                double yields = wet == TownLand.NONE ? t.yields(x, z, taken.stream().noneMatch(g -> Math.hypot(cx - g[0], cz - g[1]) < TAKEN)) : 0;
                 if (yields > 0 || wild) top = groundTop(level, X, top, Z, p); // not the top of a trunk, a stump or a mound
                 if (yields > 0 && real == null) real = realGround(level, floorMap, t.cx + x0, t.cz + z0, p);
                 // in half blocks, so that where the plan hands over to the real ground it still rises in half steps; to the real

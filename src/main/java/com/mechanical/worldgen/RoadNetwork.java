@@ -1439,6 +1439,11 @@ final class RoadNetwork {
     }
 
     /** The gates a road leaves by. */
+    /** Whether a road leaves the town land of site s by its gate whose port is at x, z. */
+    boolean leavesBy(TownSites.Site s, int x, int z) {
+        return usedPorts(land(s)).stream().anyMatch(p -> p.x == x && p.z == z);
+    }
+
     Set<Port> usedPorts(Place town) {
         int i = Math.floorDiv(town.x, HUB), j = Math.floorDiv(town.z, HUB);
         Set<Port> out = new HashSet<>();
