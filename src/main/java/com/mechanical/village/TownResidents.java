@@ -190,20 +190,23 @@ public final class TownResidents {
         return s == null || s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
     }
 
-    /** Nothing of any of the town's plans at p or over it (no fountain, bench, stall or its awning), no bench beside it and no water under it: a spot to stand on in the open. */
+    /**
+     * Nothing of any of the town's plans at p or over it (no fountain, bench, stall or its awning), nothing to stand in on the eight cells
+     * round it (a block clear of a bench's end or the fountain's kerb) and no water under it: a spot to stand on in the open.
+     */
     static boolean bare(TownLand t, BlockPos p) {
         int x = p.getX() - t.cx, z = p.getZ() - t.cz;
-        for (TownLand.Building b : t.touching(x, z, x, z)) {
+        for (TownLand.Building b : t.touching(x - 1, z - 1, x + 1, z + 1)) {
             Map<BlockPos, BlockState> m = t.drawn(b).plan().blocks;
             BlockState at = m.get(p), over = m.get(p.above()), under = m.get(p.below());
             if (at != null && !at.isAir() || over != null && !over.isAir() || under != null && !under.getFluidState().isEmpty()) return false;
-            for (Direction d : Direction.Plane.HORIZONTAL) if (bench(m.get(p.relative(d)))) return false; // they cannot sit: not crouched at a bench's back or front
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos c = p.offset(dx, 0, dz);
+                    if (high(m.get(c)) || high(m.get(c.above())) || wet(m.get(c))) return false;
+                }
         }
         return true;
-    }
-
-    private static boolean bench(@Nullable BlockState s) {
-        return s != null && net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath().contains("bench");
     }
 
     /** Room to stand at p in every one of the town's plans: nothing higher than a carpet at p or over it, no water at p or under it. */
@@ -472,9 +475,19 @@ public final class TownResidents {
             return out;
         }
 
+        /** The way's cell at x, z; on the square the nearest one off its fountain, benches and stalls (the roads meet in its middle). */
         private BlockPos at(double x, double z) {
             int ix = (int) Math.round(x), iz = (int) Math.round(z);
-            return new BlockPos(t.cx + ix, t.ground(ix, iz), t.cz + iz);
+            BlockPos p = world(t, ix, iz);
+            if (t.kind(ix, iz) != TownLand.SQUARE || roomy(t, p)) return p;
+            for (int r = 1; r <= 4; r++)
+                for (int dx = -r; dx <= r; dx++)
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                        BlockPos q = world(t, ix + dx, iz + dz);
+                        if (t.kind(ix + dx, iz + dz) == TownLand.SQUARE && roomy(t, q)) return q;
+                    }
+            return p;
         }
 
         /** Points every six blocks or less strictly between a and b. */
