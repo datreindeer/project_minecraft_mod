@@ -65,6 +65,7 @@ public final class TreeSafetyTest {
         TESTS.put("tree_safety_branches", TreeSafetyTest::branches);
         TESTS.put("tree_safety_save", TreeSafetyTest::saved);
         TESTS.put("tree_safety_replant", TreeSafetyTest::replant);
+        TESTS.put("tree_safety_date_palm", TreeSafetyTest::datePalm);
         TESTS.forEach((name, test) -> TEST_FUNCTIONS.register(name, () -> test));
     }
 
@@ -479,6 +480,70 @@ public final class TreeSafetyTest {
     }
 
     // ---- woodcutters
+
+    // ---- the date palm's slender trunk
+
+    /**
+     * DatePalm's shape, and grown: the trunk rises a piece a block, each piece standing at least half on the one under it
+     * (its centre at most half the trunk's width aside), and the foot on the ground; every frond is close enough to the
+     * trunk to live. A sapling on sand grows one.
+     */
+    private static void datePalm(GameTestHelper h) {
+        for (float bend : new float[] {1, 0.4F, 0})
+            for (int seed = 0; seed < 300; seed++) {
+                List<int[]> pieces = new ArrayList<>();
+                DatePalm.trunk(RandomSource.create(seed), 7 + seed % 6, bend, (dx, dy, dz, x, z) -> pieces.add(new int[] {dx * 16 + x, dy, dz * 16 + z}));
+                h.assertTrue(pieces.get(0)[0] == 8 && pieces.get(0)[2] == 8, "the foot is centred, seed " + seed);
+                for (int i = 1; i < pieces.size(); i++) {
+                    int[] a = pieces.get(i - 1), b = pieces.get(i);
+                    h.assertTrue(b[1] == a[1] + 1 && Math.abs(b[0] - a[0]) <= DatePalm.WIDTH / 2 && Math.abs(b[2] - a[2]) <= DatePalm.WIDTH / 2,
+                            "bend " + bend + " seed " + seed + ": piece " + i + " stands off the one under it, " + java.util.Arrays.toString(a) + " to " + java.util.Arrays.toString(b));
+                }
+                if (bend == 0) h.assertTrue(pieces.stream().allMatch(p -> p[0] == 8 && p[2] == 8), "bend 0 stands straight");
+            }
+        ServerLevel level = h.getLevel();
+        int leaning = 0;
+        for (int seed = 0; seed < 12; seed++) {
+            clear(h);
+            if (!grow(h, "mechanical:date_palm", new BlockPos(8, 1, 8), seed)) continue;
+            Map<BlockPos, BlockState> trunk = new java.util.HashMap<>();
+            for (BlockPos p : BlockPos.betweenClosed(LOW, 1, LOW, HIGH, TOP, HIGH))
+                if (h.getBlockState(p).is(Trees.DATE_PALM_TRUNK.get())) trunk.put(p.immutable(), h.getBlockState(p));
+            h.assertTrue(trunk.size() >= 7, "seed " + seed + ": a trunk of " + trunk.size());
+            for (var e : trunk.entrySet()) {
+                BlockPos p = e.getKey();
+                int x = p.getX() * 16 + e.getValue().getValue(DatePalm.Trunk.X), z = p.getZ() * 16 + e.getValue().getValue(DatePalm.Trunk.Z);
+                if (p.getY() == 1) {
+                    h.assertTrue(p.equals(new BlockPos(8, 1, 8)), "seed " + seed + ": a foot at " + p);
+                    continue;
+                }
+                boolean held = trunk.entrySet().stream().anyMatch(u -> u.getKey().getY() == p.getY() - 1
+                        && Math.abs(u.getKey().getX() * 16 + u.getValue().getValue(DatePalm.Trunk.X) - x) <= DatePalm.WIDTH / 2
+                        && Math.abs(u.getKey().getZ() * 16 + u.getValue().getValue(DatePalm.Trunk.Z) - z) <= DatePalm.WIDTH / 2);
+                h.assertTrue(held, "seed " + seed + ": the trunk piece at " + p + " floats");
+                if (p.getX() != 8 || p.getZ() != 8) leaning++;
+            }
+            int leaves = 0;
+            for (BlockPos p : BlockPos.betweenClosed(LOW, 1, LOW, HIGH, TOP, HIGH)) {
+                BlockState s = h.getBlockState(p);
+                if (!(s.getBlock() instanceof LeavesBlock)) continue;
+                leaves++;
+                h.assertTrue(s.getValue(LeavesBlock.DISTANCE) < LeavesBlock.DECAY_DISTANCE, "seed " + seed + ": a frond at " + p + " too far from the trunk to live");
+            }
+            h.assertTrue(leaves >= 20, "seed " + seed + ": a crown of " + leaves);
+        }
+        h.assertTrue(leaning > 0, "no palm leans");
+        // a sapling on sand
+        clear(h);
+        BlockPos at = new BlockPos(8, 1, 8);
+        h.setBlock(at.below(), Blocks.SAND);
+        h.setBlock(at, Trees.WOODS.get("date_palm").sapling().get());
+        for (int i = 0; i < 40 && h.getBlockState(at).getBlock() instanceof SaplingBlock sapling; i++)
+            sapling.advanceTree(level, h.absolutePos(at), h.getBlockState(at), RandomSource.create(i));
+        h.assertTrue(h.getBlockState(at).is(Trees.DATE_PALM_TRUNK.get()), "the sapling grew no trunk: " + h.getBlockState(at));
+        clear(h);
+        h.succeed();
+    }
 
     private static void replant(GameTestHelper h) {
         clear(h);

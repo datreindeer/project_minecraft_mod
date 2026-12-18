@@ -102,7 +102,7 @@ public final class TreeShapes {
         }
     }
 
-    /** Date palm: one trunk that rises straight, then leans a step or two to one side in its upper part; one crown on top. */
+    /** Date palm: its slender curving trunk ({@link DatePalm#trunk}, of the trunk_provider's block: mechanical:date_palm_trunk); one crown on top. */
     public static class CurvedTrunkPlacer extends TrunkPlacer {
         public static final MapCodec<CurvedTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(i -> trunkPlacerParts(i).apply(i, CurvedTrunkPlacer::new));
 
@@ -119,18 +119,9 @@ public final class TreeShapes {
         public List<FoliagePlacer.FoliageAttachment> placeTrunk(WorldGenLevel level, BiConsumer<BlockPos, BlockState> trunkSetter, RandomSource random,
                                                                 int treeHeight, BlockPos origin, TreeFeature tree) {
             placeBelowTrunkBlock(level, trunkSetter, random, origin.below(), tree);
-            Direction lean = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-            int first = treeHeight / 2 + random.nextInt(2), second = random.nextInt(3) == 0 ? treeHeight : treeHeight - 2;
-            BlockPos pos = origin;
-            for (int y = 0; y < treeHeight; y++) {
-                placeLog(level, trunkSetter, random, pos, tree);
-                if (y == first || y == second) { // the bend: a log beside this one, and the trunk goes on up from there
-                    pos = pos.relative(lean);
-                    placeLog(level, trunkSetter, random, pos, tree);
-                }
-                pos = pos.above();
-            }
-            return List.of(new FoliagePlacer.FoliageAttachment(pos, 0, false));
+            BlockPos top = DatePalm.trunk(random, treeHeight, 1, (dx, dy, dz, x, z) -> placeLog(level, trunkSetter, random, origin.offset(dx, dy, dz), tree,
+                    s -> s.trySetValue(DatePalm.Trunk.X, x).trySetValue(DatePalm.Trunk.Z, z)));
+            return List.of(new FoliagePlacer.FoliageAttachment(origin.offset(top), 0, false));
         }
     }
 
@@ -195,10 +186,7 @@ public final class TreeShapes {
         }
     }
 
-    /**
-     * Date palm crown: a tuft on the trunk top and eight fronds (radius long, the diagonals one shorter) running out level
-     * and drooping at their ends, so the crown is a star of arching leaves rather than a ball.
-     */
+    /** Date palm crown: {@link DatePalm#crown} round the top of the trunk (radius unused: the fronds reach as far as leaves stay alive). */
     public static class PalmFoliagePlacer extends FoliagePlacer {
         public static final MapCodec<PalmFoliagePlacer> CODEC = RecordCodecBuilder.mapCodec(i -> foliagePlacerParts(i).apply(i, PalmFoliagePlacer::new));
 
@@ -215,24 +203,7 @@ public final class TreeShapes {
         protected void createFoliage(WorldGenLevel level, FoliageSetter foliageSetter, RandomSource random, TreeFeature tree, int treeHeight,
                                      FoliageAttachment attachment, int foliageHeight, int leafRadius, int offset) {
             BlockPos top = attachment.pos().above(offset);
-            int radius = leafRadius + attachment.radiusOffsetXZ();
-            tryPlaceLeaf(level, foliageSetter, random, tree, top);
-            tryPlaceLeaf(level, foliageSetter, random, tree, top.above());
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    if (dx == 0 && dz == 0) continue;
-                    boolean diagonal = dx != 0 && dz != 0;
-                    int length = diagonal ? radius - 1 : radius - random.nextInt(2) + 1, y = 0;
-                    for (int k = 1; k <= length; k++) {
-                        // leaves only keep alive through faces: diagonals step like stairs, a drooping tip hangs from the block above it
-                        if (diagonal) tryPlaceLeaf(level, foliageSetter, random, tree, top.offset(dx * k, y, dz * (k - 1)));
-                        boolean droop = k > 1 && k >= length - 1;
-                        if (droop) tryPlaceLeaf(level, foliageSetter, random, tree, top.offset(dx * k, y, dz * k));
-                        if (droop) y--;
-                        tryPlaceLeaf(level, foliageSetter, random, tree, top.offset(dx * k, y, dz * k));
-                    }
-                }
-            }
+            DatePalm.crown(random, (dx, dy, dz, dates) -> tryPlaceLeaf(level, foliageSetter, random, tree, top.offset(dx, dy, dz)));
         }
 
         @Override

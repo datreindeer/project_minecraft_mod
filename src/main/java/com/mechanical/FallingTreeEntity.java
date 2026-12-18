@@ -75,7 +75,8 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
     private void logs(List<BlockPos> logOffsets, List<BlockState> logStates) {
         for (int i = 0; i < offsets.size(); i++) if (states.get(i).is(net.minecraft.tags.BlockTags.LOGS)) {
             logOffsets.add(offsets.get(i));
-            logStates.add(states.get(i));
+            // a date palm falls with its slender trunk but lies (and is cut up) as Date Palm Logs, like every other tree
+            logStates.add(states.get(i).is(Trees.DATE_PALM_TRUNK.get()) ? Trees.WOODS.get("date_palm").log().get().defaultBlockState() : states.get(i));
         }
     }
 

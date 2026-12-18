@@ -26,9 +26,6 @@
     "height_rand_b": 1
   },
   "trunk_provider": {
-    "id": "mechanical:date_palm_log",
-    "properties": {
-      "axis": "y"
-    }
+    "id": "mechanical:date_palm_trunk"
   }
 }

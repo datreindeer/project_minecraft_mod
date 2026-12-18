@@ -36,12 +36,12 @@ def tag_add(path, *values):
 
 
 # ---- tree features (same layout as gen_data.py's tree_feature) ----
-def tree_feature(x, trunk, foliage, size=None, log=None):
+def tree_feature(x, trunk, foliage, size=None, log=None, trunk_block=None):
     w(D / f"mechanical/worldgen/feature/{x}.json", {"type": "minecraft:tree", "below_trunk_provider": "minecraft:soil_beneath_tree",
         "decorators": [], "foliage_placer": foliage, "ignore_vines": True,
         "foliage_provider": {"id": f"mechanical:{x}_leaves", "properties": {"distance": "7", "persistent": "false", "waterlogged": "false"}},
         "minimum_size": size or {"type": "minecraft:two_layers_feature_size"}, "trunk_placer": trunk,
-        "trunk_provider": {"id": f"mechanical:{log or x}_log", "properties": {"axis": "y"}}})
+        "trunk_provider": {"id": trunk_block} if trunk_block else {"id": f"mechanical:{log or x}_log", "properties": {"axis": "y"}}})
 
 
 trunk = lambda kind, base, a, b=0: {"type": kind, "base_height": base, "height_rand_a": a, "height_rand_b": b}
@@ -105,8 +105,9 @@ tree_feature("plum", trunk("minecraft:fancy_trunk_placer", 4, 2), {"type": "mine
 # olive: a short gnarled bole splitting into leaning stems, each with a small open crown full of holes
 tree_feature("olive", trunk("mechanical:multi_stem_trunk_placer", 3, 1, 1),
              {"type": "minecraft:random_spread_foliage_placer", "radius": 2, "offset": 0, "foliage_height": 2, "leaf_placement_attempts": 22})
-# date palm: a tall, slightly curving trunk (TreeShapes.CurvedTrunkPlacer) and a star of long drooping fronds (PalmFoliagePlacer)
-tree_feature("date_palm", trunk("mechanical:curved_trunk_placer", 7, 3, 1), {"type": "mechanical:palm_foliage_placer", "radius": 4, "offset": 0})
+# date palm: a tall, slender, gently curving trunk and a crown of rising, arching and drooping fronds (DatePalm, through TreeShapes)
+tree_feature("date_palm", trunk("mechanical:curved_trunk_placer", 7, 3, 1), {"type": "mechanical:palm_foliage_placer", "radius": 4, "offset": 0},
+             trunk_block="mechanical:date_palm_trunk")  # the slender trunk (DatePalm); the crown's shape is fixed, radius unused
 # bitter orange: a small evergreen with a short smooth bole and one dense, rounded, glossy crown down to head height
 tree_feature("bitter_orange", trunk("minecraft:straight_trunk_placer", 2, 1),
              {"type": "minecraft:blob_foliage_placer", "radius": 2, "offset": 0, "height": 4})

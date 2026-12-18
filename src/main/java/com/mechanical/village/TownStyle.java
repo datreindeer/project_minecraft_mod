@@ -5,6 +5,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
@@ -146,46 +147,26 @@ final class TownStyle {
         return STATES.computeIfAbsent(style, k -> new ConcurrentHashMap<>()).computeIfAbsent(s, k -> carry(k, to.defaultBlockState()));
     }
 
-    /**
-     * A date palm standing on the ground block at y, shaped as the wild ones grow (TreeShapes' curved trunk and palm crown, as in
-     * worldgen/feature/date_palm): a trunk that bends twice the same way, each bend a log set beside the one under it so the logs
-     * always meet face to face, never a block hung out over the air; a crown of long fronds arching out and drooping at their tips,
-     * and bunches of dates under some.
-     */
+    /** A date palm standing on the ground block at y, grown as the wild ones grow ({@link com.mechanical.DatePalm}), with dates in its crown. */
     static void palm(com.mechanical.capital.CapitalParade.Put put, int x, int y, int z, long seed) {
-        java.util.Random r = new java.util.Random(seed);
-        int height = 7 + r.nextInt(4) + r.nextInt(2), radius = 4;
-        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        int[] lean = sides[r.nextInt(4)];
-        int first = height / 2 + r.nextInt(2), second = r.nextInt(3) == 0 ? height : height - 2;
-        BlockState log = TownGround.state("mechanical:date_palm_log[axis=y]");
-        int tx = x, ty = y + 1, tz = z;
-        for (int i = 0; i < height; i++, ty++) {
-            put.at(tx, ty, tz, log);
-            if (i == first || i == second) { // the bend: a log beside this one, and the trunk goes on up from there
-                tx += lean[0];
-                tz += lean[1];
-                put.at(tx, ty, tz, log);
-            }
-        }
+        palm(put, x, y, z, seed, 1);
+    }
+
+    /** {@link #palm}, its trunk leaning {@code bend} times as far as a wild one's (0: straight up). */
+    static void palm(com.mechanical.capital.CapitalParade.Put put, int x, int y, int z, long seed, float bend) {
+        net.minecraft.util.RandomSource r = net.minecraft.util.RandomSource.create(seed);
+        int height = 7 + r.nextInt(4) + r.nextInt(2);
+        java.util.Set<BlockPos> trunk = new java.util.HashSet<>();
+        BlockPos top = com.mechanical.DatePalm.trunk(r, height, bend, (dx, dy, dz, px, pz) -> {
+            put.at(x + dx, y + 1 + dy, z + dz, com.mechanical.DatePalm.trunkState(px, pz));
+            trunk.add(new BlockPos(dx, dy, dz));
+            return true;
+        });
         BlockState leaf = TownGround.state("mechanical:date_palm_leaves[persistent=true]"), ripe = TownGround.state("mechanical:date_palm_leaves[persistent=true,age=3]");
-        put.at(tx, ty, tz, leaf);
-        put.at(tx, ty + 1, tz, leaf);
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dz = -1; dz <= 1; dz++) {
-                if (dx == 0 && dz == 0) continue;
-                boolean diagonal = dx != 0 && dz != 0;
-                int length = diagonal ? radius - 1 : radius - r.nextInt(2) + 1, fy = ty;
-                for (int k = 1; k <= length; k++) {
-                    // a diagonal steps like a stair, a drooping tip hangs from the leaf above it
-                    if (diagonal) put.at(tx + dx * k, fy, tz + dz * (k - 1), leaf);
-                    boolean droop = k > 1 && k >= length - 1;
-                    if (droop) put.at(tx + dx * k, fy, tz + dz * k, leaf);
-                    if (droop) fy--;
-                    put.at(tx + dx * k, fy, tz + dz * k, leaf);
-                }
-                if (!diagonal && r.nextInt(3) == 0) put.at(tx + dx, ty - 1, tz + dz, ripe); // a bunch of dates under the frond
-            }
+        com.mechanical.DatePalm.crown(r, (dx, dy, dz, dates) -> {
+            BlockPos at = top.offset(dx, dy, dz);
+            if (!trunk.contains(at)) put.at(x + at.getX(), y + 1 + at.getY(), z + at.getZ(), dates ? ripe : leaf);
+        });
     }
 
     /** Whether no block of the palm {@link #palm} would grow at x, z (local, its ground block at y 0) falls in any of the boxes (local x0, z0, x1, z1). */

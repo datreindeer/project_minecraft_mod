@@ -262,6 +262,9 @@ public final class Trees {
     public static final DeferredBlock<FlowerPotBlock> POTTED_APPLE_SAPLING = Mechanical.BLOCKS.registerBlock("potted_apple_sapling",
             p -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, APPLE_SAPLING, p),
             () -> Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.POPPED));
+    /** The slender, curving trunk of a grown date palm (DatePalm); no item of its own: it drops a Date Palm Log. */
+    public static final DeferredBlock<DatePalm.Trunk> DATE_PALM_TRUNK = Mechanical.BLOCKS.registerBlock("date_palm_trunk", DatePalm.Trunk::new,
+            () -> Properties.of().mapColor(MapColor.COLOR_BROWN).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava().noOcclusion());
 
     /** Yew Arils (from yew leaves, gen_trees.py): the red flesh is sweet, the seed inside deadly; eaten whole they poison. */
     public static final DeferredItem<Item> YEW_ARILS = Mechanical.ITEMS.registerSimpleItem("yew_arils",
@@ -379,6 +382,7 @@ public final class Trees {
                 fire.mechanical$setFlammable(w.leaves().get(), 30, 60);
             }
             fire.mechanical$setFlammable(APPLE_LEAVES.get(), 30, 60);
+            fire.mechanical$setFlammable(DATE_PALM_TRUNK.get(), 5, 5);
             fire.mechanical$setFlammable(FLOWERING_MOONWOOD_LEAVES.get(), 30, 60);
         });
     }

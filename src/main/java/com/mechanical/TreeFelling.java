@@ -153,7 +153,7 @@ public final class TreeFelling {
         if (!state.is(BlockTags.LOGS)) return null;
         if (state.is(Blocks.CREAKING_HEART)) return "pale_oak"; // it sits in a pale oak's trunk
         String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().replace("stripped_", "");
-        for (String end : new String[] {"_log", "_wood", "_stem", "_hyphae"}) if (path.endsWith(end)) return path.substring(0, path.length() - end.length());
+        for (String end : new String[] {"_log", "_wood", "_stem", "_hyphae", "_trunk"}) if (path.endsWith(end)) return path.substring(0, path.length() - end.length()); // _trunk: a date palm's
         return path;
     }
 
