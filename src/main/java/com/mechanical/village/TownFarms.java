@@ -715,7 +715,7 @@ public final class TownFarms {
         piece(2, 0, 5, "craft_grindstone", EAST, 0);
         piece(12, 0, 2, "market_cart", NORTH, 2);
         piece(12, 0, 3, "market_cart", NORTH, 3);
-        piece(5, 0, 9, "hay", NORTH, 3);
+        piece(5, 0, 10, "hay", NORTH, 3); // off the farmer's line (he stands at c, 9 facing west): his hoe came down in it
         piece(9, 0, 8, "hay", NORTH, 2);
         piece(8, 0, 11, "hay", EAST, 3);
         spot(c, 0, 9, "farmer", WEST);

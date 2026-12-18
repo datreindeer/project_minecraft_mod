@@ -229,8 +229,11 @@ public final class TownResidents {
         return s != null && !s.getFluidState().isEmpty();
     }
 
-    /** Up to n free cells round a post, on its level and floor, for more hands at the same work (nearest first, not on another post). */
-    private static List<BlockPos> beside(TownLand t, Medieval m, BlockPos post, int n) {
+    /**
+     * Up to n free cells round a post, on its level and floor, for more hands at the same work (nearest first, not on another post), each
+     * with room round it for the tool it swings (nothing solid on its four sides, nor two ahead toward the work) and a step apart.
+     */
+    private static List<BlockPos> beside(TownLand t, Medieval m, BlockPos post, BlockPos work, int n) {
         List<BlockPos> out = new ArrayList<>();
         boolean outside = m.blocks.get(post.below()) == null;
         java.util.Set<BlockPos> taken = new java.util.HashSet<>();
@@ -241,10 +244,18 @@ public final class TownResidents {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
                     BlockPos c = post.offset(dx, 0, dz);
                     boolean floor = outside ? m.blocks.get(c.below()) == null || !open(m, c.below()) : !open(m, c.below());
-                    if (!floor || !open(m, c) || !open(m, c.above()) || !roomy(t, c) || taken.contains(c) || out.stream().anyMatch(o -> o.distManhattan(c) < 2)) continue;
+                    if (!floor || !open(m, c) || !open(m, c.above()) || !roomy(t, c) || taken.contains(c) || out.stream().anyMatch(o -> o.distManhattan(c) < 3)) continue;
+                    Direction to = Direction.getApproximateNearest(work.getX() - c.getX(), 0, work.getZ() - c.getZ());
+                    if (!swing(t, c, to)) continue;
                     out.add(c);
                 }
         return out;
+    }
+
+    /** Room to swing a tool at p facing f: nothing solid on its four sides or two ahead (a hoe's blade, a hammer's arc). */
+    static boolean swing(TownLand t, BlockPos p, Direction f) {
+        for (Direction d : Direction.Plane.HORIZONTAL) if (!roomy(t, p.relative(d))) return false;
+        return roomy(t, p.relative(f, 2));
     }
 
     /** The residents of a town land, as its plan has them. */
@@ -284,7 +295,7 @@ public final class TownResidents {
                     jobs.add(new Job(j, p.at(), p.facing(), b));
                     var hands = HANDS.get(j);
                     BlockPos work = p.at().relative(p.facing()); // more hands turn to the same work, not the way the first one looks
-                    if (hands != null) for (BlockPos c : beside(t, m, p.at(), hands.getValue()))
+                    if (hands != null) for (BlockPos c : beside(t, m, p.at(), work, hands.getValue()))
                         jobs.add(new Job(hands.getKey(), c, Direction.getApproximateNearest(work.getX() - c.getX(), 0, work.getZ() - c.getZ()), b));
                 }
             }
@@ -335,8 +346,9 @@ public final class TownResidents {
         for (int x = -t.R + 2; x <= t.R - 2; x += 5)
             for (int z = -t.R + 2; z <= t.R - 2; z += 5) {
                 boolean in = gates.containsKey(t.which(x, z));
-                for (int d = -2; d <= 2 && in; d += 2) in = t.kind(x + d, z) == TownLand.FIELD && t.kind(x, z + d) == TownLand.FIELD && t.which(x + d, z) == t.which(x, z);
-                if (in) spots.add(new int[] {x, z, t.which(x, z)});
+                for (int d = -3; d <= 3 && in; d += 3) in = t.kind(x + d, z) == TownLand.FIELD && t.kind(x, z + d) == TownLand.FIELD && t.which(x + d, z) == t.which(x, z);
+                int fx = x, fz = z; // three in from the fence and clear of a date grove's palms: the hoe swings over the crop only
+                if (in && t.trees.stream().noneMatch(o -> Math.abs(o[0] - fx) <= 2 && Math.abs(o[1] - fz) <= 2)) spots.add(new int[] {x, z, t.which(x, z)});
             }
         Map<Integer, Integer> perField = new HashMap<>();
         boolean[] taken = new boolean[spots.size()];
