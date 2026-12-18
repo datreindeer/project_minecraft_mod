@@ -174,7 +174,7 @@ final class TownBuildings {
         CapitalKit.Spec k = TownLand.spec(w, d, storeys, 4, gable, look != 1 && r.nextInt(3) > 0, jetty, pitch, roof, front, false, look == 0 && !gable && w >= 9, true,
                 look == 0 && r.nextInt(10) < 3, style, seed);
         int beds = 1 + r.nextInt(2);
-        return new TownLand.Wish("home", w, d, 4, CapitalKit.doorX(k), m -> m.kit(k).household(k, beds, (int) (seed & 0xFFFFF), false, look == 1));
+        return new TownLand.Wish("home", w, d, 4, CapitalKit.doorX(k), m -> m.kit(k).household(k, beds, (int) (seed & 0xFFFFF), look == 0, look == 1)); // a town house: a workshop for its head (phase 7)
     }
 
     /**

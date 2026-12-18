@@ -2123,6 +2123,8 @@ public final class Medieval {
             String g = goods[noise(seed, 52, k) % 3];
             if (noise(seed, 53, k) < 66) part(ox + k, 0, oz + 1, g, n, noise(seed, 54, k) % 3);
         }
+        int free = noise(seed, 53, 1) >= 66 ? 1 : noise(seed, 53, 2) >= 66 ? 2 : -1; // the keeper behind the counter, between the goods or behind them
+        post(ox + (free < 0 ? 1 : free), 0, oz + (free < 0 ? 2 : 1), "stallkeeper", n);
         return run(ox, 1, oz, 4, "street_stall_awning", n);
     }
 
@@ -2367,6 +2369,7 @@ public final class Medieval {
         run(c - 1, 1, 23, 3, "altar", north);
         part(c - 2, 0, 21, "lectern", north, 0);
         put(c + 2, 0, 21, "brewing_stand"); // the priest's work
+        post(c - 2, 0, 20, "priest", net.minecraft.core.Direction.SOUTH); // at the lectern, facing the altar
         for (int x : new int[] {c - 2, c + 2}) part(x, 1, 23, "candelabra", north, 0);
         for (int z : new int[] {11, 16}) {
             for (int y = 12; y <= 15; y++) put(c, y, z, "iron_chain");

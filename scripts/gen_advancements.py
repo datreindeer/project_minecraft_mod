@@ -1409,6 +1409,8 @@ TABS["wilderness"][1].extend([
      "Be there when a town rings its bell and the reserve guard turns out", by_code()),
     ("town_neighbour", "town_gate", "minecraft:white_bed", T, "Neighbours",
      "Speak with one of the people who live in a walled town land. They keep to their day: at work by day, at home of an evening, asleep at night", by_code()),
+    ("town_market", "town_neighbour", "copper_coin", T, "Market Day",
+     "Trade with a craftsman of a walled town land at their workplace. What they sell comes from the town's own store: wheat to the mill, flour to the baker, bread to everyone", by_code()),
     ("tribe_guests", "tribe_visit", "minecraft:campfire", T, "A Night by the Fire",
      "When the leader asks at dusk, let the band stay the night. At dawn they leave you a gift", by_code()),
     ("tribe_neighbours", "tribe_guests", "hide_tent_slope", G, "Neighbours",

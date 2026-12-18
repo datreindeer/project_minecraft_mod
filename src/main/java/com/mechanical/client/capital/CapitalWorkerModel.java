@@ -31,6 +31,8 @@ public class CapitalWorkerModel extends EntityModel<CapitalWorkerModel.State> {
         public float phase;
         /** Smoothed weights of the three modes (break, walking, work); they add up to 1. */
         public float w0 = 1.0F, w1, w2;
+        /** What it carries on its back (the town residents' loads). */
+        public final net.minecraft.client.renderer.item.ItemStackRenderState carried = new net.minecraft.client.renderer.item.ItemStackRenderState();
     }
 
     private final int job, gender;
@@ -102,6 +104,12 @@ public class CapitalWorkerModel extends EntityModel<CapitalWorkerModel.State> {
     private static float smooth(float x) {
         x = Mth.clamp(x, 0.0F, 1.0F);
         return x * x * (3.0F - 2.0F * x);
+    }
+
+    /** Moves the pose to the body (its pivot at the neck, as it leans and turns): where a load on the back is drawn from. */
+    public void toBody(com.mojang.blaze3d.vertex.PoseStack pose) {
+        root().translateAndRotate(pose);
+        body.translateAndRotate(pose);
     }
 
     @Override

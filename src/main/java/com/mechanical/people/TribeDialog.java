@@ -98,6 +98,7 @@ public final class TribeDialog {
             case Tribesperson t -> t.tribe();
             case TownMayor m -> m.town();
             case TownWorker w -> w.town();
+            case com.mechanical.village.TownResident r when r.level() instanceof ServerLevel level -> com.mechanical.village.Towns.tribeAt(level, r.blockPosition());
             case Villager v when v.level() instanceof ServerLevel level -> Towns.tribeAt(level, v.blockPosition());
             default -> null;
         };

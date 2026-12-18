@@ -206,7 +206,7 @@ public final class TownLand {
     public final List<Building> buildings = new ArrayList<>();
     final List<int[]> trees = new ArrayList<>();
     /** Small things set on the ground: {x, z, kind, seed}. */
-    private final List<Building> small = new ArrayList<>();
+    final List<Building> small = new ArrayList<>();
     final Map<String, double[][]> roads = new LinkedHashMap<>();
     final double[][] wall;
     private final Random random;

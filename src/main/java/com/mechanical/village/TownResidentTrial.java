@@ -28,11 +28,11 @@ final class TownResidentTrial {
     private record Phase(String name, long clock, boolean watched) {}
 
     private static final List<Phase> PHASES = List.of(new Phase("to work 06:40", 670, true), new Phase("to the square 11:55", 5920, true),
-            new Phase("home 17:55", 11920, true), new Phase("to work, nobody near", 670, false));
+            new Phase("home 17:55", 11920, true), new Phase("to work, nobody near", 670, false), new Phase("at work 09:30, goods carried", 3500, true));
     private static TownSites.Site site;
     private static int phase = -1, clock;
     private static long began, loadBegan;
-    private static int stuck0, arrivals0;
+    private static int stuck0, arrivals0, trips0;
     private static long nanos0;
     private static final long[] ticks = new long[MEASURE];
     private static final List<String> report = new ArrayList<>();
@@ -80,6 +80,7 @@ final class TownResidentTrial {
         } else if (clock == WARM) {
             stuck0 = TownResident.stuck;
             arrivals0 = arrivals;
+            trips0 = TownResident.trips;
             nanos0 = nanos;
         } else if (clock > WARM) {
             ticks[clock - WARM - 1] = took;
@@ -106,9 +107,9 @@ final class TownResidentTrial {
         Arrays.sort(t);
         long alive = level.getEntities(TownResident.TYPE.get(), e -> e.isAlive()).size();
         long walking = level.getEntities(TownResident.TYPE.get(), e -> e.going != null).size();
-        report.add(String.format(Locale.ROOT, "%-24s tick mean %5.1f ms  p95 %5.1f  worst %5.1f | residents %.2f ms a tick | %d residents, %d walking at the end, %d arrivals, stuck %d",
+        report.add(String.format(Locale.ROOT, "%-24s tick mean %5.1f ms  p95 %5.1f  worst %5.1f | residents %.2f ms a tick | %d residents, %d walking at the end, %d arrivals, %d set off with goods, stuck %d",
                 PHASES.get(phase).name, Arrays.stream(t).average().orElse(0) / 1e6, t[t.length * 95 / 100] / 1e6, t[t.length - 1] / 1e6, (nanos - nanos0) / 1e6 / MEASURE,
-                alive, walking, arrivals - arrivals0, TownResident.stuck - stuck0));
+                alive, walking, arrivals - arrivals0, TownResident.trips - trips0, TownResident.stuck - stuck0));
         Mechanical.LOGGER.info("Resident trial: {}", report.getLast());
     }
 

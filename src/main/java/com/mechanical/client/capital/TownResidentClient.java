@@ -38,8 +38,40 @@ public final class TownResidentClient {
                     models[(JOBS + r) * 2 + g] = new CapitalPlacesModel(context.bakeLayer(CapitalCitizenClient.layer(r, g)), r, g, CapitalCitizenPoses.FRAMES,
                             CapitalCitizenPoses.ROLES[r], CitizenRole.of(r).child());
             }
-            return new CapitalWorkerClient.Renderer(context, models, SKIN, w -> Math.min(JOBS + ROLES - 1, w.variant() & 0xFF));
+            var items = context.getItemModelResolver();
+            CapitalWorkerClient.Renderer r = new CapitalWorkerClient.Renderer(context, models, SKIN, w -> Math.min(JOBS + ROLES - 1, w.variant() & 0xFF)) {
+                {
+                    addLayer(new Load(this));
+                }
+
+                @Override
+                public void extractRenderState(com.mechanical.capital.CapitalWorker worker, CapitalWorkerModel.State state, float partialTicks) {
+                    super.extractRenderState(worker, state, partialTicks);
+                    items.updateForLiving(state.carried, worker.getMainHandItem(), net.minecraft.world.item.ItemDisplayContext.FIXED, worker);
+                }
+            };
+            return r;
         });
+    }
+
+    /** A load carried between workplaces (sacks, a basket, a log): on the back, high between the shoulders, as the body leans and turns. */
+    static final class Load extends net.minecraft.client.renderer.entity.layers.RenderLayer<CapitalWorkerModel.State, CapitalWorkerModel> {
+        Load(net.minecraft.client.renderer.entity.RenderLayerParent<CapitalWorkerModel.State, CapitalWorkerModel> parent) {
+            super(parent);
+        }
+
+        @Override
+        public void submit(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.SubmitNodeCollector out, int light, CapitalWorkerModel.State state, float yRot, float xRot) {
+            if (state.carried.isEmpty()) return;
+            pose.pushPose();
+            getParentModel().toBody(pose);
+            pose.translate(0.0F, 0.32F, 0.30F); // a hand below the neck, against the back
+            pose.rotate(com.mojang.math.Axis.XP.rotationDegrees(180)); // the model's y runs down
+            pose.rotate(com.mojang.math.Axis.XP.rotationDegrees(-12)); // leaning on the back
+            pose.scale(0.5F, 0.5F, 0.5F);
+            state.carried.submit(pose, out, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, state.outlineColor);
+            pose.popPose();
+        }
     }
 
     private TownResidentClient() {}

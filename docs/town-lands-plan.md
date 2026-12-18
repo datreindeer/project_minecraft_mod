@@ -187,6 +187,39 @@ Byggt på branchen `feat/tl-polish` (från `feat/town-lands`), inte sammanslaget
 
 - **Inte klart:** 197 invånare i den stora staden, fler än de ca 150 som var tänkt, eftersom varje hemsäng får en invånare. 156 av dem arbetar på åkrarna tills fas 7 ger fler arbetsplatser. Sovställningen och figurerna är inte sedda i en klient.
 
+## Fas 7: arbetet (branchen `feat/tl-work`, 2026-12-18)
+
+- **Fler arbetsplatser:** varje arbetsplats med en `post` får fler händer bredvid sig (`TownResidents.HANDS`): garvare, krukmakare, mjölnare och bagare två, värdshuset två skänkare, gruvan, kolmilan och vedhuggarna fler, ladugård, fårfålla, hönshus, bigård och fiskarstuga en till, och vid ladorna två drängar. Torgets åtta stånd har var sin månglare, och kyrkan en präst vid läspulpeten. Stadshusen (de i korsvirke nära torget) får en verkstad med villagerns arbetsblock (rökugn, vävstol, slipsten, läspulpet och så vidare). Den som sover där arbetar där, som smed, slaktare, skrivare, krämare och de andra villageryrkena (`TownResidents.CRAFTS`). Siffrorna står under Fördelningen.
+- **Figurer och rörelser:** de nya yrkena har fått den Capital-figur som passar bäst, till exempel skänkaren som vinförsäljaren, månglaren som försäljaren, prästen som ljusvaktaren och vapensmeden som vapenhandlaren. Inga nya key frames. Varje yrke har två egna repliker.
+- **Lagret** (`TownWork`, SavedData `town_store`): ett gemensamt lager per stad. Varje levande invånare gör sin dags arbete (`TownWork.WORK`): bönder och drängar ger vete, mjölnaren gör mjöl av vete, bagaren bröd av mjöl, gruvarbetaren malm, kolaren kol, smedens gesäll järn av malm och kol, smeden verktyg av järn, vedhuggaren stockar, sågaren plank av stockar, snickaren möbler av plank, och likadant ull till tyg och hudar till läder. Mjölk, ägg, honung, fisk och krukor kommer ur intet. Alla äter lite bröd varje dag. Ingen svälter: ett tomt lager betyder bara att det inte finns något att sälja. Högst 400 av varje vara.
+- **Ikapp:** lagret räknas bara när en spelare är nära staden (som invånarna). Kommer man tillbaka efter flera dagar räknas dagarna ikapp på en gång, högst 30. En stad som ses första gången börjar med tre dagars arbete i lagret.
+- **Bära:** när en arbetsperiod slutar tar en av tre sitt arbete vidare till nästa arbetsplats, om lagret har något av varan: drängen vete till kvarnen, mjölnaren mjölsäckar till bageriet, bagaren en korg bröd till värdshuset, gruvarbetaren malm och kolaren kolsäckar till smedjan, vedhuggaren stockar till sågen, sågaren plank till snickaren, fåraherden ull till väveriet, och mjölk, ägg, honung och fisk till värdshuset eller bageriet. De går stadens vägar som annars, med lasten på ryggen (säckar, korg, låda, stock), lämnar den vid dörren med ett ljud och går tillbaka. Bara nära spelare. Det som bärs är det synliga av lagret: lagret räknas ändå, även när ingen bär.
+- **Ljud:** varje yrke har ett lågt ljud medan det arbetar (städ, såg, yxa, hacka, kvarnsten, eld, mjölkning, sax, bikupa, vävstol, flaska och så vidare).
+- **Handel:** den som har ett hantverk handlar på sin arbetsplats under arbetstid, med samma byteslistor som villagers hade (mynt i stället för smaragder): smeden som verktygs- och rustningssmed, garvaren som läderarbetare, bagaren, värdshusvärden och de andra med modens egna listor, månglarna med en lista var. Utanför arbetstid säger de att man får komma förbi verkstaden. Priserna följer ryktet (som hos Caplings), dåligt rykte betyder ingen handel. Det de säljer tas ur lagret: lite i lagret ger högre pris, tomt lager betyder slutsålt. Det man säljer till dem går in i lagret. Nytt förråd varje gryning.
+- **Advancement:** `town_market` ("Market Day"), att handla med en invånare på hans arbetsplats.
+- **Kommando:** `/town residents` visar nu också lagret.
+- **Åkrarna:** högst 4 på varje åker (var 8). Sängar som blir över står tomma, så antalet invånare följer arbetet och inte sängarna.
+- **Prov:** gametesterna `town_work_chain` (vete till mjöl till bröd, malm och kol till järn till verktyg, brödet växer dag för dag, inget bröd utan vete), `town_work_catchup` (tre dagars start, fem dagar ikapp på en gång, högst 30), `town_work_trade` (bagaren säljer ur lagret, slutsålt och dyrare när lagret är tomt, ingen handel hemma, mjölnaren bär mjöl till bageriets dörr och går tillbaka) och `town_work_mix`. Alla 18 `town_*`-tester går igenom.
+- **Fördelningen** (provplanen, seed 4242):
+
+  | Stad | Invånare | Bönder | Handlar | Yrken |
+  |---|---|---|---|---|
+  | Stor | 215 (329 sängar) | 81 (38 %) | 97 | 47 |
+  | Mindre | 101 | 23 (23 %) | 57 | 34 |
+
+- **Serverprovet** (mindre staden Oldford i seed 12345, 114 invånare, `MECHANICAL_BAREWORLD=6000`, 2400 tick per fas, `run/residents-trial.txt` i `mm_wt/tl-work`):
+
+  | Fas | Tick i snitt | p95 | Invånarna per tick | Framme | Gav sig av med varor | Fast |
+  |---|---|---|---|---|---|---|
+  | Till arbetet 06:40 | 13,2 ms | 24,2 | 1,28 ms | 68 | 1 | 0 |
+  | Till torget 11:55 | 14,4 ms | 23,1 | 1,50 ms | 112 | 0 | 0 |
+  | Hem 17:55 | 11,3 ms | 28,8 | 1,68 ms | 116 | 0 | 0 |
+  | Till arbetet, ingen nära | 9,6 ms | 19,8 | 0,82 ms | 119 | 0 | 0 |
+  | På arbetet 09:30 | 11,7 ms | 23,1 | 1,13 ms | 35 | 8 | 0 |
+
+  I första fasen kommer en enstaka tick på ca 2 s, i alla tre körningarna ungefär 2 minuter in. Invånarnas egen tid stiger inte då, så den ligger troligen utanför dem, men orsaken är inte hittad. Den stora staden är inte provad med arbetet.
+- **Inte gjort:** varorna bärs bara som syn, lagret räknas ändå. Sett i klient: inte alls (lasten på ryggen, ljuden, handelsrutan). Stadens förråd i villagers gamla mening (`Storehouse`, hushållen och larmet) är inte flyttade till invånarna; larmet hör till fas 8. Bönderna har inget eget att bära (bara drängarna vid ladorna). Ingen handel med åkerfolk, drängar eller tjänstefolk.
+
 ## Öppet
 
 - Ska spelare senare kunna köpa en tomt?
