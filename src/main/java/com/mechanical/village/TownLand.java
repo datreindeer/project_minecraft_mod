@@ -453,7 +453,7 @@ public final class TownLand {
     }
 
     /** How far past the wall the ground goes back into the land it stands in. */
-    private int blend() {
+    int blend() {
         return village ? 30 : 44;
     }
 
@@ -691,7 +691,7 @@ public final class TownLand {
                 double w = village ? smooth(3, 22, p) : smooth(17, 42, p);
                 double own = smooth(blend - 14, blend, p); // the land's bumps come back last of all, so the road out stays even
                 double roll = kind[i] != WILD ? 0 : (village ? smooth(2, 10, p) : smooth(6, 16, p)) * (1 - own) * open[i] * open[i]
-                        * 2.4 * (noise(x, z, 20, 71) - 0.5); // blocks: long low swells, no small bumps to step up and down
+                        * (style == Medieval.Style.DESERT ? 1.0 : 2.4) * (noise(x, z, 20, 71) - 0.5); // the desert's: fewer half steps, the sand's slab edges show // blocks: long low swells, no small bumps to step up and down
                 h2[i] = (short) Math.round(h[i] * (1 - w) + 2 * (base[i] * (1 - own) + raw[i] * own) * w + 2 * roll);
                 if (p > blend + 2 && kind[i] == WILD) h2[i] = Short.MIN_VALUE;
             }
@@ -1062,11 +1062,11 @@ public final class TownLand {
                 if (style == Medieval.Style.DESERT && !nearWater(tx, tz, 12) && hash(tx, tz, 46) > 0.06) continue; // palms by the water
                 trees.add(new int[] {tx, tz, 0});
             }
-        if (!village && style != Medieval.Style.DESERT) // inside the wall, now and then a tree of its own on the open grass: shade by the ways and the yards
+        if (!village) // inside the wall, now and then a tree of its own on the open grass (the desert's a palm on the sand): shade by the ways and the yards
             for (int x = -far; x <= far; x += 9)
                 for (int z = -far; z <= far; z += 9) {
                     int tx = x + (int) (hash(x, z, 47) * 7) - 3, tz = z + (int) (hash(x, z, 48) * 7) - 3;
-                    if (hash(tx, tz, 49) > (style == Medieval.Style.SAVANNA ? 0.22 : 0.4) || past(tx, tz) > -16 || !clear(tx - 3, tz - 3, tx + 3, tz + 3, GRASS)) continue;
+                    if (hash(tx, tz, 49) > (style == Medieval.Style.TEMPERATE ? 0.4 : 0.22) || past(tx, tz) > -16 || !clear(tx - 3, tz - 3, tx + 3, tz + 3, GRASS)) continue;
                     if (trees.stream().anyMatch(o -> Math.abs(o[0] - tx) < 7 && Math.abs(o[1] - tz) < 7) || small.stream().anyMatch(o -> Math.abs(o.ax - tx) < 4 && Math.abs(o.az - tz) < 4)) continue;
                     trees.add(new int[] {tx, tz, 0});
                 }

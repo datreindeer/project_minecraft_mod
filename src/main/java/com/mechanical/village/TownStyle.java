@@ -40,8 +40,21 @@ final class TownStyle {
                 "polished_deepslate_stairs", "mechanical:capital_roof_tiles_red_stairs", "cobbled_deepslate", "red_sandstone", "polished_deepslate", "smooth_red_sandstone"));
         for (String roof : new String[] {"royal_slate", "capital_roof_tiles_umber", "capital_roof_tiles_green"})
             for (String part : new String[] {"", "_slab", "_stairs"}) d.put("mechanical:" + roof + part, "mechanical:capital_roof_tiles_red" + part);
-        paving(d, new String[] {"cut_sandstone", "smooth_sandstone", "sandstone"}, new String[] {"smooth_sandstone", "cut_sandstone", "sandstone"},
-                new String[] {"cut_sandstone", "smooth_sandstone", "chiseled_sandstone"}, new String[] {"cut_sandstone_slab", "smooth_sandstone_slab", "sandstone_slab"});
+        // streets of sun-dried brick and rubble worn to packed mud: sandstone's top is the sand's own colour, and they vanished in it
+        paving(d, new String[] {"mechanical:adobe_bricks", "mechanical:mudstone", "packed_mud"}, new String[] {"smooth_sandstone", "cut_sandstone", "sandstone"},
+                new String[] {"mechanical:adobe_bricks", "mechanical:mudstone", "packed_mud"}, new String[] {"mechanical:adobe_brick_slab", "mud_brick_slab", "mud_brick_slab"});
+        // no grey gravel or speckled coarse dirt blotches in the sand: ground packed by feet
+        d.putAll(Map.of("gravel", "mechanical:packed_sand", "coarse_dirt", "mechanical:packed_sand"));
+        // the fighters' guild and its yard wall, the library: grey and green stone in a sandstone town otherwise
+        for (String dressed : new String[] {"mechanical:martial_dressed", "mechanical:library_dressed"}) {
+            d.putAll(Map.of(dressed, "smooth_sandstone", dressed + "_slab", "smooth_sandstone_slab", dressed + "_stairs", "smooth_sandstone_stairs", dressed + "_wall", "sandstone_wall"));
+        }
+        d.putAll(Map.of("mechanical:martial_rubble", "sandstone", "mechanical:martial_banded", "cut_sandstone", "mechanical:limestone_bricks", "cut_sandstone",
+                "mechanical:limestone_brick_slab", "cut_sandstone_slab", "mechanical:limestone_brick_stairs", "sandstone_stairs", "mechanical:limestone_brick_wall", "sandstone_wall"));
+        for (String part : new String[] {"", "_slab", "_stairs"}) {
+            d.put("mechanical:martial_tile" + part, "mechanical:capital_roof_tiles_red" + part);
+            d.put("mechanical:library_slate" + part, "mechanical:capital_roof_tiles_red" + part);
+        }
         d.putAll(Map.of("short_grass", "short_dry_grass", "fern", "dead_bush", "bush", "short_dry_grass", "poppy", "dead_bush", "dandelion", "mechanical:sand_verbena",
                 "oxeye_daisy", "short_dry_grass", "cornflower", "cactus_flower", "azure_bluet", "short_dry_grass", "allium", "mechanical:sand_verbena"));
         d.putAll(Map.of("lily_of_the_valley", "dead_bush", "sweet_berry_bush", "dead_bush", "podzol", "coarse_dirt", "moss_block", "sand", "rooted_dirt", "coarse_dirt",

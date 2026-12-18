@@ -28,6 +28,13 @@ final class TownGround {
         this.t = t;
     }
 
+    private java.util.List<int[]> palms;
+
+    private java.util.List<int[]> palms() {
+        if (palms == null) palms = TownBuildings.squarePalms(t);
+        return palms;
+    }
+
     static BlockState state(String spec) {
         return STATES.computeIfAbsent(spec, k -> {
             try {
@@ -81,7 +88,7 @@ final class TownGround {
                 put.at(s, CapitalBlocks.paving(Paving.COBBLE, wear, at));
                 if (half) put.at(s + 1, CapitalBlocks.pavingSlab(Paving.COBBLE, wear, at));
             }
-            case TownLand.PATH -> put.at(s, n < 0.4 && !t.village ? CapitalBlocks.paving(Paving.FLAG, m < 0.5 ? 1 : 2, at) : n < 0.8 ? state("mechanical:trodden_earth") : state(t.village ? "coarse_dirt" : "gravel"));
+            case TownLand.PATH -> put.at(s, desert ? state(n < 0.45 ? "packed_mud" : n < 0.85 ? "mechanical:packed_sand" : "mechanical:mudstone") : n < 0.4 && !t.village ? CapitalBlocks.paving(Paving.FLAG, m < 0.5 ? 1 : 2, at) : n < 0.8 ? state("mechanical:trodden_earth") : state(t.village ? "coarse_dirt" : "gravel"));
             case TownLand.GREEN -> { // the village green: worn bare where folk cross it, daisies at its edges
                 double worn = t.noise(x, z, 6, 65);
                 put.at(s, worn > 0.72 && n < 0.6 ? state(n < 0.3 ? "mechanical:trodden_earth" : "coarse_dirt") : GRASS);
@@ -93,9 +100,17 @@ final class TownGround {
                 int wear = t.noise(x, z, 9, 57) + n * 0.2 > 0.9 ? 2 : t.noise(x, z, 6, 58) + m * 0.2 > 0.65 ? 1 : 0;
                 boolean border = false;
                 for (Direction d : Direction.Plane.HORIZONTAL) border |= !way(t.kind(x + d.getStepX(), z + d.getStepZ()));
+                if (desert) { // a kerb of mud brick, a ring of mosaic round the fountain, a field of brick in a lattice of red bands, a bed under each palm
+                    boolean band = Math.floorMod(x - (int) c[0], 6) == 0 || Math.floorMod(z - (int) c[1], 6) == 0;
+                    boolean bed = false;
+                    for (int[] p : palms()) bed |= Math.abs(p[0] - x) <= 1 && Math.abs(p[1] - z) <= 1;
+                    put.at(s, border ? state("mud_bricks") : bed ? state("mud") : ring > 6.5 && ring < 7.6 ? state("cut_red_sandstone")
+                            : ring <= 6.5 ? state("mechanical:warm_mosaic_tiles") : band ? state("smooth_red_sandstone") : CapitalBlocks.paving(Paving.FAN, wear, at));
+                    return;
+                }
                 put.at(s, border || ring > 6.5 && ring < 7.6 ? CapitalBlocks.COPING.get().defaultBlockState() : CapitalBlocks.paving(ring <= 6.5 ? Paving.FLAG : Paving.FAN, wear, at));
             }
-            case TownLand.COURT -> put.at(s, CapitalBlocks.paving(Paving.FLAG, n < 0.2 ? 2 : m < 0.4 ? 1 : 0, at));
+            case TownLand.COURT -> put.at(s, CapitalBlocks.paving(desert ? Paving.COBBLE : Paving.FLAG, n < 0.2 ? 2 : m < 0.4 ? 1 : 0, at));
             case TownLand.WATER -> {
                 int w = t.water(x, z);
                 put.at(s, state(n < 0.6 ? "gravel" : n < 0.8 ? "clay" : "sand"));
@@ -113,7 +128,7 @@ final class TownGround {
             case TownLand.GARDEN -> {
                 if (border(x, z)) {
                     put.at(s, GRASS);
-                    if (n > 0.07) put.at(s + 1, fence(x, z, s));
+                    if (n > 0.07) put.at(s + 1, desert ? state("mud_brick_wall") : fence(x, z, s)); // the desert's: a low wall of mud brick against the sand
                 } else if (Math.floorMod(x + t.which(x, z), 3) == 0) put.at(s, state(n < 0.5 ? "mechanical:trodden_earth" : "coarse_dirt"));
                 else if (t.which(x, z) % 4 == 3) {
                     put.at(s, GRASS);
@@ -160,11 +175,26 @@ final class TownGround {
                 if (!beat && m < (desert ? 0.03 : 0.16)) put.at(s + 1, state("short_grass"));
             }
             case TownLand.WILD -> wild(x, z, s, true, out);
-            case TownLand.PLOT -> put.at(s, t.which(x, z) == 1 ? n < 0.25 ? state("coarse_dirt") : GRASS : state("dirt"));
+            case TownLand.PLOT -> {
+                put.at(s, t.which(x, z) == 1 ? n < 0.25 ? state("coarse_dirt") : GRASS : state("dirt"));
+                if (desert && t.which(x, z) == 1 && !half && t.noise(x, z, 5, 68) > 0.45 && n < 0.75) { // sand drifted against a house's wall
+                    boolean wall = false;
+                    for (Direction d : Direction.Plane.HORIZONTAL)
+                        wall |= t.kind(x + d.getStepX(), z + d.getStepZ()) == TownLand.PLOT && t.which(x + d.getStepX(), z + d.getStepZ()) == 0;
+                    if (wall) put.at(s + 1, state("mechanical:sand_slab"));
+                }
+            }
             default -> {
                 if (desert) { // sand drifted in ripples, a dry tuft or a dead bush, now and then a cactus
                     double drift = t.noise(x, z, 6, 66);
                     put.at(s, state(drift > 0.78 && n < 0.5 ? "mechanical:packed_sand" : drift < 0.14 && n < 0.35 || n < 0.006 ? "coarse_dirt" : "sand"));
+                    // low dunes on the open sand, in half steps, clear of the ways
+                    int dune = k != TownLand.GRASS || half || nearWay(x, z, 2) ? 0 : Math.clamp((int) ((t.noise(x, z, 11, 67) - 0.68) / 0.06) + 1, 0, 3);
+                    if (dune > 0) {
+                        if (dune >= 2) put.at(s + 1, state("sand"));
+                        if (dune != 2) put.at(s + dune / 2 + 1, state("mechanical:sand_slab"));
+                        return;
+                    }
                     if (n > 0.97) put.at(s + 1, state(m < 0.5 ? "short_dry_grass" : m < 0.8 ? "dead_bush" : "tall_dry_grass"));
                     else if (n < 0.004 && t.past(x, z) < -6) for (int y = 1; y <= 1 + (int) (m * 2.5); y++) put.at(s + y, state("cactus"));
                     return;
@@ -190,7 +220,7 @@ final class TownGround {
         String top;
         String on = null, tall = null;
         if (t.style == Medieval.Style.DESERT) {
-            top = drift > 0.8 && n < 0.5 ? "mechanical:packed_sand" : drift < 0.12 && n < 0.2 ? "coarse_dirt" : n > 0.992 ? "gravel" : "sand";
+            top = drift > 0.8 && n < 0.5 || drift < 0.12 && n < 0.2 ? "mechanical:packed_sand" : "sand"; // no grey or speckled blotches
             if (n < 0.008 + 0.03 * far * (thick ? 1.5 : 0.3)) on = m < 0.6 ? "short_dry_grass" : m < 0.8 ? "dead_bush" : null;
             if (on == null && n < 0.006 + 0.02 * far * (thick ? 1.5 : 0.3) && m >= 0.8) tall = "tall_dry_grass";
             else if (n > 0.993 - 0.006 * far) on = m < 0.6 ? "mechanical:loose_stone[size=" + (1 + (int) (m * 5)) + "]" : m < 0.85 ? "mechanical:loose_limestone[size=1]" : "dead_bush";
