@@ -17,6 +17,9 @@
     "mechanical:elkwight_cloak",
     "mechanical:town_tabard",
     "mechanical:sunless_cuirass",
-    "mechanical:umbrite_chestplate"
+    "mechanical:umbrite_chestplate",
+    "mechanical:guild_cloak_magic",
+    "mechanical:guild_cloak_archery",
+    "mechanical:guild_cloak_melee"
   ]
 }

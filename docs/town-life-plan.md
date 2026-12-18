@@ -124,6 +124,7 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Grad per spelare och gillessort (attachment). Guild Badge vid Journeyman och Guild Cloak vid Master.
 - Gametester: `town_guild_trial_melee`, `town_guild_trial_archery`, `town_guild_trial_magic`, `town_guild_rank` (graden gäller i en annan stad med samma sorts gille).
 - Advancements: `guild_apprentice` "Taken On", `guild_journeyman` "Journeyman", `guild_adept` "Adept", `guild_master` "Master of the Guild".
+- **Byggt (v0.480.0):** `GuildRanks` (grad per spelare och gillessort, attachment `town_guild`, följer med vid döden; Badge of the Circle/Bow/Blade i Charm-platsen, Cloak of the Circle/Bow/Blade i Cloak-platsen med +2 i gillets skill), `GuildYard` (proven: magi 6 träffar med spells på arcane-målen på 60 s, bågskytte 10 pilar och 60 poäng på 120 s, närstrid en sparring med en ur gården tills någon är nere på halv hälsa; kräver nivå 10 i skillen). Mästaren (Enchanter, Guildmaster) visar knappen "Take the trial" i samtalet. Gametesterna gick igenom.
 
 ### Fas 6: Träning och gillesvaror (2b, 2c)
 - Träningstimme mot avgift. XP per träff, dagligt tak och nivåtak.

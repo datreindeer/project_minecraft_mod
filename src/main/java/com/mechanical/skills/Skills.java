@@ -71,7 +71,7 @@ public final class Skills {
             ItemStack piece = Equipment.get(p, a);
             if (Jewelry.skillOf(piece) == s) sum += Jewelry.skillLevels(piece);
         }
-        return sum;
+        return sum + com.mechanical.village.GuildRanks.cloakBonus(p, s);
     }
 
     public static int effectiveLevel(Player p, Skill s) {

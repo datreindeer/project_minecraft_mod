@@ -1,0 +1,226 @@
+package com.mechanical.village;
+
+import static com.mechanical.Mechanical.MODID;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import com.mechanical.capital.ArcherKind;
+import com.mechanical.capital.CapitalArcher;
+import com.mechanical.capital.CapitalFighter;
+import com.mechanical.capital.CapitalFurniture;
+import com.mechanical.capital.CapitalMage;
+import com.mechanical.capital.MageKind;
+import com.mechanical.capital.MeleeKind;
+import com.mechanical.equipment.Accessory;
+import com.mechanical.equipment.Equipment;
+import com.mechanical.magic.SpellBolt;
+import com.mechanical.people.TribeDialog;
+import com.mechanical.skills.Skill;
+import com.mechanical.skills.Skills;
+import com.mojang.authlib.GameProfile;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * The town guilds' membership (docs/town-life-plan.md, phase 5). town_guild_trial_melee: the bout ends when the partner is down to half
+ * (Apprentice) or the player is (nothing), and nobody stays sparring. town_guild_trial_archery: ten arrows at a target's middle pass, only
+ * with the trial's level. town_guild_trial_magic: six spells at the arcane target pass. town_guild_rank: a rank counts with the master of
+ * another town's guild of that kind, not with another kind's; Journeyman brings the Badge, Master the Cloak (+2 to the skill when worn).
+ */
+@EventBusSubscriber(modid = MODID)
+public final class TownGuildTest {
+    private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
+    private static final String[] NAMES = {"town_guild_trial_melee", "town_guild_trial_archery", "town_guild_trial_magic", "town_guild_rank"};
+
+    static {
+        TEST_FUNCTIONS.register(NAMES[0], () -> TownGuildTest::melee);
+        TEST_FUNCTIONS.register(NAMES[1], () -> TownGuildTest::archery);
+        TEST_FUNCTIONS.register(NAMES[2], () -> TownGuildTest::magic);
+        TEST_FUNCTIONS.register(NAMES[3], () -> TownGuildTest::rank);
+    }
+
+    public static void init(IEventBus modEventBus) {
+        TEST_FUNCTIONS.register(modEventBus);
+    }
+
+    @SubscribeEvent
+    static void registerTests(RegisterGameTestsEvent event) {
+        var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "town_guild"), new TestEnvironmentDefinition.AllOf(List.of()));
+        for (String n : NAMES)
+            event.registerTest(Identifier.fromNamespaceAndPath(MODID, n), new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION,
+                    Identifier.fromNamespaceAndPath(MODID, n)), com.mechanical.TestArea.of(env, 1200, true)));
+    }
+
+    static void check(GameTestHelper h, boolean ok, String what) {
+        if (!ok) throw h.assertionException(what);
+    }
+
+    /** A stone floor, clear air over it. */
+    static void floor(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        for (int x = 0; x <= 16; x++)
+            for (int z = 0; z <= 16; z++) {
+                level.setBlock(h.absolutePos(new BlockPos(x, 0, z)), Blocks.STONE.defaultBlockState(), 3);
+                for (int y = 1; y <= 4; y++) level.setBlock(h.absolutePos(new BlockPos(x, y, z)), Blocks.AIR.defaultBlockState(), 3);
+            }
+    }
+
+    static ServerPlayer player(GameTestHelper h, String name, Vec3 at) {
+        ServerPlayer p = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), name));
+        p.snapTo(at.x, at.y, at.z, 0, 0);
+        return p;
+    }
+
+    static <T extends Entity> T guild(T e) {
+        e.addTag(TownGuild.TAG);
+        return e;
+    }
+
+    /** A master of the {@code kind} guild at x, z on the floor. */
+    static Entity master(GameTestHelper h, int kind, int x, int z) {
+        List<BlockPos> at = List.of(h.absolutePos(new BlockPos(x, 1, z)));
+        List<Integer> yaw = List.of(0);
+        return guild(switch (kind) {
+            case 0 -> CapitalMage.spawn(h.getLevel(), MageKind.ENCHANTER, false, 0, at, yaw);
+            case 1 -> CapitalArcher.spawn(h.getLevel(), ArcherKind.GUILDMASTER, false, 0, at, yaw);
+            default -> CapitalFighter.spawn(h.getLevel(), MeleeKind.GUILDMASTER, false, 0, MeleeKind.Act.OWN, at, yaw, true);
+        });
+    }
+
+    static void skilled(ServerPlayer p, int kind, int level) {
+        Skills.addXp(p, GuildRanks.SKILLS[kind], Skills.xpForLevel(level) - Skills.xp(p, GuildRanks.SKILLS[kind]));
+    }
+
+    private static void melee(GameTestHelper h) {
+        floor(h);
+        ServerLevel level = h.getLevel();
+        Entity master = master(h, 2, 2, 2);
+        CapitalFighter yard = guild(CapitalFighter.spawn(level, MeleeKind.RECRUIT, false, 1, MeleeKind.Act.DUMMY, List.of(h.absolutePos(new BlockPos(8, 1, 8))), List.of(0), true));
+        ServerPlayer win = player(h, "guild-melee-a", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8, 1, 6)))),
+                lose = player(h, "guild-melee-b", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(6, 1, 8))));
+        TownGuild.answer(win, master, TribeDialog.CHOOSE_TRIAL);
+        check(h, GuildYard.running(win) == null, "under level " + GuildRanks.TRIAL_LEVEL + " the master gives no trial");
+        skilled(win, 2, GuildRanks.TRIAL_LEVEL);
+        skilled(lose, 2, GuildRanks.TRIAL_LEVEL);
+        TownGuild.answer(win, master, TribeDialog.CHOOSE_TRIAL);
+        check(h, GuildYard.running(win) != null && yard.sparring == win, "the trial: a bout with one of the yard, not the master");
+        check(h, yard.hurtServer(level, level.damageSources().playerAttack(win), 55) && yard.getHealth() <= 50, "the one sparring may strike the partner");
+        h.runAfterDelay(3, () -> {
+            check(h, GuildYard.running(win) == null && GuildRanks.rank(win, 2) == GuildRanks.APPRENTICE, "the partner down to half: taken on as Apprentice");
+            check(h, yard.sparring == null && yard.getHealth() == yard.getMaxHealth(), "the bout over, the partner whole again");
+            check(h, !yard.hurtServer(level, level.damageSources().playerAttack(win), 5), "out of a bout the guild takes no harm");
+            TownGuild.answer(lose, master, TribeDialog.CHOOSE_TRIAL);
+            check(h, yard.sparring == lose, "a second bout with the same partner");
+            lose.setHealth(lose.getMaxHealth() / 2 - 1);
+            h.runAfterDelay(3, () -> {
+                check(h, GuildYard.running(lose) == null && GuildRanks.rank(lose, 2) == GuildRanks.NONE && lose.isAlive(),
+                        "down to half: the trial is lost, nobody dies, no rank");
+                check(h, yard.sparring == null, "and the partner goes back to the straw man");
+                h.succeed();
+            });
+        });
+    }
+
+    /** A target two blocks high at x, z, facing north. */
+    static void target(GameTestHelper h, String name, int x, int z, int parts) {
+        for (int y = 0; y < parts; y++)
+            h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1 + y, z)), CapitalFurniture.of(name, Direction.NORTH, y), 3);
+    }
+
+    private static void archery(GameTestHelper h) {
+        floor(h);
+        ServerLevel level = h.getLevel();
+        target(h, "archery_target", 8, 14, 2);
+        Entity master = master(h, 1, 2, 2);
+        ServerPlayer p = player(h, "guild-archer", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8, 1, 4))));
+        skilled(p, 1, GuildRanks.TRIAL_LEVEL);
+        check(h, (TownGuild.talk(p, master) & TribeDialog.TRIAL) != 0, "at the trial's level the master offers it");
+        TownGuild.answer(p, master, TribeDialog.CHOOSE_TRIAL);
+        check(h, GuildYard.running(p) != null, "the trial at the butts begins");
+        Vec3 aim = Vec3.atLowerCornerOf(h.absolutePos(new BlockPos(8, 2, 14))).add(0.5, 0, 0.15);
+        for (int i = 0; i < GuildYard.ARROWS; i++) {
+            int n = i;
+            h.runAfterDelay(1 + 4 * n, () -> {
+                Arrow a = new Arrow(level, p, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+                Vec3 d = aim.subtract(a.position());
+                a.shoot(d.x, d.y, d.z, 3.0F, 0.0F);
+                level.addFreshEntity(a);
+            });
+        }
+        h.runAfterDelay(4 * GuildYard.ARROWS + 80, () -> {
+            check(h, GuildYard.running(p) == null, "ten arrows loosed and landed: the trial is judged");
+            check(h, GuildRanks.rank(p, 1) == GuildRanks.APPRENTICE, "ten arrows in the middle: taken on as Apprentice");
+            h.succeed();
+        });
+    }
+
+    private static void magic(GameTestHelper h) {
+        floor(h);
+        ServerLevel level = h.getLevel();
+        target(h, "arcane_target", 8, 14, 2);
+        Entity master = master(h, 0, 2, 2);
+        ServerPlayer p = player(h, "guild-mage", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8, 1, 6))));
+        skilled(p, 0, GuildRanks.TRIAL_LEVEL);
+        TownGuild.answer(p, master, TribeDialog.CHOOSE_TRIAL);
+        check(h, GuildYard.running(p) != null, "the trial in the yard begins");
+        Vec3 aim = Vec3.atCenterOf(h.absolutePos(new BlockPos(8, 2, 14)));
+        int need = GuildYard.need(0, 0);
+        for (int i = 0; i < need; i++)
+            h.runAfterDelay(1 + 6 * i, () -> {
+                Vec3 from = p.getEyePosition();
+                SpellBolt.shoot("ice_shard", p, from, aim.subtract(from), 1.0F);
+            });
+        h.runAfterDelay(6 * need + 40, () -> {
+            check(h, GuildRanks.rank(p, 0) == GuildRanks.APPRENTICE, need + " spells at the target: taken on as Apprentice");
+            h.succeed();
+        });
+    }
+
+    private static void rank(GameTestHelper h) {
+        floor(h);
+        Entity here = master(h, 1, 2, 2), there = master(h, 1, 14, 14), mages = master(h, 0, 2, 14);
+        ServerPlayer p = player(h, "guild-rank", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8, 1, 8))));
+        skilled(p, 0, GuildRanks.TRIAL_LEVEL);
+        skilled(p, 1, GuildRanks.TRIAL_LEVEL);
+        check(h, GuildRanks.promote(p, 1, GuildRanks.JOURNEYMAN) && !GuildRanks.promote(p, 1, GuildRanks.APPRENTICE), "a rank is only ever raised");
+        check(h, p.getInventory().countItem(GuildRanks.BADGES.get(1).get()) == 1, "Journeyman brings the guild's Badge");
+        check(h, (TownGuild.talk(p, here) & TribeDialog.TRIAL) == 0 && (TownGuild.talk(p, there) & TribeDialog.TRIAL) == 0
+                && GuildRanks.rank(p, 1) == GuildRanks.JOURNEYMAN, "the rank counts with the master of another town's guild of the bow");
+        check(h, (TownGuild.talk(p, mages) & TribeDialog.TRIAL) != 0 && GuildRanks.rank(p, 0) == GuildRanks.NONE, "but not with a guild of another kind");
+        int before = Skills.effectiveLevel(p, Skill.ARCHERY);
+        GuildRanks.promote(p, 1, GuildRanks.MASTER);
+        ItemStack cloak = new ItemStack(GuildRanks.CLOAKS.get(1).get());
+        check(h, p.getInventory().countItem(cloak.getItem()) == 1, "Master brings the guild's Cloak");
+        check(h, Equipment.fits(Accessory.CLOAK, cloak) && Equipment.fits(Accessory.CHARM, new ItemStack(GuildRanks.BADGES.get(1).get())),
+                "the Cloak goes in the Cloak slot, the Badge in the Charm slot");
+        Equipment.of(p).set(Accessory.CLOAK, cloak);
+        check(h, Skills.effectiveLevel(p, Skill.ARCHERY) == before + GuildRanks.CLOAK_LEVELS && Skills.effectiveLevel(p, Skill.MAGIC) == GuildRanks.TRIAL_LEVEL,
+                "the worn Cloak adds 2 to its own guild's skill only");
+        h.succeed();
+    }
+
+    private TownGuildTest() {}
+}

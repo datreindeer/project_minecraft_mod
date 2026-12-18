@@ -12152,5 +12152,23 @@
   },
   "entity:zombie": {
     "text": "Draugr: nordiska gengångare i stället för zombies, åtta kroppar. De gräver sig upp ur jord, sand och snö, vädrar spelare genom väggar och **kastar sig fram** (ta ett steg åt sidan när de kurar ihop sig). Barn finns inte. **Brute:** slår näven i marken, alla inom 3,4 block skadas och kastas undan: hoppa eller backa. **Gaunt:** springer på alla fyra och hoppar längre. **Warrior:** skölden tar allt framifrån; gå runt, vänta på hugget eller slå med en yxa (bryts direkt) eller fyra gånger. **Crawler:** en Draugr på halva livet kan tappa benen och fortsätter krypande. En tredjedel färre vanliga nätter, oförändrat under Blood Moon."
+  },
+  "guild_badge_magic": {
+    "text": "Gillesmärke för **Guild of the Circle**, stadens magigille. Fås när man blir **Journeyman** (efter gillets tre Apprentice-uppdrag). Bärs på **Charm**-platsen. Raden visar ens grad, och den byts när man stiger. Gäller i alla städer med ett magigille."
+  },
+  "guild_badge_archery": {
+    "text": "Gillesmärke för **Guild of the Bow**, stadens bågskyttegille. Fås vid **Journeyman**. Bärs på **Charm**-platsen och visar graden. Gäller i alla städer med ett bågskyttegille."
+  },
+  "guild_badge_melee": {
+    "text": "Gillesmärke för **Guild of the Blade**, stadens närstridsgille. Fås vid **Journeyman**. Bärs på **Charm**-platsen och visar graden. Gäller i alla städer med ett närstridsgille."
+  },
+  "guild_cloak_magic": {
+    "text": "Mästarens mantel i **Guild of the Circle**: djupt violett med silverkant och gillets stjärna på ryggen. Fås när man blir **Master**. Bärs på **Cloak**-platsen och ger **Magic +2** så länge den sitter på. Lagas med ull."
+  },
+  "guild_cloak_archery": {
+    "text": "Mästarens mantel i **Guild of the Bow**: skogsgrön med guldkant och en pil på ryggen. Fås vid **Master**. **Cloak**-platsen, ger **Archery +2**. Lagas med ull."
+  },
+  "guild_cloak_melee": {
+    "text": "Mästarens mantel i **Guild of the Blade**: mörkröd med stålkant och ett svärd på ryggen. Fås vid **Master**. **Cloak**-platsen, ger **Melee +2**. Lagas med ull."
   }
 }

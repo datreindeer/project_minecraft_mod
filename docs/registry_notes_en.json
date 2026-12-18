@@ -12158,5 +12158,23 @@
   },
   "entity:zombie": {
     "text": "Draugr: Norse walking dead in place of zombies, eight bodies. They dig themselves up out of earth, sand and snow, scent players through walls and **throw themselves** at you (step aside when they crouch). There are no children. **Brute:** slams its fist into the ground, everyone within 3.4 blocks is hurt and thrown back: jump or back off. **Gaunt:** runs on all fours and leaps farther. **Warrior:** the shield takes everything from the front; go round it, wait for its blow, or hit it with an axe (breaks at once) or four times. **Crawler:** a Draugr at half health may lose its legs and comes on crawling. A third fewer on ordinary nights, as many as ever under a Blood Moon."
+  },
+  "guild_badge_magic": {
+    "text": "Badge of the **Guild of the Circle**, a town's magic guild. Given on becoming **Journeyman** (after the guild's three Apprentice tasks). Worn in the **Charm** slot; its line shows your rank and changes as you rise. Good in every town with a magic guild."
+  },
+  "guild_badge_archery": {
+    "text": "Badge of the **Guild of the Bow**, a town's archers' guild. Given at **Journeyman**. Worn in the **Charm** slot, shows your rank. Good in every town with an archers' guild."
+  },
+  "guild_badge_melee": {
+    "text": "Badge of the **Guild of the Blade**, a town's guild of the sword. Given at **Journeyman**. Worn in the **Charm** slot, shows your rank. Good in every town with a guild of the blade."
+  },
+  "guild_cloak_magic": {
+    "text": "The master's mantle of the **Guild of the Circle**: deep violet with a silver edge and the guild's star on the back. Given on becoming **Master**. Worn in the **Cloak** slot, it adds **Magic +2** while worn. Repaired with wool."
+  },
+  "guild_cloak_archery": {
+    "text": "The master's mantle of the **Guild of the Bow**: forest green with a gold edge and an arrow on the back. Given at **Master**. **Cloak** slot, **Archery +2**. Repaired with wool."
+  },
+  "guild_cloak_melee": {
+    "text": "The master's mantle of the **Guild of the Blade**: dark red with a steel edge and a sword on the back. Given at **Master**. **Cloak** slot, **Melee +2**. Repaired with wool."
   }
 }

@@ -4,6 +4,9 @@
     "mechanical:ermine_mantle",
     "mechanical:glider_cloak",
     "mechanical:elkwight_cloak",
-    "mechanical:town_tabard"
+    "mechanical:town_tabard",
+    "mechanical:guild_cloak_magic",
+    "mechanical:guild_cloak_archery",
+    "mechanical:guild_cloak_melee"
   ]
 }

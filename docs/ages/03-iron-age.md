@@ -932,3 +932,22 @@ Städerna är möblerade med **Storage Barrel** i stället för vanliga Barrel, 
 | 8 | A Seal of Your Own | 1 Flawless Ruby, och staden räknar dig som vän | Town Signet |
 
 Skill-nivåerna räknas utan bonus från smycken. Varje stad har sin egen rad. Raden börjar om från början sedan v0.267.0.
+
+### Stadens gillen: grader (byggt, v0.480.0)
+
+Varje stadsland har ett gille av en sort: magi (**Guild of the Circle**), båge (**Guild of the Bow**) eller närstrid
+(**Guild of the Blade**). Gillesmästaren tar in den som har **nivå 10** i gillets skill (Magic, Archery, Melee) och klarar
+ett **prov** (knappen *Take the trial*):
+
+| Gille | Prov | Tid |
+|---|---|---|
+| Magi | träffa gårdens mål (Arcane Target, övningsdocka) med 6 besvärjelser | 60 s |
+| Båge | 10 pilar mot drivorna, minst 60 poäng: målets mitt 10, ringarna 8, 6, 4; halmbal och clout butt 2 | 120 s |
+| Närstrid | sparra mot en av gillet tills en av er är nere på halv hälsa (ingen dör, man måste ha minst 3/4 hälsa när det börjar) | 90 s |
+
+Graderna är **Apprentice, Journeyman, Adept, Master**, en per gillessort, och gäller i alla städer med samma sorts gille.
+Man kan vara med i alla tre. Journeyman ger gillets **Badge** (Charm-platsen: Badge of the Circle / Bow / Blade, raden visar
+graden), Master gillets **Cloak** (Cloak-platsen: Cloak of the Circle / Bow / Blade, **+2 i gillets skill** när den bärs,
+lagas med ull). Advancements i Wilderness-fliken efter *Guild Hall*: *Taken On*, *Journeyman*, *Adept*, *Master of the Guild*.
+Kod: `village/GuildRanks.java`, `GuildYard.java`, `TownGuild.java`. Gametester `town_guild_trial_melee`, `_archery`,
+`_magic`, `town_guild_rank`.
