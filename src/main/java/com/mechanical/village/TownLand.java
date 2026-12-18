@@ -290,11 +290,18 @@ public final class TownLand {
         return plan.name;
     }
 
-    /** The fields that lie too far from water to be sown (the desert's): date groves instead. */
+    /** The fields that lie too far from the brook or the pond (the desert's): date groves, sown under the palms from a cistern's channels. */
     private boolean[] dry;
+    /** Each date grove's first row of palms (local x): its palms stand in rows 6 apart from there. */
+    private int[] grove;
 
     boolean dry(int field) {
         return dry != null && field >= 0 && field < dry.length && dry[field];
+    }
+
+    /** Where local x lies across a date grove's rows: 0 under a row of palms, 3 the channel halfway between, else a sown strip. */
+    int groveRow(int field, int x) {
+        return Math.floorMod(x - grove[field], 6);
     }
 
     /** How far out its gates stand. */
@@ -1070,9 +1077,11 @@ public final class TownLand {
                     if (trees.stream().anyMatch(o -> Math.abs(o[0] - tx) < 7 && Math.abs(o[1] - tz) < 7) || small.stream().anyMatch(o -> Math.abs(o.ax - tx) < 4 && Math.abs(o.az - tz) < 4)) continue;
                     trees.add(new int[] {tx, tz, 0});
                 }
+        grove = new int[plan.fields.length];
         for (int i = 0; i < plan.fields.length; i++) {
             if (!dry(i)) continue;
             int[] f = box(plan.fields[i], -3);
+            grove[i] = f[0];
             for (int x = f[0]; x <= f[2]; x += 6)
                 for (int z = f[1] + (x / 6 & 1) * 3; z <= f[3]; z += 6) if (kind(x, z) == FIELD && which(x, z) == i) trees.add(new int[] {x, z, 1});
         }
@@ -1084,6 +1093,36 @@ public final class TownLand {
             int[] y = box(plan.churchyard, -4);
             for (int[] p : new int[][] {{y[0], y[1]}, {y[2], y[1]}, {y[0], y[3]}}) if (kind(p[0], p[1]) == GRAVES) trees.add(new int[] {p[0], p[1], 2});
         }
+        if (style == Medieval.Style.DESERT) trees.removeIf(p -> kind(p[0], p[1]) != ORCHARD && !palmRoom(p[0], p[1]));
+    }
+
+    private volatile boolean[] busy;
+
+    /** Whether local x, z is near a tree's foot or something small set down on the open ground (a lamp, a stall): no dune rises there. */
+    boolean busy(int x, int z) {
+        boolean[] b = busy;
+        if (b == null) synchronized (this) {
+            if ((b = busy) == null) {
+                b = new boolean[N * N];
+                List<int[]> boxes = new ArrayList<>();
+                for (int[] t : trees) boxes.add(new int[] {t[0] - 2, t[1] - 2, t[0] + 2, t[1] + 2});
+                for (Building s : small) boxes.add(s.box(2));
+                for (int[] f : boxes)
+                    for (int i = Math.max(-R, f[0]); i <= Math.min(R, f[2]); i++) for (int j = Math.max(-R, f[1]); j <= Math.min(R, f[3]); j++) b[at(i, j)] = true;
+                busy = b;
+            }
+        }
+        return holds(x, z) && b[at(x, z)];
+    }
+
+    /** Whether a palm at local x, z keeps trunk and crown off every building, eaves and all: none grows into a roof. */
+    boolean palmRoom(int x, int z) {
+        List<int[]> near = new ArrayList<>();
+        for (Building b : buildings) {
+            int[] f = b.box(1);
+            if (f[0] <= x + 9 && f[2] >= x - 9 && f[1] <= z + 9 && f[3] >= z - 9) near.add(f);
+        }
+        return near.isEmpty() || TownStyle.palmClear(x, z, site.seed() + x * 7919L + z, near);
     }
 
     private boolean nearWater(int x, int z, int r) {

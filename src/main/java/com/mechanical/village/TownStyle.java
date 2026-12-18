@@ -147,30 +147,54 @@ final class TownStyle {
     }
 
     /**
-     * A date palm standing on the ground block at y: a ringed trunk leaning a little as it climbs, a crown of fronds arching
-     * out and down, and bunches of dates under them on some.
+     * A date palm standing on the ground block at y, shaped as the wild ones grow (TreeShapes' curved trunk and palm crown, as in
+     * worldgen/feature/date_palm): a trunk that bends twice the same way, each bend a log set beside the one under it so the logs
+     * always meet face to face, never a block hung out over the air; a crown of long fronds arching out and drooping at their tips,
+     * and bunches of dates under some.
      */
     static void palm(com.mechanical.capital.CapitalParade.Put put, int x, int y, int z, long seed) {
         java.util.Random r = new java.util.Random(seed);
-        int height = 6 + r.nextInt(4), lean = r.nextInt(4);
-        int lx = lean == 0 ? 1 : lean == 1 ? -1 : 0, lz = lean == 2 ? 1 : lean == 3 ? -1 : 0;
-        int tx = x, tz = z;
-        for (int i = 1; i <= height; i++) {
-            if (i == height / 2 + 1 || i == height - 1 && r.nextBoolean()) { tx += lx; tz += lz; }
-            put.at(tx, y + i, tz, TownGround.state("mechanical:date_palm_log[axis=y]"));
+        int height = 7 + r.nextInt(4) + r.nextInt(2), radius = 4;
+        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        int[] lean = sides[r.nextInt(4)];
+        int first = height / 2 + r.nextInt(2), second = r.nextInt(3) == 0 ? height : height - 2;
+        BlockState log = TownGround.state("mechanical:date_palm_log[axis=y]");
+        int tx = x, ty = y + 1, tz = z;
+        for (int i = 0; i < height; i++, ty++) {
+            put.at(tx, ty, tz, log);
+            if (i == first || i == second) { // the bend: a log beside this one, and the trunk goes on up from there
+                tx += lean[0];
+                tz += lean[1];
+                put.at(tx, ty, tz, log);
+            }
         }
-        int top = y + height + 1;
         BlockState leaf = TownGround.state("mechanical:date_palm_leaves[persistent=true]"), ripe = TownGround.state("mechanical:date_palm_leaves[persistent=true,age=3]");
-        put.at(tx, top, tz, leaf);
-        put.at(tx, top - 1, tz, TownGround.state("mechanical:date_palm_log[axis=y]"));
-        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}};
-        for (int[] d : dirs) {
-            boolean diagonal = d[0] != 0 && d[1] != 0;
-            int reach = diagonal ? 2 + r.nextInt(2) : 3 + r.nextInt(2);
-            for (int k = 1; k <= reach; k++) // up a little, out, then drooping at its tip
-                put.at(tx + d[0] * k, top - Math.max(0, k - 2), tz + d[1] * k, leaf);
-            if (!diagonal && r.nextInt(3) == 0) put.at(tx + d[0], top - 1, tz + d[1], ripe); // a bunch of dates under the frond
-        }
+        put.at(tx, ty, tz, leaf);
+        put.at(tx, ty + 1, tz, leaf);
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                boolean diagonal = dx != 0 && dz != 0;
+                int length = diagonal ? radius - 1 : radius - r.nextInt(2) + 1, fy = ty;
+                for (int k = 1; k <= length; k++) {
+                    // a diagonal steps like a stair, a drooping tip hangs from the leaf above it
+                    if (diagonal) put.at(tx + dx * k, fy, tz + dz * (k - 1), leaf);
+                    boolean droop = k > 1 && k >= length - 1;
+                    if (droop) put.at(tx + dx * k, fy, tz + dz * k, leaf);
+                    if (droop) fy--;
+                    put.at(tx + dx * k, fy, tz + dz * k, leaf);
+                }
+                if (!diagonal && r.nextInt(3) == 0) put.at(tx + dx, ty - 1, tz + dz, ripe); // a bunch of dates under the frond
+            }
+    }
+
+    /** Whether no block of the palm {@link #palm} would grow at x, z (local, its ground block at y 0) falls in any of the boxes (local x0, z0, x1, z1). */
+    static boolean palmClear(int x, int z, long seed, java.util.List<int[]> boxes) {
+        boolean[] clear = {true};
+        palm((bx, by, bz, s) -> {
+            for (int[] b : boxes) if (bx >= b[0] && bx <= b[2] && bz >= b[1] && bz <= b[3]) clear[0] = false;
+        }, x, 0, z, seed);
+        return clear[0];
     }
 
     /**

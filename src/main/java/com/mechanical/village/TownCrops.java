@@ -57,7 +57,7 @@ final class TownCrops {
             new Plant("almond", 0, 0.6F, 2.0F), new Plant("apricot", 0, 0.6F, 2.0F), new Plant("peach", 0, 1.0F, 2.0F), new Plant("olive", 0, 1.0F, 2.0F),
             new Plant("fig", 0, 1.0F, 2.0F), new Plant("lemon", 0, 1.0F, 2.0F), new Plant("carob", 0, 1.0F, 2.0F), new Plant("bitter_orange", 0, 1.0F, 2.0F),
             new Plant("clementine", 0, 1.0F, 2.0F), new Plant("persimmon", 0, 1.0F, 2.0F), new Plant("pomegranate", 0, 1.2F, 2.0F),
-            new Plant("pistachio", 0, 1.2F, 2.0F), new Plant("date_palm", 0, 1.5F, 2.0F));
+            new Plant("pistachio", 0, 1.2F, 2.0F)); // no date palm: the desert's palms stand in its date groves (TownLand.dry), its orchard is of fruit trees
 
     /** The biome base temperature (vanilla's scale) its land is like, and its air by day out of season (Temperature.ambient's scale). */
     final float base, temp;
@@ -79,7 +79,7 @@ final class TownCrops {
             if (b.get().suits(base) && !b.get().defaultBlockState().is(Flora.POISONOUS_BUSHES)) bush.add(new Plant("mechanical:" + name, 0, base, base));
         });
         bushes = pick(bush, 2 + r.nextInt(2), r);
-        trees = pick(TREES.stream().filter(p -> !p.id.equals("date_palm") || style == Medieval.Style.DESERT).toList(), 2 + r.nextInt(2), r);
+        trees = pick(TREES, 2 + r.nextInt(2), r);
     }
 
     private static boolean grain(Plant p) {
@@ -148,10 +148,6 @@ final class TownCrops {
     void tree(CapitalParade.Put put, int x, int y, int z, long seed) {
         Random r = new Random(seed);
         String kind = trees.get(r.nextInt(trees.size())).id;
-        if (kind.equals("date_palm")) {
-            TownStyle.palm(put, x, y, z, seed);
-            return;
-        }
         BlockState log = TownGround.state("mechanical:" + (kind.equals("apple") ? "wild_apple" : kind) + "_log[axis=y]");
         String leaves = "mechanical:" + kind + "_leaves[persistent=true,age=";
         int trunk = 2 + r.nextInt(2), top = y + trunk;

@@ -251,16 +251,19 @@ final class TownBuildings {
         life(t);
     }
 
-    /** A desert town's palms on its square (local x, z): two at its ends, two between the stall rows, each in a bed of its own (TownGround). */
+    /**
+     * A desert town's palms on its square (local x, z): two at its ends, two either side of the fountain between the stall rows, two
+     * out by its long sides, each in a planter of its own (TownGround); none whose crown would reach a roof.
+     */
     static List<int[]> squarePalms(TownLand t) {
         if (t.village || t.style != Medieval.Style.DESERT) return List.of();
         double[] c = t.square();
         Rotation r = Rotation.values()[t.site.turn() & 3];
         List<int[]> out = new java.util.ArrayList<>();
-        for (int[] s : new int[][] {{-27, 0}, {23, 0}, {-4, -15}, {-4, 15}}) {
+        for (int[] s : new int[][] {{-27, 0}, {23, 0}, {-15, 0}, {11, 0}, {-4, -15}, {-4, 15}}) {
             BlockPos p = new BlockPos(s[0], 0, s[1]).rotate(r);
             int x = (int) c[0] + p.getX(), z = (int) c[1] + p.getZ();
-            if (t.kind(x, z) == TownLand.SQUARE) out.add(new int[] {x, z});
+            if (t.kind(x, z) == TownLand.SQUARE && t.palmRoom(x, z)) out.add(new int[] {x, z});
         }
         return out;
     }
@@ -268,6 +271,40 @@ final class TownBuildings {
     /** Shade in a desert town: the square's palms, and palms along the main streets, a side at a time, back on the sand off the way. */
     private static void shade(TownLand t) {
         for (int[] p : squarePalms(t)) t.trees.add(new int[] {p[0], p[1], 0});
+        // by each date grove's gate the cistern its channels are fed from, off the way in to it
+        for (var e : t.fieldGates().entrySet()) {
+            if (!t.dry(e.getKey())) continue;
+            int[] g = e.getValue();
+            List<int[]> way = t.fieldPaths().getOrDefault(e.getKey(), List.of());
+            cistern: for (int s = 4; s < 14; s++)
+                for (int dx = -s; dx <= s; dx++)
+                    for (int dz = -s; dz <= s; dz++) {
+                        int x = g[0] + dx, z = g[1] + dz;
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != s || !t.clear(x - 3, z - 3, x + 3, z + 3, TownLand.GRASS)) continue;
+                        if (way.stream().anyMatch(p -> Math.abs(p[0] - x) <= 4 && Math.abs(p[1] - z) <= 4)) continue;
+                        if (t.small.stream().anyMatch(o -> Math.abs(o.ax - x) < 6 && Math.abs(o.az - z) < 6)) continue;
+                        int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+                        for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) {
+                            lo = Math.min(lo, t.ground(x + i, z + j));
+                            hi = Math.max(hi, t.ground(x + i, z + j));
+                        }
+                        if (lo != hi) continue;
+                        t.set(x, z, Rotation.NONE, 4, Medieval::cistern);
+                        break cistern;
+                    }
+        }
+        // on the square's open sides, sitting places under striped cloth: the square no bare plain of brick
+        double[] c = t.square();
+        Rotation r = Rotation.values()[t.site.turn() & 3];
+        for (int[] s : new int[][] {{-15, -19}, {13, -19}, {-15, 19}, {13, 19}}) {
+            BlockPos p = new BlockPos(s[0], 0, s[1]).rotate(r);
+            int x = (int) c[0] + p.getX(), z = (int) c[1] + p.getZ();
+            boolean room = true;
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) room &= t.kind(x + dx, z + dz) == TownLand.SQUARE;
+            if (!room || t.small.stream().anyMatch(o -> Math.abs(o.ax - x) < 5 && Math.abs(o.az - z) < 5)) continue;
+            long seed = t.site.seed() + x * 31L + z;
+            t.set(x, z, s[1] < 0 ? r : r.getRotated(Rotation.CLOCKWISE_180), 3, m -> shadeYard(m, seed));
+        }
         for (String road : List.of("south", "west", "east", "north", "church", "guild", "mills")) {
             double[][] l = t.roads.get(road);
             if (l == null) continue;

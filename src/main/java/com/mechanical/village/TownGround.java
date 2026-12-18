@@ -100,12 +100,22 @@ final class TownGround {
                 int wear = t.noise(x, z, 9, 57) + n * 0.2 > 0.9 ? 2 : t.noise(x, z, 6, 58) + m * 0.2 > 0.65 ? 1 : 0;
                 boolean border = false;
                 for (Direction d : Direction.Plane.HORIZONTAL) border |= !way(t.kind(x + d.getStepX(), z + d.getStepZ()));
-                if (desert) { // a kerb of mud brick, a ring of mosaic round the fountain, a field of brick in a lattice of red bands, a bed under each palm
-                    boolean band = Math.floorMod(x - (int) c[0], 6) == 0 || Math.floorMod(z - (int) c[1], 6) == 0;
-                    boolean bed = false;
-                    for (int[] p : palms()) bed |= Math.abs(p[0] - x) <= 1 && Math.abs(p[1] - z) <= 1;
-                    put.at(s, border ? state("mud_bricks") : bed ? state("mud") : ring > 6.5 && ring < 7.6 ? state("cut_red_sandstone")
-                            : ring <= 6.5 ? state("mechanical:warm_mosaic_tiles") : band ? state("smooth_red_sandstone") : CapitalBlocks.paving(Paving.FAN, wear, at));
+                if (desert) { // a kerb of mud brick, a ring of mosaic round the fountain, a field of adobe in a wide lattice of darker mud brick, a planter round each palm
+                    boolean band = Math.floorMod(x - (int) c[0], 9) == 0 || Math.floorMod(z - (int) c[1], 9) == 0;
+                    int planter = 9;
+                    for (int[] p : palms()) planter = Math.min(planter, Math.max(Math.abs(p[0] - x), Math.abs(p[1] - z)));
+                    if (planter <= 1) { // the bed: packed sand, a little rooted earth, a fallen frond
+                        put.at(s, state(n < 0.3 ? "rooted_dirt" : "mechanical:packed_sand"));
+                        if (m < 0.15 && planter == 1) put.at(s + 1, state("mechanical:date_palm_leaf_litter"));
+                        return;
+                    }
+                    if (planter == 2) { // its kerb: a low wall of sandstone slabs, a seat in the palm's shade
+                        put.at(s, state("cut_sandstone"));
+                        put.at(s + 1, state("smooth_sandstone_slab"));
+                        return;
+                    }
+                    put.at(s, border ? state("mud_bricks") : ring > 6.5 && ring < 7.6 ? state("cut_red_sandstone") : ring <= 6.5 ? state("mechanical:warm_mosaic_tiles")
+                            : band ? state(n < 0.15 ? "packed_mud" : "mud_bricks") : CapitalBlocks.paving(Paving.FAN, wear, at));
                     return;
                 }
                 put.at(s, border || ring > 6.5 && ring < 7.6 ? CapitalBlocks.COPING.get().defaultBlockState() : CapitalBlocks.paving(ring <= 6.5 ? Paving.FLAG : Paving.FAN, wear, at));
@@ -188,11 +198,12 @@ final class TownGround {
                 if (desert) { // sand drifted in ripples, a dry tuft or a dead bush, now and then a cactus
                     double drift = t.noise(x, z, 6, 66);
                     put.at(s, state(drift > 0.78 && n < 0.5 ? "mechanical:packed_sand" : drift < 0.14 && n < 0.35 || n < 0.006 ? "coarse_dirt" : "sand"));
-                    // low dunes on the open sand, in half steps, clear of the ways
-                    int dune = k != TownLand.GRASS || half || nearWay(x, z, 2) ? 0 : Math.clamp((int) ((t.noise(x, z, 11, 67) - 0.68) / 0.06) + 1, 0, 3);
+                    // low dunes on the open sand, in half steps from the ground all round them (the plan's own half steps too), clear of the ways
+                    int dune = dune(x, z);
                     if (dune > 0) {
-                        if (dune >= 2) put.at(s + 1, state("sand"));
-                        if (dune != 2) put.at(s + dune / 2 + 1, state("mechanical:sand_slab"));
+                        int e = (t.half(x, z) & 1) + dune; // half blocks over the full block s
+                        for (int y = 1; y <= e / 2; y++) put.at(s + y, state("sand"));
+                        if ((e & 1) == 1) put.at(s + e / 2 + 1, state("mechanical:sand_slab"));
                         return;
                     }
                     if (n > 0.97) put.at(s + 1, state(m < 0.5 ? "short_dry_grass" : m < 0.8 ? "dead_bush" : "tall_dry_grass"));
@@ -264,6 +275,34 @@ final class TownGround {
         return k * k * (3 - 2 * k);
     }
 
+    /** How high a dune may want to rise at x, z in half blocks (0 to 4), from its noise, on open sand only, clear of ways, trees and things set down. */
+    private int duneWish(int x, int z) {
+        if (!t.holds(x, z) || t.kind(x, z) != TownLand.GRASS) return 0;
+        int w = Math.clamp((int) ((t.noise(x, z, 14, 67) - 0.6) / 0.05) + 1, 0, 4);
+        return w == 0 || nearWay(x, z, 1) || t.busy(x, z) ? 0 : w;
+    }
+
+    /**
+     * The dune at x, z in half blocks over the plan's ground: as high as it wants, but never more than a half block over any column
+     * near it (dune and ground together), so it runs out in half steps on every side, never a block-high ledge where the open sand
+     * meets a way, a field or a yard.
+     */
+    private int dune(int x, int z) {
+        int wish = duneWish(x, z);
+        if (wish == 0) return 0;
+        int here = t.half(x, z), top = here + wish;
+        for (int dx = -4; dx <= 4; dx++)
+            for (int dz = -4; dz <= 4; dz++) {
+                int d = Math.max(Math.abs(dx), Math.abs(dz));
+                if (d == 0 || !t.holds(x + dx, z + dz) || t.half(x + dx, z + dz) == Short.MIN_VALUE) continue;
+                byte k = t.kind(x + dx, z + dz);
+                // ground without a half slab of its own counts at its full block
+                int floor = k == TownLand.SQUARE || k == TownLand.COURT || k == TownLand.BRIDGE || k == TownLand.WATER || k == TownLand.PLOT ? t.half(x + dx, z + dz) & ~1 : t.half(x + dx, z + dz);
+                top = Math.min(top, floor + duneWish(x + dx, z + dz) + d);
+            }
+        return Math.max(0, top - here);
+    }
+
     private boolean nearWay(int x, int z, int r) {
         for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) if (way(t.kind(x + dx, z + dz))) return true;
         return false;
@@ -287,10 +326,23 @@ final class TownGround {
             if (!nearWay(x, z, 3) && !t.fieldGate(x, z)) put.at(s + 1, n < 0.12 ? state("oak_leaves[persistent=true]") : fence(x, z, s));
             return;
         }
-        if (t.dry(w)) { // a date grove: sand under the palms, fallen fronds, a dry tuft
-            put.at(s, state(n < 0.12 ? "coarse_dirt" : n < 0.2 ? "mechanical:packed_sand" : "sand"));
-            if (m < 0.06) put.at(s + 1, state("mechanical:date_palm_leaf_litter"));
-            else if (m > 0.95) put.at(s + 1, state("short_dry_grass"));
+        boolean level = true;
+        for (Direction d : Direction.Plane.HORIZONTAL) level &= t.ground(x + d.getStepX(), z + d.getStepZ()) - 1 == s && t.kind(x + d.getStepX(), z + d.getStepZ()) == TownLand.FIELD;
+        if (t.dry(w)) { // a date grove as an oasis garden: rows of palms on a strip of sand, and between them crops sown either side of a channel
+            int row = t.groveRow(w, x);
+            if (row == 0) {
+                put.at(s, state(n < 0.15 ? "coarse_dirt" : n < 0.3 ? "mechanical:packed_sand" : "sand"));
+                if (m < 0.12) put.at(s + 1, state("mechanical:date_palm_leaf_litter"));
+                else if (m > 0.93) put.at(s + 1, state("short_dry_grass"));
+                return;
+            }
+            if (row == 3 && level) { // the channel from the grove's cistern, in a bed of sandstone
+                put.at(s - 1, state("smooth_sandstone"));
+                put.at(s, Blocks.WATER.defaultBlockState());
+                return;
+            }
+            int age = 3 + (int) (t.noise(x, z, 12, 64) * 3.99 + m);
+            t.crops.field(Math.floorDiv(x - t.groveRow(w, x), 6) + (row < 3 ? 0 : 1) + w, Math.min(7, age) / 7.0, n, s, put);
             return;
         }
         boolean along = (w & 1) == 0;
@@ -300,8 +352,6 @@ final class TownGround {
             if (n < 0.012) put.at(s + 1, state("hay_block"));
             return;
         }
-        boolean level = true;
-        for (Direction d : Direction.Plane.HORIZONTAL) level &= t.ground(x + d.getStepX(), z + d.getStepZ()) - 1 == s && t.kind(x + d.getStepX(), z + d.getStepZ()) == TownLand.FIELD;
         if (row == 4 && (t.style == Medieval.Style.DESERT || Math.floorMod(u, 8) == 4) && level) {
             put.at(s, Blocks.WATER.defaultBlockState());
             return;
