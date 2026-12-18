@@ -51,8 +51,18 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class TownResidents {
     static final int REPLACE_DAYS = 3;
-    /** Beds of folk who are not this phase's: the guards and soldiers (phase 8), the guild (phase 9) and the town's mage (its own wizard). */
-    private static final java.util.Set<String> AWAY = java.util.Set.of("soldier", "guard", "guild", "mage");
+    /** Beds of folk who are not this phase's: the guards and soldiers (phase 8). */
+    private static final java.util.Set<String> AWAY = java.util.Set.of("soldier", "guard");
+
+    /** Who rules a town (phase 9): its lord or its lady, by the town's seed (the other is the consort). */
+    static String ruler(long seed) {
+        return (mix(seed, 9) & 1) == 0 ? "lord" : "lady";
+    }
+
+    /** A town's guild: 0 magic, 1 archery, 2 melee, by the town's seed (TownBuildings builds it so). */
+    static int guildKind(long seed) {
+        return (int) Math.floorMod(seed >>> 20, 3L);
+    }
 
     /** One resident as the plan has them (world coordinates). A door is the cell just outside it; a null door: in the open. */
     record Person(int slot, String job, int look, BlockPos bed, @Nullable BlockPos homeDoor, @Nullable BlockPos homeSpot, BlockPos post, Direction facing,
@@ -94,7 +104,7 @@ public final class TownResidents {
         return Place.HOME;
     }
 
-    private static long mix(long a, long b) {
+    static long mix(long a, long b) {
         long h = a * 0x9E3779B97F4A7C15L + b * 0xBF58476D1CE4E5B9L;
         h = (h ^ h >>> 30) * 0xBF58476D1CE4E5B9L;
         return h ^ h >>> 31;
@@ -120,7 +130,10 @@ public final class TownResidents {
             Map.entry("stablehand", w(WorkerJob.STABLEHAND)), Map.entry("cook", w(WorkerJob.COOK)), Map.entry("servant", w(WorkerJob.CLEANER)),
             Map.entry("steward", w(WorkerJob.SCRIBE)), Map.entry("storekeeper", w(WorkerJob.CARTER)), Map.entry("lord", c(CitizenRole.NOBLE)),
             Map.entry("lady", c(CitizenRole.NOBLE)), Map.entry("attendant", w(WorkerJob.LAUNDRESS)), Map.entry("baker", w(WorkerJob.BAKER)),
-            Map.entry("innkeeper", w(WorkerJob.INNKEEPER)));
+            Map.entry("innkeeper", w(WorkerJob.INNKEEPER)), Map.entry("child", c(CitizenRole.NOBLECHILD)),
+            // the guild's and the mage's look is their own (TownGuild): these never show
+            Map.entry("guild_master", w(WorkerJob.SCRIBE)), Map.entry("guild_member", w(WorkerJob.SCRIBE)), Map.entry("guild_train", w(WorkerJob.SCRIBE)),
+            Map.entry("town_mage", w(WorkerJob.APOTHECARY)));
 
     /** The dialog lines a job speaks (entity.mechanical.town_resident.&lt;job&gt;.line.a/b). */
     static String lines(String job) {
@@ -144,6 +157,8 @@ public final class TownResidents {
         List<Bed> beds = new ArrayList<>();
         List<Job> jobs = new ArrayList<>();
         Map<TownLand.Building, BlockPos> hearth = new HashMap<>();
+        Map<String, Integer> nobles = new HashMap<>();
+        String ruler = ruler(t.site.seed());
         for (TownLand.Building b : t.buildings) {
             Medieval m = t.drawn(b).plan();
             for (Medieval.Home h : m.homes.values()) for (BlockPos p : h.beds()) beds.add(new Bed(p, b, ""));
@@ -152,7 +167,9 @@ public final class TownResidents {
                 if (j.startsWith("bed_")) {
                     if (!AWAY.contains(j.substring(4))) beds.add(new Bed(p.at(), b, j.substring(4)));
                 } else if (j.equals("hearth") || j.equals("table")) hearth.putIfAbsent(b, p.at());
-                else if (LOOKS.containsKey(j)) jobs.add(new Job(j, p.at(), p.facing(), b));
+                else if (j.equals("lord") || j.equals("lady")) { // the ruler keeps the seat in the hall (the first), the consort the chamber (the second)
+                    if (j.equals(ruler) == (nobles.merge(j, 1, Integer::sum) == 1)) jobs.add(new Job(j, p.at(), p.facing(), b));
+                } else if (LOOKS.containsKey(j)) jobs.add(new Job(j, p.at(), p.facing(), b));
             }
         }
         int[] bedOf = new int[jobs.size()];
@@ -451,6 +468,10 @@ public final class TownResidents {
                 if (day - deadSince(st) < REPLACE_DAYS) continue;
                 r.set(town.key(), p.slot(), st = (long) (generation(st) + 1) << 32);
             }
+            if (TownGuild.own(p)) { // the guild's and the mage: figures of their own
+                if (made < 12) made += TownGuild.tick(level, town, p, due(clock, p), live, anywhere);
+                continue;
+            }
             UUID id = live.get(p.slot());
             if (id != null && level.getEntity(id) instanceof TownResident e && e.isAlive()) continue;
             if (made >= 12) continue; // a few a pass: a player walking in does not stall the server
@@ -535,9 +556,9 @@ public final class TownResidents {
             jobs.merge(p.job(), 1, Integer::sum);
             if (deadSince(r.get(town.key(), p.slot())) >= 0) dead++;
             UUID id = live.get(p.slot());
-            if (id != null && level.getEntity(id) instanceof TownResident e && e.isAlive()) {
+            if (id != null && level.getEntity(id) instanceof net.minecraft.world.entity.LivingEntity e && e.isAlive()) {
                 here++;
-                if (again) {
+                if (again && !(e instanceof com.mechanical.people.Wizard)) { // the mage stays: it is saved, and dies only once
                     if (e.isSleeping()) e.stopSleeping();
                     e.discard();
                     live.remove(p.slot());

@@ -187,6 +187,17 @@ Byggt på branchen `feat/tl-polish` (från `feat/town-lands`), inte sammanslaget
 
 - **Inte klart:** 197 invånare i den stora staden, fler än de ca 150 som var tänkt, eftersom varje hemsäng får en invånare. 156 av dem arbetar på åkrarna tills fas 7 ger fler arbetsplatser. Sovställningen och figurerna är inte sedda i en klient.
 
+## Fas 9: lorden och gillet (branchen `feat/tl-lord`, 2026-12-18)
+
+- **Lorden eller damen:** en av dem styr, efter stadens seed (`TownResidents.ruler`), den andra är gemål. Den som styr har sitt arbete på högsätet i borgens stora sal och håller rätt där 07–18. Gemålen sitter i sin kammare på övervåningen. Två barn bor i borgens vindsrum och leker vid harpan och sitter vid läxorna (nya `child`-platser i `TownCastleRooms`). Förvaltare, kock och tjänare fanns redan sedan fas 6.
+- **Uppdragen:** borgmästarens hela uppdragslinje (`MayorQuests`, samma uppdrag, belöningar och rykte) ges nu av den som styr. `MayorQuests` tar emot en `Ruler` (borgmästaren eller en invånare som styr). Lorden har egna hälsningar (`talk.mechanical.lord.*`). Borgmästaren finns kvar bara i de gamla villager-städerna. Myntväxlingen följde inte med (se nedan).
+- **Gillet:** gillets folk är Capitals gillesfigurer med sin egen träning: i en närstridsstad slår två på halmdockan och pålen och ett par sparrar i ringen, i en bågskyttestad skjuter fyra vid skyttelinjen mot driven, i en magistad kastar fyra eld, frost, åska och besvärjelser vid måltavlorna och i runcirkeln. Mästaren står i salen och fyra medlemmar vid bänkar och bord i huset, efter gillets sort (`TownGuild`). Rullan sätter ut dem på dagen och tar in dem på natten (bara när ingen spelare är inom 24 block). De sparas aldrig med sina chunkar. Gårdens utseende per sort (driven, halmdockor, ring, runcirkel, örtbäddar) fanns redan från fas 5.
+- **Medlemskap:** inte byggt. Mästaren säger att gillet inte tar in några nya just nu, och `TownGuild.onInteract` är stället där medlemskapet ska erbjudas.
+- **Stadsmagikern:** stadens gamla Wizard (handel, uppdrag, hemresa, Mage Guild, hjälp i strid, efterträdare efter några dagar) står vid foten av magikertornet. I stadens mark ser han ut som en människa (`Wizards.WIZARD`). Han sparas som förut och dubbleras aldrig: finns ingen vid tornet sätts en ny dit, om inte den förra just dött.
+- **Advancements:** `town_lord` ("Holding Court") och `town_guild` ("Guild Hall").
+- **Prov:** gametesterna `town_lord_plan` (alla tre gillen och båda storlekarna: en härskare i salen, en gemål, två barn, gillesmästare och åtta medlemmar, en magiker i tornet), `town_lord_court` (damen styr och tar emot brödet, lorden gör det inte) och `town_guild_yard` (fyra av gillet på dagen, inga på natten, magikern kvar och inte dubblerad).
+- **Inte gjort:** myntväxlingen (borgmästarens) har ingen i de nya städerna. Den passar förvaltaren när handeln byggs i fas 7. Fattiga byar har ingen äldste med uppdrag än, eftersom byarna saknar en plats för honom. Gillesfigurerna går inte mellan säng och gård, utan finns bara på dagen. Ingenting är sett i en spelklient.
+
 ## Öppet
 
 - Ska spelare senare kunna köpa en tomt?

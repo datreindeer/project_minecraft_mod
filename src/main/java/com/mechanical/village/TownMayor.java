@@ -42,7 +42,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * the square before it; right-click him for his quest line (MayorQuests), which he will not even discuss while the town
  * dislikes you; he also changes coins, ten to one either way ({@link #getOffers}). Hurt, he runs; killed, the town gets a new one a few days later ({@link Seat}).
  */
-public class TownMayor extends PathfinderMob implements com.mechanical.people.TribeDialog.Talker, net.minecraft.world.item.trading.Merchant, Npc {
+public class TownMayor extends PathfinderMob implements MayorQuests.Ruler, net.minecraft.world.item.trading.Merchant, Npc {
     /** He keeps to his hall: within three steps of the spot inside its door, which the doorway and the street are not; days before a dead mayor's successor arrives. */
     static final int REACH = 3, DAYS_TO_REPLACE = 3;
     private BlockPos hall;
@@ -83,6 +83,21 @@ public class TownMayor extends PathfinderMob implements com.mechanical.people.Tr
             if (t != null) town = t.id;
         }
         return town == null ? null : Tribe.of(town);
+    }
+
+    @Override
+    public Tribe ruled() {
+        return town();
+    }
+
+    @Override
+    public String who() {
+        return "mayor";
+    }
+
+    @Override
+    public boolean exchanges() {
+        return true;
     }
 
     @Override
