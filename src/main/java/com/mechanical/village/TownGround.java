@@ -194,7 +194,7 @@ final class TownGround {
         String top;
         String on = null, tall = null;
         if (t.style == Medieval.Style.DESERT) {
-            top = drift > 0.8 && n < 0.5 ? "mechanical:packed_sand" : drift < 0.12 && n < 0.2 ? "coarse_dirt" : n > 0.992 ? "gravel" : "sand";
+            top = drift > 0.8 && n < 0.5 || drift < 0.12 && n < 0.2 ? "mechanical:packed_sand" : "sand"; // no grey or speckled blotches
             if (n < 0.008 + 0.03 * far * (thick ? 1.5 : 0.3)) on = m < 0.6 ? "short_dry_grass" : m < 0.8 ? "dead_bush" : null;
             if (on == null && n < 0.006 + 0.02 * far * (thick ? 1.5 : 0.3) && m >= 0.8) tall = "tall_dry_grass";
             else if (n > 0.993 - 0.006 * far) on = m < 0.6 ? "mechanical:loose_stone[size=" + (1 + (int) (m * 5)) + "]" : m < 0.85 ? "mechanical:loose_limestone[size=1]" : "dead_bush";

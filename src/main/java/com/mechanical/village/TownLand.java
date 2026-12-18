@@ -450,7 +450,7 @@ public final class TownLand {
     }
 
     /** How far past the wall the ground goes back into the land it stands in. */
-    private int blend() {
+    int blend() {
         return village ? 30 : 44;
     }
 
@@ -688,7 +688,7 @@ public final class TownLand {
                 double w = village ? smooth(3, 22, p) : smooth(17, 42, p);
                 double own = smooth(blend - 14, blend, p); // the land's bumps come back last of all, so the road out stays even
                 double roll = kind[i] != WILD ? 0 : (village ? smooth(2, 10, p) : smooth(6, 16, p)) * (1 - own) * open[i] * open[i]
-                        * 2.4 * (noise(x, z, 20, 71) - 0.5); // blocks: long low swells, no small bumps to step up and down
+                        * (style == Medieval.Style.DESERT ? 1.0 : 2.4) * (noise(x, z, 20, 71) - 0.5); // the desert's: fewer half steps, the sand's slab edges show // blocks: long low swells, no small bumps to step up and down
                 h2[i] = (short) Math.round(h[i] * (1 - w) + 2 * (base[i] * (1 - own) + raw[i] * own) * w + 2 * roll);
                 if (p > blend + 2 && kind[i] == WILD) h2[i] = Short.MIN_VALUE;
             }

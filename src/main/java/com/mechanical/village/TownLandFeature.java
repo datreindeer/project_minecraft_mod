@@ -119,6 +119,11 @@ public final class TownLandFeature implements Feature {
     }
 
     /** The top natural ground block at or under y in world column X, Z: down through trunks, stumps, mounds and plants. */
+    private static double smooth(double a, double b, double v) {
+        double k = Math.clamp((v - a) / (b - a), 0, 1);
+        return k * k * (3 - 2 * k);
+    }
+
     private static int groundTop(WorldGenLevel level, int X, int y, int Z, BlockPos.MutableBlockPos p) {
         for (int g = y; g > y - 16; g--) {
             BlockState s = level.getBlockState(p.set(X, g, Z));
@@ -195,12 +200,17 @@ public final class TownLandFeature implements Feature {
                 double under = yields > 0 ? real[(hx - x0 + RM) + (hz - z0 + RM) * RW] : top;
                 int hh = 2 * s0 + (t.half(hx, hz) & 1) + (int) Math.round(2 * Math.clamp(under - s0, -8, 8) * yields), s = hh >> 1;
                 boolean odd = (hh & 1) == 1;
-                if (wild && top == s && sky <= s + 2) {
+                // a desert town on badlands: its cleared ground laid anew, pale sand by the wall reddening out toward the land's
+                // terracotta, so neither a strip of terracotta at the wall's foot nor a hard pale-to-red seam at the land's edge
+                BlockState land = wild && t.style == Medieval.Style.DESERT ? level.getBlockState(p.set(X, top, Z)) : null;
+                boolean badland = land != null && (land.is(net.minecraft.tags.BlockTags.TERRACOTTA) || land.is(Blocks.RED_SAND));
+                boolean redden = badland && t.hash(x, z, 88) < smooth(t.blend() - 34, t.blend() + 2, t.past(x, z));
+                if (wild && top == s && sky <= s + 2 && !badland) {
                     dress(level, t, ground, x, z, s, p);
                     if (odd) halfStep(level, t, x, z, s, p);
                     continue;
                 }
-                BlockState soil = wild ? level.getBlockState(p.set(X, top, Z)) : null;
+                BlockState soil = wild && !badland ? level.getBlockState(p.set(X, top, Z)) : null;
                 for (int y = sky; y > s; y--) if (!level.getBlockState(p.set(X, y, Z)).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
                 // up from the old ground, or three under a cut, so that no hole opens beneath it
                 for (int y = Math.min(top + 1, s - 3); y < s; y++) level.setBlock(p.set(X, y, Z), TownStyle.apply(t.style, (y < s - 5 ? Blocks.STONE : Blocks.DIRT).defaultBlockState()), FLAGS);
@@ -211,6 +221,8 @@ public final class TownLandFeature implements Feature {
                     continue;
                 }
                 ground.cover(x, z, s, (y, state) -> {
+                    if (redden) state = state.is(Blocks.SAND) ? Blocks.RED_SAND.defaultBlockState()
+                            : state.is(com.mechanical.EarthBlocks.PACKED_SAND.get()) ? com.mechanical.EarthBlocks.PACKED_RED_SAND.get().defaultBlockState() : state;
                     level.setBlock(p.set(X, y, Z), state, FLAGS);
                     if (y >= s) set.add(p.immutable());
                 });

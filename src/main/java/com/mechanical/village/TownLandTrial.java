@@ -36,12 +36,13 @@ public final class TownLandTrial {
         if (System.getenv("MECHANICAL_TOWNTRIAL") == null) return;
         ServerLevel level = event.getServer().overworld();
         TownSites.Site site = null;
-        String want = System.getenv("MECHANICAL_TOWNTRIAL"); // "small", "large" or "village": the nearest of that size; else the nearest town
+        String want = System.getenv("MECHANICAL_TOWNTRIAL"); // "small", "large" or "village": the nearest of that size; "desert": the nearest desert town; else the nearest town
         var sites = com.mechanical.worldgen.region.RegionEngine.of(com.mechanical.worldgen.region.RegionCheck.engineSeed(level.getSeed())).towns();
         for (int far = 2000; site == null && far < 40000; far += 2000) {
             int f = far;
             site = (want.equals("village") ? sites.villages(-f, -f, f, f) : sites.within(-f, -f, f, f)).stream()
                     .filter(s -> !want.equals("small") || s.size() == TownSites.SMALL).filter(s -> !want.equals("large") || s.size() == TownSites.LARGE)
+                    .filter(s -> !want.equals("desert") || s.style() == Medieval.Style.DESERT)
                     .min(java.util.Comparator.comparingDouble(s -> s.distance(0, 0))).orElse(null);
         }
         TownLand t = TownLands.plan(level, site);
