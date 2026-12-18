@@ -252,6 +252,8 @@ public final class TribeAiTest {
         UUID group = UUID.randomUUID();
         Tribesperson hurt = person(h, TribeRole.GATHERER, new BlockPos(4, 1, 4), null, group, false);
         Tribesperson mate = person(h, TribeRole.HUNTER, new BlockPos(12, 1, 12), null, group, true);
+        // always the spear: with the crude bow (half the hunters) the husk's death hangs on arrow luck, not on the revive
+        mate.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(com.mechanical.Mechanical.FLINT_SPEAR.get()));
         Tribesperson alone = person(h, TribeRole.FISHER, new BlockPos(14, 1, 2), null, UUID.randomUUID(), false);
         alone.hurtServer(h.getLevel(), h.getLevel().damageSources().generic(), 1000F);
         h.assertTrue(!alone.isAlive(), "no mate: dies at once");
