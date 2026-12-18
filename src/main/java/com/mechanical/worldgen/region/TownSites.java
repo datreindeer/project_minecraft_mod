@@ -77,7 +77,7 @@ public final class TownSites {
     }
 
     /** How far every town's and village's land keeps off The Old Ward's line, outside it. */
-    public static final int WARD_MARGIN = 64;
+    public static final int WARD_MARGIN = com.mechanical.worldgen.WardensClearing.WIDEST + 24; // off the Wardens' Clearing too, the cursed bare ring just outside the wall
     /** The Old Ward's line of this seed's world (WardLine binds it before the world's first chunk), waiting for it; null: none known. */
     private volatile Supplier<WardLine> ward;
     private final Map<Site, Boolean> warded = new ConcurrentHashMap<>();
@@ -100,15 +100,17 @@ public final class TownSites {
         return in ? null : s;
     }
 
-    /** Whether the site's land, {@link #WARD_MARGIN} wider, reaches inside the line (its middle and 48 points round its edge). */
+    /** Whether the site's land, {@link #WARD_MARGIN} wider, reaches inside the line (its middle's distance to the line, and 256 points on each of two rings). */
     static boolean inWard(WardLine line, Site s) {
         if (line == null) return false;
         if (line.inside(s.x, s.z)) return true;
         double r = s.reach() + WARD_MARGIN;
-        for (int i = 0; i < 48; i++) {
-            double a = Math.PI * i / 24;
-            if (line.inside(s.x + r * Math.cos(a), s.z + r * Math.sin(a))) return true;
-        }
+        if (line.distance(s.x, s.z) < r) return true; // exact near the wall; far off a radial gap, so the rings below too
+        for (double rr : new double[] {r / 2, r})
+            for (int i = 0; i < 256; i++) { // dense: the line may cut a shallow chord through the edge between coarse points
+                double a = Math.PI * i / 128;
+                if (line.inside(s.x + rr * Math.cos(a), s.z + rr * Math.sin(a))) return true;
+            }
         return false;
     }
 
