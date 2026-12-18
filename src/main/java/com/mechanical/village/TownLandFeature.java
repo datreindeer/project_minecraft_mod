@@ -202,5 +202,9 @@ public final class TownLandFeature implements Feature {
             d.plan().writeSigns(level, inChunk);
             d.plan().dressBanners(level, inChunk);
         }
+        // the land's own half steps, kept off the town's land (keepsOut), out here too: the cleared ground and where it hands
+        // over to the real land rise in half steps, not in raw blocks. Only well clear of the wall and its gates; farther out it runs by itself
+        double out = t.past(x0 + 8, z0 + 8);
+        if (!t.village && out > 34 && out <= CLEARED + 22) SmoothGround.smooth(level, c.getMinBlockX(), c.getMinBlockZ(), 16);
     }
 }

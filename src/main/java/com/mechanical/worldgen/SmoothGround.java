@@ -111,7 +111,7 @@ public final class SmoothGround extends StoneAgeFeature {
     /**
      * Smooths the size x size square at x0,z0 (reading {@link #R} beyond it). Returns how many half steps were laid.
      */
-    static int smooth(WorldGenLevel level, int x0, int z0, int size) {
+    public static int smooth(WorldGenLevel level, int x0, int z0, int size) {
         return smooth(level, x0, z0, size, null);
     }
 
