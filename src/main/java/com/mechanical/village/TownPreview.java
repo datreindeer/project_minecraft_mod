@@ -32,6 +32,7 @@ public final class TownPreview {
 
     static {
         PLANS.put("church", Medieval::parishChurch);
+        PLANS.put("cistern", Medieval::cistern);
         PLANS.put("wall_gate", m -> TownWallPreview.piece(m, 0, -350, 56));
         PLANS.put("wall_hill", m -> TownWallPreview.piece(m, -245, -252, 62));
         PLANS.put("wall_brook", m -> TownWallPreview.piece(m, 140, -320, 40));

@@ -154,6 +154,15 @@ Byggt på branchen `feat/tl-styles` (från `feat/town-lands`), inte sammanslaget
 - **Prov:** gametest `town_land` provar också en mindre stad och en by i varje klimat (landmärken, hem, att alla block finns, inget gräs på ökenmark). Bilder ligger i `mm_wt/tl-styles/run/`. Förhandsvisning: `MECHANICAL_TOWNPREVIEW=small:<seed>:0:desert` (klimatet tvingas), `desert.homes` och `hut0`.
 - **Inte gjort:** badlands får ökenstilen. Ingen egen röd sand. Pilskyttegluggarna är kvar i grå sten. Kyrkan, gillet och magikertornet har kvar sin form, bara i klimatets block. Ingen värld har provats i spelet. Det är inte kontrollerat hur vanliga ökenstäderna blir: i seed 12345 och 777 hittades savannstäder och savannbyar, men ingen ökenstad nära mitten.
 
+## Putsning 2026-12-18
+
+Byggt på branchen `feat/tl-polish` (från `feat/town-lands`), inte sammanslaget. Bilder före och efter i `mm_wt/tl-polish/run/` (`before_*.png`, `polish_*.png`).
+
+- **Marken utanför muren:** den röjda remsan (ca 40 block) är inte längre platt gräsmatta. Den böljar lite (högst ett par block, aldrig under vägar, åkrar eller hus) och har tuvor, högt gräs, blommor i stråk, buskar, stenar och någon stubbe, tätare ju längre ut. Öken: torrt gräs, döda buskar och stenar i sanden. Savann: torra tuvor, bar jord och termitstackar. Bara där vildmarken hölls borta, så den går över i den vanliga terrängen. Inga träd nära muren.
+- **Öken:** husen får en trapphydda och ett skuggtak av palmribbor och randigt tyg på taket. Röd sandsten bara som list (de helt orange husen är borta). Halm och spån blir rött tegel, lador får lägre tak, bräder blir lertegel och fältsten sandsten, så också murens skyddstak. Kyrktornet får en vitkalkad kupol och magikertornet en kupol. Byarna ligger tätare (15–20 hem nära byns mitt, utan köksträdgårdar), med getfålla, en brunn med skuggtak, vattenkrukor och palmer runt brunnen. Städernas brunnar i öknen är likadana. Färre bruna prickar i sanden.
+- **Prestanda:** servertråden planerar aldrig en hel mark. `TownLands.at` ber en egen tråd (`mechanical-town-planner`) räkna fram planen och svarar under tiden bara efter avståndet (innanför den ring som säkert ligger inom muren).
+- **Inte gjort:** gillets och kyrkans skepp har kvar sina tempererade former och tak (bara tornen är ändrade). Byns stora lada står kvar (gametestet kräver den), nu med lertegel och lågt tegeltak.
+
 ## Öppet
 
 - Ska spelare senare kunna köpa en tomt?

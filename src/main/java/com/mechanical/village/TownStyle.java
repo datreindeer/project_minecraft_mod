@@ -52,7 +52,12 @@ final class TownStyle {
                 d.put(wood + part, "mechanical:date_palm" + part);
             d.put("stripped_" + wood + "_log", "mechanical:stripped_date_palm_log");
         }
-        for (String part : new String[] {"", "_slab", "_stairs"}) d.put("mechanical:market_shingle" + part, "mechanical:date_palm" + (part.isEmpty() ? "_planks" : part));
+        // no shingles or thatch under the desert sun: red tiles, low (the barn's pitch is its own); boards are mud brick
+        for (String part : new String[] {"", "_slab", "_stairs"}) {
+            d.put("mechanical:market_shingle" + part, "mechanical:capital_roof_tiles_red" + part);
+            d.put("mechanical:reed_thatch" + part, "mechanical:capital_roof_tiles_red" + part);
+        }
+        d.putAll(Map.of("mechanical:slum_boards", "mud_bricks", "mechanical:dry_stone_wall", "sandstone_wall", "mechanical:fieldstone", "sandstone"));
         // no timber frames, ivy or grey merlons in the desert
         for (String tint : new String[] {"", "_grimy", "_ochre", "_patched", "_rose", "_sage"}) d.put("mechanical:capital_timber_frame" + tint, "smooth_sandstone");
         d.putAll(Map.of("mechanical:capital_beam", "mechanical:stripped_date_palm_log", "mechanical:pine_log", "mechanical:date_palm_log", "vine", "air",

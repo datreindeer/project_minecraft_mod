@@ -88,6 +88,15 @@ public final class TownLandFeature implements Feature {
         return out;
     }
 
+    /** The cleared ground outside the wall over the bare turf or sand at local x, z, top block s (TownGround.wild); not on a road or under anything. */
+    private static void dress(WorldGenLevel level, TownLand t, TownGround ground, int x, int z, int s, BlockPos.MutableBlockPos p) {
+        int X = t.cx + x, Z = t.cz + z;
+        BlockState top = level.getBlockState(p.set(X, s, Z));
+        if (!(top.is(Blocks.GRASS_BLOCK) || top.is(Blocks.SAND) || top.is(Blocks.RED_SAND)) || !level.getBlockState(p.set(X, s + 1, Z)).isAir() || !level.getBlockState(p.set(X, s + 2, Z)).isAir()
+                || !level.getBlockState(p.set(X, s + 3, Z)).isAir()) return;
+        ground.wild(x, z, s, false, (y, state) -> level.setBlock(p.set(X, y, Z), state, FLAGS));
+    }
+
     /** Writes the town's share of chunk c, into a chunk being generated or one already loaded. */
     static void build(WorldGenLevel level, TownLand t, ChunkPos c) {
         int x0 = c.getMinBlockX() - t.cx, z0 = c.getMinBlockZ() - t.cz;
@@ -98,17 +107,26 @@ public final class TownLandFeature implements Feature {
         List<BlockPos> set = new ArrayList<>();
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
-                if (!t.holds(x, z) || t.half(x, z) == Short.MIN_VALUE) continue;
-                int X = t.cx + x, Z = t.cz + z, wet = t.water(x, z), s = (wet == TownLand.NONE || t.kind(x, z) != TownLand.WATER ? t.ground(x, z) : wet - 3) - 1;
-                int top = level.getHeight(floorMap, X, Z) - 1, sky = level.getHeight(skyMap, X, Z) - 1;
+                if (!t.holds(x, z)) continue;
+                int X = t.cx + x, Z = t.cz + z;
                 boolean wild = t.kind(x, z) == TownLand.WILD;
-                if (wild && top == s && sky <= s + 2) continue;
+                if (t.half(x, z) == Short.MIN_VALUE) { // the land's own ground: only dressed where nothing of the wild was let grow
+                    if (wild && t.past(x, z) < (t.village ? CLEARED / 2 : CLEARED) + 34) dress(level, t, ground, x, z, level.getHeight(floorMap, X, Z) - 1, p);
+                    continue;
+                }
+                int wet = t.water(x, z), s = (wet == TownLand.NONE || t.kind(x, z) != TownLand.WATER ? t.ground(x, z) : wet - 3) - 1;
+                int top = level.getHeight(floorMap, X, Z) - 1, sky = level.getHeight(skyMap, X, Z) - 1;
+                if (wild && top == s && sky <= s + 2) {
+                    dress(level, t, ground, x, z, s, p);
+                    continue;
+                }
                 BlockState soil = wild ? level.getBlockState(p.set(X, top, Z)) : null;
                 for (int y = sky; y > s; y--) if (!level.getBlockState(p.set(X, y, Z)).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
                 // up from the old ground, or three under a cut, so that no hole opens beneath it
                 for (int y = Math.min(top + 1, s - 3); y < s; y++) level.setBlock(p.set(X, y, Z), TownStyle.apply(t.style, (y < s - 5 ? Blocks.STONE : Blocks.DIRT).defaultBlockState()), FLAGS);
                 if (soil != null && (soil.is(net.minecraft.tags.BlockTags.DIRT) || soil.is(Blocks.GRASS_BLOCK) || soil.is(Blocks.PODZOL) || soil.is(net.minecraft.tags.BlockTags.SAND))) {
                     level.setBlock(p.set(X, s, Z), soil, FLAGS);
+                    dress(level, t, ground, x, z, s, p);
                     continue;
                 }
                 ground.cover(x, z, s, (y, state) -> {
