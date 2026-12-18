@@ -691,6 +691,21 @@ public final class TownLand {
                 h2[i] = (short) Math.round(h[i] * (1 - w) + 2 * (base[i] * (1 - own) + raw[i] * own) * w + 2 * roll);
                 if (p > blend + 2 && kind[i] == WILD) h2[i] = Short.MIN_VALUE;
             }
+        // the open land outside: each half step's edge the median of the 7 x 7 round it, so a slope near a half step's height
+        // does not break up into islands and ragged strips of slab, but rises in long clean steps
+        short[] was = h2.clone();
+        short[] near = new short[49];
+        for (int x = -R + 3; x <= R - 3; x++)
+            for (int z = -R + 3; z <= R - 3; z++) {
+                int i = at(x, z), n = 0;
+                if (kind[i] != WILD || was[i] == Short.MIN_VALUE || Math.hypot(x, z) < inner) continue;
+                for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) {
+                    short v = was[at(x + a, z + b)];
+                    if (v != Short.MIN_VALUE) near[n++] = v;
+                }
+                Arrays.sort(near, 0, n);
+                h2[i] = near[n / 2];
+            }
         TownBuildings.dress(this);
         woods();
     }
@@ -1073,6 +1088,24 @@ public final class TownLand {
     }
 
     // ---- drawing ----
+
+    /**
+     * Where the level 3 x 3 round local x, z stands half a block up (each on a slab), lifts it the other half: a post's foot is
+     * narrower than a block, so on its full block amid slabs it would show a pit round it. A low plinth instead, or where the
+     * ground round it falls away, the 3 x 3 sunk the half: never a whole block's step at its edge.
+     */
+    void plinth(int x, int z) {
+        int v = h2[at(x, z)];
+        if ((v & 1) == 0) return;
+        boolean lower = false, higher = false;
+        for (int i = -2; i <= 2; i++)
+            for (int j = -2; j <= 2; j++) {
+                lower |= h2[at(x + i, z + j)] < v;
+                higher |= h2[at(x + i, z + j)] > v;
+            }
+        if (lower && higher) return;
+        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) h2[at(x + i, z + j)] += lower ? -1 : 1;
+    }
 
     /** Something small drawn at local x, z (a lamp, a stall), its own plot of nothing. */
     void set(int x, int z, Rotation r, int reach, Consumer<Medieval> draw) {

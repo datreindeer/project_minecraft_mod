@@ -240,6 +240,7 @@ final class TownBuildings {
                         double dx = l[j + 4][0] - l[j - 4][0], dz = l[j + 4][1] - l[j - 4][1], n = Math.max(0.1, Math.hypot(dx, dz));
                         int x = (int) Math.round(l[j][0] - dz / n * side * off), z = (int) Math.round(l[j][1] + dx / n * side * off);
                         if (t.kind(x, z) != TownLand.GRASS && t.kind(x, z) != TownLand.RING || !offRoad(t, x, z, pass == 0)) continue;
+                        if (pass == 0) t.plinth(x, z);
                         t.set(x, z, Rotation.NONE, 1, Medieval::lampPost);
                         break lamp;
                     }
@@ -264,6 +265,7 @@ final class TownBuildings {
                             int x = (int) Math.round(d[0] * a - d[1] * side * off), z = (int) Math.round(d[1] * a + d[0] * side * off);
                             byte k = t.kind(x, z);
                             if (k != TownLand.GRASS && k != TownLand.RING && k != TownLand.WILD || !offRoad(t, x, z, shift < 9)) continue;
+                            if (shift < 9) t.plinth(x, z);
                             t.set(x, z, Rotation.NONE, 1, Medieval::lampPost);
                             break lamp;
                         }
