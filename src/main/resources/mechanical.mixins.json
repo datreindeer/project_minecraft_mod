@@ -13,6 +13,7 @@
     "EntityLightMixin",
     "EyesLayerMixin",
     "LightCoordsMixin",
+    "FurnitureLightMixin",
     "HumanoidModelMixin",
     "LivingEntityRendererMixin",
     "LivingEntityRendererInvoker",
