@@ -156,6 +156,27 @@ public final class TownLandFeature implements Feature {
         return out;
     }
 
+    /** How far out from a road a bank runs down to the land (columns): a half step each. */
+    private static final int BANK = 12;
+
+    /**
+     * The least a column by a road may lie where the ground hands over to the land's own (half blocks, as
+     * hh in build): a verge level with the road, then half a block lower for each column out, so the road never runs on as a
+     * causeway over a hollow of the land with a cliff of its terraces beside it (outside the land Trails' banks do the same).
+     * MIN_VALUE where no such road is near.
+     */
+    private static int bank(TownLand t, int x, int z) {
+        int best = Integer.MIN_VALUE;
+        for (int i = -BANK; i <= BANK; i++)
+            for (int j = -BANK; j <= BANK; j++) {
+                byte n = t.kind(x + i, z + j);
+                if (n != TownLand.ROAD && n != TownLand.BRIDGE || t.half(x + i, z + j) == Short.MIN_VALUE) continue;
+                double d = Math.sqrt(i * i + j * j);
+                if (d <= BANK) best = Math.max(best, t.half(x + i, z + j) - 2 - (int) Math.ceil(d) + 1);
+            }
+        return best;
+    }
+
     /** Writes the town's share of chunk c, into a chunk being generated or one already loaded. */
     static void build(WorldGenLevel level, TownLand t, ChunkPos c) {
         int x0 = c.getMinBlockX() - t.cx, z0 = c.getMinBlockZ() - t.cz;
@@ -198,7 +219,9 @@ public final class TownLandFeature implements Feature {
                 // in half blocks, so that where the plan hands over to the real ground it still rises in half steps; to the real
                 // ground's mean round the column, so its 1-block terraces come out as an even slope, not copied step for step
                 double under = yields > 0 ? real[(hx - x0 + RM) + (hz - z0 + RM) * RW] : top;
-                int hh = 2 * s0 + (t.half(hx, hz) & 1) + (int) Math.round(2 * Math.clamp(under - s0, -8, 8) * yields), s = hh >> 1;
+                int hh = 2 * s0 + (t.half(hx, hz) & 1) + (int) Math.round(2 * Math.clamp(under - s0, -8, 8) * yields);
+                if (yields > 0 && (k == TownLand.WILD || k == TownLand.PATH)) hh = Math.max(hh, bank(t, x, z));
+                int s = hh >> 1;
                 boolean odd = (hh & 1) == 1;
                 // a desert town on badlands: its cleared ground laid anew, pale sand by the wall reddening out toward the land's
                 // terracotta, so neither a strip of terracotta at the wall's foot nor a hard pale-to-red seam at the land's edge
