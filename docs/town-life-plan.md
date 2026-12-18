@@ -176,11 +176,11 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - En klientkörning (tyst) med bilder av tavlan, de nya sakerna i handen och på kroppen, gillets prov och marknaden.
 - Hela gametest-sviten en gång.
 
-## 5. Öppna frågor
+## 5. Öppna frågor (Claude bestämde natten 2026-12-19/20, användaren kan ändra)
 
-1. **Marknadsdag var 7:e dag?** En speldag är ca 30–60 minuter, så en vecka är flera timmars spel. Ska det vara tätare, till exempel var 4:e dag?
-2. **Gillesgrad i alla städer eller per stad?** Förslaget är att graden gäller gillessorten i alla städer, så man inte börjar om i nästa stad med samma gille.
-3. **Titeln:** en titel per stad (man kan bli baron i flera städer) eller bara en i hela världen?
+1. **Marknadsdag:** var 4:e dag, inte var 7:e, så den hinner komma under en kväll. Den står på torget från morgon till kväll.
+2. **Gillesgrad:** gäller gillessorten i alla städer. Man börjar inte om i nästa stad med samma gille.
+3. **Titeln:** en titel per stad. Man kan bli baron i flera städer, men varje stad har bara en.
 
 ## 6. Risker
 
