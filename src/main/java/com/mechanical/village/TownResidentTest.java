@@ -225,7 +225,49 @@ public final class TownResidentTest {
         com.mechanical.Mechanical.LOGGER.info("town_resident_plan: {} residents ({} beds), {} break on the square, widest step {}; {}", people.size(), t.beds(), square, far, jobs);
         check(h, people.size() >= 70, "only " + people.size() + " residents");
         check(h, jobs.getOrDefault("baker", 0) >= 1 && jobs.getOrDefault("innkeeper", 0) == 1 && jobs.getOrDefault("smith", 0) == 1, "a baker, an innkeeper and a smith: " + jobs);
+        spots(h, t, people, "large: ");
+        TownLand small = new TownLand(new com.mechanical.worldgen.region.TownSites.Site(3000, -500, 977, 2, com.mechanical.worldgen.region.TownSites.SMALL), Heraldry.DEFAULT, (x, z) -> 80);
+        spots(h, small, TownResidents.people(small), "small: ");
         h.succeed();
+    }
+
+    /** What the town's plans have at p (the first that has anything), or null. */
+    private static net.minecraft.world.level.block.state.@org.jspecify.annotations.Nullable BlockState block(TownLand t, BlockPos p) {
+        int x = p.getX() - t.cx, z = p.getZ() - t.cz;
+        for (TownLand.Building b : t.touching(x, z, x, z)) {
+            var s = t.drawn(b).plan().blocks.get(p);
+            if (s != null) return s;
+        }
+        return null;
+    }
+
+    private static String id(net.minecraft.world.level.block.state.@org.jspecify.annotations.Nullable BlockState s) {
+        return s == null ? "" : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+    }
+
+    /**
+     * Where they stand: breaks on the square on bare ground (no fountain, bench, stall or awning), no two on one spot; every post free of
+     * anything solid and of water; the smith at his anvil, a stall keeper at the counter, the ruler before the high seat, all facing it.
+     */
+    private static void spots(GameTestHelper h, TownLand t, List<TownResidents.Person> people, String what) {
+        java.util.Set<BlockPos> rests = new java.util.HashSet<>();
+        List<String> bad = new ArrayList<>(), facingNothing = new ArrayList<>();
+        String ruler = TownResidents.ruler(t.site.seed());
+        for (TownResidents.Person p : people) {
+            String who = p.job() + " " + p.slot() + " at " + p.post().toShortString();
+            if (p.rest() != null && !TownWatch.JOBS.contains(p.job())) { // the watch's is the next post of its round
+                if (!TownResidents.bare(t, p.rest())) bad.add(who + " takes its break in the way of " + id(block(t, p.rest())) + " at " + p.rest().toShortString());
+                if (!rests.add(p.rest())) bad.add(who + " takes its break on a spot already taken, " + p.rest().toShortString());
+            }
+            if (!TownResidents.roomy(t, p.post())) bad.add(who + " stands in " + id(block(t, p.post())) + "/" + id(block(t, p.post().above())) + " or water");
+            String ahead = id(block(t, p.post().relative(p.facing()))), behind = id(block(t, p.post().relative(p.facing().getOpposite())));
+            if (p.job().equals("smith") && !ahead.contains("anvil")) bad.add(who + " should face his anvil, not " + ahead);
+            if (p.job().equals("stallkeeper") && !ahead.contains("stall_counter")) bad.add(who + " should face the stall's counter, not " + ahead);
+            if (p.job().equals(ruler) && !behind.contains("high_seat")) bad.add(who + " should stand at the high seat, not before " + behind);
+            if (ahead.isEmpty() && !p.job().equals("farmer")) facingNothing.add(p.job());
+        }
+        com.mechanical.Mechanical.LOGGER.info("town_resident_plan {}{} breaks on distinct spots; posts facing nothing: {}", what, rests.size(), facingNothing);
+        check(h, bad.isEmpty(), what + bad.size() + " badly placed: " + bad);
     }
 
     private TownResidentTest() {}

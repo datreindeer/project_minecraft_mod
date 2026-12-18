@@ -1286,13 +1286,10 @@ def b_apothecary(m, g):
 
 def b_farmer(m, g):
     hat_straw(m)
-    box(m, "tool_r", "wood", -0.5, -11.0, -0.5, 1.0, 20.0, 1.0, key="hoe_shaft")
-    box(m, "tool_r", "iron", -0.5, -13.0, -0.5, 1.0, 2.2, 1.0, key="hoe_socket")
-    box(m, "tool_r", "iron", -0.4, -13.0, -5.5, 0.8, 2.0, 5.5, key="hoe_blade")
-    box(m, "tool_l", "straw", -3.25, 1.5, -3.25, 6.5, 4.5, 6.5, key="basket")
-    box(m, "tool_l", "straw", -3.5, 1.0, -3.5, 7, 0.8, 7, key="basket_rim")
-    box(m, "tool_l", "veg", -2.5, 0.0, -2.5, 2.5, 2.5, 2.5, key="veg_a")
-    box(m, "tool_l", "fruit", 0.0, -0.3, -1.0, 2.5, 2.5, 2.5, key="veg_b")
+    # both hands hold the hoe (two()): nothing in the left hand, or it rides up the shaft onto the head in the raise
+    box(m, "tool_r", "wood", -0.6, -15.0, -0.6, 1.2, 23.0, 1.2, key="hoe_shaft")
+    box(m, "tool_r", "iron", -0.7, -16.6, -1.5, 1.4, 1.8, 2.0, key="hoe_socket")
+    box(m, "tool_r", "iron", -2.0, -16.4, -6.0, 4.0, 1.0, 4.6, key="hoe_blade")  # a wide flat blade, not a hammer's head
     box(m, "body", "straw", -BODY[g]["bw"] / 2 - 0.5, -4.0, -1.0, 1.0, 4.0, 2.0, key="twine")
 
 

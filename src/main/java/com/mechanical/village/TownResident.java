@@ -191,17 +191,29 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
         };
     }
 
-    /** p, or the nearest sound spot round it where something stands on p (a stall, a bench); p itself where none is loaded. */
+    /**
+     * p, or the nearest sound spot round it where something stands on p (a stall, a bench) or the ground lies a block off: straight
+     * over or under p first, then round it, on a whole floor before the top of a counter or a barrel; p itself where none is loaded.
+     */
     static BlockPos stand(Level level, BlockPos p) {
-        if (!level.hasChunkAt(p) || sound(level, p)) return p;
-        for (int r = 1; r <= 2; r++)
-            for (int dy : new int[] {0, 1, -1})
-                for (int dx = -r; dx <= r; dx++)
-                    for (int dz = -r; dz <= r; dz++) {
-                        BlockPos q = p.offset(dx, dy, dz);
-                        if (Math.max(Math.abs(dx), Math.abs(dz)) == r && sound(level, q)) return q;
-                    }
+        if (!level.hasChunkAt(p) || footing(level, p)) return p;
+        for (boolean floor : new boolean[] {true, false})
+            for (int r = 0; r <= 2; r++)
+                for (int dy : new int[] {0, 1, -1})
+                    for (int dx = -r; dx <= r; dx++)
+                        for (int dz = -r; dz <= r; dz++) {
+                            BlockPos q = p.offset(dx, dy, dz);
+                            if (Math.max(Math.abs(dx), Math.abs(dz)) == r && footing(level, q) && (!floor || level.getBlockState(q.below()).isFaceSturdy(level, q.below(), Direction.UP)))
+                                return q;
+                        }
         return p;
+    }
+
+    /** Sound, or a carpet (anything a few pixels high) on sound floor with room over it: a hall's or a chamber's floor is someone's spot too. */
+    static boolean footing(Level level, BlockPos p) {
+        if (sound(level, p)) return true;
+        var s = level.getBlockState(p).getCollisionShape(level, p);
+        return !s.isEmpty() && s.max(Direction.Axis.Y) <= 0.2 && level.getFluidState(p).isEmpty() && sound(level, p.above());
     }
 
     /** The cell beside a bed someone gets up into (the bed's foot end when nothing else is free). */

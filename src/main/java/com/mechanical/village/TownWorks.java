@@ -985,7 +985,7 @@ final class TownWorks {
         m.part(2, 0, 8, "craft_bellows", S, 0);
         m.part(2, 0, 4, "craft_coal_bin", E, 0);
         m.part(2, 0, 3, "craft_coal_bin", E, 0);
-        m.part(5, 0, 6, "craft_anvil", E, 0);
+        m.put(5, 0, 6, "mechanical:bronze_anvil[facing=east]"); // the smith's own, the mod's anvil: he stands at it, facing it (the post below)
         m.part(7, 0, 4, "craft_anvil", S, 0);
         m.part(4, 0, 8, "craft_quench_tub", N, 0);
         m.part(9, 0, 7, "craft_grindstone", W, 0);

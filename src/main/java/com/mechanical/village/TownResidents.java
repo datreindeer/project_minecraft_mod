@@ -190,8 +190,39 @@ public final class TownResidents {
         return s == null || s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
     }
 
+    /** Nothing of any of the town's plans at p or over it (no fountain, bench, stall or its awning) and no water under it: a spot to stand on in the open. */
+    static boolean bare(TownLand t, BlockPos p) {
+        int x = p.getX() - t.cx, z = p.getZ() - t.cz;
+        for (TownLand.Building b : t.touching(x, z, x, z)) {
+            Map<BlockPos, BlockState> m = t.drawn(b).plan().blocks;
+            BlockState at = m.get(p), over = m.get(p.above()), under = m.get(p.below());
+            if (at != null && !at.isAir() || over != null && !over.isAir() || under != null && !under.getFluidState().isEmpty()) return false;
+        }
+        return true;
+    }
+
+    /** Room to stand at p in every one of the town's plans: nothing higher than a carpet at p or over it, no water at p or under it. */
+    static boolean roomy(TownLand t, BlockPos p) {
+        int x = p.getX() - t.cx, z = p.getZ() - t.cz;
+        for (TownLand.Building b : t.touching(x, z, x, z)) {
+            Map<BlockPos, BlockState> m = t.drawn(b).plan().blocks;
+            if (high(m.get(p)) || high(m.get(p.above())) || wet(m.get(p)) || wet(m.get(p.below()))) return false;
+        }
+        return true;
+    }
+
+    private static boolean high(@Nullable BlockState s) {
+        if (s == null) return false;
+        var shape = s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        return !shape.isEmpty() && shape.max(Direction.Axis.Y) > 0.2;
+    }
+
+    private static boolean wet(@Nullable BlockState s) {
+        return s != null && !s.getFluidState().isEmpty();
+    }
+
     /** Up to n free cells round a post, on its level and floor, for more hands at the same work (nearest first, not on another post). */
-    private static List<BlockPos> beside(Medieval m, BlockPos post, int n) {
+    private static List<BlockPos> beside(TownLand t, Medieval m, BlockPos post, int n) {
         List<BlockPos> out = new ArrayList<>();
         boolean outside = m.blocks.get(post.below()) == null;
         java.util.Set<BlockPos> taken = new java.util.HashSet<>();
@@ -202,7 +233,7 @@ public final class TownResidents {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
                     BlockPos c = post.offset(dx, 0, dz);
                     boolean floor = outside ? m.blocks.get(c.below()) == null || !open(m, c.below()) : !open(m, c.below());
-                    if (!floor || !open(m, c) || !open(m, c.above()) || taken.contains(c) || out.stream().anyMatch(o -> o.distManhattan(c) < 2)) continue;
+                    if (!floor || !open(m, c) || !open(m, c.above()) || !roomy(t, c) || taken.contains(c) || out.stream().anyMatch(o -> o.distManhattan(c) < 2)) continue;
                     out.add(c);
                 }
         return out;
@@ -227,7 +258,7 @@ public final class TownResidents {
                     if (craft == null) continue;
                     for (Direction d : Direction.Plane.HORIZONTAL) {
                         BlockPos c = w.relative(d);
-                        if (open(m, c) && open(m, c.above()) && !open(m, c.below())) {
+                        if (open(m, c) && open(m, c.above()) && !open(m, c.below()) && roomy(t, c)) {
                             jobs.add(new Job(craft, c, d.getOpposite(), b));
                             break;
                         }
@@ -244,7 +275,9 @@ public final class TownResidents {
                 } else if (LOOKS.containsKey(j)) {
                     jobs.add(new Job(j, p.at(), p.facing(), b));
                     var hands = HANDS.get(j);
-                    if (hands != null) for (BlockPos c : beside(m, p.at(), hands.getValue())) jobs.add(new Job(hands.getKey(), c, p.facing(), b));
+                    BlockPos work = p.at().relative(p.facing()); // more hands turn to the same work, not the way the first one looks
+                    if (hands != null) for (BlockPos c : beside(t, m, p.at(), hands.getValue()))
+                        jobs.add(new Job(hands.getKey(), c, Direction.getApproximateNearest(work.getX() - c.getX(), 0, work.getZ() - c.getZ()), b));
                 }
             }
         }
@@ -273,13 +306,14 @@ public final class TownResidents {
                 if (bedOf[i] >= 0) used[bedOf[i]] = true;
             }
         List<Person> out = new ArrayList<>();
-        double[] sq = t.turn(0, 94);
+        double[] sq = t.square();
         List<BlockPos> square = new ArrayList<>();
         for (int x = (int) sq[0] - 16; x <= sq[0] + 16; x += 2)
             for (int z = (int) sq[1] - 16; z <= sq[1] + 16; z += 2) {
                 double d = Math.hypot(x - sq[0], z - sq[1]);
-                if (d >= 6 && d <= 15 && t.kind(x, z) == TownLand.SQUARE) square.add(world(t, x, z));
+                if (d >= 6 && d <= 15 && t.kind(x, z) == TownLand.SQUARE && bare(t, world(t, x, z))) square.add(world(t, x, z));
             }
+        java.util.Collections.shuffle(square, new java.util.Random(t.site.seed())); // dealt out in turn: no two on one spot while spots last
         BlockPos middle = world(t, (int) sq[0], (int) sq[1]);
         for (int i = 0; i < jobs.size(); i++) {
             if (bedOf[i] < 0) continue;
@@ -327,7 +361,11 @@ public final class TownResidents {
             List<BlockPos> square, BlockPos middle) {
         BlockPos work = workDoor != null ? workDoor : post;
         // a break on the square for those who work within reach of it, not for the castle's folk (it lies before their gate, but the way out is long)
-        BlockPos rest = !square.isEmpty() && !b.in.name.equals("castle") && work.distSqr(middle) < 200 * 200 ? square.get((int) Math.floorMod(mix(slot, 3), (long) square.size())) : null;
+        BlockPos rest = null;
+        if (!square.isEmpty() && !b.in.name.equals("castle") && work.distSqr(middle) < 200 * 200) {
+            rest = square.removeFirst(); // to the back of the line: shared only once every spot has someone
+            square.add(rest);
+        }
         return new Person(slot, job, LOOKS.get(job), b.at, door(t, b.in), hearth.get(b.in), post, facing, workDoor, rest, job.equals("innkeeper"));
     }
 
