@@ -18,9 +18,18 @@ import com.mechanical.worldgen.BareWorld;
 public final class TownSites {
     /**
      * A town land: the middle of its castle (a village's: its green), its own seed, how its drawn plan is turned (0-3 quarter
-     * turns, +4 mirrored first), and its size: {@link #LARGE}, {@link #SMALL} or {@link #VILLAGE}.
+     * turns, +4 mirrored first), its size: {@link #LARGE}, {@link #SMALL} or {@link #VILLAGE}, and the climate it is built for.
      */
-    public record Site(int x, int z, long seed, int turn, int size) {
+    public record Site(int x, int z, long seed, int turn, int size, com.mechanical.village.Medieval.Style style) {
+        public Site(int x, int z, long seed, int turn, int size) {
+            this(x, z, seed, turn, size, com.mechanical.village.Medieval.Style.TEMPERATE);
+        }
+
+        /** The same site built for another climate. */
+        public Site in(com.mechanical.village.Medieval.Style s) {
+            return new Site(x, z, seed, turn, size, s);
+        }
+
         public double distance(double bx, double bz) {
             return Math.hypot(bx - x, bz - z);
         }
@@ -152,10 +161,11 @@ public final class TownSites {
             long h = Simplex.mix(seed ^ Simplex.mix(cx * 0x632BE59BD9B4E019L + cz * 0x9E3779B97F4A7C15L + i * 0xD6E8FEB86659FD93L + 0x746F776EL));
             int x = cx * CELL + (i & 7) * 448 + (int) (h >>> 8 & 0x1FF) * 448 / 512, z = cz * CELL + (i >> 3) * 448 + (int) (h >>> 24 & 0x1FF) * 448 / 512;
             if (Math.hypot(x, z) < SPAWN && !BareWorld.ON || Math.hypot(x, z) < 1000 || Math.hypot(x - cap.x0, z - cap.z0) < CAPITAL) continue;
-            double s = fit(x, z);
+            var style = climate(x, z, 250);
+            double s = style == null ? Double.MAX_VALUE : fit(x, z);
             if (s < score) {
                 score = s;
-                won = new Site(x, z, h, (int) (h >>> 40 & 7), Math.floorMod(h >>> 44, 3) == 0 ? LARGE : SMALL);
+                won = new Site(x, z, h, (int) (h >>> 40 & 7), Math.floorMod(h >>> 44, 3) == 0 ? LARGE : SMALL, style);
             }
         }
         return won == null ? NONE : new Found(won, 1 / score + (won.seed & 0xFFFF) * 1e-9);
@@ -195,10 +205,11 @@ public final class TownSites {
             long h = Simplex.mix(cell + i * 0xD6E8FEB86659FD93L);
             int x = cx * VILLAGE_CELL + (i & 3) * step + 40 + (int) ((h >>> 8 & 0x3FF) * (step - 80) / 1024), z = cz * VILLAGE_CELL + (i >> 2) * step + 40 + (int) ((h >>> 24 & 0x3FF) * (step - 80) / 1024);
             if (Math.hypot(x, z) < VILLAGE_SPAWN && !BareWorld.ON || Math.hypot(x - cap.x0, z - cap.z0) < VILLAGE_CAPITAL || town(x, z, VILLAGE_OFF_TOWN - REACH) != null) continue;
-            double s = villageFit(x, z);
+            var style = climate(x, z, 100);
+            double s = style == null ? Double.MAX_VALUE : villageFit(x, z);
             if (s < score) {
                 score = s;
-                won = new Site(x, z, h, (int) (h >>> 40 & 7), VILLAGE);
+                won = new Site(x, z, h, (int) (h >>> 40 & 7), VILLAGE, style);
             }
         }
         return won == null ? NONE : new Found(won, 1 / score + (won.seed & 0xFFFF) * 1e-9);
@@ -208,8 +219,7 @@ public final class TownSites {
     private double villageFit(int x, int z) {
         WorldShape.Sample s = new WorldShape.Sample();
         shape.sample(x, z, s);
-        double t = RouterValues.temperature(s.temperature, s.height);
-        if (s.height < WorldShape.SEA + 3 || s.height > 140 || s.mountain > 0.25 || t < -0.4 || t > 0.4) return Double.MAX_VALUE;
+        if (s.height < WorldShape.SEA + 3 || s.height > 140 || s.mountain > 0.25) return Double.MAX_VALUE;
         RegionRivers near = rivers.near(x - 130, z - 130, x + 130, z + 130, (int) RegionRivers.REACH);
         RegionRivers.Hit hit = new RegionRivers.Hit();
         double lo = 1e9, hi = -1e9, steep = 0;
@@ -234,6 +244,27 @@ public final class TownSites {
         return hi - lo > 18 ? Double.MAX_VALUE : 1 + hi - lo + steep / n;
     }
 
+    /**
+     * The climate a town at x, z is built for, as vanilla's biome table reads the router's climate there (ModBiomes): hot
+     * (temperature band 4) is desert or badlands, warm and dry (band 3, humidity under -0.1) savanna, the mild bands the
+     * temperate town; null for cold or warm and wet (jungle) land, or where the land {@code span} round it is not all one.
+     */
+    private com.mechanical.village.Medieval.Style climate(int x, int z, int span) {
+        WorldShape.Sample s = new WorldShape.Sample();
+        com.mechanical.village.Medieval.Style style = null;
+        for (int i = 0; i < 9; i++) {
+            int px = x + (i % 3 - 1) * span, pz = z + (i / 3 - 1) * span;
+            shape.sample(px, pz, s);
+            double t = RouterValues.temperature(s.temperature, s.height);
+            double wet = RouterValues.humidity(s.humidity + shape.rain(px, pz, s.height), s.continent);
+            var here = t >= 0.6 ? com.mechanical.village.Medieval.Style.DESERT : t >= 0.2 && wet < -0.15 ? com.mechanical.village.Medieval.Style.SAVANNA
+                    : t >= -0.35 && t <= 0.35 && (t < 0.2 || wet > -0.05) ? com.mechanical.village.Medieval.Style.TEMPERATE : null;
+            if (here == null || style != null && here != style) return null;
+            style = here;
+        }
+        return style;
+    }
+
     /** How uneven the land is round x, z (lower is better), or MAX_VALUE where no town can stand. */
     private double fit(int x, int z) {
         WorldShape.Sample s = new WorldShape.Sample();
@@ -241,8 +272,7 @@ public final class TownSites {
         double lo = 1e9, hi = -1e9;
         for (int i = 0; i < 9; i++) {
             shape.sample(x + (i % 3 - 1) * 250, z + (i / 3 - 1) * 250, s);
-            double t = RouterValues.temperature(s.temperature, s.height);
-            if (s.height < WorldShape.SEA + 3 || s.height > 150 || s.mountain > 0.3 || t < -0.35 || t > 0.35) return Double.MAX_VALUE;
+            if (s.height < WorldShape.SEA + 3 || s.height > 150 || s.mountain > 0.3) return Double.MAX_VALUE;
             lo = Math.min(lo, s.height);
             hi = Math.max(hi, s.height);
         }

@@ -195,6 +195,8 @@ public final class TownLand {
     /** Inside this round every column lies inside the wall (the edge). */
     private final int inner;
     final boolean village;
+    /** The climate it is built for: the temperate town, the desert's or the savanna's (TownStyle). */
+    final Medieval.Style style;
     /** Walk height in half blocks, what covers the column, and for a field, garden or road its number or wear. */
     private final short[] h2;
     final byte[] kind;
@@ -219,6 +221,7 @@ public final class TownLand {
         N = 2 * R + 1;
         plan = layout(site);
         village = site.village();
+        style = site.style();
         h2 = new short[N * N];
         kind = new byte[N * N];
         which = new short[N * N];
@@ -282,6 +285,13 @@ public final class TownLand {
     /** Which drawn plan it follows: large, small, street or round. */
     String layoutName() {
         return plan.name;
+    }
+
+    /** The fields that lie too far from water to be sown (the desert's): date groves instead. */
+    private boolean[] dry;
+
+    boolean dry(int field) {
+        return dry != null && field >= 0 && field < dry.length && dry[field];
     }
 
     /** Whether its brook runs through it. */
@@ -409,7 +419,7 @@ public final class TownLand {
             boolean[] tower = new boolean[corners.length];
             for (int i = 0; i < corners.length; i++) tower[i] = !gateCorners.contains(i) && !gateCorners.contains(i - 1); // none at a gate's two corners
             built = new TownWall(corners, tower, gateCorners.stream().mapToInt(i -> i).toArray(), (x, z) -> ground(x - cx, z - cz),
-                    (x, z) -> kind(x - cx, z - cz) == WATER ? water(x - cx, z - cz) : NONE, arms, site.seed());
+                    (x, z) -> kind(x - cx, z - cz) == WATER ? water(x - cx, z - cz) : NONE, arms, site.seed(), style);
         }
         return built;
     }
@@ -602,6 +612,12 @@ public final class TownLand {
         if (plan.orchard != null) area(plan.orchard, ORCHARD, 0, h);
         TownBuildings.works(this, h);
         for (int i = 0; i < plan.fields.length; i++) area(plan.fields[i], FIELD, i, h);
+        // in the desert only the fields the brook or the pond can water are sown; the others are groves of date palms
+        dry = new boolean[plan.fields.length];
+        if (style == Medieval.Style.DESERT) for (int i = 0; i < dry.length; i++) {
+            int[] b = box(plan.fields[i], 0);
+            dry[i] = !nearWater((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, Math.max(b[2] - b[0], b[3] - b[1]) / 2 + 24);
+        }
         rows(h);
         h = relaxed(want);
         level(h);
@@ -878,7 +894,7 @@ public final class TownLand {
                     if (drawn[i][0] < row.x0 || drawn[i][0] > row.x1 || drawn[i][1] < row.z0 || drawn[i][1] > row.z1) continue;
                     double dx = l[i + 4][0] - l[i - 4][0], dz = l[i + 4][1] - l[i - 4][1], len = Math.max(0.1, Math.hypot(dx, dz));
                     double nx = -dz / len * side, nz = dx / len * side;
-                    Wish home = TownBuildings.home(row.look, random);
+                    Wish home = TownBuildings.home(row.look, random, style);
                     double off = w.width / 2.0 + 3 + home.d / 2.0 + random.nextInt(3);
                     Rotation r = Math.abs(nx) > Math.abs(nz) ? nx > 0 ? Rotation.COUNTERCLOCKWISE_90 : Rotation.CLOCKWISE_90 : nz > 0 ? Rotation.NONE : Rotation.CLOCKWISE_180;
                     Building b = placeAt(home, (int) Math.round(l[i][0] + nx * off), (int) Math.round(l[i][1] + nz * off), 1, 2, 9, h, r);
@@ -929,8 +945,16 @@ public final class TownLand {
                 int tx = x + (int) (hash(x, z, 41) * 6), tz = z + (int) (hash(x, z, 42) * 6);
                 double wild = noise(tx, tz, 70, 43) * 0.7 + noise(tx, tz, 24, 44) * 0.3 + 0.10 * Math.hypot(tx, tz) / wall;
                 if (wild < (village ? 0.56 : 0.60) && hash(tx, tz, 45) > (village ? 0.08 : 0.05) || !clear(tx - 4, tz - 4, tx + 4, tz + 4, GRASS) || past(tx, tz) > (village ? -4 : -18)) continue;
+                if (style == Medieval.Style.SAVANNA && hash(tx, tz, 46) > 0.3) continue; // open grassland: an acacia here and there
+                if (style == Medieval.Style.DESERT && !nearWater(tx, tz, 12) && hash(tx, tz, 46) > 0.06) continue; // palms by the water
                 trees.add(new int[] {tx, tz, 0});
             }
+        for (int i = 0; i < plan.fields.length; i++) {
+            if (!dry(i)) continue;
+            int[] f = box(plan.fields[i], -3);
+            for (int x = f[0]; x <= f[2]; x += 6)
+                for (int z = f[1] + (x / 6 & 1) * 3; z <= f[3]; z += 6) if (kind(x, z) == FIELD && which(x, z) == i) trees.add(new int[] {x, z, 1});
+        }
         if (plan.orchard != null) {
             int[] o = box(plan.orchard, -3);
             for (int x = o[0]; x <= o[2]; x += 7) for (int z = o[1]; z <= o[3]; z += 7) if (kind(x, z) == ORCHARD) trees.add(new int[] {x, z, 1});
@@ -939,6 +963,11 @@ public final class TownLand {
             int[] y = box(plan.churchyard, -4);
             for (int[] p : new int[][] {{y[0], y[1]}, {y[2], y[1]}, {y[0], y[3]}}) if (kind(p[0], p[1]) == GRAVES) trees.add(new int[] {p[0], p[1], 2});
         }
+    }
+
+    private boolean nearWater(int x, int z, int r) {
+        for (int dx = -r; dx <= r; dx += 2) for (int dz = -r; dz <= r; dz += 2) if (kind(x + dx, z + dz) == WATER) return true;
+        return false;
     }
 
     // ---- drawing ----
@@ -966,9 +995,10 @@ public final class TownLand {
         synchronized (b) {
             Drawn d = b.drawn == null ? null : b.drawn.get();
             if (d != null) return d;
-            Medieval m = new Medieval();
+            Medieval m = new Medieval(style);
             m.arms = arms;
             b.draw.accept(m.at(new BlockPos(cx + b.ax, b.floor, cz + b.az), b.turn));
+            if (style != Medieval.Style.TEMPERATE) m.blocks.replaceAll((p, s) -> TownStyle.apply(style, s)); // what the plans lay by hand (paving)
             Map<Long, List<Map.Entry<BlockPos, BlockState>>> by = new HashMap<>();
             for (var e : m.blocks.entrySet()) by.computeIfAbsent(ChunkPos.pack(e.getKey()), k -> new ArrayList<>()).add(e);
             b.drawn = new java.lang.ref.SoftReference<>(d = new Drawn(m, by));
@@ -978,7 +1008,16 @@ public final class TownLand {
 
     /** A tree's blocks (world coordinates), standing at local x, z. */
     void tree(int[] t, CapitalParade.Put put) {
-        CapitalParade.tree(put, cx + t[0], ground(t[0], t[1]) - 1, cz + t[1], site.seed() + t[0] * 7919L + t[1], false);
+        long seed = site.seed() + t[0] * 7919L + t[1];
+        int x = cx + t[0], y = ground(t[0], t[1]) - 1, z = cz + t[1];
+        switch (style) {
+            case DESERT -> TownStyle.palm(put, x, y, z, seed);
+            case SAVANNA -> {
+                if (t[2] == 0) TownStyle.acacia(put, x, y, z, seed);
+                else CapitalParade.tree(put, x, y, z, seed, false);
+            }
+            default -> CapitalParade.tree(put, x, y, z, seed, false);
+        }
     }
 
     /** Beds in all its houses. */

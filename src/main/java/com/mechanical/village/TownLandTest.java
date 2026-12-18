@@ -106,6 +106,24 @@ public final class TownLandTest {
                 check(h, steep < 60, steep + " steps over a block" + at);
             }
         }
+        // the desert's and the savanna's: the same landmarks, every building drawn in the climate's blocks, no turf on desert ground
+        for (Medieval.Style style : new Medieval.Style[] {Medieval.Style.DESERT, Medieval.Style.SAVANNA})
+            for (TownSites.Site site : List.of(new TownSites.Site(0, -500, 99, 1, TownSites.SMALL, style), new TownSites.Site(0, -500, 98, 2, TownSites.VILLAGE, style))) {
+                TownLand t = new TownLand(site, Heraldry.DEFAULT, hills);
+                Map<String, Integer> got = new TreeMap<>();
+                for (TownLand.Building b : t.buildings) got.merge(b.name, 1, Integer::sum);
+                String at = " (" + style + " " + t.layoutName() + ": " + got + ")";
+                for (String name : TownBuildings.landmarks(site.size())) check(h, got.containsKey(name), "no " + name + at);
+                check(h, got.getOrDefault("home", 0) >= (site.village() ? 8 : 25), "too few homes" + at);
+                for (TownLand.Building b : t.buildings) t.drawn(b); // every block the climate swaps in exists
+                if (!site.village()) t.wall().emit(t.cx - 40, t.cz - t.R, t.cx + 40, t.cz + t.R, (p, s) -> {});
+                if (style != Medieval.Style.DESERT) continue;
+                TownGround ground = new TownGround(t);
+                int[] grass = {0};
+                for (int x = -t.R; x <= t.R; x += 5) for (int z = -t.R; z <= t.R; z += 5)
+                    if (t.half(x, z) != Short.MIN_VALUE) ground.cover(x, z, 70, (y, s) -> grass[0] += s.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK) ? 1 : 0);
+                check(h, grass[0] == 0, grass[0] + " grass blocks on desert ground" + at);
+            }
         h.succeed();
     }
 }

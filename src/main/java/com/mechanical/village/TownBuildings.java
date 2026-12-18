@@ -136,7 +136,11 @@ final class TownBuildings {
     }
 
     private static void kit(TownLand t, String name, CapitalKit.Spec k, int x, int z, int shift, int[] h, Consumer<Medieval> inside) {
-        t.place(new TownLand.Wish(name, k.w(), k.d(), 4, CapitalKit.doorX(k), m -> inside.accept(m.kit(k))), x, z, shift, 2, 16, h);
+        if (t.style == Medieval.Style.DESERT) // whitewashed stone under red tiles: the desert has no timber to frame with
+            k = new CapitalKit.Spec(k.w(), k.d(), k.storeys(), k.ground(), k.gable(), k.stone(), k.jetty(), k.pitch(), CapitalKit.RED, k.front(), k.hoist(), k.dormers(),
+                    k.chimney(), k.rich(), k.party(), k.seed(), CapitalKit.Style.WHITE);
+        CapitalKit.Spec spec = k;
+        t.place(new TownLand.Wish(name, k.w(), k.d(), 4, CapitalKit.doorX(k), m -> inside.accept(m.kit(spec))), x, z, shift, 2, 16, h);
     }
 
     private static CapitalKit.Spec spec(int w, int d, int storeys, int ground, boolean gable, int jetty, int roof, CapitalKit.Front front, boolean hoist, boolean dormers,
@@ -145,7 +149,8 @@ final class TownBuildings {
     }
 
     /** A home drawn at random: 0 the town's timber houses, 1 country cottages, 2 the miners' of stone, 3 a poor village's huts and cottages. */
-    static TownLand.Wish home(int look, Random r) {
+    static TownLand.Wish home(int look, Random r, Medieval.Style climate) {
+        if (climate != Medieval.Style.TEMPERATE) return hotHome(look, r, climate);
         if (look == 3) {
             int kind = r.nextInt(10);
             long seed = r.nextLong();
@@ -170,6 +175,31 @@ final class TownBuildings {
                 look == 0 && r.nextInt(10) < 3, style, seed);
         int beds = 1 + r.nextInt(2);
         return new TownLand.Wish("home", w, d, 4, CapitalKit.doorX(k), m -> m.kit(k).household(k, beds, (int) (seed & 0xFFFFF), false, look == 1));
+    }
+
+    /**
+     * A home in the desert or on the savanna. The desert's: thick-walled houses of sandstone, adobe or mud brick under flat
+     * roofs behind parapets, with terraces, loggias or wind towers (Medieval's desert house); a poor village's low and of
+     * mud brick. The savanna's: daub and mud brick in acacia frames under reed thatch; a poor village's round huts.
+     */
+    private static TownLand.Wish hotHome(int look, Random r, Medieval.Style style) {
+        long seed = r.nextLong();
+        int pick = r.nextInt(7), kind = r.nextInt(10);
+        if (look == 3 && style == Medieval.Style.SAVANNA) {
+            if (kind < 8) return new TownLand.Wish("home", TownFarms.HOVEL_W, TownFarms.HOVEL_D, 4, TownFarms.HOVEL_DOOR, m -> TownFarms.roundHut(m, seed, kind % 3));
+            return new TownLand.Wish("home", TownFarms.HOVEL_W, TownFarms.HOVEL_D, 4, TownFarms.HOVEL_DOOR, m -> TownFarms.hovel(m, seed, kind % 2));
+        }
+        if (look == 3 && kind < 8) return new TownLand.Wish("home", TownFarms.HOVEL_W, TownFarms.HOVEL_D, 4, TownFarms.MUDHOUSE_DOOR, m -> TownFarms.mudHouse(m, seed, kind % 3));
+        boolean poor = look == 3, desert = style == Medieval.Style.DESERT;
+        int w = poor ? 6 + r.nextInt(2) : 7 + r.nextInt(look == 0 ? 5 : 3), d = poor ? 6 + r.nextInt(2) : 8 + r.nextInt(3);
+        int storeys = poor ? 0 : look == 0 && r.nextInt(4) == 0 ? 2 : 1;
+        String wall = poor ? new String[] {"mud_bricks", "mud_bricks", "mechanical:adobe_bricks"}[r.nextInt(3)] : look == 2 && desert ? "sandstone" : MedievalTown.plaster(style, pick);
+        Medieval.House h = new Medieval.House(w, d, storeys, poor ? 1 : r.nextInt(3), look == 0 && w >= 8 && r.nextInt(5) == 0, r.nextInt(3) > 0, !poor && r.nextInt(10) < 3,
+                MedievalTown.roof(style, r.nextInt(7)), wall);
+        int door = w / 2, s = (int) (seed & 0xFFFFF);
+        boolean[] flush = new boolean[w];
+        java.util.Arrays.fill(flush, true);
+        return new TownLand.Wish("home", w, d, 4, door, m -> m.house(h, false, s, door, flush));
     }
 
     /** The square's furniture, the lamps along the main roads, the wells; a village's well and its wayside shrine. */
