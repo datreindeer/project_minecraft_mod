@@ -368,7 +368,8 @@ public final class Medieval {
                     "sandstone_stairs", "stripped_spruce_log[axis=x]");
             case "white_terracotta" -> new Clay(kind, "smooth_sandstone", "cut_sandstone", "cut_sandstone_slab", "smooth_sandstone_stairs", "terracotta",
                     "smooth_sandstone_stairs", "stripped_dark_oak_log[axis=x]");
-            case "smooth_red_sandstone" -> new Clay(kind, "red_sandstone", "cut_red_sandstone", "cut_red_sandstone_slab", "smooth_red_sandstone_stairs",
+            // sandstone dressed with red sandstone: a whole house of red sandstone stood out as an orange block
+            case "smooth_red_sandstone" -> new Clay("smooth_sandstone", "sandstone", "cut_red_sandstone", "cut_red_sandstone_slab", "smooth_red_sandstone_stairs",
                     "red_sandstone", "red_sandstone_stairs", "cut_red_sandstone");
             default -> new Clay("smooth_sandstone", "sandstone", "cut_sandstone", "cut_sandstone_slab", "smooth_sandstone_stairs", "sandstone",
                     "sandstone_stairs", "stripped_dark_oak_log[axis=x]");
@@ -556,6 +557,26 @@ public final class Medieval {
                 else if (n > 93) put(x, deck + 1, z, "mechanical:storage_barrel[facing=up]");
                 else if (rug && z >= 2 && z <= 3 && Math.abs(x - w / 2) <= 1) put(x, deck + 1, z, cloth + "_carpet");
             }
+        // an open roof gets the hut over the stair up to it in a back corner, and over its front a shade of palm slats and cloth on posts
+        if (!loggia && towerX < 0 && w >= 6 && d >= 6) {
+            int kx = doorX <= w / 2 ? w - 4 : 0, kz = d - 4;
+            for (int y = deck + 1; y <= deck + 3; y++)
+                for (int x = kx; x <= kx + 3; x++)
+                    for (int z = kz; z < d; z++) {
+                        boolean rim = x == kx || x == kx + 3 || z == kz || z == d - 1, way = z == kz && (x == kx + 1 || x == kx + 2) && y <= deck + 2;
+                        put(x, y, z, !rim || way ? "air" : y == deck + 3 ? c.trim() : c.wall());
+                    }
+            for (int x = kx; x <= kx + 3; x++) for (int z = kz; z < d; z++) put(x, deck + 4, z, x == kx || x == kx + 3 || z == kz || z == d - 1 ? c.trimSlab() : c.alt());
+            put(kx == 0 ? kx + 4 : kx - 1, deck + 1, kz, "lantern");
+            if (d >= 8 && noise(seed, 34, 0) < 75) {
+                int zp = Math.min(3, kz - 2);
+                for (int x : new int[] {1, w - 2}) for (int y = deck + 1; y <= deck + 2; y++) put(x, y, zp, "spruce_fence");
+                for (int x = 1; x <= w - 2; x++) for (int z = 1; z <= zp; z++) {
+                    put(x, deck + 3, z, "spruce_slab[type=top]");
+                    if (x % 2 == 1) put(x, deck + 4, z, (z % 2 == 0 ? cloth : "white") + "_carpet");
+                }
+            }
+        }
         if (!h.shop() && noise(seed, 33, 0) < 50) for (int z = 2; z <= d - 3; z++) put(w / 2, 0, z, cloth + "_carpet"); // a runner on the floor
         int job = job(h, seed);
         if (job >= 0 && (h.shop() || noise(seed, 10, 1) < 35))
@@ -846,6 +867,33 @@ public final class Medieval {
             put(x, 4, 0, "dark_oak_slab");
         }
         put(0, 2, 0, "iron_chain");
+        return this;
+    }
+
+    /**
+     * A desert village's well: a broad cistern sunk in a kerb of stone, under a shade of palm slats and striped cloth on four
+     * posts, the bucket on its chain, water jars and a trough round it. 7 x 7 about its middle.
+     */
+    public Medieval cistern() {
+        for (int x = -2; x <= 2; x++)
+            for (int z = -2; z <= 2; z++) {
+                boolean rim = Math.max(Math.abs(x), Math.abs(z)) == 2, corner = Math.abs(x) == 2 && Math.abs(z) == 2;
+                put(x, -1, z, rim ? "smooth_sandstone" : "water");
+                if (!rim) {
+                    put(x, -2, z, "water");
+                    put(x, -3, z, "sandstone");
+                }
+                put(x, 0, z, corner ? "chiseled_sandstone" : rim ? "cut_sandstone" : "air");
+                if (rim && !corner) put(x, 1, z, "cut_sandstone_slab");
+                if (corner) for (int y = 1; y <= 2; y++) put(x, y, z, "spruce_fence");
+                put(x, 3, z, "spruce_slab[type=top]"); // slats, a striped cloth laid over them
+                if (Math.abs(x) == 1) put(x, 4, z, (z & 1) == 0 ? "orange_carpet" : "white_carpet");
+            }
+        put(0, 2, 0, "iron_chain");
+        put(0, 1, 0, "iron_chain");
+        for (int[] p : new int[][] {{3, -1}, {3, 1}, {-3, -2}}) put(p[0], 0, p[1], "decorated_pot");
+        put(-3, 0, 1, "water_cauldron[level=3]");
+        put(-3, 0, 0, "mud_brick_slab");
         return this;
     }
 
@@ -2318,13 +2366,15 @@ public final class Medieval {
         // the spire: slate, eight sided, tapering to its vane
         at(o.offset(new BlockPos(c, 0, 4).rotate(turn)), turn);
         int y = top + 1;
-        for (double rr = 3.2; rr > 0.5; rr -= 0.2, y++) {
+        boolean dome = style == Style.DESERT; // the desert's: a whitewashed dome, not a slate spire
+        String tile = dome ? "smooth_sandstone" : SLATE;
+        for (int i = 0; dome ? i < 6 : 3.2 - 0.2 * i > 0.5; i++, y++) {
             int level = y;
-            double radius = rr;
-            ring(radius, 1.2, (x, z) -> put(x, level, z, SLATE + "_stairs[facing=" + inward(x, z) + "]"));
-            ring(radius - 1.0, 1.0, (x, z) -> put(x, level, z, SLATE));
+            double radius = dome ? 3.5 * Math.sqrt(1 - i * i / 40.0) : 3.2 - 0.2 * i;
+            ring(radius, 1.2, (x, z) -> put(x, level, z, tile + "_stairs[facing=" + inward(x, z) + "]"));
+            ring(radius - 1.0, 1.0, (x, z) -> put(x, level, z, tile));
         }
-        put(0, y, 0, SLATE);
+        put(0, y, 0, dome ? "chiseled_sandstone" : SLATE);
         put(0, y + 1, 0, "iron_bars");
         put(0, y + 2, 0, "lightning_rod");
         return at(o, turn);

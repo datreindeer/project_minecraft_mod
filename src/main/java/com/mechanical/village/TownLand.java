@@ -897,7 +897,8 @@ public final class TownLand {
     /** The homes, in rows along their roads, each with a garden behind it where there is room. */
     private void rows(int[] h) {
         double[] sq = back(square());
-        int left = village ? 9 + (int) Math.floorMod(site.seed() >>> 24, 6L) : Integer.MAX_VALUE; // a poor village: 9 to 14 homes
+        boolean huddled = village && style == Medieval.Style.DESERT; // a desert village huddles: more homes, yard to yard
+        int left = village ? (huddled ? 15 : 9) + (int) Math.floorMod(site.seed() >>> 24, 6L) : Integer.MAX_VALUE; // a poor village: 9 to 14 homes
         for (Row row : plan.rows) {
             double[][] l = roads.get(row.road);
             Way w = plan.roads.stream().filter(r -> r.name.equals(row.road)).findFirst().orElseThrow();
@@ -905,8 +906,8 @@ public final class TownLand {
             for (int i = 0; i < l.length; i++) drawn[i] = back(l[i]);
             for (int pass = village ? 1 : -1; pass <= 1; pass += 2) // a village's homes stand on either side as it falls, in one pass
                 for (int i = pass > 0 ? row.every : 4; i < l.length - 4; i += 3) {
-                    int side = village ? random.nextBoolean() ? 1 : -1 : pass;
-                    if (drawn[i][0] < row.x0 || drawn[i][0] > row.x1 || drawn[i][1] < row.z0 || drawn[i][1] > row.z1) continue;
+                    int side = huddled ? (left & 1) == 0 ? 1 : -1 : village ? random.nextBoolean() ? 1 : -1 : pass; // a huddled village: either side by turns
+                    if (drawn[i][0] < row.x0 || drawn[i][0] > row.x1 || drawn[i][1] < row.z0 || drawn[i][1] > row.z1 || huddled && Math.hypot(drawn[i][0], drawn[i][1]) > 64) continue;
                     double dx = l[i + 4][0] - l[i - 4][0], dz = l[i + 4][1] - l[i - 4][1], len = Math.max(0.1, Math.hypot(dx, dz));
                     double nx = -dz / len * side, nz = dx / len * side;
                     Wish home = TownBuildings.home(row.look, random, style);
@@ -914,11 +915,11 @@ public final class TownLand {
                     Rotation r = Math.abs(nx) > Math.abs(nz) ? nx > 0 ? Rotation.COUNTERCLOCKWISE_90 : Rotation.CLOCKWISE_90 : nz > 0 ? Rotation.NONE : Rotation.CLOCKWISE_180;
                     Building b = placeAt(home, (int) Math.round(l[i][0] + nx * off), (int) Math.round(l[i][1] + nz * off), 1, 2, 9, h, r);
                     if (b == null) continue;
-                    garden(b, row.look == 0 ? 5 : row.look == 3 ? 6 : 8);
+                    if (!huddled) garden(b, row.look == 0 ? 5 : row.look == 3 ? 6 : 8);
                     if (--left == 0) return;
                     // close together round the square, farther and farther apart out on the land
                     double out = village ? 0.15 : Math.clamp((Math.hypot(drawn[i][0] - sq[0], drawn[i][1] - sq[1]) - 60) / 90, 0, 1);
-                    i += village ? 2 * row.every + random.nextInt(2 * row.every) - 6 : (int) (2 * row.every * (1 + 1.7 * out)) - 6; // a village's: at odd gaps
+                    i += huddled ? 12 + random.nextInt(5) : village ? 2 * row.every + random.nextInt(2 * row.every) - 6 : (int) (2 * row.every * (1 + 1.7 * out)) - 6; // a village's: at odd gaps
                 }
         }
     }

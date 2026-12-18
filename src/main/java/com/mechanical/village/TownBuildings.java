@@ -122,7 +122,7 @@ final class TownBuildings {
         boolean street = t.layoutName().equals("street");
         farm(t, "barn", TownFarms.BARN_W, TownFarms.BARN_D, 7, TownFarms::barn, street ? -34 : 44, street ? -40 : -44, h);
         farm(t, "henhouse", TownFarms.HENHOUSE_W, TownFarms.HENHOUSE_D, 5, TownFarms::henhouse, street ? 58 : -42, street ? 26 : 44, h);
-        if ((t.site.seed() >>> 30 & 1) == 0) farm(t, "sheepfold", TownFarms.SHEEPFOLD_W, TownFarms.SHEEPFOLD_D, 7, TownFarms::sheepfold, street ? -88 : -70, street ? 30 : -30, h);
+        if ((t.site.seed() >>> 30 & 1) == 0 || t.style == Medieval.Style.DESERT) farm(t, "sheepfold", TownFarms.SHEEPFOLD_W, TownFarms.SHEEPFOLD_D, 7, TownFarms::sheepfold, street ? -88 : -70, street ? 30 : -30, h);
         else farm(t, "bee_yard", TownFarms.BEEYARD_W, TownFarms.BEEYARD_D, 8, TownFarms::beeYard, street ? 84 : 46, street ? -30 : 44, h);
     }
 
@@ -250,7 +250,8 @@ final class TownBuildings {
         for (int[] w : t.wells()) {
             double[] p = t.turn(w[0], w[1]);
             spot(t, (int) p[0], (int) p[1], 3, (x, z) -> {
-                t.set(x, z, Rotation.NONE, 3, Medieval::well);
+                if (t.style == Medieval.Style.DESERT) t.set(x, z, Rotation.NONE, 4, Medieval::cistern);
+                else t.set(x, z, Rotation.NONE, 3, Medieval::well);
                 return true;
             });
         }
@@ -262,7 +263,10 @@ final class TownBuildings {
             double[] p = t.turn(w[0], w[1]);
             int x = (int) Math.round(p[0]), z = (int) Math.round(p[1]);
             if (t.kind(x, z) != TownLand.GREEN) continue;
-            t.set(x, z, Rotation.NONE, 3, Medieval::well);
+            boolean desert = t.style == Medieval.Style.DESERT;
+            t.set(x, z, Rotation.NONE, desert ? 4 : 3, desert ? Medieval::cistern : Medieval::well);
+            if (desert) for (int[] o : new int[][] {{6, -3}, {-5, 5}, {-6, -4}}) // palms over the water
+                if (t.kind(x + o[0], z + o[1]) == TownLand.GREEN || t.kind(x + o[0], z + o[1]) == TownLand.GRASS) t.trees.add(new int[] {x + o[0], z + o[1], 0});
             Rotation r = Rotation.values()[t.site.turn() & 3];
             for (int s = -1; s <= 1; s += 2) {
                 BlockPos b = new BlockPos(4 * s, 0, 2).rotate(r);

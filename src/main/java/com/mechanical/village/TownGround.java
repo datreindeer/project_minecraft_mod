@@ -168,7 +168,7 @@ final class TownGround {
             default -> {
                 if (desert) { // sand drifted in ripples, a dry tuft or a dead bush, now and then a cactus
                     double drift = t.noise(x, z, 6, 66);
-                    put.at(s, state(drift > 0.78 && n < 0.5 ? "mechanical:packed_sand" : n < 0.04 ? "coarse_dirt" : "sand"));
+                    put.at(s, state(drift > 0.78 && n < 0.5 ? "mechanical:packed_sand" : drift < 0.14 && n < 0.35 || n < 0.006 ? "coarse_dirt" : "sand"));
                     if (n > 0.97) put.at(s + 1, state(m < 0.5 ? "short_dry_grass" : m < 0.8 ? "dead_bush" : "tall_dry_grass"));
                     else if (n < 0.004 && t.past(x, z) < -6) for (int y = 1; y <= 1 + (int) (m * 2.5); y++) put.at(s + y, state("cactus"));
                     return;

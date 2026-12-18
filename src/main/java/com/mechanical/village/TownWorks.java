@@ -837,7 +837,8 @@ final class TownWorks {
             });
         }
         disc(5.3, 6, (x, z) -> m.put(tx + x, 11, cz + z, "spruce_planks"));
-        hat(m, d.tile, tx, cz, 7.3, 12, 12, 1.5, 3, -2);
+        if (m.style == Medieval.Style.DESERT) hat(m, d.tile, tx, cz, 7.3, 12, 9, 0.7, 0, 0); // a dome, not the crooked hat
+        else hat(m, d.tile, tx, cz, 7.3, 12, 12, 1.5, 3, -2);
         // windows on three sides of each storey, boxes of flowers under the front ones
         for (int y : new int[] {1, 4}) {
             casement(m, cx - 5, y, cz, W, true);

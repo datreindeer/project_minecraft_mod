@@ -648,12 +648,13 @@ public final class TownFarms {
             for (int y = 2; y <= 4; y++) put(x, y, z, post ? beam('y') : BOARDS);
             put(x, 5, z, beam('x'));
         }
-        int[] under = roof(false, 0, 18, 0, 14, 5, STEEP, THATCH, THATCH);
+        boolean desert = m.style == Medieval.Style.DESERT; // there a low pitch, its thatch tiles (TownStyle)
+        int[] under = roof(false, 0, 18, 0, 14, 5, desert ? EVEN : STEEP, THATCH, THATCH);
         for (int z : new int[] {1, 17}) {
             gable(false, z, 0, under, 6, 0, BOARDS);
             for (int x : new int[] {4, 10}) post(x, 6, under[x] - 1, z);
             for (int x = 4; x <= 10; x++) put(x, 9, z, beam('x'));
-            put(c, 12, z, "mechanical:market_louvre");
+            put(c, desert ? under[c] - 1 : 12, z, "mechanical:market_louvre");
         }
         // the cart doors, their leaves folded back, and the hay door with its hoist over them
         for (int x = c - 2; x <= c + 2; x++) {
