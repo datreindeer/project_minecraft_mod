@@ -133,6 +133,17 @@ public final class TownLands {
         }));
     }
 
+    /** The whole chunks whose middle lies inside a land's wall (a village: its edge), as the map shows it; null while its plan is still being made. */
+    public static java.util.@Nullable Set<Long> chunks(ServerLevel level, TownSites.Site site) {
+        TownLand t = planned(engine(level), site);
+        if (t == null) return null;
+        java.util.Set<Long> out = new java.util.HashSet<>();
+        int r = site.reach();
+        for (int x = site.x() - r >> 4; x <= site.x() + r >> 4; x++)
+            for (int z = site.z() - r >> 4; z <= site.z() + r >> 4; z++) if (t.inside((x << 4) + 8, (z << 4) + 8)) out.add(ChunkPos.pack(x, z));
+        return out;
+    }
+
     /** The chunk a town is known by (its castle's): what its name, arms and standing hang on. */
     public static ChunkPos start(TownSites.Site site) {
         return ChunkPos.containing(new BlockPos(site.x(), 0, site.z()));

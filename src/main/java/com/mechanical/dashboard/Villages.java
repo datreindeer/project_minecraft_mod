@@ -52,6 +52,8 @@ public final class Villages extends SavedData {
             () -> new Villages(List.of()), CODEC);
     /** Villages whose start chunk loaded (chunk loads may come off the server thread); taken into the save on the next overworld tick. */
     private static final ConcurrentLinkedQueue<Village> FOUND = new ConcurrentLinkedQueue<>();
+    /** Town lands and poor villages (village.TownLands) a loaded chunk lies on, until their plan is made and they are recorded. */
+    private static final Set<com.mechanical.worldgen.region.TownSites.Site> LANDS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private final Map<Long, Village> villages = new LinkedHashMap<>();
 
@@ -144,13 +146,28 @@ public final class Villages extends SavedData {
                 for (StructurePiece p : start.getPieces()) boxes.add(p.getBoundingBox());
                 FOUND.add(of(level.getSeed(), start.getChunkPos(), kind(id == null ? "" : id.getPath()), boxes));
             });
+            var c = event.getChunk().getPos();
+            var land = com.mechanical.village.TownLands.site(level, c.getMiddleBlockX(), c.getMiddleBlockZ(), 0);
+            if (land != null) LANDS.add(land);
         });
     }
 
     @SubscribeEvent
     static void onLevelTick(LevelTickEvent.Post event) {
-        if (FOUND.isEmpty() || !(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
+        if (FOUND.isEmpty() && LANDS.isEmpty() || !(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         Villages data = get(level);
         for (Village v; (v = FOUND.poll()) != null;) data.add(v);
+        for (var it = LANDS.iterator(); it.hasNext();) {
+            var site = it.next();
+            ChunkPos start = com.mechanical.village.TownLands.start(site);
+            if (data.villages.containsKey(start.pack())) {
+                it.remove();
+                continue;
+            }
+            Set<Long> chunks = com.mechanical.village.TownLands.chunks(level, site); // null until its plan is made, off this thread
+            if (chunks == null) continue;
+            data.add(new Village(start.pack(), "plains", com.mechanical.village.TownLands.name(level.getSeed(), site), Set.copyOf(chunks)));
+            it.remove();
+        }
     }
 }

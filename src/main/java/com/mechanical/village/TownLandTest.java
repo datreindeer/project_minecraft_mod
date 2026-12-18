@@ -35,6 +35,7 @@ public final class TownLandTest {
 
     static {
         TEST_FUNCTIONS.register("town_land", () -> TownLandTest::test);
+        TEST_FUNCTIONS.register("town_land_map", () -> TownLandTest::map);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -45,10 +46,24 @@ public final class TownLandTest {
     static void registerTests(RegisterGameTestsEvent event) {
         var env = event.registerEnvironment(ID, new TestEnvironmentDefinition.AllOf(List.of()));
         event.registerTest(ID, new FunctionGameTestInstance(TEST, com.mechanical.TestArea.of(env, 40, true)));
+        Identifier map = Identifier.fromNamespaceAndPath(MODID, "town_land_map");
+        event.registerTest(map, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, map), com.mechanical.TestArea.of(env, 600, true)));
     }
 
     private static void check(GameTestHelper h, boolean ok, String what) {
         if (!ok) throw h.assertionException("town_land: " + what);
+    }
+
+    /** The map shows a town land as the whole chunks inside its wall, once its plan is made off the server thread. */
+    private static void map(GameTestHelper h) {
+        TownSites.Site site = new TownSites.Site(3000, -500, 4242, 5, TownSites.LARGE);
+        TownLands.plan(h.getLevel(), site); // a test's ticks outrun the planner thread: made here, then found as the map finds it
+        h.succeedWhen(() -> {
+            java.util.Set<Long> chunks = TownLands.chunks(h.getLevel(), site);
+            check(h, chunks != null, "plan not made yet");
+            long middle = net.minecraft.world.level.ChunkPos.pack(site.x() >> 4, site.z() >> 4), corner = net.minecraft.world.level.ChunkPos.pack(site.x() + 390 >> 4, site.z() + 390 >> 4);
+            check(h, chunks.contains(middle) && !chunks.contains(corner) && chunks.size() > 1300 && chunks.size() < 2100, "map land: " + chunks.size() + " chunks");
+        });
     }
 
     private static void test(GameTestHelper h) {
