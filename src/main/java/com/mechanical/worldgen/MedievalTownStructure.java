@@ -575,6 +575,7 @@ public final class MedievalTownStructure extends Structure {
 
     @Override
     public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+        if (!BY_HAND.get()) return Optional.empty(); // the town lands (village.TownLands) replace the old towns and villages: built only by hand now
         if (!context.couldValidBiomeExistOnTopOfChunkCenter()) return Optional.empty();
         ChunkPos chunk = context.chunkPos();
         long seed = context.random().nextLong();
