@@ -157,7 +157,7 @@ public class TownWatch extends TownGuard {
                     if (best < 0) break;
                     used[best] = true;
                     Bed b = beds.get(best);
-                    boolean high = job.equals("gatekeeper") || job.equals("guard_wall");
+                    boolean high = job.equals("guard_wall");
                     BlockPos foot = high ? feet.stream().min(Comparator.comparingDouble(f -> f.distSqr(s.at))).orElse(null) : null;
                     BlockPos homeDoor = b.castle ? s.castle ? null : castleGate : b.door; // the castle's men keep inside it for a post inside it
                     BlockPos workDoor = foot != null ? foot : s.castle && !b.castle && job.equals("guard_castle") ? castleGate : null;
@@ -322,6 +322,10 @@ public class TownWatch extends TownGuard {
             case "guard_wall" -> setupWall(person.post(), person.rest() != null ? person.rest() : person.post());
             case "patrol" -> setup(person.post(), (person.slot() & 1) == 1);
             default -> setupSentry(person.post(), person.facing().toYRot(), heraldry());
+        }
+        if (person.late()) { // the night watch carries a lantern
+            setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LANTERN));
+            setDropChance(net.minecraft.world.entity.EquipmentSlot.OFFHAND, 0);
         }
     }
 

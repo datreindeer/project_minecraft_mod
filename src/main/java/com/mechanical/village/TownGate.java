@@ -93,7 +93,7 @@ final class TownGate {
             BlockPos p = at(x, 0, TZ - 7);
             posts.add(new Medieval.Post("guard_gate", p.atY(wall.ground.applyAsInt(p.getX(), p.getZ())), out));
         }
-        posts.add(new Medieval.Post("gatekeeper", at(0, WALK, GRILLE + 2), out));
+        posts.add(new Medieval.Post("gatekeeper", at(-WAY, 0, GRILLE + 2), out)); // on the cobbles just inside the grille, where the street sees him
         for (int[] b : BANNERS) banners.add(at(b[0], b[1], b[2]));
         for (int x : new int[] {-TX, TX}) banners.add(at(x, FLAG, TZ));
     }
