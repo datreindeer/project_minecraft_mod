@@ -294,6 +294,20 @@ public final class TownLand {
         return dry != null && field >= 0 && field < dry.length && dry[field];
     }
 
+    /** How far out its gates stand. */
+    int gateRadius() {
+        return plan.radii[0];
+    }
+
+    /** Turns a box of open ground over to a use: a garden ({@code value} its own number), a yard (PLOT, 1). */
+    void mark(int x0, int z0, int x1, int z1, byte k, int value) {
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++) {
+                kind[at(x, z)] = k;
+                which[at(x, z)] = (short) value;
+            }
+    }
+
     /** Whether its brook runs through it. */
     boolean brook;
 
@@ -663,7 +677,7 @@ public final class TownLand {
                 double w = village ? smooth(3, 22, p) : smooth(17, 42, p);
                 double own = smooth(blend - 14, blend, p); // the land's bumps come back last of all, so the road out stays even
                 double roll = kind[i] != WILD ? 0 : (village ? smooth(2, 10, p) : smooth(6, 16, p)) * (1 - own) * open[i] * open[i]
-                        * (2.6 * (noise(x, z, 14, 71) - 0.5) + 1.2 * (noise(x, z, 6, 72) - 0.5)); // blocks
+                        * 2.4 * (noise(x, z, 20, 71) - 0.5); // blocks: long low swells, no small bumps to step up and down
                 h2[i] = (short) Math.round(h[i] * (1 - w) + 2 * (base[i] * (1 - own) + raw[i] * own) * w + 2 * roll);
                 if (p > blend + 2 && kind[i] == WILD) h2[i] = Short.MIN_VALUE;
             }
@@ -815,6 +829,7 @@ public final class TownLand {
     }
 
     private Building placeAt(Wish w, int x, int z, int shift, int from, int to, int[] h, Rotation only) {
+        int[] tall = {-1};
         for (int s = 0; s <= shift; s++) {
             Building best = null;
             int least = Integer.MAX_VALUE, length = 0;
@@ -825,7 +840,7 @@ public final class TownLand {
                     BlockPos mid = new BlockPos(w.w / 2, 0, w.d / 2).rotate(r);
                     Building b = new Building(w.name, x + 2 * dx - mid.getX(), z + 2 * dz - mid.getZ(), w.w, w.d, w.reach, r, w.door, w.draw);
                     int[] f = b.box(1);
-                    if (!clear(f[0], f[1], f[2], f[3], GRASS)) continue;
+                    if (!clear(f[0], f[1], f[2], f[3], GRASS) || overWall(b, w, h, tall)) continue;
                     int way = toRoad(b, from, to);
                     if (way < 0) continue;
                     int cost = way + (int) (hash(b.ax, b.az, 31) * 3);
@@ -843,6 +858,39 @@ public final class TownLand {
             return settle(best, w, length);
         }
         return null;
+    }
+
+    /** Within this of the wall's line a home must keep under the top of the wall's parapet. */
+    private static final int UNDER_WALL = 24;
+
+    /**
+     * Whether a home close behind the wall would stand up over it: seen from outside, no roof should top the wall right
+     * behind it. Its height ({@code tall}, worked out once) against the walk over the wall's foot nearest it.
+     */
+    private boolean overWall(Building b, Wish w, int[] h, int[] tall) {
+        if (village || !w.name().equals("home")) return false;
+        int[] f = b.box(0);
+        double near = -Double.MAX_VALUE;
+        int nx = 0, nz = 0;
+        for (int[] c : new int[][] {{f[0], f[1]}, {f[2], f[1]}, {f[0], f[3]}, {f[2], f[3]}}) {
+            double p = past(c[0], c[1]);
+            if (p > near) {
+                near = p;
+                nx = c[0];
+                nz = c[1];
+            }
+        }
+        if (near < -UNDER_WALL) return false;
+        if (tall[0] < 0) {
+            Medieval m = new Medieval(style);
+            m.arms = arms;
+            w.draw().accept(m.at(BlockPos.ZERO, Rotation.NONE));
+            tall[0] = m.blocks.keySet().stream().mapToInt(BlockPos::getY).max().orElse(0) + 1;
+        }
+        double r = Math.max(1, Math.hypot(nx, nz)), k = (r - near + 2) / r; // out along the radius to the wall's middle
+        int wx = (int) Math.clamp(Math.round(nx * k), -R, R), wz = (int) Math.clamp(Math.round(nz * k), -R, R);
+        int floor = Math.floorDiv(h[at((f[0] + f[2]) / 2, (f[1] + f[3]) / 2)], 2);
+        return floor + tall[0] > Math.floorDiv(h[at(wx, wz)], 2) + TownWall.WALK + 2; // over the parapet
     }
 
     /** Gives a building its plot and the path from its door to the road {@code length} off. */
@@ -928,7 +976,10 @@ public final class TownLand {
                     Wish home = TownBuildings.home(row.look, random, style);
                     double off = w.width / 2.0 + 3 + home.d / 2.0 + random.nextInt(3);
                     Rotation r = Math.abs(nx) > Math.abs(nz) ? nx > 0 ? Rotation.COUNTERCLOCKWISE_90 : Rotation.CLOCKWISE_90 : nz > 0 ? Rotation.NONE : Rotation.CLOCKWISE_180;
-                    Building b = placeAt(home, (int) Math.round(l[i][0] + nx * off), (int) Math.round(l[i][1] + nz * off), 1, 2, 9, h, r);
+                    int hx = (int) Math.round(l[i][0] + nx * off), hz = (int) Math.round(l[i][1] + nz * off);
+                    Building b = placeAt(home, hx, hz, 1, 2, 9, h, r);
+                    for (int tries = 0; b == null && !village && tries < 3 && past(hx, hz) > -UNDER_WALL - home.d; tries++) // too tall so near the wall: a low cottage
+                        b = placeAt(TownBuildings.home(3, random, style), hx, hz, 1, 2, 9, h, r);
                     if (b == null) continue;
                     if (!huddled) garden(b, row.look == 0 ? 5 : row.look == 3 ? 6 : 8);
                     if (--left == 0) return;
@@ -980,6 +1031,14 @@ public final class TownLand {
                 if (style == Medieval.Style.DESERT && !nearWater(tx, tz, 12) && hash(tx, tz, 46) > 0.06) continue; // palms by the water
                 trees.add(new int[] {tx, tz, 0});
             }
+        if (!village && style != Medieval.Style.DESERT) // inside the wall, now and then a tree of its own on the open grass: shade by the ways and the yards
+            for (int x = -far; x <= far; x += 9)
+                for (int z = -far; z <= far; z += 9) {
+                    int tx = x + (int) (hash(x, z, 47) * 7) - 3, tz = z + (int) (hash(x, z, 48) * 7) - 3;
+                    if (hash(tx, tz, 49) > (style == Medieval.Style.SAVANNA ? 0.22 : 0.4) || past(tx, tz) > -16 || !clear(tx - 3, tz - 3, tx + 3, tz + 3, GRASS)) continue;
+                    if (trees.stream().anyMatch(o -> Math.abs(o[0] - tx) < 7 && Math.abs(o[1] - tz) < 7) || small.stream().anyMatch(o -> Math.abs(o.ax - tx) < 4 && Math.abs(o.az - tz) < 4)) continue;
+                    trees.add(new int[] {tx, tz, 0});
+                }
         for (int i = 0; i < plan.fields.length; i++) {
             if (!dry(i)) continue;
             int[] f = box(plan.fields[i], -3);

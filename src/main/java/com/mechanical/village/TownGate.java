@@ -166,6 +166,7 @@ final class TownGate {
             for (int y = HIGH - 1 - Math.abs(h[0]); y < WALK - 1; y++) m.set(h[0], y, h[1], AIR);
             m.block(h[0], WALK - 1, h[1], "iron_trapdoor[half=top,open=false]");
         }
+        for (int z : new int[] {FRONT, BACK}) m.set(0, HIGH - 1, z, hanging()); // a lantern under each face's keystone
         for (int x : new int[] {-WAY, WAY}) m.set(x, 3, -1, CapitalBlocks.SCONCE.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, x < 0 ? EAST : WEST));
     }
 

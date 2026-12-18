@@ -244,6 +244,99 @@ final class TownBuildings {
             }
         }
         wells(t);
+        gateLamps(t);
+        life(t);
+    }
+
+    /** Lamps either side of the way through each gate, outside and in (TownGate hangs lanterns in the arch): no gate is a dark hole at night. */
+    private static void gateLamps(TownLand t) {
+        int r = t.gateRadius();
+        for (int q = 0; q < 4; q++) {
+            if (!t.gate(q)) continue;
+            double[] d = t.turn(q == 1 ? 1 : q == 3 ? -1 : 0, q == 0 ? -1 : q == 2 ? 1 : 0);
+            for (int along : new int[] {r + 15, r - 11})
+                for (int side = -1; side <= 1; side += 2)
+                    for (int off = 4; off <= 8; off++) {
+                        int x = (int) Math.round(d[0] * along - d[1] * side * off), z = (int) Math.round(d[1] * along + d[0] * side * off);
+                        byte k = t.kind(x, z);
+                        if (k != TownLand.GRASS && k != TownLand.RING && k != TownLand.WILD) continue;
+                        t.set(x, z, Rotation.NONE, 1, Medieval::lampPost);
+                        break;
+                    }
+        }
+    }
+
+    /**
+     * The open grass inside the wall lived in: here a kitchen garden fenced in, there a hay rick, a woodpile by its chopping
+     * block, a handcart left with barrels and sacks, now and then a well; near the houses, each on level ground of its own,
+     * well clear of the ways, the buildings and one another.
+     */
+    private static void life(TownLand t) {
+        int gardens = 0;
+        for (int gx = -t.R; gx <= t.R; gx += 15)
+            for (int gz = -t.R; gz <= t.R; gz += 15) {
+                int x = gx + (int) (t.hash(gx, gz, 91) * 9) - 4, z = gz + (int) (t.hash(gx, gz, 92) * 9) - 4;
+                if (t.hash(x, z, 93) > 0.6 || t.past(x, z) > -16 || !t.clear(x - 4, z - 4, x + 4, z + 4, TownLand.GRASS) || !level(t, x, z, 3)) continue;
+                if (t.buildings.stream().noneMatch(b -> Math.abs(b.ax - x) < 26 && Math.abs(b.az - z) < 26)) continue; // by the houses, not out on the open land
+                if (t.small.stream().anyMatch(o -> Math.abs(o.ax - x) < 7 && Math.abs(o.az - z) < 7)) continue;
+                double pick = t.hash(x, z, 94);
+                Rotation turn = Rotation.values()[(int) (t.hash(x, z, 95) * 3.99)];
+                long seed = t.site.seed() ^ x * 7919L ^ z * 104729L;
+                if (pick < 0.32) { // a kitchen garden, fenced, its beds in rows
+                    int w = 2 + (int) (t.hash(x, z, 96) * 1.99), d = 1 + (int) (t.hash(x, z, 97) * 1.99);
+                    t.mark(x - w, z - d, x + w, z + d, TownLand.GARDEN, 20000 + gardens++);
+                    continue;
+                }
+                t.mark(x - 2, z - 2, x + 2, z + 2, TownLand.PLOT, 1); // a worn yard round it
+                if (pick < 0.52) t.set(x, z, turn, 3, m -> hayRick(m, seed));
+                else if (pick < 0.72) t.set(x, z, turn, 3, m -> woodpile(m, seed));
+                else if (pick < 0.88 || t.style == Medieval.Style.DESERT || nearWell(t, x, z)) t.set(x, z, turn, 3, m -> cartYard(m, seed));
+                else t.set(x, z, Rotation.NONE, 3, Medieval::well);
+            }
+    }
+
+    /** Whether the ground round x, z lies level to the half block, {@code r} each way. */
+    private static boolean level(TownLand t, int x, int z, int r) {
+        for (int i = -r; i <= r; i++) for (int j = -r; j <= r; j++) if (t.half(x + i, z + j) != t.half(x, z)) return false;
+        return true;
+    }
+
+    private static boolean nearWell(TownLand t, int x, int z) {
+        for (int[] w : t.wells()) {
+            double[] p = t.turn(w[0], w[1]);
+            if (Math.hypot(p[0] - x, p[1] - z) < 60) return true;
+        }
+        return false;
+    }
+
+    /** A hay rick of bales, two or three long, a shorter row on it, a bale or two fallen off and a pitchfork's post stuck in. */
+    private static void hayRick(Medieval m, long seed) {
+        Random r = new Random(seed);
+        int len = 2 + r.nextInt(2);
+        for (int x = -1; x < len - 1; x++) for (int z = 0; z <= 1; z++) m.block(x, 0, z, "hay_block[axis=x]");
+        for (int x = -1 + r.nextInt(2); x < len - 2 + (len == 2 ? 1 : 0); x++) m.block(x, 1, r.nextInt(2), "hay_block[axis=x]");
+        m.block(len - 1, 0, r.nextInt(2), "hay_block[axis=z]");
+        if (r.nextBoolean()) m.block(-1, 0, -1, "hay_block[axis=x]");
+        m.block(-2, 0, 1, "spruce_fence");
+    }
+
+    /** Split logs stacked under nothing, the chopping block with its stump by them, a basket of kindling. */
+    private static void woodpile(Medieval m, long seed) {
+        Random r = new Random(seed);
+        m.piece(-1, 0, 0, "street_woodpile", N).piece(0, 0, 0, "street_woodpile", N);
+        if (r.nextBoolean()) m.piece(1, 0, 0, "street_woodpile", N);
+        m.block(0, 0, 2, r.nextBoolean() ? "mechanical:oak_stump" : "mechanical:spruce_stump");
+        m.piece(-1, 0, 2, "village_firewood", Direction.SOUTH);
+        for (int x = -1; x <= 1; x++) if (r.nextInt(3) == 0) m.block(x, 0, -1, "oak_log[axis=x]");
+    }
+
+    /** A handcart left in a yard with barrels, sacks and crates round it. */
+    private static void cartYard(Medieval m, long seed) {
+        Random r = new Random(seed);
+        String[] goods = {"street_barrels", "street_sacks", "street_crates"};
+        m.piece(0, 0, 0, "street_handcart", N);
+        m.piece(-2, 0, 1, goods[r.nextInt(3)], Direction.EAST).piece(2, 0, -1, goods[r.nextInt(3)], Direction.WEST);
+        if (r.nextBoolean()) m.piece(2, 0, 1, goods[r.nextInt(3)], Direction.WEST);
     }
 
     private static void wells(TownLand t) {
