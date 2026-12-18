@@ -152,7 +152,8 @@ public final class LindholtTest {
                     if (f < 4) {
                         net.minecraft.world.level.block.Block station = new net.minecraft.world.level.block.Block[] {Blocks.CRAFTING_TABLE,
                                 com.mechanical.Mechanical.TOOL_STATION.get(), Blocks.FLETCHING_TABLE, com.mechanical.Mechanical.LEATHERWORKING_BENCH.get()}[f];
-                        h.assertTrue(BlockPos.betweenClosedStream(house.hearth().offset(-5, -1, -5), house.hearth().offset(5, 2, 5))
+                        // the whole house: Aldric's longhouse has its table 6 along from the hearth
+                        h.assertTrue(BlockPos.betweenClosedStream(house.hearth().offset(-7, -1, -7), house.hearth().offset(7, 2, 7))
                                 .anyMatch(p -> level.getBlockState(p).is(station)), "house " + f + " has its " + station.getName().getString());
                     }
                 }
