@@ -845,7 +845,12 @@ final class RoadNetwork {
                 int x = (int) (c >> 32) * RoadPlanner.STEP, z = (int) c * RoadPlanner.STEP;
                 return line.distance(x, z) > -WALL_BERTH && Math.hypot(x - g[0], z - g[1]) > GATE_OUT * 3;
             };
-            Link out = connect(t, t.portFor(g[0], g[1]), gp, gp.ports.getFirst(), in.roads, Trails.mix(id + 2), wall, sites);
+            // the way in that suits the gate best, else the next: a town land beside the anchor can box in its nearest way out
+            Link out = Link.NONE;
+            for (Port p : t.ports.stream().sorted(Comparator.comparingDouble(q -> Math.hypot(q.x + q.dx * 60.0 - g[0], q.z + q.dz * 60.0 - g[1]))).toList()) {
+                out = connect(t, p, gp, gp.ports.getFirst(), in.roads, Trails.mix(id + 2), wall, sites);
+                if (!out.roads.isEmpty()) break;
+            }
             roads.addAll(out.roads);
             if (out.from != null && out.from.lane() && !lanes.contains(out.from)) lanes.add(out.from);
             Road beyond = beyond(gp, line, Trails.mix(id + 3));
