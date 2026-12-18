@@ -106,7 +106,7 @@ public final class TownLandFeature implements Feature {
                 BlockState soil = wild ? level.getBlockState(p.set(X, top, Z)) : null;
                 for (int y = sky; y > s; y--) if (!level.getBlockState(p.set(X, y, Z)).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
                 // up from the old ground, or three under a cut, so that no hole opens beneath it
-                for (int y = Math.min(top + 1, s - 3); y < s; y++) level.setBlock(p.set(X, y, Z), (y < s - 5 ? Blocks.STONE : Blocks.DIRT).defaultBlockState(), FLAGS);
+                for (int y = Math.min(top + 1, s - 3); y < s; y++) level.setBlock(p.set(X, y, Z), TownStyle.apply(t.style, (y < s - 5 ? Blocks.STONE : Blocks.DIRT).defaultBlockState()), FLAGS);
                 if (soil != null && (soil.is(net.minecraft.tags.BlockTags.DIRT) || soil.is(Blocks.GRASS_BLOCK) || soil.is(Blocks.PODZOL) || soil.is(net.minecraft.tags.BlockTags.SAND))) {
                     level.setBlock(p.set(X, s, Z), soil, FLAGS);
                     continue;

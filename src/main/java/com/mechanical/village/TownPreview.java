@@ -66,6 +66,21 @@ public final class TownPreview {
         PLANS.put("carpenter", m -> TownWorks.carpenter(m, 1));
         PLANS.put("bathhouse", m -> TownWorks.bathhouse(m, 1));
         PLANS.put("castle", m -> TownCastle.build(m, 1));
+        for (int i = 0; i < 3; i++) {
+            int look = i;
+            PLANS.put("hut" + i, m -> TownFarms.roundHut(m, 7 + look, look));
+            PLANS.put("mud" + i, m -> TownFarms.mudHouse(m, 7 + look, look));
+        }
+        // a row of homes as the town draws them in the plan's climate (prefix "desert." or "savanna."), side by side
+        PLANS.put("homes", m -> {
+            java.util.Random r = new java.util.Random(5);
+            int x = 0;
+            for (int look : new int[] {0, 0, 0, 1, 2, 3, 3}) {
+                TownLand.Wish w = TownBuildings.home(look, r, m.style);
+                w.draw().accept(m.at(new BlockPos(x, 0, 0), Rotation.NONE));
+                x += w.w() + 3;
+            }
+        });
     }
 
     private TownPreview() {}
@@ -77,14 +92,21 @@ public final class TownPreview {
         event.enqueueWork(() -> {
             int failed = 0;
             for (String name : want.split(",")) try {
-                if (name.matches("(land|large|small|village)(:-?\\d+){1,2}")) { // "land:<world seed>": the first town land of that world, whole; large/small/village: the first of that size, [:n] the n-th
+                // "land:<world seed>": the first town land of that world, whole; large/small/village: the first of that size, [:n] the n-th;
+                // [:desert|:savanna] built for that climate whatever its own
+                if (name.matches("(land|large|small|village)(:-?\\d+){1,2}(:(desert|savanna|temperate))?")) {
                     String[] part = name.split(":");
-                    land(part[0], Long.parseLong(part[1]), part.length > 2 ? Integer.parseInt(part[2]) : 0);
+                    String climate = part[part.length - 1].matches("[a-z]+") ? part[part.length - 1] : null;
+                    int n = part.length - (climate == null ? 0 : 1);
+                    land(part[0], Long.parseLong(part[1]), n > 2 ? Integer.parseInt(part[2]) : 0, climate);
                     continue;
                 }
-                Medieval m = new Medieval();
+                // "desert.hovel0": a plan drawn in a climate's blocks
+                Medieval.Style style = name.contains(".") ? Medieval.Style.valueOf(name.substring(0, name.indexOf('.')).toUpperCase(java.util.Locale.ROOT)) : Medieval.Style.TEMPERATE;
+                Medieval m = new Medieval(style);
+                String plan = name.substring(name.indexOf('.') + 1);
                 long start = System.nanoTime();
-                PLANS.get(name).accept(m.at(BlockPos.ZERO, Rotation.NONE));
+                PLANS.get(plan).accept(m.at(BlockPos.ZERO, Rotation.NONE));
                 unreached(m, name);
                 Mechanical.LOGGER.info("Town preview {}: drawn in {} ms", name, (System.nanoTime() - start) / 1_000_000);
                 write(Path.of("preview_" + name + ".json"), m.blocks);
@@ -98,7 +120,7 @@ public final class TownPreview {
     }
 
     /** A whole town land: preview_KIND.json (its top blocks and buildings) and preview_KIND.png, a map. */
-    private static void land(String kind, long seed, int nth) throws IOException {
+    private static void land(String kind, long seed, int nth, String climate) throws IOException {
         var engine = com.mechanical.worldgen.region.RegionEngine.of(com.mechanical.worldgen.region.RegionCheck.engineSeed(seed));
         long t0 = System.nanoTime();
         var sites = new ArrayList<>(kind.equals("village") ? engine.towns().villages(-6000, -6000, 6000, 6000) : engine.towns().within(-10000, -10000, 10000, 10000));
@@ -106,7 +128,10 @@ public final class TownPreview {
         if (kind.equals("large")) sites.removeIf(s -> s.size() != com.mechanical.worldgen.region.TownSites.LARGE);
         if (kind.equals("small")) sites.removeIf(s -> s.size() != com.mechanical.worldgen.region.TownSites.SMALL);
         Mechanical.LOGGER.info("Town preview: {} {} sites near seed {} in {} ms: {}", sites.size(), kind, seed, (System.nanoTime() - t0) / 1_000_000, sites.subList(0, Math.min(8, sites.size())));
-        TownLand t = TownLands.plan(engine, sites.get(nth));
+        var site = sites.get(nth);
+        if (climate != null) site = site.in(Medieval.Style.valueOf(climate.toUpperCase(java.util.Locale.ROOT)));
+        TownLand t = climate == null ? TownLands.plan(engine, site) // the plans are kept by seed: another climate's is drawn anew
+                : new TownLand(site, Heraldry.DEFAULT, (x, z) -> Math.round(engine.get(com.mechanical.worldgen.region.RegionEngine.Field.HEIGHT, x, z)) + 1);
         int n = t.N, r = t.R;
         var img = new java.awt.image.BufferedImage(n * 2, n * 2, java.awt.image.BufferedImage.TYPE_INT_RGB);
         int[] colours = {0x7a9a5a, 0x86a858, 0xc8bca8, 0xb8a890, 0xa08050, 0xd8c8a0, 0xc8a848, 0x4080c0, 0x708060, 0x80603c, 0x904030, 0xa0a0a0, 0x98b850, 0x9ac468, 0x909040, 0x787878, 0x404040, 0x98a070, 0xa8c878};
@@ -127,7 +152,8 @@ public final class TownPreview {
         for (TownLand.Building b : t.touching(-r, -r, r, r)) blocks.putAll(t.drawn(b).plan().blocks);
         if (!t.village) t.wall().emit(t.cx - r, t.cz - r, t.cx + r, t.cz + r, blocks::put);
         for (int[] tree : t.trees) t.tree(tree, (x, y, z, s) -> blocks.putIfAbsent(new BlockPos(x, y, z), s));
-        kind += nth == 0 ? "" : nth;
+        kind += (nth == 0 ? "" : nth) + (climate == null ? "" : "_" + climate);
+        Mechanical.LOGGER.info("Town preview {}: climate {}", kind, t.style);
         javax.imageio.ImageIO.write(img, "png", Path.of("preview_" + kind + ".png").toFile());
         Map<String, Integer> count = new java.util.TreeMap<>();
         for (TownLand.Building b : t.buildings) count.merge(b.name, 1, Integer::sum);

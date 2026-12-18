@@ -141,6 +141,19 @@ Byggt på branchen `feat/tl-small` (från `feat/town-lands`), inte sammanslaget.
 - **Prov:** gametest `town_land` provar alla tre storlekarna i 8 vridningar (landmärken, hem, portar, sluttning) och att byarna ligger mellan städerna. Bilder: `run/small_3d.png`, `run/v0_3d.png`, `run/v1_3d.png` i worktree `mm_wt/tl-small`.
 - **Inte gjort:** byarnas invånare (kommer med fas 6), kapell i byarna (bara vägkors nu), öken- och savannstil (fas 11).
 
+## Fas 11: öken och savann (2026-12-18)
+
+Byggt på branchen `feat/tl-styles` (från `feat/town-lands`), inte sammanslaget.
+
+- **Platsval:** städer och byar får nu stå i öken och savann. Klimatet läses som vanilla läser det (`TownSites.climate`): het mark (temperatur över 0,6) blir öken, varm och torr mark (över 0,2, fuktighet under −0,15) savann, resten som förut den tempererade staden. Alla nio provpunkter runt platsen måste vara samma klimat, så ingen stad står på gränsen. Kall mark och djungel väljs fortfarande bort, liksom brant mark och floder. Klimatet ligger i `TownSites.Site.style`.
+- **Samma plan:** samma Layout, vägar, hus, platser och `posts`. Bara blocken byts. `TownStyle` byter varje block som planerna, muren och marken lägger (med alla egenskaper kvar).
+- **Öken:** sandsten i mur, borg och torn. Tornen är fyrkantiga med tinnar och utan koner. Taken är röda tegel på borg, kyrka och portar. Husen är ökenhus med platta tak bakom bröstvärn, terrasser, loggior och vindtorn i sandsten, adobe, lertegel och röd sandsten. Värdshus, bageri, stall, vakthus och de andra kit-husen är vitkalkad sten under rött tegel. Virket är dadelpalm. Marken är sand med torrt gräs, döda buskar och någon kaktus, utan gräs och blommor. Vägarna är sandsten innanför muren och packad sand och grus utanför. Åkrar finns bara nära bäcken eller dammen och har en vattenränna i varje teg. De andra blir dadellundar. Palmer växer vid vattnet.
+- **Fattig ökenby:** låga lerhus med platt tak och en inmurad gård med palm, skuggtak av palmträ, vattenkrukor och lerugn (`TownFarms.mudHouse`).
+- **Savann:** lertegel och packad lera i mur och torn, under halmkoner. Husen har akaciaramar, lerklining och vasstak. Vägarna är lertegel och packad lera innanför muren. Betesmarken har en kraal av törnris och akaciastörar, och akacior står glest.
+- **Fattig savannby:** runda hyddor med lervägg och målat band, halmkon med takstolpe, eld mitt i golvet, två sovplatser och ett litet sädesförråd på pålar (`TownFarms.roundHut`). Någon enstaka hydda av den vanliga sorten.
+- **Prov:** gametest `town_land` provar också en mindre stad och en by i varje klimat (landmärken, hem, att alla block finns, inget gräs på ökenmark). Bilder ligger i `mm_wt/tl-styles/run/`. Förhandsvisning: `MECHANICAL_TOWNPREVIEW=small:<seed>:0:desert` (klimatet tvingas), `desert.homes` och `hut0`.
+- **Inte gjort:** badlands får ökenstilen. Ingen egen röd sand. Pilskyttegluggarna är kvar i grå sten. Kyrkan, gillet och magikertornet har kvar sin form, bara i klimatets block. Ingen värld har provats i spelet. Det är inte kontrollerat hur vanliga ökenstäderna blir: i seed 12345 och 777 hittades savannstäder och savannbyar, men ingen ökenstad nära mitten.
+
 ## Öppet
 
 - Ska spelare senare kunna köpa en tomt?

@@ -134,6 +134,14 @@ public final class TownWall {
     private final double[] walk;
 
     public TownWall(double[][] corners, boolean[] tower, int[] gateEdges, IntBinaryOperator ground, IntBinaryOperator water, Heraldry arms, long seed) {
+        this(corners, tower, gateEdges, ground, water, arms, seed, Medieval.Style.TEMPERATE);
+    }
+
+    /** The climate it is built for: the desert's has square towers of sandstone, the savanna's mud brick under thatch. */
+    final Medieval.Style style;
+
+    public TownWall(double[][] corners, boolean[] tower, int[] gateEdges, IntBinaryOperator ground, IntBinaryOperator water, Heraldry arms, long seed, Medieval.Style style) {
+        this.style = style;
         this.ground = ground;
         this.water = water;
         this.arms = arms;
@@ -417,7 +425,7 @@ public final class TownWall {
         for (var e : c.blocks.long2ObjectEntrySet()) {
             BlockPos p = BlockPos.of(e.getLongKey());
             if (p.getX() < x0 || p.getX() > x1 || p.getZ() < z0 || p.getZ() > z1) continue;
-            put.accept(p, c.joined(p, e.getValue()));
+            put.accept(p, TownStyle.apply(style, c.joined(p, e.getValue())));
         }
     }
 

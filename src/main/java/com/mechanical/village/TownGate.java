@@ -99,7 +99,7 @@ final class TownGate {
     }
 
     Medieval draw() {
-        Medieval m = new Medieval().at(o, turn);
+        Medieval m = new Medieval(wall.style).at(o, turn);
         for (int x = -W; x <= W; x++)
             for (int z = TZ - 5; z <= BACK; z++)
                 if (tower(x, z, R) || block(x, z)) shell(m, x, z);

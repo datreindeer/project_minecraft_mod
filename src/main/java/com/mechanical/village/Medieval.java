@@ -30,8 +30,6 @@ public final class Medieval {
     /** The blocks drawn so far, in the order they are placed. */
     public final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
     public final Style style;
-    /** Block ids the style puts in place of the temperate ones the shared plans name (properties kept). */
-    private final Map<String, String> swap = new java.util.HashMap<>();
 
     /**
      * A spot where one of the townsfolk works or sleeps: {@code job} names the work ("miller", "guard", "bed_soldier"), {@code at} is where
@@ -56,24 +54,6 @@ public final class Medieval {
 
     public Medieval(Style style) {
         this.style = style;
-        if (style == Style.DESERT) {
-            swap.putAll(Map.of("stone_bricks", "cut_sandstone", "stone_brick_stairs", "sandstone_stairs", "stone_brick_slab", "cut_sandstone_slab",
-                    "stone_brick_wall", "sandstone_wall", "cobblestone_stairs", "smooth_sandstone_stairs", "cobblestone_wall", "sandstone_wall",
-                    "cobblestone", "sandstone", "chiseled_stone_bricks", "chiseled_sandstone", "polished_andesite", "smooth_sandstone", "andesite", "smooth_sandstone"));
-            swap.putAll(Map.of("calcite", "smooth_sandstone", "grass_block", "sand", "dirt", "sandstone", "pumpkin", "decorated_pot"));
-        } else if (style == Style.SAVANNA) {
-            // acacia for the light wood and the frames; dark oak stays for doors, hoods and brackets, so not all of it is orange
-            for (String part : new String[] {"_planks", "_stairs", "_slab", "_fence", "_trapdoor", "_door", "_wall_hanging_sign", "_pressure_plate", "_log"})
-                swap.put("spruce" + part, "acacia" + part);
-            for (String wood : new String[] {"spruce", "dark_oak"}) swap.put("stripped_" + wood + "_log", "stripped_acacia_log");
-            swap.put("dark_oak_log", "acacia_log");
-            swap.putAll(Map.of("stone_bricks", "mud_bricks", "stone_brick_stairs", "mud_brick_stairs", "stone_brick_slab", "mud_brick_slab",
-                    "stone_brick_wall", "mud_brick_wall", "chiseled_stone_bricks", "mechanical:adobe_bricks", "polished_andesite", "packed_mud",
-                    "andesite", "granite", "calcite", "mechanical:wattle_and_daub", "oak_log", "acacia_log"));
-            swap.putAll(Map.of("deepslate_tile_stairs", "mechanical:reed_thatch_stairs", "deepslate_tiles", "mechanical:reed_thatch",
-                    "cobbled_deepslate_stairs", "mechanical:reed_thatch_stairs", "polished_deepslate_stairs", "mechanical:reed_thatch_stairs",
-                    "bricks", "mud_bricks", "brick_stairs", "mud_brick_stairs", "brick_wall", "mud_brick_wall", "deepslate_tile_slab", "mechanical:reed_thatch_slab"));
-        }
     }
 
     /** Everything drawn after this is placed with local 0,0,0 on {@code o}, turned by {@code r} (CW90: front faces east). */
@@ -86,11 +66,6 @@ public final class Medieval {
     }
 
     void put(int x, int y, int z, String spec) {
-        if (!swap.isEmpty()) {
-            int cut = spec.indexOf('[');
-            String to = swap.get(cut < 0 ? spec : spec.substring(0, cut));
-            if (to != null) spec = to + (cut < 0 ? "" : spec.substring(cut));
-        }
         BlockState state;
         try {
             state = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, spec, false).blockState();
@@ -98,7 +73,7 @@ public final class Medieval {
             throw new IllegalArgumentException(spec, e);
         }
         BlockPos p = origin.offset(new BlockPos(x, y, z).rotate(rotation));
-        state = state.rotate(rotation);
+        state = TownStyle.apply(style, state).rotate(rotation); // the climate's blocks in place of the temperate ones the plans name
         if (state.getBlock() instanceof com.mechanical.capital.CapitalBlocks.AshlarBlock) state = com.mechanical.capital.CapitalBlocks.AshlarBlock.at(state, p);
         blocks.remove(p); // re-inserted, so the later block is also placed later
         blocks.put(p, state);
@@ -586,7 +561,7 @@ public final class Medieval {
         if (job >= 0 && (h.shop() || noise(seed, 10, 1) < 35))
             sign(doorX > w / 2 ? 0 : w - 1, 2, -1, noise(seed, 10, 0) < 50 ? "spruce" : "jungle", TRADES[job]);
         put(w / 2, 3, d / 2, "lantern[hanging=true]");
-        put(w / 2, 7, d / 2, "lantern[hanging=true]");
+        if (h.storeys() > 0) put(w / 2, 7, d / 2, "lantern[hanging=true]");
         furnish(h, 0, doorX, seed);
         return this;
     }
@@ -1411,7 +1386,7 @@ public final class Medieval {
 
     void set(int x, int y, int z, BlockState s) {
         BlockPos p = world(x, y, z);
-        BlockState st = s.rotate(rotation);
+        BlockState st = TownStyle.apply(style, s).rotate(rotation);
         if (st.getBlock() instanceof com.mechanical.capital.CapitalBlocks.AshlarBlock) st = com.mechanical.capital.CapitalBlocks.AshlarBlock.at(st, p);
         blocks.remove(p);
         blocks.put(p, st);

@@ -58,7 +58,10 @@ final class TownGround {
     }
 
     /** The blocks of column x, z (local) from its top block s up; {@code put} takes the world's y. */
-    void cover(int x, int z, int s, Put put) {
+    void cover(int x, int z, int s, Put out) {
+        // a hot land's blocks in place of the temperate ones (TownStyle): sand for turf, sandstone or mud brick for paving
+        Put put = t.style == Medieval.Style.TEMPERATE ? out : (y, st) -> out.at(y, TownStyle.apply(t.style, st));
+        boolean desert = t.style == Medieval.Style.DESERT;
         byte k = t.kind(x, z);
         BlockPos at = new BlockPos(t.cx + x, s, t.cz + z);
         double n = t.hash(x, z, 51), m = t.hash(x, z, 52);
@@ -135,7 +138,10 @@ final class TownGround {
             }
             case TownLand.PASTURE -> {
                 put.at(s, n < 0.06 ? state("coarse_dirt") : GRASS);
-                if (border(x, z)) put.at(s + 1, fence(x, z, s));
+                if (border(x, z) && t.style == Medieval.Style.SAVANNA && !nearWay(x, z, 2)) { // a kraal: thorn brush piled between stakes
+                    put.at(s + 1, Math.floorMod(x + z, 4) == 0 ? state("acacia_fence") : state(n < 0.5 ? "acacia_leaves[persistent=true]" : "mechanical:date_palm_leaf_litter"));
+                    if (n < 0.3) put.at(s + 2, state("acacia_leaves[persistent=true]"));
+                } else if (border(x, z)) put.at(s + 1, fence(x, z, s));
                 else if (n > 0.8) put.at(s + 1, state("short_grass"));
             }
             case TownLand.VINES -> {
@@ -155,10 +161,17 @@ final class TownGround {
                 double p = t.past(x, z);
                 boolean beat = Math.abs(p + 8.5 + 1.5 * (t.noise(x, z, 14, 61) - 0.5)) < 1.1; // the guards' round
                 put.at(s, beat && n < 0.8 ? state(n < 0.55 ? "mechanical:trodden_earth" : "coarse_dirt") : GRASS);
-                if (!beat && m < 0.16) put.at(s + 1, state("short_grass"));
+                if (!beat && m < (desert ? 0.03 : 0.16)) put.at(s + 1, state("short_grass"));
             }
             case TownLand.PLOT -> put.at(s, t.which(x, z) == 1 ? n < 0.25 ? state("coarse_dirt") : GRASS : state("dirt"));
             default -> {
+                if (desert) { // sand drifted in ripples, a dry tuft or a dead bush, now and then a cactus
+                    double drift = t.noise(x, z, 6, 66);
+                    put.at(s, state(drift > 0.78 && n < 0.5 ? "mechanical:packed_sand" : n < 0.04 ? "coarse_dirt" : "sand"));
+                    if (n > 0.97) put.at(s + 1, state(m < 0.5 ? "short_dry_grass" : m < 0.8 ? "dead_bush" : "tall_dry_grass"));
+                    else if (n < 0.004 && t.past(x, z) < -6) for (int y = 1; y <= 1 + (int) (m * 2.5); y++) put.at(s + y, state("cactus"));
+                    return;
+                }
                 put.at(s, GRASS);
                 double patch = t.noise(x, z, 8, 62);
                 if (patch > 0.72 && n < 0.35) put.at(s + 1, state(FLOWERS[(int) (t.noise(x, z, 30, 63) * 0.999 * FLOWERS.length)]));
@@ -190,6 +203,12 @@ final class TownGround {
             if (!nearWay(x, z, 3)) put.at(s + 1, n < 0.12 ? state("oak_leaves[persistent=true]") : fence(x, z, s));
             return;
         }
+        if (t.dry(w)) { // a date grove: sand under the palms, fallen fronds, a dry tuft
+            put.at(s, state(n < 0.12 ? "coarse_dirt" : n < 0.2 ? "mechanical:packed_sand" : "sand"));
+            if (m < 0.06) put.at(s + 1, state("mechanical:date_palm_leaf_litter"));
+            else if (m > 0.95) put.at(s + 1, state("short_dry_grass"));
+            return;
+        }
         boolean along = (w & 1) == 0;
         int u = along ? x : z, v = along ? z : x, row = Math.floorMod(v, 9);
         if (row == 0) { // a balk of turf between the strips
@@ -199,7 +218,7 @@ final class TownGround {
         }
         boolean level = true;
         for (Direction d : Direction.Plane.HORIZONTAL) level &= t.ground(x + d.getStepX(), z + d.getStepZ()) - 1 == s && t.kind(x + d.getStepX(), z + d.getStepZ()) == TownLand.FIELD;
-        if (row == 4 && Math.floorMod(u, 8) == 4 && level) {
+        if (row == 4 && (t.style == Medieval.Style.DESERT || Math.floorMod(u, 8) == 4) && level) {
             put.at(s, Blocks.WATER.defaultBlockState());
             return;
         }

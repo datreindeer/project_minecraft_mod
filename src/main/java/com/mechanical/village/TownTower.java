@@ -67,7 +67,7 @@ final class TownTower {
     }
 
     double off(double x, double z) {
-        return Math.hypot(x - cx, z - cz);
+        return wall.style == Medieval.Style.DESERT ? Math.max(Math.abs(x - cx), Math.abs(z - cz)) : Math.hypot(x - cx, z - cz); // the desert's towers are square
     }
 
     BlockPos doorstep() {
@@ -79,7 +79,7 @@ final class TownTower {
     }
 
     private boolean roofed() {
-        return index % 2 == 0;
+        return index % 2 == 0 && wall.style != Medieval.Style.DESERT; // the desert's all flat, behind merlons
     }
 
     private int flag() {
@@ -91,7 +91,7 @@ final class TownTower {
     }
 
     Medieval draw() {
-        Medieval m = new Medieval();
+        Medieval m = new Medieval(wall.style);
         int top = walk + RISE, steps = walk - floor, mid = steps >= 9 ? floor + 5 : floor;
         int way = 0;
         for (int i = 0; i < 24; i += 6) if (cardinal(RING[i][0], RING[i][1]) == door) way = inward + Math.floorMod(i - inward + 12, 24) - 12;

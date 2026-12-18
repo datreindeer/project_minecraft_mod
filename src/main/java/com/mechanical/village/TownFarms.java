@@ -1075,6 +1075,133 @@ public final class TownFarms {
         return m;
     }
 
+    /**
+     * A savanna village's round hut on a hovel's plot (door at {@link #HOVEL_DOOR}): a ring of mud wall with a painted band,
+     * a cone of reed thatch over it to a carved finial, a fire in the middle of the floor, two sleeping places and a little
+     * granary on stilts beside it. {@code look} 0 plain mud brick, 1 packed mud with a zigzag band, 2 adobe with a red band.
+     */
+    public static Medieval roundHut(Medieval m, long seed, int look) {
+        return new TownFarms(m, seed).roundHut(look);
+    }
+
+    private Medieval roundHut(int look) {
+        double cx = 5, cz = 5;
+        String[] band = {"terracotta", "orange_terracotta", "red_terracotta"};
+        for (int x = 0; x <= 10; x++)
+            for (int z = 0; z <= 10; z++) {
+                double d = Math.hypot(x - cx, z - cz);
+                if (d <= 3.5) put(x, -1, z, noise(x, 0, z) < 75 ? EARTH : "packed_mud"); // the floor
+                else if (d <= 4.5) { // the wall, on a footing of stones
+                    rubble(x, -3, z, x, -1, z);
+                    for (int y = 0; y <= 2; y++) {
+                        int n = noise(x, y, z);
+                        String wall = look == 0 ? n < 70 ? "mud_bricks" : "packed_mud" : look == 1 ? n < 80 ? "packed_mud" : "mud_bricks" : n < 75 ? "mechanical:adobe_bricks" : "packed_mud";
+                        if (y == 1 && look > 0 && (look == 2 || Math.floorMod(x + z, 2) == 0)) wall = band[look == 2 ? 2 : Math.floorMod(x - z, 3) == 0 ? 0 : 1];
+                        put(x, y, z, wall);
+                    }
+                }
+            }
+        // the cone: thatch over the wall and out past it, its eaves at y 3, in half blocks up to the finial so it reads round
+        double r = 5.7;
+        int peak = 0;
+        for (int x = 0; x <= 10; x++)
+            for (int z = 0; z <= 10; z++) {
+                double d = Math.hypot(x - cx, z - cz);
+                if (d > r) continue;
+                int half = 6 + (int) Math.round((r - Math.max(d, 0.7)) * 2.3), h = half / 2;
+                peak = Math.max(peak, h);
+                for (int y = Math.max(3, h - 2); y < h; y++) put(x, y, z, THATCH);
+                if (d < 0.5) put(x, h, z, THATCH);
+                else if ((half & 1) == 1) put(x, h, z, THATCH + "_slab");
+                else put(x, h, z, stair(THATCH, cardinalTo(cx - x, cz - z), false));
+            }
+        put(5, peak + 1, 5, "acacia_fence");
+        put(5, peak + 2, 5, "acacia_fence");
+        // the doorway, a step of earth before it, two small holes for light
+        door(5, 0, 1, "acacia", SOUTH, false);
+        put(5, -1, 0, EARTH);
+        put(5, -1, 1, EARTH);
+        for (int[] w : new int[][] {{1, 5}, {9, 5}}) put(w[0], 1, w[1], "air");
+        // inside: the fire on its stones, sleeping places, what they own round the wall
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) put(4 + dx, -1, 5 + dz, noise(dx, 5, dz) < 60 ? "cobblestone" : "packed_mud");
+        put(4, 0, 5, "campfire[lit=true,signal_fire=false,facing=east]");
+        spot(5, 0, 5, "hearth", WEST);
+        bed(8, 0, 5, EAST, look == 2 ? "red" : "brown", "farmer");
+        bed(5, 0, 8, SOUTH, look == 1 ? "orange" : "light_gray", "farmer");
+        piece(3, 0, 7, "village_chest", EAST, 0);
+        piece(7, 0, 3, "village_firewood", WEST, noise(7, 0, 3) % 2);
+        piece(3, 0, 3, "street_sacks", EAST, 0);
+        piece(7, 0, 7, "village_stool", NORTH, 0);
+        for (int y = 4; y < peak; y++) put(5, y, 5, "acacia_fence"); // the king post, the lantern hung from it
+        put(5, 3, 5, "lantern[hanging=true]");
+        // the granary: a jar of mud up on four stakes, its own little cap of thatch
+        for (int x = 10; x <= 12; x++)
+            for (int z = 6; z <= 8; z++) {
+                boolean corner = (x == 10 || x == 12) && (z == 6 || z == 8), middle = x == 11 && z == 7;
+                if (corner) put(x, 0, z, "acacia_fence");
+                put(x, 1, z, middle ? "hay_block" : "packed_mud");
+                if (!corner) put(x, 2, z, middle ? "hay_block" : "packed_mud");
+                put(x, 3, z, middle ? THATCH : stair(THATCH, cardinalTo(11 - x, 7 - z), false));
+            }
+        put(11, 4, 7, THATCH + "_slab");
+        piece(12, 0, 3, "village_washtub", WEST, 0);
+        return m;
+    }
+
+    /** Where a desert village's mud house has its door on the hovel's plot. */
+    public static final int MUDHOUSE_DOOR = 3;
+
+    /**
+     * A desert village's home on a hovel's plot: a low flat-roofed house of mud brick or adobe (Medieval's desert house,
+     * one storey) and beside it a walled yard with a palm, a shade of palm wood, water jars and a clay oven.
+     * {@code look} 0 mud brick, 1 adobe, 2 limewashed sandstone.
+     */
+    public static Medieval mudHouse(Medieval m, long seed, int look) {
+        return new TownFarms(m, seed).mudHouse(look, seed);
+    }
+
+    private Medieval mudHouse(int look, long seed) {
+        String wall = look == 0 ? "mud_bricks" : look == 1 ? "mechanical:adobe_bricks" : "smooth_sandstone";
+        boolean[] flush = new boolean[7];
+        java.util.Arrays.fill(flush, true);
+        m.house(new Medieval.House(7, 7, 0, 1, false, noise(1, 2, 3) < 50, false, look == 2 ? "crenel" : "plain", wall), false, this.seed & 0xFFFF, MUDHOUSE_DOOR, flush);
+        String yard = look == 1 ? "mechanical:adobe_bricks" : "mud_bricks";
+        for (int x = 7; x <= 12; x++)
+            for (int z = 0; z <= 9; z++) {
+                boolean rim = x == 12 || z == 0 || z == 9 || x == 7 && z >= 7;
+                put(x, -1, z, noise(x, 1, z) < 60 ? "mechanical:packed_sand" : noise(x, 1, z) < 85 ? "sand" : "coarse_dirt");
+                if (!rim || z == 0 && x == 10) continue; // the yard's gate toward the lane
+                for (int y = 0; y <= 1; y++) put(x, y, z, noise(x, y, z) < 80 ? yard : "packed_mud");
+                put(x, 2, z, "smooth_sandstone_slab");
+            }
+        // the shade: palm wood on four posts along the house, fronds laid over it
+        for (int x = 8; x <= 10; x += 2) for (int z = 2; z <= 6; z += 4) for (int y = 0; y <= 1; y++) put(x, y, z, "mechanical:date_palm_fence");
+        for (int x = 8; x <= 10; x++) for (int z = 2; z <= 6; z++) {
+            put(x, 2, z, "mechanical:date_palm_slab");
+            if (noise(x, 3, z) < 55) put(x, 3, z, "mechanical:date_palm_leaf_litter");
+        }
+        piece(9, 0, 4, "village_stool", WEST, 0);
+        put(9, 0, 3, "mechanical:date_palm_trapdoor[half=top,open=false]"); // a low table
+        // jars of water and oil, the clay oven in the far corner
+        put(11, 0, 1, "decorated_pot");
+        put(11, 0, 2, "decorated_pot");
+        put(11, 0, 8, "packed_mud");
+        put(10, 0, 8, "furnace[facing=west]");
+        put(11, 1, 8, "mud_brick_slab");
+        put(10, 1, 8, "mud_brick_slab");
+        // a palm over the yard
+        net.minecraft.core.BlockPos foot = m.world(9, -1, 8);
+        TownStyle.palm((x, y, z, s) -> {
+            net.minecraft.core.BlockPos p = new net.minecraft.core.BlockPos(x, y, z);
+            if (!m.blocks.containsKey(p)) m.blocks.put(p, s);
+        }, foot.getX(), foot.getY(), foot.getZ(), seed);
+        return m;
+    }
+
+    private static Direction cardinalTo(double x, double z) {
+        return Math.abs(x) > Math.abs(z) ? x > 0 ? EAST : WEST : z > 0 ? SOUTH : NORTH;
+    }
+
     // ---- the mine ----
 
     public static final int MINE_W = 30, MINE_D = 26;
