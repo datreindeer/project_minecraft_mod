@@ -125,9 +125,15 @@ public final class Wizards {
             }
         }
 
-        /** A new resident Wizard of {@code town}, standing at {@code hall}. */
-        static Wizard arrive(net.minecraft.server.level.ServerLevel level, java.util.UUID town, net.minecraft.core.BlockPos hall) {
-            Wizard w = TOWN_WIZARD.get().create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+        /** Whether {@code town}'s Wizard died and the seat still waits for the next. */
+        public boolean vacant(java.util.UUID town) {
+            return empty.containsKey(town);
+        }
+
+        /** A new resident Wizard of {@code town}, standing at {@code hall}: in a town land a man like its people (docs/town-lands-plan.md), else drawn as a villager. */
+        public static Wizard arrive(net.minecraft.server.level.ServerLevel level, java.util.UUID town, net.minecraft.core.BlockPos hall) {
+            boolean land = com.mechanical.village.TownLands.at(level, hall) != null;
+            Wizard w = (land ? WIZARD.get() : TOWN_WIZARD.get()).create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
             if (w == null) return null;
             w.snapTo(hall.getX() + 0.5, hall.getY(), hall.getZ() + 0.5, 0, 0);
             w.finalizeSpawn(level, level.getCurrentDifficultyAt(hall), net.minecraft.world.entity.EntitySpawnReason.EVENT, null);

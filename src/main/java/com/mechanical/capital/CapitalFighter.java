@@ -306,7 +306,7 @@ public class CapitalFighter extends PathfinderMob {
     }
 
     /** The same; {@code placed} for one the guild's build sets at real furniture (see {@link #placed()}). */
-    static @Nullable CapitalFighter spawn(ServerLevelAccessor level, MeleeKind kind, boolean female, int skin, MeleeKind.Act act, List<BlockPos> stops,
+    public static @Nullable CapitalFighter spawn(ServerLevelAccessor level, MeleeKind kind, boolean female, int skin, MeleeKind.Act act, List<BlockPos> stops,
             List<Integer> yaws, boolean placed) {
         BlockPos column = stops.get(0), at = column;
         for (int i = 0; i < 8 && !level.getBlockState(at).getCollisionShape(level, at).isEmpty(); i++) at = at.above();

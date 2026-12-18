@@ -55,7 +55,7 @@ final class TownBuildings {
         kit(t, "almshouse", alms, -30, 200, 10, h, m -> m.label(1, 2, "Alms|House").almsHouse(alms, q + 9));
         CapitalKit.Spec barn = spec(11, 17, 1, 5, true, 0, CapitalKit.UMBER, cart, true, false, false, false, timber, q + 7);
         kit(t, "tithe_barn", barn, 50, -210, 12, h, m -> m.label(1, 2, "Tithe|Barn").titheBarn(barn, q + 7));
-        int guild = (int) Math.floorMod(t.site.seed() >>> 20, 3L);
+        int guild = TownResidents.guildKind(t.site.seed());
         work(t, "guild", TownWorks.GUILD_W, TownWorks.GUILD_D, 15, m -> TownWorks.guild(m, guild, q), 62, 132, h);
         work(t, "mage_tower", TownWorks.MAGE_W, TownWorks.MAGE_D, 8, m -> TownWorks.mageTower(m, q), 114, 50, h);
         work(t, "smithy", TownWorks.SMITHY_W, TownWorks.SMITHY_D, 12, m -> TownWorks.smithy(m, q), -40, -120, h);
@@ -102,7 +102,7 @@ final class TownBuildings {
         kit(t, "inn", inn, -42, 78, 8, h, m -> m.innSigns(13).inn(inn, q + 3).piece(2, 0, -1, "street_bench", N).piece(10, 0, -1, "street_bench", N));
         CapitalKit.Spec bakery = spec(11, 9, 1, 4, false, 1, CapitalKit.RED, CapitalKit.Front.SHOP, false, false, true, false, timber, q + 8);
         kit(t, "bakehouse", bakery, 42, 78, 8, h, m -> m.label(5, 2, "Bakery").bakehouse(bakery, q + 8));
-        int guild = (int) Math.floorMod(t.site.seed() >>> 20, 3L);
+        int guild = TownResidents.guildKind(t.site.seed());
         work(t, "guild", TownWorks.GUILD_W, TownWorks.GUILD_D, 15, m -> TownWorks.guild(m, guild, q), 58, 136, h);
         work(t, "mage_tower", TownWorks.MAGE_W, TownWorks.MAGE_D, 8, m -> TownWorks.mageTower(m, q), 112, 48, h);
         work(t, "smithy", TownWorks.SMITHY_W, TownWorks.SMITHY_D, 12, m -> TownWorks.smithy(m, q), -40, -116, h);

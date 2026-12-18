@@ -43,7 +43,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
  * roster and sets each one down where the clock says whenever a player comes near. Its variant packs its look (bits 0-7: a
  * worker's job, then {@link #CITIZENS} + a citizen's role), gender (bit 8) and skin (bits 9-15).
  */
-public class TownResident extends CapitalWorker {
+public class TownResident extends CapitalWorker implements MayorQuests.Ruler {
     public static final DeferredHolder<EntityType<?>, EntityType<TownResident>> TYPE = ENTITY_TYPES.registerEntityType("town_resident", TownResident::new,
             MobCategory.MISC, b -> b.sized(0.6F, 1.85F).eyeHeight(1.68F).clientTrackingRange(10).fireImmune());
     public static final DeferredItem<SpawnEggItem> EGG = ITEMS.registerItem("town_resident_spawn_egg", SpawnEggItem::new, p -> p.spawnEgg(TYPE.get()));
@@ -358,7 +358,33 @@ public class TownResident extends CapitalWorker {
         });
     }
 
-    // ---- talk ----
+    // ---- talk; the lord or lady gives the town's quests (MayorQuests) ----
+
+    /** The town it rules, found once (the tests set it: their land is no town land). */
+    com.mechanical.people.@Nullable Tribe ruled;
+
+    /** Whether this is the one who rules the town (the lord or the lady, by the town's seed). */
+    public boolean rules() {
+        return person != null && town != null && person.job().equals(TownResidents.ruler(town.key()));
+    }
+
+    @Override
+    public com.mechanical.people.@Nullable Tribe ruled() {
+        if (ruled == null && rules() && level() instanceof ServerLevel level) ruled = Towns.tribeAt(level, person.post());
+        return ruled;
+    }
+
+    @Override
+    public String who() {
+        return "lord";
+    }
+
+    @Override
+    public void answer(ServerPlayer player, int choice) {
+        if (!rules()) return;
+        if (choice == com.mechanical.people.TribeDialog.CHOOSE_QUEST) MayorQuests.open(player, this);
+        else if (choice == com.mechanical.people.TribeDialog.CHOOSE_CAPITAL) MayorQuests.capital(player, this);
+    }
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -369,8 +395,12 @@ public class TownResident extends CapitalWorker {
             }
             hold = 100; // halts to hear them out
             getNavigation().stop();
-            com.mechanical.people.TribeDialog.open(sp, this, Component.translatable("entity.mechanical.town_resident." + TownResidents.lines(person.job()) + ".line." + (random.nextBoolean() ? "b" : "a")), 0);
             Towns.award(sp, "town_neighbour");
+            if (hand == InteractionHand.MAIN_HAND && rules()) {
+                MayorQuests.talk(sp, this);
+                return InteractionResult.SUCCESS;
+            }
+            com.mechanical.people.TribeDialog.open(sp, this, Component.translatable("entity.mechanical.town_resident." + TownResidents.lines(person.job()) + ".line." + (random.nextBoolean() ? "b" : "a")), 0);
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);

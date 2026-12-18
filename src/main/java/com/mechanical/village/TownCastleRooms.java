@@ -387,6 +387,7 @@ final class TownCastleRooms {
         over(-20, ATTIC, 2, "harp", W);
         pc(-25, ATTIC, -3, "eldrin_desk", E);
         pc(-24, ATTIC, -3, "village_stool", W);
+        m.post(-21, ATTIC, 2, "child", E).post(-24, ATTIC, -2, "child", W); // the children at the harp and at their lessons
         for (int z = -12; z <= -5; z++) if (z % 3 != 0) pc(-26, ATTIC, z, z % 2 == 0 ? "village_chest" : "bookcase", E, 1);
         pc(-17, ATTIC, -12, "training_dummy", S);
         roofLight(-21, -10);

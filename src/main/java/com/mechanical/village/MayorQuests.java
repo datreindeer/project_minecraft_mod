@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -106,13 +107,37 @@ public final class MayorQuests extends SavedData {
         return earned;
     }
 
-    /** What a mayor says of the Capital: which way and how far from where they stand. */
-    static void capital(ServerPlayer player, TownMayor mayor) {
-        Tribe town = mayor.town();
+    /**
+     * Who gives the line: the old towns' mayor, or the lord or lady of a town land (docs/town-lands-plan.md, phase 9). {@link #who()} names
+     * its talk lines (talk.mechanical.&lt;who&gt;.mood.*, .capital, message.mechanical.&lt;who&gt;.refuses); the quests' own lines are shared.
+     */
+    public interface Ruler extends com.mechanical.people.TribeDialog.Talker {
+        /** The town it answers for, or null while not known. */
+        Tribe ruled();
+
+        String who();
+
+        /** It changes coins too (the mayor). */
+        default boolean exchanges() {
+            return false;
+        }
+    }
+
+    private static Tribe town(Entity ruler) {
+        return ruler instanceof Ruler r ? r.ruled() : null;
+    }
+
+    private static String who(Entity ruler) {
+        return ((Ruler) ruler).who();
+    }
+
+    /** What a mayor or lord says of the Capital: which way and how far from where they stand. */
+    static void capital(ServerPlayer player, Entity mayor) {
+        Tribe town = town(mayor);
         if (town == null || closed(player, town) || !knowsTheWay(player)) return;
         BlockPos at = com.mechanical.worldgen.CapitalSite.centre(player.level());
         com.mechanical.people.TribeDialog.open(player, mayor, at == null ? Component.translatable("talk.mechanical.mayor.capital.unknown")
-                : Component.translatable("talk.mechanical.mayor.capital", com.mechanical.worldgen.EldrinHouse.way(mayor.blockPosition(), at)), 0);
+                : Component.translatable("talk.mechanical." + who(mayor) + ".capital", com.mechanical.worldgen.EldrinHouse.way(mayor.blockPosition(), at)), 0);
     }
 
     /** The last quest is only for friends of the town. */
@@ -289,17 +314,17 @@ public final class MayorQuests extends SavedData {
         event.registrar("1").optional().playToClient(Open.TYPE, Open.CODEC).playToServer(HandIn.TYPE, HandIn.CODEC, MayorQuests::onHandIn);
     }
 
-    /** The mayor was right-clicked: the talk screen, with Quest unless the town dislikes the player (then: the door). */
-    static void talk(ServerPlayer player, TownMayor mayor) {
-        Tribe town = mayor.town();
+    /** The mayor or lord was right-clicked: the talk screen, with Quest unless the town dislikes the player (then: the door). */
+    static void talk(ServerPlayer player, Entity mayor) {
+        Tribe town = town(mayor);
         if (town == null) return;
-        Component greeting = NpcTalk.mood("mayor", town.reputation(player));
+        Component greeting = NpcTalk.mood(who(mayor), town.reputation(player));
         if (closed(player, town)) {
             mayor.playSound(SoundEvents.VILLAGER_NO, 1.0F, 1.0F);
             com.mechanical.people.TribeDialog.open(player, mayor, greeting, 0);
             return;
         }
-        Towns.award(player, "town_mayor");
+        Towns.award(player, who(mayor).equals("mayor") ? "town_mayor" : "town_lord");
         Progress p = known(player, town);
         Component words;
         if (p.stage() >= QUESTS.size()) words = Component.translatable("talk.mechanical.mayor.quest.finished");
@@ -309,8 +334,9 @@ public final class MayorQuests extends SavedData {
                     : NpcTalk.state(q, p.stage(), done(q, p, player), player);
             words = NpcTalk.quest("mayor", state, "quest.mechanical.mayor." + q.id());
         }
-        com.mechanical.people.TribeDialog.open(player, mayor, NpcTalk.join(greeting, words, Component.translatable("message.mechanical.mayor.coins")),
-                com.mechanical.people.TribeDialog.QUEST | com.mechanical.people.TribeDialog.TRADE
+        boolean coins = ((Ruler) mayor).exchanges();
+        com.mechanical.people.TribeDialog.open(player, mayor, coins ? NpcTalk.join(greeting, words, Component.translatable("message.mechanical.mayor.coins")) : NpcTalk.join(greeting, words),
+                com.mechanical.people.TribeDialog.QUEST | (coins ? com.mechanical.people.TribeDialog.TRADE : 0)
                         | (knowsTheWay(player) ? com.mechanical.people.TribeDialog.CAPITAL : 0));
     }
 
@@ -335,12 +361,12 @@ public final class MayorQuests extends SavedData {
         return out;
     }
 
-    /** The mayor's quest screen. */
-    static void open(ServerPlayer player, TownMayor mayor) {
-        Tribe town = mayor.town();
+    /** The mayor's or lord's quest screen. */
+    static void open(ServerPlayer player, Entity mayor) {
+        Tribe town = town(mayor);
         if (town == null) return;
         if (closed(player, town)) {
-            player.sendOverlayMessage(Component.translatable("message.mechanical.mayor.refuses", town.name()));
+            player.sendOverlayMessage(Component.translatable("message.mechanical." + who(mayor) + ".refuses", town.name()));
             mayor.playSound(SoundEvents.VILLAGER_NO, 1.0F, 1.0F);
             return;
         }
@@ -352,8 +378,9 @@ public final class MayorQuests extends SavedData {
 
     private static void onHandIn(HandIn msg, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
-        if (!(player.level().getEntity(msg.entity()) instanceof TownMayor mayor) || !mayor.isAlive() || mayor.distanceToSqr(player) > 100) return;
-        Tribe town = mayor.town();
+        Entity mayor = player.level().getEntity(msg.entity());
+        if (!(mayor instanceof Ruler) || !mayor.isAlive() || mayor.distanceToSqr(player) > 100) return;
+        Tribe town = town(mayor);
         if (town == null) return;
         handIn(player, town);
         open(player, mayor);
