@@ -119,8 +119,8 @@ public final class TreeShapes {
         public List<FoliagePlacer.FoliageAttachment> placeTrunk(WorldGenLevel level, BiConsumer<BlockPos, BlockState> trunkSetter, RandomSource random,
                                                                 int treeHeight, BlockPos origin, TreeFeature tree) {
             placeBelowTrunkBlock(level, trunkSetter, random, origin.below(), tree);
-            BlockPos top = DatePalm.trunk(random, treeHeight, 1, (dx, dy, dz, x, z) -> placeLog(level, trunkSetter, random, origin.offset(dx, dy, dz), tree,
-                    s -> s.trySetValue(DatePalm.Trunk.X, x).trySetValue(DatePalm.Trunk.Z, z)));
+            BlockPos top = DatePalm.trunk(random, treeHeight, 1, (dx, dy, dz, x, z, piece) -> placeLog(level, trunkSetter, random, origin.offset(dx, dy, dz), tree,
+                    s -> s.is(piece.getBlock()) ? piece : s));
             return List.of(new FoliagePlacer.FoliageAttachment(origin.offset(top), 0, false));
         }
     }

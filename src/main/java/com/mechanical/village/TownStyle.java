@@ -162,8 +162,8 @@ final class TownStyle {
         net.minecraft.util.RandomSource r = net.minecraft.util.RandomSource.create(seed);
         int height = 7 + r.nextInt(4) + r.nextInt(2);
         java.util.Set<BlockPos> trunk = new java.util.HashSet<>();
-        BlockPos top = com.mechanical.DatePalm.trunk(r, height, bend, (dx, dy, dz, px, pz) -> {
-            put.at(x + dx, y + 1 + dy, z + dz, com.mechanical.DatePalm.trunkState(px, pz));
+        BlockPos top = com.mechanical.DatePalm.trunk(r, height, bend, (dx, dy, dz, px, pz, piece) -> {
+            put.at(x + dx, y + 1 + dy, z + dz, piece);
             trunk.add(new BlockPos(dx, dy, dz));
             return true;
         });
