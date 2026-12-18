@@ -33,6 +33,7 @@ Status: **fas 1 (serverprovet) klar 2026-12-17, resten är plan.** Allt märkt *
 | Stadsmagiker | En i varje stad, oavsett gille, som förut: handel, uppdrag, teleport, hjälper till i strid och ersätts när den dör (`people/TownWizard`). *(förslag)* Ser ut som en människa som resten av staden och bor i ett eget litet torn med örtagård |
 | Spelaren | Marken är skyddad: inte bygga, hugga eller gräva |
 | Fattiga byar | Självständiga, mellan städerna. Eget namn och rykte, ingen mur och inga vakter. Vanligt folk försvarar sig med det de har. Lever på jordbruk |
+| Warded Wood (2026-12-18) | Ingen by eller stad står i Warded Wood: hela marken (räckvidd + 64 block) ligger utanför Old Wards linje. Sållas i `TownSites`, som väntar på linjen, så alla delar ser samma byar |
 
 ## Vad koden visar
 

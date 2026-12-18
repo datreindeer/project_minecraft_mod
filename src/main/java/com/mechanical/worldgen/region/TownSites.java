@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 import com.mechanical.worldgen.BareWorld;
+import com.mechanical.worldgen.WardLine;
 
 /**
  * Where the walled town lands stand (docs/town-lands-plan.md), from the seed alone: the world in cells of {@link #CELL}
@@ -74,6 +76,42 @@ public final class TownSites {
         this.seed = seed;
     }
 
+    /** How far every town's and village's land keeps off The Old Ward's line, outside it. */
+    public static final int WARD_MARGIN = 64;
+    /** The Old Ward's line of this seed's world (WardLine binds it before the world's first chunk), waiting for it; null: none known. */
+    private volatile Supplier<WardLine> ward;
+    private final Map<Site, Boolean> warded = new ConcurrentHashMap<>();
+
+    /**
+     * Binds The Old Ward's line: from then on no town or village whose land (and {@link #WARD_MARGIN}) reaches into The
+     * Warded Wood stands, for every caller (the sites are only ever handed out through {@link #stands}). The line comes
+     * from the climate alone, which never asks the sites (RouterValues.calm), so there is no cycle.
+     */
+    public void ward(Supplier<WardLine> line) {
+        ward = line;
+    }
+
+    /** The site, or null where The Old Ward keeps it out. Waits for the line the first time a site is asked. */
+    Site stands(Site s) {
+        Supplier<WardLine> w = ward;
+        if (s == null || w == null) return s;
+        Boolean in = warded.get(s);
+        if (in == null) warded.put(s, in = inWard(w.get(), s));
+        return in ? null : s;
+    }
+
+    /** Whether the site's land, {@link #WARD_MARGIN} wider, reaches inside the line (its middle and 48 points round its edge). */
+    static boolean inWard(WardLine line, Site s) {
+        if (line == null) return false;
+        if (line.inside(s.x, s.z)) return true;
+        double r = s.reach() + WARD_MARGIN;
+        for (int i = 0; i < 48; i++) {
+            double a = Math.PI * i / 24;
+            if (line.inside(s.x + r * Math.cos(a), s.z + r * Math.sin(a))) return true;
+        }
+        return false;
+    }
+
     /** The town or village whose land reaches within {@code margin} of x, z, or null. {@code margin} at most VILLAGE_CELL - REACH. */
     public Site near(double x, double z, double margin) {
         Site s = town(x, z, margin);
@@ -82,11 +120,16 @@ public final class TownSites {
 
     /** The town (not village) whose land reaches within {@code margin} of x, z, or null. */
     public Site town(double x, double z, double margin) {
+        return town(x, z, margin, false);
+    }
+
+    /** As {@link #town(double, double, double)}; {@code raw} also a town The Old Ward keeps out (villages stay clear of its ground all the same). */
+    private Site town(double x, double z, double margin, boolean raw) {
         double r = REACH + margin;
         for (int cx = Math.floorDiv((int) Math.floor(x - r), CELL); cx <= Math.floorDiv((int) Math.floor(x + r), CELL); cx++)
             for (int cz = Math.floorDiv((int) Math.floor(z - r), CELL); cz <= Math.floorDiv((int) Math.floor(z + r), CELL); cz++) {
                 Site s = town(cx, cz);
-                if (s != null && s.distance(x, z) < s.reach() + margin) return s;
+                if (s != null && s.distance(x, z) < s.reach() + margin && (raw || stands(s) != null)) return s;
             }
         return null;
     }
@@ -96,18 +139,23 @@ public final class TownSites {
         for (int cx = Math.floorDiv((int) Math.floor(x - r), VILLAGE_CELL); cx <= Math.floorDiv((int) Math.floor(x + r), VILLAGE_CELL); cx++)
             for (int cz = Math.floorDiv((int) Math.floor(z - r), VILLAGE_CELL); cz <= Math.floorDiv((int) Math.floor(z + r), VILLAGE_CELL); cz++) {
                 Site s = village(cx, cz);
-                if (s != null && s.distance(x, z) < r) return s;
+                if (s != null && s.distance(x, z) < r && stands(s) != null) return s;
             }
         return null;
     }
 
     /** Every village whose middle lies in the box. */
     public List<Site> villages(int minX, int minZ, int maxX, int maxZ) {
+        return villages(minX, minZ, maxX, maxZ, false);
+    }
+
+    /** As {@link #villages(int, int, int, int)}; {@code raw} also those The Old Ward keeps out (for its test). */
+    public List<Site> villages(int minX, int minZ, int maxX, int maxZ, boolean raw) {
         List<Site> out = new ArrayList<>();
         for (int cx = Math.floorDiv(minX, VILLAGE_CELL); cx <= Math.floorDiv(maxX, VILLAGE_CELL); cx++)
             for (int cz = Math.floorDiv(minZ, VILLAGE_CELL); cz <= Math.floorDiv(maxZ, VILLAGE_CELL); cz++) {
                 Site s = village(cx, cz);
-                if (s != null && s.x >= minX && s.x <= maxX && s.z >= minZ && s.z <= maxZ) out.add(s);
+                if (s != null && s.x >= minX && s.x <= maxX && s.z >= minZ && s.z <= maxZ && (raw || stands(s) != null)) out.add(s);
             }
         return out;
     }
@@ -118,7 +166,7 @@ public final class TownSites {
         for (int cx = Math.floorDiv(minX, CELL); cx <= Math.floorDiv(maxX, CELL); cx++)
             for (int cz = Math.floorDiv(minZ, CELL); cz <= Math.floorDiv(maxZ, CELL); cz++) {
                 Site s = town(cx, cz);
-                if (s != null && s.x >= minX && s.x <= maxX && s.z >= minZ && s.z <= maxZ) out.add(s);
+                if (s != null && s.x >= minX && s.x <= maxX && s.z >= minZ && s.z <= maxZ && stands(s) != null) out.add(s);
             }
         return out;
     }
@@ -204,7 +252,7 @@ public final class TownSites {
         for (int i = 0; i < 16; i++) {
             long h = Simplex.mix(cell + i * 0xD6E8FEB86659FD93L);
             int x = cx * VILLAGE_CELL + (i & 3) * step + 40 + (int) ((h >>> 8 & 0x3FF) * (step - 80) / 1024), z = cz * VILLAGE_CELL + (i >> 2) * step + 40 + (int) ((h >>> 24 & 0x3FF) * (step - 80) / 1024);
-            if (Math.hypot(x, z) < VILLAGE_SPAWN && !BareWorld.ON || Math.hypot(x - cap.x0, z - cap.z0) < VILLAGE_CAPITAL || town(x, z, VILLAGE_OFF_TOWN - REACH) != null) continue;
+            if (Math.hypot(x, z) < VILLAGE_SPAWN && !BareWorld.ON || Math.hypot(x - cap.x0, z - cap.z0) < VILLAGE_CAPITAL || town(x, z, VILLAGE_OFF_TOWN - REACH, true) != null) continue;
             var style = climate(x, z, 100);
             double s = style == null ? Double.MAX_VALUE : villageFit(x, z);
             if (s < score) {

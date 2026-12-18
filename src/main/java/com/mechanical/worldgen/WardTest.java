@@ -28,7 +28,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @EventBusSubscriber(modid = MODID)
 public final class WardTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] TESTS = {"ward_line", "ward_titles", "ward_calm", "wizard_ward", "ward_home", "ward_roads"};
+    private static final String[] TESTS = {"ward_line", "ward_titles", "ward_calm", "wizard_ward", "ward_home", "ward_roads", "ward_villages"};
 
     static {
         TEST_FUNCTIONS.register("ward_line", () -> WardTest::line);
@@ -37,6 +37,7 @@ public final class WardTest {
         TEST_FUNCTIONS.register("wizard_ward", () -> WardTest::wizards);
         TEST_FUNCTIONS.register("ward_home", () -> WardTest::home);
         TEST_FUNCTIONS.register("ward_roads", () -> WardTest::roads);
+        TEST_FUNCTIONS.register("ward_villages", () -> WardTest::villages);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -168,6 +169,42 @@ public final class WardTest {
             h.assertTrue(outer.distance(home[0] - Math.sin(yaw) * 4, home[1] + Math.cos(yaw) * 4) > d, "faces outward at " + i);
         }
         h.succeed();
+    }
+
+    /**
+     * No poor village (and no town) has its land in The Warded Wood: every site whose land, {@link
+     * com.mechanical.worldgen.region.TownSites#WARD_MARGIN} wider, reaches inside the line is gone, and every one clear of it stays.
+     */
+    private static void villages(GameTestHelper h) {
+        int gone = 0, kept = 0;
+        for (long seed : new long[] {12345, 777, 4242}) {
+            RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), seed); // binds the line to the seed's sites
+            WardLine line = WardLine.of(net);
+            h.assertTrue(line != null, "seed " + seed + " has a wall");
+            var sites = net.rivers.towns();
+            var stand = sites.villages(-4000, -4000, 4000, 4000);
+            for (var v : sites.villages(-4000, -4000, 4000, 4000, true)) {
+                boolean in = warded(line, v);
+                h.assertTrue(stand.contains(v) != in, (in ? "a village in The Warded Wood: " : "a village clear of the ward gone: ") + v + " (seed " + seed + ")");
+                h.assertTrue(in || sites.near(v.x(), v.z(), 0) == v, "village not found at its middle: " + v);
+                if (in) {
+                    gone++;
+                    h.assertTrue(sites.near(v.x(), v.z(), 0) == null, "a village in the ward still found at its middle: " + v);
+                } else kept++;
+            }
+            for (var t : sites.within(-6000, -6000, 6000, 6000)) h.assertTrue(!warded(line, t), "a town in The Warded Wood: " + t + " (seed " + seed + ")");
+        }
+        h.assertTrue(gone > 0 && kept > 0, "villages near the ward kept " + kept + ", gone " + gone + ": the test sees both");
+        h.succeed();
+    }
+
+    /** Whether any of the site's land, with the margin, lies inside the line (sampled finer than TownSites does). */
+    private static boolean warded(WardLine line, com.mechanical.worldgen.region.TownSites.Site s) {
+        double edge = s.reach() + com.mechanical.worldgen.region.TownSites.WARD_MARGIN;
+        for (double r = 0; r <= edge; r += edge / 4)
+            for (int i = 0; i < 128; i++)
+                if (line.inside(s.x() + r * Math.cos(Math.PI * i / 64), s.z() + r * Math.sin(Math.PI * i / 64))) return true;
+        return false;
     }
 
     /**

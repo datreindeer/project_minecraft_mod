@@ -320,6 +320,11 @@ public final class WardLine {
         return f == null ? null : f.join().line;
     }
 
+    /** Starts working the line out in the background (never waits), which binds it to the seed's town sites. */
+    static void start(RoadNetwork net) {
+        future(net);
+    }
+
     private static @Nullable CompletableFuture<Optional> future(RoadNetwork net) {
         if (!(net.world.gen().getBiomeSource() instanceof MultiNoiseBiomeSource source)) return null;
         return future(net.world.state().getLevelSeed(), source, net.world.rs().createClimateSampler(SamplerContext.EMPTY_UNCACHED));
@@ -365,6 +370,8 @@ public final class WardLine {
         CompletableFuture<Optional> fresh = new CompletableFuture<>();
         f = LINES.putIfAbsent(seed, fresh);
         if (f != null) return f;
+        // no town or village stands in The Warded Wood: the sites wait for this line (a rebind after eviction is the same line)
+        com.mechanical.worldgen.region.RegionEngine.of(com.mechanical.worldgen.region.RegionCheck.engineSeed(seed)).towns().ward(() -> fresh.join().line);
         if (LINES.size() > 8) LINES.keySet().removeIf(k -> k != seed); // shortcut: only the test seeds ever pile up
         CompletableFuture.runAsync(() -> {
             try {

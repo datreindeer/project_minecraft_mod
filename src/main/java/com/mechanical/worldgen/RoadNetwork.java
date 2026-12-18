@@ -164,6 +164,7 @@ final class RoadNetwork {
                 spreads.add(new Spread(set.value(), p, towns, new ConcurrentHashMap<>()));
             }
         }
+        WardLine.start(this); // binds the line to the town sites before anything asks for a village (RoadPrewarm makes this at level load)
     }
 
     /**

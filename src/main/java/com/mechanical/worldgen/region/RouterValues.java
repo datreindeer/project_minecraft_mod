@@ -28,6 +28,8 @@ public final class RouterValues {
         float ground;
         /** Calm 3D noise round the Capital (1 inside its walls and over the slope round them, 0 away); in the Capital's biome. */
         float calm;
+        /** Whether the town lands' calm is in {@link #calm} yet ({@link RouterValues#calm}). */
+        boolean townCalm;
         boolean capital;
         final RegionRivers.Hit river = new RegionRivers.Hit();
     }
@@ -62,9 +64,9 @@ public final class RouterValues {
                 double f = Math.max(2.2, 7.0 - 2.0 * hills - 4.8 * m);
                 // calm 3D noise along rivers, so it never breaks the banks
                 double near = col.river.dist == Double.MAX_VALUE ? 1 : WorldShape.smooth(6, 30, col.river.dist);
-                yield f + (9.0 - f) * Math.max(1 - near, col.calm); // and round the Capital, where its land is laid
+                yield f + (9.0 - f) * Math.max(1 - near, calm(col)); // and round the Capital, where its land is laid
             }
-            case JAGGEDNESS -> col.river.dist < 30 ? 0 : 0.16 * m * m * (1 - col.calm);
+            case JAGGEDNESS -> col.river.dist < 30 ? 0 : 0.16 * m * m * (1 - calm(col));
             // dry land is never ocean to the biome table, whatever the continent noise says (mountain islands, raised coasts)
             // low ground right by the sea is vanilla's coast band (beach, stony shore on steep or mountain coasts)
             case CONTINENTS -> lerp(c >= 0 && col.coast < SHORE && h <= WorldShape.SEA + 4 ? -0.15
@@ -81,8 +83,20 @@ public final class RouterValues {
             case TEMPERATURE -> col.capital ? CAPITAL_T : lerp(temperature(col.temperature, h), SPAWN_T, spawn);
             case VEGETATION -> lerp(humidity(col.humidity, c), SPAWN_H, spawn);
             // max()ed into vanilla's cave entrances (gen_terrain.py): rock over the Capital's laid land, nothing elsewhere
-            case CAPITAL_ROCK -> -10 + 12 * col.calm;
+            case CAPITAL_ROCK -> -10 + 12 * calm(col);
         };
+    }
+
+    /**
+     * The column's calm with the town lands' added, asked only by the 3D-noise kinds: the climate never asks the town sites,
+     * so The Old Ward's line (worked out from the climate) can decide which sites stand (TownSites#ward) without a cycle.
+     */
+    private static float calm(Column col) {
+        if (!col.townCalm) {
+            col.calm = Math.max(col.calm, col.engine.towns().calm(col.x, col.z));
+            col.townCalm = true;
+        }
+        return col.calm;
     }
 
     /** How far inland (WorldShape's coast estimate, which runs up to ~4x the real distance on steep coasts) low ground still counts as shore. */

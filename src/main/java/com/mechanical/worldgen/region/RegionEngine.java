@@ -116,7 +116,7 @@ public final class RegionEngine {
         // the river channel at full resolution, from this region's rivers (they cover its kept band too)
         own.rivers.nearest(x, z, out.river);
         out.height = (float) rivers.capital().lay(x, z, out.height, out); // the land round the Capital laid to its walls
-        out.calm = Math.max(out.calm, towns.calm(x, z));
+        out.townCalm = false; // added only when the 3D noise asks (RouterValues.calm)
         out.ground = out.height;
         out.height = (float) RegionRivers.channel(out.height, out.river);
         out.x = x;
