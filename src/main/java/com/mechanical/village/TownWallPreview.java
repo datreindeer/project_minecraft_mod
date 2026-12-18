@@ -134,9 +134,9 @@ final class TownWallPreview {
         BlockPos first = null;
         for (Medieval.Post p : wall.posts()) {
             if (walker.stand(p.at()) == null) Mechanical.LOGGER.error("Town wall: nobody can stand at {}", p);
-            if (p.job().equals("guard_gate")) continue;
+            if (!p.job().equals("guard_wall")) continue; // the gates' men stand on the ground
             patrol.add(p.at());
-            if (first == null && p.job().equals("gatekeeper")) first = p.at();
+            if (first == null) first = p.at();
         }
         walker.report("round the wall on the walk", first, patrol, p -> p.getY() > ground(p.getX(), p.getZ()) + 6);
         List<BlockPos> feet = wall.stairFeet(), tops = wall.towerTops();
@@ -148,7 +148,7 @@ final class TownWallPreview {
                     && wall.gates().stream().allMatch(g -> g.middle().distManhattan(p.atY(g.middle().getY())) > 12) && foot.distManhattan(p.atY(foot.getY())) < 50);
         }
         for (TownWall.Gate g : wall.gates()) {
-            BlockPos keeper = wall.posts().stream().filter(p -> p.job().equals("gatekeeper") && p.at().closerThan(g.middle(), 20)).findFirst().orElseThrow().at();
+            BlockPos keeper = g.winch().relative(g.out().getOpposite()); // the hall by the windlass
             List<BlockPos> goals = new ArrayList<>(List.of(keeper, g.middle().above(6).relative(g.along(), 8).relative(g.out(), 2), g.middle().above(6).relative(g.along(), -8).relative(g.out(), 2)));
             walker.report("up the gatehouse at " + g.middle().toShortString(), g.middle(), goals, p -> p.distManhattan(g.middle().atY(p.getY())) < 18);
             for (int i = 0; i < g.width(); i++)

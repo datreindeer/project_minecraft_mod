@@ -41,11 +41,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * town_watch_fight: a watchman kills a husk that walks in. town_village_fight: a village's resident takes on a husk itself.
  * town_watch_shift: the day watch sleeps at night, walks to his post in the morning and back to bed at night.
  * town_watch_plan: a large and a small town's watch: a gatekeeper by night at every gate, sentries by day, men on the wall.
+ * town_gate_posts: each gatehouse of a wall built for real; at nightfall its gatekeeper walks from inside the town to his post on
+ * the cobbles just inside the grille.
  */
 @EventBusSubscriber(modid = MODID)
 public final class TownWatchTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] NAMES = {"town_gate_night", "town_gatekeeper", "town_no_monsters", "town_watch_fight", "town_village_fight", "town_watch_plan", "town_watch_shift"};
+    private static final String[] NAMES = {"town_gate_night", "town_gatekeeper", "town_no_monsters", "town_watch_fight", "town_village_fight", "town_watch_plan", "town_watch_shift", "town_gate_posts"};
 
     static {
         TEST_FUNCTIONS.register(NAMES[0], () -> TownWatchTest::gateNight);
@@ -55,6 +57,7 @@ public final class TownWatchTest {
         TEST_FUNCTIONS.register(NAMES[4], () -> TownWatchTest::villageFight);
         TEST_FUNCTIONS.register(NAMES[5], () -> TownWatchTest::plan);
         TEST_FUNCTIONS.register(NAMES[6], () -> TownWatchTest::shift);
+        TEST_FUNCTIONS.register(NAMES[7], () -> TownWatchTest::gatePosts);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -66,7 +69,7 @@ public final class TownWatchTest {
         var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "town_watch"), new TestEnvironmentDefinition.AllOf(List.of()));
         for (String n : NAMES)
             event.registerTest(Identifier.fromNamespaceAndPath(MODID, n), new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION,
-                    Identifier.fromNamespaceAndPath(MODID, n)), com.mechanical.TestArea.of(env, 1200, true)));
+                    Identifier.fromNamespaceAndPath(MODID, n)), com.mechanical.TestArea.of(env, n.equals("town_gate_posts") ? 2400 : 1200, true)));
     }
 
     private static void check(GameTestHelper h, boolean ok, String what) {
@@ -268,13 +271,7 @@ public final class TownWatchTest {
         level.setBlock(bed.north(), red.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT), 3);
         TownResidents.Person p = new TownResidents.Person(0, "guard_gate", 0, bed, null, null, post, Direction.EAST, null, null, false);
         TownResident.watched = true;
-        TownResidents.Ways straight = (from, to) -> {
-            List<BlockPos> out = new java.util.ArrayList<>();
-            int n = (int) Math.ceil(Math.sqrt(from.distSqr(to)) / 5);
-            for (int k = 1; k < n; k++) out.add(new BlockPos(from.getX() + (to.getX() - from.getX()) * k / n, from.getY(), from.getZ() + (to.getZ() - from.getZ()) * k / n));
-            return out;
-        };
-        TownResidents.Town town = new TownResidents.Town(bed.asLong() ^ System.nanoTime() << 16, "test", List.of(p), straight, l -> clock[0]);
+        TownResidents.Town town = new TownResidents.Town(bed.asLong() ^ System.nanoTime() << 16, "test", List.of(p), STRAIGHT, l -> clock[0]);
         int stuck0 = TownWatch.stuck;
         TownWatch w = watchman(h, town);
         h.startSequence()
@@ -293,6 +290,59 @@ public final class TownWatchTest {
                     check(h, TownWatch.stuck == stuck0, "he should never get stuck");
                     h.succeed();
                 });
+    }
+
+    /** Roads straight from one place to the other, a waypoint every five blocks. */
+    private static final TownResidents.Ways STRAIGHT = (from, to) -> {
+        List<BlockPos> out = new java.util.ArrayList<>();
+        int n = (int) Math.ceil(Math.sqrt(from.distSqr(to)) / 5);
+        for (int k = 1; k < n; k++) out.add(new BlockPos(from.getX() + (to.getX() - from.getX()) * k / n, from.getY(), from.getZ() + (to.getZ() - from.getZ()) * k / n));
+        return out;
+    };
+
+    /** One gatehouse after the other of the preview wall, set down with its passage middle at rel 8,1,8; the night's gatekeeper walks from 16 blocks inside to his post. */
+    private static void gatePosts(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        TownWall wall = TownWallPreview.wall();
+        long[] clock = {DAY};
+        int stuck0 = TownWatch.stuck;
+        TownResident.watched = true; // he walks every step, as with a player by
+        TownWatch[] keeper = {null};
+        var seq = h.startSequence();
+        for (TownWall.Gate g : wall.gates()) {
+            Medieval.Post post = wall.posts().stream().filter(p -> p.job().equals("gatekeeper") && p.at().closerThan(g.middle(), 20)).findFirst().orElseThrow();
+            BlockPos shift = h.absolutePos(new BlockPos(8, 1, 8)).subtract(g.middle()), at = post.at().offset(shift);
+            seq.thenExecute(() -> {
+                clock[0] = DAY;
+                for (int x = -14; x <= 30; x++)
+                    for (int z = -14; z <= 30; z++)
+                        for (int y = 0; y <= TownWall.WALK + 4; y++) level.setBlock(h.absolutePos(new BlockPos(x, y, z)), (y == 0 ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 2);
+                BlockPos m = g.middle();
+                wall.emit(m.getX() - 22, m.getZ() - 22, m.getX() + 22, m.getZ() + 22, (p, s) -> {
+                    if (p.getY() >= m.getY() && p.getY() <= m.getY() + TownWall.WALK + 3) level.setBlock(p.offset(shift), s, 2);
+                });
+                GateWinchBlockEntity w = (GateWinchBlockEntity) level.getBlockEntity(g.winch().offset(shift));
+                w.configure(g.foot().offset(shift), g.along(), g.width(), g.height(), g.height());
+                w.night = () -> clock[0] == NIGHT;
+                check(h, at.getY() == m.getY() + shift.getY(), "the gatekeeper's post should be on the passage's floor, not up in the hall: " + at.toShortString());
+                BlockPos d = post.at().subtract(g.foot());
+                check(h, d.getX() * g.out().getStepX() + d.getZ() * g.out().getStepZ() < 0, "his post should be inside the grille");
+                BlockPos bed = m.offset(shift).relative(g.out(), -16);
+                TownResidents.Person p = new TownResidents.Person(0, "gatekeeper", 0, bed, null, null, at, post.facing(), null, null, true);
+                keeper[0] = watchman(h, new TownResidents.Town(bed.asLong() ^ System.nanoTime() << 16, "test", List.of(p), STRAIGHT, l -> clock[0]));
+            }).thenExecuteAfter(5, () -> {
+                check(h, !keeper[0].posted, "by day the night's gatekeeper should be off watch");
+                clock[0] = NIGHT;
+            }).thenWaitUntil(() -> check(h, keeper[0].posted && keeper[0].going == null && keeper[0].position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(at)) < 1.0,
+                    "at nightfall the gatekeeper should reach his post " + at.toShortString() + " at the gate facing " + g.out() + ", now at " + keeper[0].position()))
+                    .thenExecute(() -> {
+                        check(h, TownWatch.stuck == stuck0, "he should never get stuck on the way");
+                        check(h, keeper[0].getOffhandItem().is(net.minecraft.world.item.Items.LANTERN), "the night watch should carry a lantern");
+                        com.mechanical.Mechanical.LOGGER.info("town_gate_posts: gatekeeper at his post facing {} after {} ticks", g.out(), keeper[0].tickCount);
+                        keeper[0].discard();
+                    });
+        }
+        seq.thenExecute(h::succeed);
     }
 
     private TownWatchTest() {}
