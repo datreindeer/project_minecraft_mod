@@ -68,7 +68,9 @@ final class RoadPrewarm {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         stop();
         RoadNetwork net = Trails.network(level, level.getChunkSource().getGenerator());
-        if (net != null) around(net, 0, 0, 256);
+        if (net == null) return;
+        net.startSpawn();
+        around(net, 0, 0, 256);
     }
 
     @SubscribeEvent

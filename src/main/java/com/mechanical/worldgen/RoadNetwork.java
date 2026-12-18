@@ -149,8 +149,16 @@ final class RoadNetwork {
     private final Map<Long, FutureTask<Optional<Inner>>> inner = new ConcurrentHashMap<>();
     private final Map<Long, FutureTask<int[]>> lanePaths = new ConcurrentHashMap<>();
 
+    /** A network planned as if The Old Ward were not there (game tests of a classic.mainquest=false world). */
+    private final boolean wardless;
+
     RoadNetwork(World world) {
+        this(world, false);
+    }
+
+    RoadNetwork(World world, boolean wardless) {
         this.world = world;
+        this.wardless = wardless;
         this.rivers = com.mechanical.worldgen.region.RegionEngine.of(com.mechanical.worldgen.region.RegionCheck.engineSeed(world.state.getLevelSeed()));
         this.offset = world.rs.getSampler(world.access.lookupOrThrow(Registries.DENSITY_FUNCTION)
                 .getOrThrow(ResourceKey.create(Registries.DENSITY_FUNCTION, Identifier.withDefaultNamespace("overworld/offset"))).value());
@@ -164,7 +172,7 @@ final class RoadNetwork {
                 spreads.add(new Spread(set.value(), p, towns, new ConcurrentHashMap<>()));
             }
         }
-        WardLine.start(this); // binds the line to the town sites before anything asks for a village (RoadPrewarm makes this at level load)
+        if (!wardless) WardLine.start(this); // binds the line to the town sites before anything asks for a village (RoadPrewarm makes this at level load)
     }
 
     /**
@@ -210,6 +218,10 @@ final class RoadNetwork {
 
     /** A network for any seed with the overworld's own generator, no world needed: the map tool and the tests. */
     static RoadNetwork forSeed(net.minecraft.server.MinecraftServer server, long seed) {
+        return forSeed(server, seed, false);
+    }
+
+    static RoadNetwork forSeed(net.minecraft.server.MinecraftServer server, long seed, boolean wardless) {
         var access = server.registryAccess();
         var source = net.minecraft.world.level.biome.MultiNoiseBiomeSource.createFromPreset(access
                 .lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
@@ -221,7 +233,7 @@ final class RoadNetwork {
         var state = ChunkGeneratorStructureState.createForNormal(rs, seed, ChunkPos.ZERO, source,
                 access.lookupOrThrow(Registries.STRUCTURE_SET));
         return new RoadNetwork(new World(gen, rs, state, LevelHeightAccessor.create(-64, 384), access, server.getStructureTemplateManager(),
-                Level.OVERWORLD));
+                Level.OVERWORLD), wardless);
     }
 
     // ---- ground ----
@@ -658,7 +670,7 @@ final class RoadNetwork {
             mains.addAll(edge(i, j, 1).roads);
             mains.addAll(edge(i, j - 1, 1).roads);
         }
-        boolean town = p.kind == Kind.TOWN;
+        boolean town = p.kind == Kind.TOWN || p.name.equals(SPAWN_NAME); // the spawn's way out is a road, as wide as a town's
         int reach = walled ? INNER_SPUR : town ? TOWN_SPUR : TRAIL_SPUR;
         Set<Long> goals = new HashSet<>();
         for (Road r : mains) goalsOf(r, p, reach, goals, walled ? line : null);
@@ -723,7 +735,7 @@ final class RoadNetwork {
 
     /** The Old Ward's line of this world (waits for it the first time), or null where there is no wall. */
     WardLine ward() {
-        return WardLine.of(this);
+        return wardless ? null : WardLine.of(this);
     }
 
     /** Whether x,z lies inside the wall or within HUB_BERTH outside it. */
@@ -751,6 +763,81 @@ final class RoadNetwork {
 
     Optional<Inner> inner() {
         return once(inner, 0L, this::planInner);
+    }
+
+    // ---- the World Spawn in a world without The Old Ward (classic.mainquest=false) ----
+
+    static final String SPAWN_NAME = "world_spawn";
+    /** How far off a main road the monument's middle keeps, so no road runs through its platform. */
+    static final int SPAWN_ROAD_BERTH = 32;
+
+    /** The monument's column, the way its arch faces, Highwatch's layout, and the road from its arch to the nearest main road. */
+    record Spawn(BlockPos at, Direction entrance, double[] tower, Link road) {}
+
+    private final Map<Long, FutureTask<Optional<Spawn>>> spawns = new ConcurrentHashMap<>();
+
+    /** Without The Old Ward: where the World Spawn stands, from the seed (as WardAnchors puts it with the wall), and its road. */
+    Optional<Spawn> spawn() {
+        return once(spawns, 0L, this::planSpawn);
+    }
+
+    /** Starts {@link #spawn} on the planning pool (at level load, RoadPrewarm): the first chunks wait for it, so it runs beside the Capital's layout. */
+    void startSpawn() {
+        POOL.execute(() -> {
+            try {
+                spawn();
+            } catch (RuntimeException e) { // whoever asks for it gets the error
+                Mechanical.LOGGER.debug("world spawn planning failed", e);
+            }
+        });
+    }
+
+    /** Depends on edges, hubs, places only (never on near), like the spurs. */
+    private Optional<Spawn> planSpawn() {
+        if (BareWorld.ON || ward() != null) return Optional.empty(); // a bare world builds no monument
+        long started = System.currentTimeMillis();
+        int b = SPAWN_ROAD_BERTH;
+        BlockPos at = WardAnchors.spawn(this, p -> mainsIn(p.getX() - b, p.getZ() - b, p.getX() + b, p.getZ() + b).values().stream()
+                .allMatch(r -> nearest(r, p.getX(), p.getZ()) >= b));
+        int sx = at.getX(), sz = at.getZ();
+        // the arch faces the nearest main road the spur looks for first (planSpur: its own square's), else any round it
+        int i = Math.floorDiv(sx, HUB), j = Math.floorDiv(sz, HUB);
+        List<Road> own = new ArrayList<>();
+        for (int[] e : new int[][] {{i, j, 0}, {i - 1, j, 0}, {i, j, 1}, {i, j - 1, 1}}) own.addAll(edge(e[0], e[1], e[2]).roads);
+        double[] t = closest(own, sx, sz);
+        if (t == null) t = closest(List.copyOf(mainsIn(sx - TOWN_SPUR, sz - TOWN_SPUR, sx + TOWN_SPUR, sz + TOWN_SPUR).values()), sx, sz);
+        if (t == null) t = new double[] {sx, sz + 1};
+        int tx = (int) t[0], tz = (int) t[1];
+        Direction d = Highwatch.nearest(tx - sx, tz - sz);
+        double[] tower = Highwatch.layout(sx, sz, d, new double[] {Highwatch.yawOf(tx - sx, tz - sz)}, Double.NaN);
+        Place spawn = new Place(Trails.mix(world.state.getLevelSeed() * 31 + 301), SPAWN_NAME, Kind.SITE, sx, sz,
+                List.of(port(sx + d.getStepX() * SPAWN_PORT, sz + d.getStepZ() * SPAWN_PORT, d.getStepX(), d.getStepZ())),
+                new int[] {sx - SPAWN_BOX, sz - SPAWN_BOX, sx + SPAWN_BOX, sz + SPAWN_BOX}, 0, null);
+        Link road = spur(spawn);
+        Mechanical.LOGGER.info("World spawn planned at {} {}, its road {} blocks, {} ms", sx, sz, road.roads.isEmpty() ? 0 : road.roads.getFirst().size(), System.currentTimeMillis() - started);
+        return Optional.of(new Spawn(at, d, tower, road));
+    }
+
+    /** The nearest sample off a bridge, within a spur's reach of x,z (as goalsOf), or null. */
+    private static double[] closest(List<Road> roads, int x, int z) {
+        double[] out = null;
+        double best = Double.MAX_VALUE;
+        for (Road r : roads)
+            for (int k = 0; k < r.size(); k++) {
+                double d = Math.hypot(r.x[k] - x, r.z[k] - z);
+                if (d < best && !r.onBridge[k] && Math.abs(r.x[k] - x) < TOWN_SPUR && Math.abs(r.z[k] - z) < TOWN_SPUR) {
+                    best = d;
+                    out = new double[] {r.x[k], r.z[k]};
+                }
+            }
+        return out;
+    }
+
+    /** The distance from x,z to the nearest sample of r. */
+    private static double nearest(Road r, int x, int z) {
+        double best = Double.MAX_VALUE;
+        for (int k = 0; k < r.size(); k++) best = Math.min(best, Math.hypot(r.x[k] - x, r.z[k] - z));
+        return best;
     }
 
     private Port port(int x, int z, int dx, int dz) {
@@ -1371,9 +1458,9 @@ final class RoadNetwork {
      */
     record Near(List<Road> roads, List<Port> unused, List<Medieval.Style> unusedStyle, List<Port> lanes) {}
 
-    Near near(BoundingBox box) {
-        int x0 = box.minX(), z0 = box.minZ(), x1 = box.maxX(), z1 = box.maxZ();
-        Map<Long, Road> mains = new java.util.TreeMap<>(), sides = new java.util.TreeMap<>();
+    /** The main roads whose boxes cross the box (blocks), by id: every chunk agrees on the order. */
+    private Map<Long, Road> mainsIn(int x0, int z0, int x1, int z1) {
+        Map<Long, Road> mains = new java.util.TreeMap<>();
         int ci = Math.floorDiv(x0, HUB), cj = Math.floorDiv(z0, HUB);
         List<int[]> wanted = new ArrayList<>();
         Set<Long> squares = new HashSet<>();
@@ -1393,10 +1480,17 @@ final class RoadNetwork {
                 }
         ahead(wanted.stream().filter(e -> !edges.containsKey(ChunkPos.pack(e[0], e[1]) * 4 + e[2])).toList(), e -> edge(e[0], e[1], e[2]));
         for (int[] e : wanted) for (Road r : edge(e[0], e[1], e[2]).roads) if (r.box.intersects(x0, z0, x1, z1)) mains.put(r.id, r);
+        return mains;
+    }
+
+    Near near(BoundingBox box) {
+        int x0 = box.minX(), z0 = box.minZ(), x1 = box.maxX(), z1 = box.maxZ();
+        Map<Long, Road> mains = mainsIn(x0, z0, x1, z1), sides = new java.util.TreeMap<>();
         WardLine line = ward();
         List<Port> lanes = new ArrayList<>();
         if (line != null && line.distance((x0 + x1) / 2.0, (z0 + z1) / 2.0) < TOWN_SPUR + GATE_OUT + 200)
             inner().ifPresent(in -> in.roads.stream().filter(r -> r.box.intersects(x0, z0, x1, z1)).forEach(r -> mains.put(r.id, r)));
+        if (line == null) spawn().ifPresent(s -> s.road.roads.stream().filter(r -> r.box.intersects(x0, z0, x1, z1)).forEach(r -> sides.put(r.id, r)));
         List<Port> unused = new ArrayList<>();
         List<Medieval.Style> styles = new ArrayList<>();
         for (boolean towns : new boolean[] {true, false}) {

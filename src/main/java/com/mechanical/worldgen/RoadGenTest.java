@@ -34,7 +34,54 @@ public final class RoadGenTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
     private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of("road_planner_ground", RoadGenTest::planner, "road_profile_grade",
             RoadGenTest::profileGrade, "road_network_seed", RoadGenTest::network, "road_bed_obstacles", RoadGenTest::bedObstacles,
-            "road_lanes_into", RoadGenTest::lanesInto, "tribe_village_crowns", RoadGenTest::villageCrowns);
+            "road_lanes_into", RoadGenTest::lanesInto, "tribe_village_crowns", RoadGenTest::villageCrowns, "road_spawn_wardless", RoadGenTest::spawnWardless);
+
+    /**
+     * Without The Old Ward (classic.mainquest=false) the World Spawn is planned from the seed into the network: a road leaves
+     * its arch, joins a main road, and the main roads lead on, hub to hub, to a town.
+     */
+    private static void spawnWardless(GameTestHelper h) {
+        RoadNetwork roads = RoadNetwork.forSeed(h.getLevel().getServer(), 4242, true);
+        RoadNetwork.Spawn s = roads.spawn().orElseThrow();
+        h.assertTrue(s.road().connected() && !s.road().roads().isEmpty(), "a road leaves the spawn at " + s.at());
+        RoadNetwork.Road r = s.road().roads().getFirst();
+        double start = Math.hypot(r.x()[0] - s.at().getX(), r.z()[0] - s.at().getZ());
+        h.assertTrue(start <= RoadNetwork.SPAWN_PORT + 2, "the road starts at the arch, " + start + " from the middle");
+        h.assertTrue(Math.floor(r.x()[0]) - s.at().getX() == s.entrance().getStepX() * RoadNetwork.SPAWN_PORT
+                && Math.floor(r.z()[0]) - s.at().getZ() == s.entrance().getStepZ() * RoadNetwork.SPAWN_PORT, "the road leaves by the arch's side " + s.entrance());
+        // the main road it joins, then hub to hub along connected main roads to a town
+        double ex = r.x()[r.size() - 1], ez = r.z()[r.size() - 1];
+        int ei = Math.floorDiv((int) ex, RoadNetwork.HUB), ej = Math.floorDiv((int) ez, RoadNetwork.HUB);
+        java.util.ArrayDeque<int[]> todo = new java.util.ArrayDeque<>();
+        for (int i = ei - 1; i <= ei + 1; i++)
+            for (int j = ej - 1; j <= ej + 1; j++)
+                for (int w = 0; w < RoadNetwork.WAYS.length; w++) {
+                    RoadNetwork.Link l = roads.edge(i, j, w);
+                    if (l.connected() && l.roads().stream().anyMatch(m -> java.util.stream.IntStream.range(0, m.size())
+                            .anyMatch(k -> Math.hypot(m.x()[k] - ex, m.z()[k] - ez) < 2))) {
+                        todo.add(new int[] {i, j});
+                        todo.add(new int[] {i + RoadNetwork.WAYS[w][0], j + RoadNetwork.WAYS[w][1]});
+                    }
+                }
+        h.assertTrue(!todo.isEmpty(), "the spawn road ends on a connected main road, at " + (int) ex + " " + (int) ez);
+        Set<Long> seen = new java.util.HashSet<>();
+        RoadNetwork.Place town = null;
+        while (!todo.isEmpty() && town == null && seen.size() < 30) {
+            int[] q = todo.poll();
+            if (!seen.add(net.minecraft.world.level.ChunkPos.pack(q[0], q[1]))) continue;
+            var hub = roads.hub(q[0], q[1]).orElse(null);
+            if (hub != null && hub.kind() == RoadNetwork.Kind.TOWN) town = hub;
+            for (int w = 0; w < RoadNetwork.WAYS.length; w++) {
+                int[] o = RoadNetwork.WAYS[w];
+                if (roads.edge(q[0], q[1], w).connected()) todo.add(new int[] {q[0] + o[0], q[1] + o[1]});
+                if (roads.edge(q[0] - o[0], q[1] - o[1], w).connected()) todo.add(new int[] {q[0] - o[0], q[1] - o[1]});
+            }
+        }
+        h.assertTrue(town != null, "the main roads from the spawn lead to a town (" + seen.size() + " hubs walked)");
+        com.mechanical.Mechanical.LOGGER.info("road_spawn_wardless: seed 4242, spawn {} arch {}, road {} blocks to {} {}, town {} at {} {}", s.at(), s.entrance(),
+                r.size(), (int) ex, (int) ez, town.name(), town.x(), town.z());
+        h.succeed();
+    }
 
     /**
      * A Tribe Village slice clears a tree crown (and its loose trunk top) hanging in from beside its chunk, within

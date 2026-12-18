@@ -32,7 +32,7 @@ final class WardAnchors {
     static @Nullable Anchors compute(RoadNetwork net) {
         WardLine line = WardLine.of(net);
         if (line == null) return null;
-        BlockPos spawn = spawn(net);
+        BlockPos spawn = spawn(net, p -> true);
         BlockPos eldrin = eldrin(net, spawn);
         int[] l = lindholt(net, line, spawn, eldrin);
         BlockPos lindholt = l == null ? null : new BlockPos(l[0], 0, l[1]);
@@ -74,7 +74,8 @@ final class WardAnchors {
 
     // ---- the World Spawn (SpawnMonument) ----
 
-    private static BlockPos spawn(RoadNetwork net) {
+    /** {@code free}: what else a site's column must pass (RoadNetwork.planSpawn: off the main roads). */
+    static BlockPos spawn(RoadNetwork net, Predicate<BlockPos> free) {
         var source = net.world.gen().getBiomeSource().createUncachedResolver(net.world.rs());
         int sea = net.world.gen().getSeaLevel();
         Predicate<BlockPos> forest = p -> SpawnMonument.isForest(source.getNoiseBiome(p.getX() >> 2, sea >> 2, p.getZ() >> 2));
@@ -90,8 +91,9 @@ final class WardAnchors {
         if (near == null) near = BlockPos.ZERO;
         BlockPos from = near;
         Predicate<BlockPos> all = p -> forest.test(p) && Direction.Plane.HORIZONTAL.stream().allMatch(d -> forest.test(p.relative(d, 20)));
-        BlockPos at = site(net, from, all);
-        if (at == null) at = site(net, from, forest);
+        BlockPos at = site(net, from, all.and(free));
+        if (at == null) at = site(net, from, forest.and(free));
+        if (at == null) at = site(net, from, free);
         if (at == null) at = site(net, from, p -> true);
         return at != null ? at : from;
     }
