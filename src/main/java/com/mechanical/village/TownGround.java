@@ -20,10 +20,7 @@ final class TownGround {
 
     private static final java.util.Map<String, BlockState> STATES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final BlockState GRASS = Blocks.GRASS_BLOCK.defaultBlockState();
-    private static final String[] CROPS = {"wheat[age=%d]", "carrots[age=%d]", "potatoes[age=%d]", "wheat[age=%d]", "beetroots[age=%d]", "wheat[age=%d]"};
     private static final String[] FLOWERS = {"poppy", "dandelion", "oxeye_daisy", "cornflower", "azure_bluet", "allium", "lily_of_the_valley"};
-    private static final String[] HERBS = {"mechanical:wild_cabbage_plant", "mechanical:wild_leek_plant", "carrots[age=7]", "mechanical:wild_onion_plant", "potatoes[age=7]", "beetroots[age=3]",
-            "mechanical:wild_lettuce_plant"};
 
     private final TownLand t;
 
@@ -120,11 +117,10 @@ final class TownGround {
                 } else if (Math.floorMod(x + t.which(x, z), 3) == 0) put.at(s, state(n < 0.5 ? "mechanical:trodden_earth" : "coarse_dirt"));
                 else if (t.which(x, z) % 4 == 3) {
                     put.at(s, GRASS);
-                    put.at(s + 1, state(n < 0.5 ? FLOWERS[(int) (m * FLOWERS.length)] : n < 0.7 ? "sweet_berry_bush[age=2]" : "short_grass"));
+                    put.at(s + 1, n < 0.5 ? state(FLOWERS[(int) (m * FLOWERS.length)]) : n < 0.7 ? t.crops.bush(t.which(x, z)) : state("short_grass"));
                 } else {
-                    String herb = HERBS[Math.floorMod(z / 2 + t.which(x, z) * 3, HERBS.length)];
                     put.at(s, state("farmland[moisture=7]"));
-                    if (n < 0.9) put.at(s + 1, state(herb));
+                    if (n < 0.9) put.at(s + 1, t.crops.bed(z / 2 + t.which(x, z) * 3, 0.55 + 0.45 * m));
                 }
             }
             case TownLand.GRAVES -> {
@@ -285,10 +281,8 @@ final class TownGround {
             if (n > 0.8) put.at(s + 1, state("short_grass"));
             return;
         }
-        String crop = CROPS[Math.floorMod(Math.floorDiv(v, 9) + w, CROPS.length)];
         int age = 3 + (int) (t.noise(x, z, 12, 64) * 3.99 + m);
-        put.at(s, state("farmland[moisture=7]"));
-        put.at(s + 1, state(String.format(crop, crop.startsWith("beet") ? Math.min(3, age / 2) : Math.min(7, age))));
+        t.crops.field(Math.floorDiv(v, 9) + w, Math.min(7, age) / 7.0, n, s, put);
     }
 
     /** The bridge: cobbles over a low arch, a parapet of coped ashlar each side, solid where it runs out on the bank. */

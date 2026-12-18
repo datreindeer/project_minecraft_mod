@@ -20,16 +20,21 @@ import com.mechanical.worldgen.WardLine;
 public final class TownSites {
     /**
      * A town land: the middle of its castle (a village's: its green), its own seed, how its drawn plan is turned (0-3 quarter
-     * turns, +4 mirrored first), its size: {@link #LARGE}, {@link #SMALL} or {@link #VILLAGE}, and the climate it is built for.
+     * turns, +4 mirrored first), its size: {@link #LARGE}, {@link #SMALL} or {@link #VILLAGE}, the climate it is built for, and
+     * how warm its middle is (the router's temperature with height, as {@link #climate} reads it: what its fields grow, TownCrops).
      */
-    public record Site(int x, int z, long seed, int turn, int size, com.mechanical.village.Medieval.Style style) {
+    public record Site(int x, int z, long seed, int turn, int size, com.mechanical.village.Medieval.Style style, float warmth) {
         public Site(int x, int z, long seed, int turn, int size) {
             this(x, z, seed, turn, size, com.mechanical.village.Medieval.Style.TEMPERATE);
         }
 
+        public Site(int x, int z, long seed, int turn, int size, com.mechanical.village.Medieval.Style style) {
+            this(x, z, seed, turn, size, style, style == com.mechanical.village.Medieval.Style.TEMPERATE ? 0 : 0.6F);
+        }
+
         /** The same site built for another climate. */
         public Site in(com.mechanical.village.Medieval.Style s) {
-            return new Site(x, z, seed, turn, size, s);
+            return s == style ? this : new Site(x, z, seed, turn, size, s);
         }
 
         public double distance(double bx, double bz) {
@@ -215,7 +220,7 @@ public final class TownSites {
             double s = style == null ? Double.MAX_VALUE : fit(x, z);
             if (s < score) {
                 score = s;
-                won = new Site(x, z, h, (int) (h >>> 40 & 7), Math.floorMod(h >>> 44, 3) == 0 ? LARGE : SMALL, style);
+                won = new Site(x, z, h, (int) (h >>> 40 & 7), Math.floorMod(h >>> 44, 3) == 0 ? LARGE : SMALL, style, warmth(x, z));
             }
         }
         return won == null ? NONE : new Found(won, 1 / score + (won.seed & 0xFFFF) * 1e-9);
@@ -259,7 +264,7 @@ public final class TownSites {
             double s = style == null ? Double.MAX_VALUE : villageFit(x, z);
             if (s < score) {
                 score = s;
-                won = new Site(x, z, h, (int) (h >>> 40 & 7), VILLAGE, style);
+                won = new Site(x, z, h, (int) (h >>> 40 & 7), VILLAGE, style, warmth(x, z));
             }
         }
         return won == null ? NONE : new Found(won, 1 / score + (won.seed & 0xFFFF) * 1e-9);
@@ -313,6 +318,13 @@ public final class TownSites {
             style = here;
         }
         return style;
+    }
+
+    /** The router's temperature at x, z with its height, as {@link #climate} reads it. */
+    private float warmth(int x, int z) {
+        WorldShape.Sample s = new WorldShape.Sample();
+        shape.sample(x, z, s);
+        return (float) RouterValues.temperature(s.temperature, s.height);
     }
 
     /** How uneven the land is round x, z (lower is better), or MAX_VALUE where no town can stand. */

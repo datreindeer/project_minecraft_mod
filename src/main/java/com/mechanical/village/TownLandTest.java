@@ -40,6 +40,7 @@ public final class TownLandTest {
 
     public static void init(IEventBus modEventBus) {
         TEST_FUNCTIONS.register(modEventBus);
+        TownCropsTest.init(modEventBus);
     }
 
     @SubscribeEvent

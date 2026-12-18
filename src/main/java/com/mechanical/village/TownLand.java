@@ -197,6 +197,8 @@ public final class TownLand {
     final boolean village;
     /** The climate it is built for: the temperate town, the desert's or the savanna's (TownStyle). */
     final Medieval.Style style;
+    /** What its fields, gardens and orchard grow in its climate. */
+    final TownCrops crops;
     /** Walk height in half blocks, what covers the column, and for a field, garden or road its number or wear. */
     private final short[] h2;
     final byte[] kind;
@@ -222,6 +224,7 @@ public final class TownLand {
         plan = layout(site);
         village = site.village();
         style = site.style();
+        crops = new TownCrops(this);
         h2 = new short[N * N];
         kind = new byte[N * N];
         which = new short[N * N];
@@ -1145,6 +1148,10 @@ public final class TownLand {
     void tree(int[] t, CapitalParade.Put put) {
         long seed = site.seed() + t[0] * 7919L + t[1];
         int x = cx + t[0], y = ground(t[0], t[1]) - 1, z = cz + t[1];
+        if (kind(t[0], t[1]) == ORCHARD) {
+            crops.tree(put, x, y, z, seed);
+            return;
+        }
         switch (style) {
             case DESERT -> TownStyle.palm(put, x, y, z, seed);
             case SAVANNA -> {

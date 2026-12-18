@@ -34,6 +34,7 @@ Status: **fas 1 (serverprovet) klar 2026-12-17, resten är plan.** Allt märkt *
 | Spelaren | Marken är skyddad: inte bygga, hugga eller gräva |
 | Fattiga byar | Självständiga, mellan städerna. Eget namn och rykte, ingen mur och inga vakter. Vanligt folk försvarar sig med det de har. Lever på jordbruk |
 | Warded Wood (2026-12-18) | Ingen by eller stad står i Warded Wood: hela marken (räckvidd + 154 block) ligger utanför Old Wards linje och Wardens' Clearing. Sållas i `TownSites`, som väntar på linjen, så alla delar ser samma byar |
+| Grödor efter klimat (2026-12-18) | Varje stad och by odlar bara det som kan växa där (`TownCrops`): 3–5 åkergrödor, trädgårdens grönsaker och örter, bärbuskar och fruktträd, valda ur platsens frö och värme (`Site.warmth`). Grödorna går efter spelets egna fönster (`Farming.climate`), buskarna efter snårens egna; örter, gamla bärbuskar och fruktträd efter hembiomernas temperatur |
 
 ## Vad koden visar
 
