@@ -42,12 +42,15 @@ public final class TownResidentClient {
             CapitalWorkerClient.Renderer r = new CapitalWorkerClient.Renderer(context, models, SKIN, w -> Math.min(JOBS + ROLES - 1, w.variant() & 0xFF)) {
                 {
                     addLayer(new Load(this));
+                    addLayer(new Held(this));
                 }
 
                 @Override
                 public void extractRenderState(com.mechanical.capital.CapitalWorker worker, CapitalWorkerModel.State state, float partialTicks) {
                     super.extractRenderState(worker, state, partialTicks);
                     items.updateForLiving(state.carried, worker.getMainHandItem(), net.minecraft.world.item.ItemDisplayContext.FIXED, worker);
+                    items.updateForLiving(state.held, worker.getOffhandItem(), net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, worker);
+                    state.town = true;
                 }
             };
             return r;
@@ -70,6 +73,25 @@ public final class TownResidentClient {
             pose.rotate(com.mojang.math.Axis.XP.rotationDegrees(-12)); // leaning on the back
             pose.scale(0.5F, 0.5F, 0.5F);
             state.carried.submit(pose, out, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, state.outlineColor);
+            pose.popPose();
+        }
+    }
+
+    /** What a resident has in hand off work (its offhand: bread, an ingot, a sheaf...), in the left fist as vanilla holds an item; not at work. */
+    static final class Held extends net.minecraft.client.renderer.entity.layers.RenderLayer<CapitalWorkerModel.State, CapitalWorkerModel> {
+        Held(net.minecraft.client.renderer.entity.RenderLayerParent<CapitalWorkerModel.State, CapitalWorkerModel> parent) {
+            super(parent);
+        }
+
+        @Override
+        public void submit(com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.SubmitNodeCollector out, int light, CapitalWorkerModel.State state, float yRot, float xRot) {
+            if (state.held.isEmpty() || state.isInvisible || state.hasPose(net.minecraft.world.entity.Pose.SLEEPING) || state.w2 >= 0.5F) return;
+            pose.pushPose();
+            getParentModel().toHand(pose, false);
+            pose.rotate(com.mojang.math.Axis.XP.rotationDegrees(-90)); // as ItemInHandLayer
+            pose.rotate(com.mojang.math.Axis.YP.rotationDegrees(180));
+            pose.translate(-1.0F / 16.0F, 0.125F, -0.625F);
+            state.held.submit(pose, out, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, state.outlineColor);
             pose.popPose();
         }
     }
