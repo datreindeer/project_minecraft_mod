@@ -72,6 +72,14 @@ public final class TownPreview {
             PLANS.put("hut" + i, m -> TownFarms.roundHut(m, 7 + look, look));
             PLANS.put("mud" + i, m -> TownFarms.mudHouse(m, 7 + look, look));
         }
+        // date palms on sand: the first row wild (bend 1), the second as set on a square or street
+        PLANS.put("palms", m -> {
+            for (int i = 0; i < 6; i++)
+                for (int row = 0; row < 2; row++) {
+                    for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) m.blocks.put(new BlockPos(i * 12 + x, 0, row * 14 + z), net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
+                    TownStyle.palm((x, y, z, st) -> m.blocks.put(new BlockPos(x, y, z), st), i * 12, 0, row * 14, 31L * i + 7, row == 0 ? 1 : 0.25F);
+                }
+        });
         // a row of homes as the town draws them in the plan's climate (prefix "desert." or "savanna."), side by side
         PLANS.put("homes", m -> {
             java.util.Random r = new java.util.Random(5);

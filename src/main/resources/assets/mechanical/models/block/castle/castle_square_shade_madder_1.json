@@ -1,0 +1,112 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "square_shade_madder": "mechanical:block/castle/square_shade_madder",
+  "square_valance_madder": "mechanical:block/castle/square_valance_madder",
+  "particle": "mechanical:block/castle/square_shade_madder"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.4,
+    0.0
+   ],
+   "to": [
+    16.0,
+    1.2,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#square_shade_madder",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#square_shade_madder",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#square_shade_madder",
+     "uv": [
+      0,
+      14.8,
+      16,
+      15.6
+     ]
+    },
+    "south": {
+     "texture": "#square_shade_madder",
+     "uv": [
+      0,
+      14.8,
+      16,
+      15.6
+     ]
+    },
+    "west": {
+     "texture": "#square_shade_madder",
+     "uv": [
+      0,
+      14.8,
+      16,
+      15.6
+     ]
+    },
+    "east": {
+     "texture": "#square_shade_madder",
+     "uv": [
+      0,
+      14.8,
+      16,
+      15.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    -2.8,
+    0.0
+   ],
+   "to": [
+    16.0,
+    0.4,
+    0.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#square_valance_madder",
+     "uv": [
+      0,
+      0,
+      16,
+      3.2
+     ]
+    },
+    "south": {
+     "texture": "#square_valance_madder",
+     "uv": [
+      0,
+      0,
+      16,
+      3.2
+     ]
+    }
+   }
+  }
+ ]
+}

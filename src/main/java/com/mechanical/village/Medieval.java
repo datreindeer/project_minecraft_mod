@@ -1488,9 +1488,10 @@ public final class Medieval {
         return this;
     }
 
-    /** A piece of the Capital's furniture on a clear spot, its front looking {@code facing} (before the plot's turn). */
+    /** A piece of the Capital's furniture on a clear spot, its front looking {@code facing} (before the plot's turn), in one of its looks picked by where it stands. */
     public Medieval piece(int x, int y, int z, String name, net.minecraft.core.Direction facing) {
-        if (clear(x, y, z)) set(x, y, z, com.mechanical.capital.CapitalFurniture.of(name, facing, 0));
+        BlockPos at = world(x, y, z);
+        if (clear(x, y, z)) set(x, y, z, com.mechanical.capital.CapitalFurniture.of(name, facing, noise(at.getX(), at.getY() + 17, at.getZ()) % LOOKS.getOrDefault(name, 1)));
         return this;
     }
 

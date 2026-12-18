@@ -69,7 +69,7 @@ public class TreeCutRenderer implements BlockEntityRenderer<TreeCutBlockEntity, 
         boolean palm = log.getBlock() instanceof com.mechanical.DatePalm.Trunk;
         if (palm) { // the mesh is a whole block: drawn into the slender trunk's own column, which keeps its uvs
             pose.pushPose();
-            pose.translate((log.getValue(com.mechanical.DatePalm.Trunk.X) - 4) / 16F, 0, (log.getValue(com.mechanical.DatePalm.Trunk.Z) - 4) / 16F);
+            pose.translate((com.mechanical.DatePalm.centreX(log) - 4) / 16F, 0, (com.mechanical.DatePalm.centreZ(log) - 4) / 16F);
             pose.scale(0.5F, 1, 0.5F);
         }
         collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS),

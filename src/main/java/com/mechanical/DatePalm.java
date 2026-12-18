@@ -6,6 +6,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -20,9 +21,9 @@ public final class DatePalm {
     /** The trunk's width, and the most its centre moves from one piece to the next (px): each piece stands half on the one below or more. */
     static final int WIDTH = 8, MAX_STEP = 4;
 
-    /** A trunk piece at (dx, dy, dz) from the foot, its centre at (x, z) px in that block; false: blocked, the trunk ends below. */
+    /** A trunk piece at (dx, dy, dz) from the foot, its centre at (x, z) px in that block, of {@code state}; false: blocked, the trunk ends below. */
     public interface TrunkSink {
-        boolean at(int dx, int dy, int dz, int x, int z);
+        boolean at(int dx, int dy, int dz, int x, int z, BlockState state);
     }
 
     /** A crown leaf at (dx, dy, dz) from the top trunk piece; dates: a bunch of dates hangs there. */
@@ -33,19 +34,24 @@ public final class DatePalm {
     /**
      * Lays out a trunk of {@code height} pieces from (0, 0, 0) up; {@code bend} scales its lean (1 as the wild ones, 0 straight).
      * The lean grows with height (or, one in three, comes low and the top grows back upright), turning a little as it goes.
-     * Returns the offset of the top piece, where the crown sits.
+     * The centre keeps to even pixels and moves at most {@link #MAX_STEP} px a piece, so each piece's model can lean from
+     * the one under it to its own top ({@link Trunk}). Returns the offset of the top piece, where the crown sits.
      */
     public static BlockPos trunk(RandomSource r, int height, float bend, TrunkSink sink) {
         double angle = r.nextDouble() * Math.PI * 2, twist = (r.nextDouble() - 0.5) * 0.8, power = 1.3 + r.nextDouble() * 0.8;
         boolean low = r.nextInt(3) == 0;
         double lean = Math.min(bend * (12 + r.nextDouble() * 18), MAX_STEP * Math.max(1, height - 1) / power); // px, foot to top
         BlockPos top = BlockPos.ZERO;
+        int px = 8, pz = 8;
         for (int i = 0; i < height; i++) {
             double t = height == 1 ? 0 : i / (double) (height - 1), f = low ? 1 - Math.pow(1 - t, power) : Math.pow(t, power), a = angle + twist * t;
-            int cx = 8 + (int) Math.round(lean * f * Math.cos(a)), cz = 8 + (int) Math.round(lean * f * Math.sin(a));
-            int dx = Math.floorDiv(cx, 16), dz = Math.floorDiv(cz, 16);
-            if (!sink.at(dx, i, dz, cx - dx * 16, cz - dz * 16)) break;
+            int cx = Math.clamp(8 + 2 * Math.round(lean * f * Math.cos(a) / 2), px - MAX_STEP, px + MAX_STEP);
+            int cz = Math.clamp(8 + 2 * Math.round(lean * f * Math.sin(a) / 2), pz - MAX_STEP, pz + MAX_STEP);
+            int dx = Math.floorDiv(cx, 16), dz = Math.floorDiv(cz, 16), x = cx - dx * 16, z = cz - dz * 16;
+            if (!sink.at(dx, i, dz, x, z, trunkState(x, z, cx - px, cz - pz, i == height - 1))) break;
             top = new BlockPos(dx, i, dz);
+            px = cx;
+            pz = cz;
         }
         return top;
     }
@@ -84,34 +90,52 @@ public final class DatePalm {
         }
     }
 
-    public static BlockState trunkState(int x, int z) {
-        return Trees.DATE_PALM_TRUNK.get().defaultBlockState().setValue(Trunk.X, x).setValue(Trunk.Z, z);
+    /** A trunk piece centred at (x, z) px (even, 0..14) whose piece below was centred (sx, sz) px (even, -4..4) away; top: the crown sits on it. */
+    public static BlockState trunkState(int x, int z, int sx, int sz, boolean top) {
+        return Trees.DATE_PALM_TRUNK.get().defaultBlockState().setValue(Trunk.X, x / 2).setValue(Trunk.Z, z / 2)
+                .setValue(Trunk.SX, sx / 2 + 2).setValue(Trunk.SZ, sz / 2 + 2).setValue(Trunk.TOP, top);
     }
 
-    /** A piece of the trunk: a round column {@link #WIDTH} px across whose centre is at (x, z) px in the block; drops a Date Palm Log. */
+    /** A piece's centre in its block, px. */
+    public static int centreX(BlockState s) {
+        return s.getValue(Trunk.X) * 2;
+    }
+
+    public static int centreZ(BlockState s) {
+        return s.getValue(Trunk.Z) * 2;
+    }
+
+    /**
+     * A piece of the trunk: a round column {@link #WIDTH} px across whose top is centred at (x, z) * 2 px in the block. Its
+     * model (scripts/gen_date_palm_trunk.py) rises in four rings of leaf bases, each a quarter of the way from the piece
+     * below (sx, sz: its centre was (sx - 2, sz - 2) * 2 px away) to its own centre, so the trunk leans on without a step;
+     * the top piece ends under the crown's tuft. Drops a Date Palm Log.
+     */
     public static class Trunk extends Block {
-        public static final IntegerProperty X = IntegerProperty.create("x", 0, 15), Z = IntegerProperty.create("z", 0, 15);
-        private static final VoxelShape[] SHAPES = new VoxelShape[256];
+        public static final IntegerProperty X = IntegerProperty.create("x", 0, 7), Z = IntegerProperty.create("z", 0, 7),
+                SX = IntegerProperty.create("sx", 0, 4), SZ = IntegerProperty.create("sz", 0, 4);
+        public static final BooleanProperty TOP = BooleanProperty.create("top");
+        private static final VoxelShape[] SHAPES = new VoxelShape[64];
 
         static {
-            for (int x = 0; x < 16; x++)
-                for (int z = 0; z < 16; z++) // what reaches into the next column is drawn there but not felt
-                    SHAPES[x * 16 + z] = Block.box(Math.max(0, x - WIDTH / 2), 0, Math.max(0, z - WIDTH / 2), Math.min(16, x + WIDTH / 2), 16, Math.min(16, z + WIDTH / 2));
+            for (int x = 0; x < 8; x++)
+                for (int z = 0; z < 8; z++) // what reaches into the next column is drawn there but not felt
+                    SHAPES[x * 8 + z] = Block.box(Math.max(0, 2 * x - WIDTH / 2), 0, Math.max(0, 2 * z - WIDTH / 2), Math.min(16, 2 * x + WIDTH / 2), 16, Math.min(16, 2 * z + WIDTH / 2));
         }
 
         public Trunk(Properties p) {
             super(p);
-            registerDefaultState(defaultBlockState().setValue(X, 8).setValue(Z, 8));
+            registerDefaultState(defaultBlockState().setValue(X, 4).setValue(Z, 4).setValue(SX, 2).setValue(SZ, 2).setValue(TOP, false));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(X, Z);
+            builder.add(X, Z, SX, SZ, TOP);
         }
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return SHAPES[state.getValue(X) * 16 + state.getValue(Z)];
+            return SHAPES[state.getValue(X) * 8 + state.getValue(Z)];
         }
     }
 

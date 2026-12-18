@@ -170,10 +170,10 @@ final class TownCrops {
      * grows), its own logs and leaves, ripe and ripening fruit here and there in the crown.
      */
     void tree(CapitalParade.Put put, int x, int y, int z, long seed) {
-        grown.computeIfAbsent(seed, k -> grow(k, Math.floorDiv(x, 18))).forEach((p, s) -> put.at(x + p.getX(), y + p.getY(), z + p.getZ(), s));
+        grown.computeIfAbsent(seed, k -> grow(k, Math.floorDiv(x, 18) + Math.floorDiv(z, 27))).forEach((p, s) -> put.at(x + p.getX(), y + p.getY(), z + p.getZ(), s));
     }
 
-    /** A tree's blocks from the ground block (0, 0, 0) up; a kind to each two rows across the orchard (band). */
+    /** A tree's blocks from the ground block (0, 0, 0) up; a kind to each block of the orchard two rows across and three trees along (band), so every view of it shows its kinds side by side. */
     private Map<BlockPos, BlockState> grow(long seed, int band) {
         Random r = new Random(seed);
         String kind = trees.get(Math.floorMod(band, trees.size())).id;

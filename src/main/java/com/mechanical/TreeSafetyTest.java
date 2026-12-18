@@ -492,7 +492,7 @@ public final class TreeSafetyTest {
         for (float bend : new float[] {1, 0.4F, 0})
             for (int seed = 0; seed < 300; seed++) {
                 List<int[]> pieces = new ArrayList<>();
-                DatePalm.trunk(RandomSource.create(seed), 7 + seed % 6, bend, (dx, dy, dz, x, z) -> pieces.add(new int[] {dx * 16 + x, dy, dz * 16 + z}));
+                DatePalm.trunk(RandomSource.create(seed), 7 + seed % 6, bend, (dx, dy, dz, x, z, piece) -> pieces.add(new int[] {dx * 16 + x, dy, dz * 16 + z}));
                 h.assertTrue(pieces.get(0)[0] == 8 && pieces.get(0)[2] == 8, "the foot is centred, seed " + seed);
                 for (int i = 1; i < pieces.size(); i++) {
                     int[] a = pieces.get(i - 1), b = pieces.get(i);
@@ -512,14 +512,14 @@ public final class TreeSafetyTest {
             h.assertTrue(trunk.size() >= 7, "seed " + seed + ": a trunk of " + trunk.size());
             for (var e : trunk.entrySet()) {
                 BlockPos p = e.getKey();
-                int x = p.getX() * 16 + e.getValue().getValue(DatePalm.Trunk.X), z = p.getZ() * 16 + e.getValue().getValue(DatePalm.Trunk.Z);
+                int x = p.getX() * 16 + DatePalm.centreX(e.getValue()), z = p.getZ() * 16 + DatePalm.centreZ(e.getValue());
                 if (p.getY() == 1) {
                     h.assertTrue(p.equals(new BlockPos(8, 1, 8)), "seed " + seed + ": a foot at " + p);
                     continue;
                 }
                 boolean held = trunk.entrySet().stream().anyMatch(u -> u.getKey().getY() == p.getY() - 1
-                        && Math.abs(u.getKey().getX() * 16 + u.getValue().getValue(DatePalm.Trunk.X) - x) <= DatePalm.WIDTH / 2
-                        && Math.abs(u.getKey().getZ() * 16 + u.getValue().getValue(DatePalm.Trunk.Z) - z) <= DatePalm.WIDTH / 2);
+                        && Math.abs(u.getKey().getX() * 16 + DatePalm.centreX(u.getValue()) - x) <= DatePalm.WIDTH / 2
+                        && Math.abs(u.getKey().getZ() * 16 + DatePalm.centreZ(u.getValue()) - z) <= DatePalm.WIDTH / 2);
                 h.assertTrue(held, "seed " + seed + ": the trunk piece at " + p + " floats");
                 if (p.getX() != 8 || p.getZ() != 8) leaning++;
             }

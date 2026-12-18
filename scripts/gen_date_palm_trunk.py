@@ -1,6 +1,6 @@
-"""The Date Palm Trunk (Java: DatePalm.Trunk; shape: DatePalm.trunk): a slender 8 px trunk whose centre sits anywhere
-in its block (x, z = 0..15 px, 8 = centred), so a curving palm moves a pixel or so per block. Writes its textures (rough
-leaf-base bark, lighter and greyer than the old full log), the 256 models, the blockstate, loot (a Date Palm Log), tags
+"""The Date Palm Trunk (Java: DatePalm.Trunk; shape: DatePalm.trunk): a slender 8 px trunk whose centre sits on any even
+pixel of its block, leaning on from the piece below in four rings of leaf bases. Writes its textures (rough leaf-base
+bark, lighter and greyer than the old full log), the 1664 models, the multipart blockstate, loot (a Date Palm Log), tags
 and lang. Generator order: after gen_wood_textures.py and gen_data.py. Run: python scripts/gen_date_palm_trunk.py"""
 import json
 import random
@@ -71,20 +71,44 @@ TEX = A / "textures/block"
 side().save(TEX / f"{NAME}.png")
 top().save(TEX / f"{NAME}_top.png")
 
-UV_A, UV_B, UV_END = [0, 0, 8, 16], [8, 0, 16, 16], [4, 4, 12, 12]
-variants = {}
-for x in range(16):
-    for z in range(16):
-        model = f"{NAME}_{x}_{z}"
-        w(A / f"models/block/{model}.json", {
-            "parent": "minecraft:block/block", "ambientocclusion": False,
-            "textures": {"particle": f"mechanical:block/{NAME}", "side": f"mechanical:block/{NAME}", "end": f"mechanical:block/{NAME}_top"},
-            "elements": [{"from": [x - W // 2, 0, z - W // 2], "to": [x + W // 2, 16, z + W // 2], "faces": {
-                "north": {"uv": UV_A, "texture": "#side"}, "east": {"uv": UV_B, "texture": "#side"},
-                "south": {"uv": UV_A, "texture": "#side"}, "west": {"uv": UV_B, "texture": "#side"},
-                "up": {"uv": UV_END, "texture": "#end"}, "down": {"uv": UV_END, "texture": "#end", "cullface": "down"}}}]})
-        variants[f"x={x},z={z}"] = {"model": f"mechanical:block/{model}"}
-w(A / f"blockstates/{NAME}.json", {"variants": variants})
+UV_A, UV_B, UV_END = [0, 8], [8, 16], [4, 4, 12, 12]
+RING = 4  # px: one ring of leaf bases, a row of the side texture
+
+
+def ring(k, cx, cz):
+    """Ring k (y 4k..4k+4) of a piece, centred at (cx, cz) px: its sides take the texture's row k from the bottom, so the
+    leaf bases run on unbroken up the trunk; its ends show where a ring stands out past the one above or below."""
+    y0, y1 = RING * k, RING * k + RING
+    side = lambda u: {"uv": [u[0], 16 - y1, u[1], 16 - y0], "texture": "#side"}
+    faces = {"north": side(UV_A), "east": side(UV_B), "south": side(UV_A), "west": side(UV_B),
+             "up": {"uv": UV_END, "texture": "#end"}, "down": {"uv": UV_END, "texture": "#end", **({"cullface": "down"} if k == 0 else {})}}
+    return {"from": [cx - W / 2, y0, cz - W / 2], "to": [cx + W / 2, y1, cz + W / 2], "faces": faces}
+
+
+def model(name, elements):
+    path = A / f"models/block/{name}.json"
+    path.write_text(json.dumps({"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {
+        "particle": f"mechanical:block/{NAME}", "side": f"mechanical:block/{NAME}", "end": f"mechanical:block/{NAME}_top"},
+        "elements": elements}, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+# A piece (DatePalm.Trunk): top centred at (2x, 2z) px, the piece below centred (2(sx-2), 2(sz-2)) px away. Its four rings
+# step a quarter of that each, so the trunk leans without a seam: the three lower rings (part "lean") depend on all four
+# values; the top ring sits at the piece's own centre (part "cap"), left off the top piece, which ends under the crown.
+for old in (A / "models/block").glob(f"{NAME}_*.json"): old.unlink()
+parts = []
+for x in range(8):
+    for z in range(8):
+        cx, cz = 2 * x, 2 * z
+        model(f"{NAME}_cap_{x}_{z}", [ring(3, cx, cz)])
+        parts.append({"when": {"x": str(x), "z": str(z), "top": "false"}, "apply": {"model": f"mechanical:block/{NAME}_cap_{x}_{z}"}})
+        for sx in range(5):
+            for sz in range(5):
+                stx, stz = 2 * (sx - 2), 2 * (sz - 2)
+                name = f"{NAME}_{x}_{z}_{sx}_{sz}"
+                model(name, [ring(k, cx - stx + stx * (k + 1) / 4, cz - stz + stz * (k + 1) / 4) for k in range(3)])
+                parts.append({"when": {"x": str(x), "z": str(z), "sx": str(sx), "sz": str(sz)}, "apply": {"model": f"mechanical:block/{name}"}})
+w(A / f"blockstates/{NAME}.json", {"multipart": parts})
 
 w(D / f"mechanical/loot_table/blocks/{NAME}.json", {"type": "minecraft:block", "pools": [{
     "condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": "mechanical:date_palm_log"}],
