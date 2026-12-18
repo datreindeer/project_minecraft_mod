@@ -47,7 +47,7 @@ public final class TownAlarm {
     private static final Map<UUID, Alarm> ALARMS = new HashMap<>();
 
     static boolean people(LivingEntity e) {
-        return e instanceof AbstractVillager || e instanceof TownGuard || e instanceof TownMayor || e instanceof TownWorker
+        return e instanceof AbstractVillager || e instanceof TownResident || e instanceof TownGuard || e instanceof TownMayor || e instanceof TownWorker
                 || e instanceof Wizard || e instanceof Tribesperson;
     }
 
@@ -80,7 +80,7 @@ public final class TownAlarm {
         BlockPos bell = level.getPoiManager().findClosest(t -> t.is(PoiTypes.MEETING), at, 128, PoiManager.Occupancy.ANY).orElse(at);
         ALARMS.put(town, new Alarm(now, bell.immutable()));
         ring(level, bell);
-        for (int i = 0; i < RESERVES; i++) {
+        for (int i = 0; i < (TownLands.at(level, at) != null ? 0 : RESERVES); i++) { // a town land has its own watch, no reserves
             boolean bow = i % 2 == 1;
             SpawnUtil.trySpawnMob(TownFolk.GUARD.get(), EntitySpawnReason.EVENT, level, at, 20, 12, 6, SpawnUtil.Strategy.ON_TOP_OF_COLLIDER, false)
                     .ifPresent(g -> {

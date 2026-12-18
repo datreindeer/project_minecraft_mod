@@ -69,7 +69,7 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     private Duty duty = Duty.WATCH;
     /** Which way a sentry faces (yaw), outward through his gate. */
     private float facing;
-    private java.util.UUID town;
+    java.util.UUID town;
     private int greeted = -100000;
     /** A reserve called out by the alarm leaves at this game time; 0 for the standing watch. */
     private long until;
@@ -181,6 +181,11 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         this.until = until;
     }
 
+    /** Free to keep his post (a town's watchman is not while he walks to it or lies abed). */
+    protected boolean free() {
+        return true;
+    }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
@@ -212,11 +217,16 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         });
         goalSelector.addGoal(2, new StandGuardGoal());
         goalSelector.addGoal(2, new PaceWallGoal());
-        goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.8));
+        goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.8) {
+            @Override
+            public boolean canUse() {
+                return free() && super.canUse();
+            }
+        });
         goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.55) {
             @Override
             public boolean canUse() {
-                return duty == Duty.WATCH && super.canUse();
+                return duty == Duty.WATCH && free() && super.canUse();
             }
         });
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -322,7 +332,7 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
 
         @Override
         public boolean canUse() {
-            return duty == Duty.SENTRY && post != null && getTarget() == null;
+            return duty == Duty.SENTRY && post != null && getTarget() == null && free();
         }
 
         @Override
@@ -352,7 +362,7 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
 
         @Override
         public boolean canUse() {
-            return duty == Duty.WALL && post != null && end != null && getTarget() == null;
+            return duty == Duty.WALL && post != null && end != null && getTarget() == null && free();
         }
 
         @Override

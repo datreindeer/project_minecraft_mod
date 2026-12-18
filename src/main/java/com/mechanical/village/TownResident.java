@@ -148,7 +148,10 @@ public class TownResident extends CapitalWorker {
             return;
         }
         if (tickCount % 20 == 0) near = watched || level.hasNearbyAlivePlayer(getX(), getY(), getZ(), NEAR);
-        Place due = TownResidents.due(town.clock().applyAsLong(level), person);
+        if (TownNight.fight(this, level)) return; // a village's folk take on a foe themselves
+        boolean flee = TownNight.flees(this, level);
+        Place due = flee ? Place.HOME : TownResidents.due(town.clock().applyAsLong(level), person);
+        if (flee && going != null && going != Place.HOME) start(level, due); // turns for home where it stands
         if (isSleeping()) {
             if (due == Place.BED) return;
             stopSleeping();
@@ -201,8 +204,8 @@ public class TownResident extends CapitalWorker {
 
     /** The waypoints from where it is to {@code to}: out of the door, along the roads, in at the other door, to the spot. */
     private void start(ServerLevel level, Place to) {
+        BlockPos from = going != null || !way.isEmpty() ? null : door(at), into = door(to); // turned on its way, or after a fight: from where it stands
         way.clear();
-        BlockPos from = door(at), into = door(to);
         boolean same = from != null ? from.equals(into) : into == null && person.homeDoor() == null; // no doors at all: the castle's, who stay inside it
         if (!same) {
             BlockPos a = from != null ? from : blockPosition(), b = into != null ? into : spot(level, to);
@@ -216,6 +219,11 @@ public class TownResident extends CapitalWorker {
         tries = still = hopTicks = 0;
         setMode(1);
         hop();
+    }
+
+    /** On its way again after a fight, or back to the place it left. */
+    void resume(ServerLevel level) {
+        start(level, going != null ? going : at);
     }
 
     private void hop() {
