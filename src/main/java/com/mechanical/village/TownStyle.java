@@ -153,11 +153,20 @@ final class TownStyle {
      * and bunches of dates under some.
      */
     static void palm(com.mechanical.capital.CapitalParade.Put put, int x, int y, int z, long seed) {
+        palm(put, x, y, z, seed, false);
+    }
+
+    /** The same palm; {@code upright} (one set by hand on a square or a street) bends at most once, high under its crown. */
+    static void palm(com.mechanical.capital.CapitalParade.Put put, int x, int y, int z, long seed, boolean upright) {
         java.util.Random r = new java.util.Random(seed);
         int height = 7 + r.nextInt(4) + r.nextInt(2), radius = 4;
         int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         int[] lean = sides[r.nextInt(4)];
         int first = height / 2 + r.nextInt(2), second = r.nextInt(3) == 0 ? height : height - 2;
+        if (upright) {
+            first = r.nextBoolean() ? height - 2 : height;
+            second = height;
+        }
         BlockState log = TownGround.state("mechanical:date_palm_log[axis=y]");
         int tx = x, ty = y + 1, tz = z;
         for (int i = 0; i < height; i++, ty++) {

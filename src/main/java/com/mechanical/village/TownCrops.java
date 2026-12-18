@@ -3,13 +3,32 @@ package com.mechanical.village;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
 
 import com.mechanical.Farming;
 import com.mechanical.Flora;
+import com.mechanical.FruitLeavesBlock;
 import com.mechanical.capital.CapitalParade;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.TreeFeature;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 
 /**
  * What a town land grows, chosen once from its seed and its climate: three to five field crops, the gardens' vegetables and
@@ -50,7 +69,7 @@ final class TownCrops {
             new Plant("mechanical:lingonberry_bush", 0, -0.5F, 0.4F), new Plant("mechanical:wild_strawberry_bush", 0, 0.5F, 0.9F),
             new Plant("mechanical:elderberry_bush", 0, 0.5F, 0.9F), new Plant("mechanical:blackberry_bush", 0, 0.2F, 0.9F));
     /** Fruit and nut trees: the wood the trunk is of. Warm-only ones (Trees.WARM_ONLY) start at 1.0, above Trees.CITRUS_MIN_TEMPERATURE. */
-    private static final List<Plant> TREES = List.of(new Plant("apple", 0, 0.4F, 0.9F), new Plant("pear", 0, 0.6F, 0.9F), new Plant("plum", 0, 0.4F, 0.95F),
+    static final List<Plant> TREES = List.of(new Plant("apple", 0, 0.4F, 0.9F), new Plant("pear", 0, 0.6F, 0.9F), new Plant("plum", 0, 0.4F, 0.95F),
             new Plant("damson", 0, 0.4F, 0.9F), new Plant("sweet_cherry", 0, 0.5F, 0.9F), new Plant("sour_cherry", 0, 0.3F, 0.9F), new Plant("walnut", 0, 0.6F, 0.95F),
             new Plant("chestnut", 0, 0.65F, 0.95F), new Plant("quince", 0, 0.65F, 0.95F), new Plant("medlar", 0, 0.6F, 0.9F), new Plant("mulberry", 0, 0.6F, 0.95F),
             new Plant("rowan", 0, 0.2F, 0.65F), new Plant("bird_cherry", 0, 0.3F, 0.8F), new Plant("cornelian_cherry", 0, 0.55F, 0.9F),
@@ -144,21 +163,74 @@ final class TownCrops {
         return TownGround.state(bushes.get(Math.floorMod(garden, bushes.size())).id + "[age=2]");
     }
 
-    /** An orchard tree on the ground block at y: a small round-crowned fruit tree of a kind the land grows, its fruit coming here and there. */
+    private final Map<Long, Map<BlockPos, BlockState>> grown = new ConcurrentHashMap<>();
+
+    /**
+     * An orchard tree on the ground block at y: one of the kinds the land grows, in its own shape (the very feature its sapling
+     * grows), its own logs and leaves, ripe and ripening fruit here and there in the crown.
+     */
     void tree(CapitalParade.Put put, int x, int y, int z, long seed) {
+        grown.computeIfAbsent(seed, k -> grow(k, Math.floorDiv(x, 18))).forEach((p, s) -> put.at(x + p.getX(), y + p.getY(), z + p.getZ(), s));
+    }
+
+    /** A tree's blocks from the ground block (0, 0, 0) up; a kind to each two rows across the orchard (band). */
+    private Map<BlockPos, BlockState> grow(long seed, int band) {
         Random r = new Random(seed);
-        String kind = trees.get(r.nextInt(trees.size())).id;
-        BlockState log = TownGround.state("mechanical:" + (kind.equals("apple") ? "wild_apple" : kind) + "_log[axis=y]");
-        String leaves = "mechanical:" + kind + "_leaves[persistent=true,age=";
-        int trunk = 2 + r.nextInt(2), top = y + trunk;
-        for (int yy = y + 1; yy <= top + 1; yy++) put.at(x, yy, z, log);
-        double rx = 2.2 + r.nextDouble() * 0.6, ry = 1.7 + r.nextDouble() * 0.4, cy = top + 2;
-        for (int dx = -3; dx <= 3; dx++)
-            for (int dz = -3; dz <= 3; dz++)
-                for (int yy = top; yy <= top + 4; yy++) {
-                    double e = (dx * dx + dz * dz) / (rx * rx) + (yy - cy) * (yy - cy) / (ry * ry);
-                    if (e > 1 || e > 0.7 && r.nextInt(3) == 0 || dx == 0 && dz == 0 && yy <= top + 1) continue;
-                    put.at(x + dx, yy, z + dz, TownGround.state(leaves + (r.nextInt(4) == 0 ? 2 : 0) + "]"));
-                }
+        String kind = trees.get(Math.floorMod(band, trees.size())).id;
+        Map<BlockPos, BlockState> out = new HashMap<>();
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return out;
+        Feature f = server.registryAccess().lookupOrThrow(Registries.FEATURE).getValue(Identifier.fromNamespaceAndPath("mechanical", kind));
+        if (!(f instanceof TreeFeature tree)) return out;
+        grow(tree, RandomSource.create(seed), out);
+        double ripe = 0.12 + r.nextDouble() * 0.16; // some trees heavy with fruit, some just turning
+        out.replaceAll((p, s) -> {
+            if (!s.hasProperty(LeavesBlock.PERSISTENT)) return s;
+            s = s.setValue(LeavesBlock.PERSISTENT, true);
+            if (!s.hasProperty(FruitLeavesBlock.STAGE)) return s;
+            double n = r.nextDouble();
+            return s.setValue(FruitLeavesBlock.STAGE, n < ripe ? FruitLeavesBlock.RIPE : n < ripe + 0.14 ? 2 : 0);
+        });
+        out.keySet().removeIf(p -> p.getY() < 1); // the soil the feature lays under its trunk: the town keeps its own ground
+        return out;
+    }
+
+    /** What the tree feature lays (TreeFeature.doPlace) into an empty world, its foot at (0, 1, 0): trunk, limbs and crown. */
+    static void grow(TreeFeature tree, RandomSource random, Map<BlockPos, BlockState> out) {
+        BlockState air = Blocks.AIR.defaultBlockState();
+        WorldGenLevel level = (WorldGenLevel) Proxy.newProxyInstance(TownCrops.class.getClassLoader(), new Class<?>[] {WorldGenLevel.class}, (self, m, a) -> {
+            switch (m.getName()) {
+                case "getBlockState": return out.getOrDefault((BlockPos) a[0], air);
+                case "getFluidState": return Fluids.EMPTY.defaultFluidState();
+                case "isStateAtPosition": return ((Predicate<BlockState>) a[1]).test(out.getOrDefault((BlockPos) a[0], air));
+                case "isFluidAtPosition": return ((Predicate<FluidState>) a[1]).test(Fluids.EMPTY.defaultFluidState());
+                case "getMinY": return -64;
+                case "getHeight": return 384;
+                case "hashCode": return System.identityHashCode(self);
+                case "equals": return self == a[0];
+                case "toString": return "town orchard";
+                default:
+            }
+            if (m.isDefault()) return InvocationHandler.invokeDefault(self, m, a);
+            Class<?> t = m.getReturnType();
+            return t == boolean.class ? false : t == int.class ? 0 : t == long.class ? 0L : t == float.class ? 0F : t == double.class ? 0D
+                    : t == java.util.Optional.class ? java.util.Optional.empty() : null;
+        });
+        BlockPos origin = new BlockPos(0, 1, 0);
+        int height = tree.trunkPlacer().getTreeHeight(random), foliage = tree.foliagePlacer().foliageHeight(random, height, tree);
+        int radius = tree.foliagePlacer().foliageRadius(random, height - foliage);
+        FoliagePlacer.FoliageSetter leaves = new FoliagePlacer.FoliageSetter() {
+            @Override
+            public void set(BlockPos pos, BlockState state) {
+                out.put(pos.immutable(), state);
+            }
+
+            @Override
+            public boolean isSet(BlockPos pos) {
+                return out.containsKey(pos);
+            }
+        };
+        for (var at : tree.trunkPlacer().placeTrunk(level, (p, s) -> out.put(p.immutable(), s), random, height, origin, tree))
+            tree.foliagePlacer().createFoliage(level, leaves, random, tree, height, at, foliage, radius);
     }
 }

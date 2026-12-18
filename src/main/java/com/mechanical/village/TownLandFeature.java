@@ -278,7 +278,7 @@ public final class TownLandFeature implements Feature {
     /**
      * Where a desert land hands over to badlands: the small pits of its gullies filled with red sand, a block at a time, and sand
      * blown up against the foot of each block-high shelf of terracotta (and of the sand by it), a slab of red sand, so the cleared
-     * ground, its roads and the land's own terraces meet in half steps, not in a cliff or a pit. Only round the land's edge, from a
+     * ground and the land's own terraces meet in half steps, not in a cliff or a pit; never on a road, lane or path. Only round the land's edge, from a
      * little inside where the ground yields to the land, out past it.
      */
     private static void drift(WorldGenLevel level, TownLand t, int x0, int z0, Heightmap.Types floorMap, BlockPos.MutableBlockPos p) {
@@ -288,7 +288,7 @@ public final class TownLandFeature implements Feature {
                 for (int z = z0; z < z0 + 16; z++) {
                     double past = t.past(x, z);
                     byte k = t.kind(x, z);
-                    if (past < edge - 18 || past > edge + 24 || !t.holds(x, z) || k != TownLand.WILD && k != TownLand.RING && k != TownLand.GRASS && k != TownLand.ROAD && k != TownLand.LANE && k != TownLand.PATH) continue;
+                    if (past < edge - 18 || past > edge + 24 || !t.holds(x, z) || k != TownLand.WILD && k != TownLand.RING && k != TownLand.GRASS) continue; // never onto a way
                     int X = t.cx + x, Z = t.cz + z, s = groundTop(level, X, level.getHeight(floorMap, X, Z) - 1, Z, p);
                     BlockState top = level.getBlockState(p.set(X, s, Z)), on = level.getBlockState(p.set(X, s + 1, Z));
                     if (!sandy(top) || !on.isAir() && !(on.canBeReplaced() && on.getFluidState().isEmpty())) continue; // a tuft or a dead bush goes under the sand

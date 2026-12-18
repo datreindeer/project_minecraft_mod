@@ -45,6 +45,11 @@ final class TownGround {
         });
     }
 
+    /** An octagon's "radius" at dx, dz: as far as the farther axis, or the diagonal a third in. */
+    private static double octagon(double dx, double dz) {
+        return Math.max(Math.max(Math.abs(dx), Math.abs(dz)), (Math.abs(dx) + Math.abs(dz)) / 1.4);
+    }
+
     private static boolean way(byte k) {
         return k == TownLand.ROAD || k == TownLand.LANE || k == TownLand.SQUARE || k == TownLand.BRIDGE || k == TownLand.PATH || k == TownLand.COURT;
     }
@@ -114,7 +119,10 @@ final class TownGround {
                         put.at(s + 1, state("smooth_sandstone_slab"));
                         return;
                     }
-                    put.at(s, border ? state("mud_bricks") : ring > 6.5 && ring < 7.6 ? state("cut_red_sandstone") : ring <= 6.5 ? state("mechanical:warm_mosaic_tiles")
+                    // the mosaic an octagon round the fountain, edged by one clean line of mud brick: straight sides and even corners
+                    double ox = x - c[0], oz = z - c[1];
+                    boolean mosaic = octagon(ox, oz) <= 7, kerb = mosaic && (octagon(ox + 1, oz) > 7 || octagon(ox - 1, oz) > 7 || octagon(ox, oz + 1) > 7 || octagon(ox, oz - 1) > 7);
+                    put.at(s, border || kerb ? state("mud_bricks") : mosaic ? state("mechanical:warm_mosaic_tiles")
                             : band ? state(n < 0.15 ? "packed_mud" : "mud_bricks") : CapitalBlocks.paving(Paving.FAN, wear, at));
                     return;
                 }
@@ -122,9 +130,12 @@ final class TownGround {
             }
             case TownLand.COURT -> put.at(s, CapitalBlocks.paving(desert ? Paving.COBBLE : Paving.FLAG, n < 0.2 ? 2 : m < 0.4 ? 1 : 0, at));
             case TownLand.WATER -> {
-                int w = t.water(x, z);
-                put.at(s, state(n < 0.6 ? "gravel" : n < 0.8 ? "clay" : "sand"));
-                for (int y = s + 1; y < w; y++) put.at(y, Blocks.WATER.defaultBlockState());
+                int w = t.water(x, z), shore = 3;
+                for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (t.kind(x + dx, z + dz) != TownLand.WATER) shore = Math.min(shore, Math.max(Math.abs(dx), Math.abs(dz)));
+                int bed = shore < 3 ? Math.max(s, w - 1 - shore) : s; // the bed shelves up to the banks, a block deep at the edge: no sheer wall under the water
+                BlockState floor = state(n < 0.6 ? "gravel" : n < 0.8 ? "clay" : "sand");
+                for (int y = s; y <= bed; y++) put.at(y, floor);
+                for (int y = bed + 1; y < w; y++) put.at(y, Blocks.WATER.defaultBlockState());
                 boolean bank = edge(x, z, k);
                 if (bank && t.noise(x, z, 5, 59) > 0.62) {
                     put.at(w - 1, state("gravel")); // a shoal with reeds on it
@@ -275,11 +286,27 @@ final class TownGround {
         return k * k * (3 - 2 * k);
     }
 
-    /** How high a dune may want to rise at x, z in half blocks (0 to 4), from its noise, on open sand only, clear of ways, trees and things set down. */
+    /**
+     * How high a dune may want to rise at x, z in half blocks (0 to 3), on open sand only, clear of ways, trees and things set down:
+     * single low mounds here and there (one to a cell 11 across, some cells bare), each of its own size, drawn out a little
+     * along the wind, its outline ragged; a slab round its rim, a block of sand inside, a slab crest on the bigger ones. Where the
+     * ground's own half step runs by, sand lies against its foot here and there, so no step runs on long and straight.
+     */
     private int duneWish(int x, int z) {
-        if (!t.holds(x, z) || t.kind(x, z) != TownLand.GRASS) return 0;
-        int w = Math.clamp((int) ((t.noise(x, z, 14, 67) - 0.6) / 0.05) + 1, 0, 4);
-        return w == 0 || nearWay(x, z, 1) || t.busy(x, z) ? 0 : w;
+        if (!t.holds(x, z) || t.kind(x, z) != TownLand.GRASS || nearWay(x, z, 1) || t.busy(x, z)) return 0;
+        int w = 0, cx = Math.floorDiv(x, 11), cz = Math.floorDiv(z, 11);
+        for (int i = cx - 1; i <= cx + 1; i++)
+            for (int j = cz - 1; j <= cz + 1; j++) {
+                if (t.hash(i, j, 70) < 0.35) continue; // a bare cell
+                double mx = i * 11 + 1.5 + t.hash(i, j, 71) * 8, mz = j * 11 + 1.5 + t.hash(i, j, 72) * 8, r = 2.2 + t.hash(i, j, 73) * 3.6;
+                double d = Math.hypot((x - mx) * 0.78, z - mz) / (r * (0.72 + 0.56 * t.noise(x, z, 3.5, 74)));
+                if (d >= 1) continue;
+                w = Math.max(w, d > 0.72 ? 1 : r > 4.2 && d < 0.32 ? 3 : 2);
+            }
+        if (w == 0 && t.noise(x, z, 5, 75) > 0.5) // against the foot of the ground's own half step
+            for (Direction s : Direction.Plane.HORIZONTAL)
+                if (t.kind(x + s.getStepX(), z + s.getStepZ()) == TownLand.GRASS && t.half(x + s.getStepX(), z + s.getStepZ()) > t.half(x, z)) w = 1;
+        return w;
     }
 
     /**
