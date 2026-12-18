@@ -157,7 +157,7 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
             poseStack.last().set(body); // the body's frame again (y down), kept at the fist
             poseStack.last().pose().setTranslation(at);
             poseStack.rotateDegrees(Axis.XP, 180.0F + 10.0F * Mth.sin(state.walkAnimationPos * 0.6662F) * Math.min(1.0F, state.walkAnimationSpeed)); // y up, swinging with the stride
-            poseStack.scale(0.85F, 0.85F, 0.85F); // big enough to read as a lantern, not a bead at his hip
+            poseStack.scale(1.2F, 1.2F, 1.2F); // a lantern a hand across, read at a glance, not a bead at his hip
             poseStack.translate(-0.5F, -15.0F / 16.0F, -0.5F); // the hanging lantern's hook (top middle, 15 px up) at the fist
             state.lantern.submit(poseStack, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
