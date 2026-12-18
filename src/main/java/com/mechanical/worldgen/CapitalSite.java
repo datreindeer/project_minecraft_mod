@@ -7,6 +7,7 @@ import com.mechanical.Mechanical;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -49,8 +51,8 @@ public final class CapitalSite {
         return Math.hypot(dx, dz) - com.mechanical.capital.CapitalRing.FULL_RADIUS * com.mechanical.capital.CapitalRing.radiusAt(Math.atan2(dz, dx));
     }
 
-    /** Whether a structure start may stand where it is: clear of the Capital (RoadNetwork.clearOfCapital). */
-    public static boolean allows(ResourceKey<Level> dimension, long seed, StructureStart start) {
+    /** Whether a structure start may stand where it is: clear of the Capital and the town lands (RoadNetwork.clearOfCapital), and of the roads (RoadKeep). */
+    public static boolean allows(ResourceKey<Level> dimension, long seed, Holder<Structure> selected, StructureStart start) {
         if (dimension != Level.OVERWORLD) return true;
         RoadNetwork net = Trails.known(seed);
         if (net == null) { // the first starts of a new world come before any feature has asked for the network
@@ -59,7 +61,7 @@ public final class CapitalSite {
             if (overworld != null && overworld.getSeed() == seed) net = Trails.network(overworld, overworld.getChunkSource().getGenerator());
         }
         if (net == null) return true;
-        return RoadNetwork.clearOfCapital(net.capital(), start) && net.clearOfTowns(start);
+        return RoadNetwork.clearOfCapital(net.capital(), start) && net.clearOfTowns(start) && RoadKeep.clearOfRoads(net, selected, start);
     }
 
     /** The decorations that still run inside the Capital (CapitalFeature.keepsOut): the roads to its gates and the rivers. */

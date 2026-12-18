@@ -255,7 +255,10 @@ public final class Trails extends StoneAgeFeature {
         List<BoundingBox> bridges = new ArrayList<>();
         List<double[]> beds = new ArrayList<>(); // {x, z, radius squared} of every sample near the box
         double pad = MAX_HALF + margin + 1;
-        for (RoadNetwork.Road r : net.near(box).roads()) {
+        // a road's own box is only 9 round it: look as far out as the margin reaches
+        int grow = (int) Math.ceil(Math.max(0, margin));
+        BoundingBox wide = new BoundingBox(box.minX() - grow, box.minY(), box.minZ() - grow, box.maxX() + grow, box.maxY(), box.maxZ() + grow);
+        for (RoadNetwork.Road r : net.near(wide).roads()) {
             for (StoneBridge.Plan p : r.bridges()) bridges.add(p.bounds());
             for (int i = 0; i < r.size(); i++) {
                 double px = r.x()[i], pz = r.z()[i];
@@ -266,9 +269,40 @@ public final class Trails extends StoneAgeFeature {
         }
         return (x, z) -> {
             for (BoundingBox b : bridges) if (x >= b.minX() && x <= b.maxX() && z >= b.minZ() && z <= b.maxZ()) return true;
-            for (double[] s : beds) if (Math.pow(x + 0.5 - s[0], 2) + Math.pow(z + 0.5 - s[1], 2) <= s[2]) return true;
+            for (double[] s : beds) {
+                double dx = x + 0.5 - s[0], dz = z + 0.5 - s[1];
+                if (dx * dx + dz * dz <= s[2]) return true;
+            }
             return false;
         };
+    }
+
+    private record CoverKey(long chunk, double margin) {}
+
+    private static final Map<CoverKey, Cover> COVERS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile RoadNetwork coversOf;
+
+    /**
+     * The one question every later placement asks: does x,z lie on a road or a bridge, or within {@code margin} blocks of
+     * one? The road network follows from the seed alone, so this is true before the road is drawn and whatever order chunks
+     * are made in (RoadKeep: decorations and structure starts). Per chunk and margin, the answer is worked out once.
+     */
+    static boolean onRoad(RoadNetwork net, int x, int z, double margin) {
+        if (coversOf != net) synchronized (COVERS) {
+            if (coversOf != net) {
+                COVERS.clear();
+                coversOf = net;
+            }
+        }
+        if (COVERS.size() > 4096) COVERS.clear(); // shortcut: crude bound, a cover is worked out the same again
+        CoverKey key = new CoverKey(ChunkPos.pack(x >> 4, z >> 4), margin);
+        Cover c = COVERS.get(key); // not computeIfAbsent: planning the roads is long and may ask for other covers
+        if (c == null) {
+            int x0 = x >> 4 << 4, z0 = z >> 4 << 4;
+            c = cover(net, new BoundingBox(x0, -64, z0, x0 + 15, 320, z0 + 15), margin);
+            if (coversOf == net) COVERS.put(key, c);
+        }
+        return c.at(x, z);
     }
 
     // ---- drawing ----

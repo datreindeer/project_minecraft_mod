@@ -37,6 +37,6 @@ public abstract class StructureCapitalMixin {
             StructureTemplateManager structureTemplateManager, long seed, ChunkPos sourceChunkPos, int references, LevelHeightAccessor heightAccessor,
             Predicate<Holder<Biome>> validBiome, CallbackInfoReturnable<StructureStart> cir) {
         StructureStart start = cir.getReturnValue();
-        if (start.isValid() && !CapitalSite.allows(dimension, seed, start)) cir.setReturnValue(StructureStart.INVALID_START);
+        if (start.isValid() && !CapitalSite.allows(dimension, seed, selected, start)) cir.setReturnValue(StructureStart.INVALID_START);
     }
 }

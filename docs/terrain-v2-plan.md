@@ -238,3 +238,21 @@ spelservern samtidigt, så att det blir en skarv i stället för två.
 
 **Ordning** (Claudes förslag): broprototyper, vägnät, platser längs vägarna, bykaravaner, och därefter mark, floder och
 biomer.
+
+## Inget läggs på vägarna (TODO #50, v0.462.1)
+
+Vägnätet räknas fram ur fröet men ritas sist (`Trails`, top_layer_modification), så växter, byggnader och strukturer
+som kom före hamnade på vägen. En enda fråga, `Trails.onRoad(net, x, z, marginal)` (per chunk och marginal i cache,
+samma bredder som vägen ritas med), ställs nu där varje sak bestäms (`RoadKeep`):
+
+- **Features:** varje enskild placering (`FeaturePlacer`, i `FeaturePlacerRetrogenMixin`) hoppas över om den ligger på
+  en väg. Växter och träd håller 1,5 block från vägkanten, byggande features (läger, hyddor, stenar, dekor) 10 block
+  från vägens mitt. Undantag: det som lägger vägen eller jobbar på hela chunken (Trails, SmoothGround, RiverWater,
+  OldWard, WardRoadside, Capital, TownLand m.fl.) och det som ligger under marken.
+- **Strukturer:** `Structure.generate` (`StructureCapitalMixin` -> `CapitalSite.allows`) avvisar en start vars delar
+  står på en väg (4 block marginal). Strukturer som vägarna leder till (`trail_connected`) undantas: vägarna planeras
+  runt dem. Underjordiska strukturer undantas.
+- **Egna platser:** Surt Lair väljer plats själv och hoppar över en plats på vägen.
+- `Trails.clearOver` finns kvar för kronor och stammar som växer in från grannchunkar.
+- Inte täckt: Waystones och Corrupt Waystones (par- och platsval ur fröet, utan vägnät), Wardens' Clearing och
+  Old Ward har egna vägregler.
