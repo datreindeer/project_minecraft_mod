@@ -71,6 +71,7 @@ public final class Skills {
             ItemStack piece = Equipment.get(p, a);
             if (Jewelry.skillOf(piece) == s) sum += Jewelry.skillLevels(piece);
         }
+        if (s == Skill.TRADING && Equipment.get(p, Accessory.NECK).is(com.mechanical.village.TownGoods.BEADED_NECKLACE.get())) sum++; // a savanna town's beads
         return sum;
     }
 

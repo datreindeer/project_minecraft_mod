@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:woven_rug",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "mechanical:woven_rug",
+            "state": {
+              "foot": "false"
+            }
+          },
+          "modifier": [
+            {
+              "type": "minecraft:copy_state",
+              "block": "mechanical:woven_rug",
+              "properties": [
+                "pattern"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mechanical:blocks/woven_rug"
+}

@@ -80,8 +80,11 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places, List<Are
 
     record Fire(int x, int z, String kind, int colour) {}
 
-    /** {@code wall} is the Capital's wall line (x, z, x, z, ...), null for every other place. */
-    record Place(String kind, int x, int z, int[] wall) {}
+    /**
+     * {@code wall} is the Capital's wall line (x, z, x, z, ...), null for every other place. {@code name}: its own name (a rumoured
+     * place's, village.TownInn), else null; {@code heard}: only heard of, not yet been to (drawn pale).
+     */
+    record Place(String kind, int x, int z, int[] wall, String name, boolean heard) {}
 
     /** A named island or region (map.Areas) the viewer's tribe has been to. */
     record Area(String name, boolean island, int x, int z) {}
@@ -111,7 +114,8 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places, List<Are
         for (JsonElement e : array(o, "landmarks")) {
             JsonObject p = e.getAsJsonObject();
             int[] wall = p.has("wall") ? p.getAsJsonArray("wall").asList().stream().mapToInt(JsonElement::getAsInt).toArray() : null;
-            places.add(new Place(p.get("kind").getAsString(), p.get("x").getAsInt(), p.get("z").getAsInt(), wall));
+            places.add(new Place(p.get("kind").getAsString(), p.get("x").getAsInt(), p.get("z").getAsInt(), wall,
+                    p.has("name") ? p.get("name").getAsString() : null, p.has("heard") && p.get("heard").getAsBoolean()));
         }
         // the World Spawn ground and Eldrin's ward (3 x 3 chunks round the middle chunk) and Lindholt's land (5 x 5 round its
         // fire, worldgen.Lindholt): a light wash under every other land

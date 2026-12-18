@@ -78,6 +78,8 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
     static int trips;
     private net.minecraft.world.entity.player.@Nullable Player trader;
     private net.minecraft.world.item.trading.@Nullable MerchantOffers offers;
+    /** What the trading player is shown: the offers, less the town-forged parts beyond their age (TownGoods.forPlayer). */
+    private net.minecraft.world.item.trading.@Nullable MerchantOffers shown;
 
     public TownResident(EntityType<? extends TownResident> type, Level level) {
         super(type, level);
@@ -460,7 +462,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
             Component line = Component.translatable("entity.mechanical.town_resident." + TownResidents.lines(person.job()) + ".line." + (random.nextBoolean() ? "b" : "a"));
             boolean trades = !TownWork.trades(person.job(), person.slot()).isEmpty();
             if (trades && !atWork()) line = com.mechanical.people.NpcTalk.join(line, Component.translatable("entity.mechanical.town_resident.come_by"));
-            com.mechanical.people.TribeDialog.open(sp, this, line, trades && atWork() ? com.mechanical.people.TribeDialog.TRADE : 0);
+            com.mechanical.people.TribeDialog.open(sp, this, line, (trades && atWork() ? com.mechanical.people.TribeDialog.TRADE : 0) | TownServices.buttons(this, sp));
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
@@ -476,6 +478,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
     @Override
     public void answer(ServerPlayer player, int choice) {
         if (choice == com.mechanical.people.TribeDialog.CHOOSE_TRADE) openTrade(player);
+        else if (TownServices.answer(this, player, choice)) return;
         else if (!rules()) return;
         else if (choice == com.mechanical.people.TribeDialog.CHOOSE_QUEST) MayorQuests.open(player, this);
         else if (choice == com.mechanical.people.TribeDialog.CHOOSE_CAPITAL) MayorQuests.capital(player, this);
@@ -492,12 +495,13 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
         double stock = good == null ? TownWork.SHORT : TownWork.stock(level, town.key()).get(good);
         for (net.minecraft.world.item.trading.MerchantOffer o : offers) {
             o.setSpecialPriceDiff(0);
-            if (!TownWork.coin(o.getBaseCostA())) continue; // what it buys from the player
+            if (!TownWork.coin(o.getBaseCostA()) || person.job().equals("steward")) continue; // what it buys from the player; the steward's exchange is fixed
             int n = o.getBaseCostA().getCount();
             if (side != null) o.addToSpecialPriceDiff(side.priceDiff(player, n));
             if (stock < TownWork.SHORT) o.addToSpecialPriceDiff((n + 1) / 2); // little in store: dearer
             if (stock < 1 && o.getUses() < o.getMaxUses()) o.setToOutOfStock(); // nothing in store: sold out
         }
+        shown = TownGoods.forPlayer(player, offers);
         trader = player;
         getNavigation().stop();
         hold = 200;
@@ -517,7 +521,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
 
     @Override
     public net.minecraft.world.item.trading.MerchantOffers getOffers() {
-        return offers != null ? offers : new net.minecraft.world.item.trading.MerchantOffers();
+        return shown != null ? shown : offers != null ? offers : new net.minecraft.world.item.trading.MerchantOffers();
     }
 
     @Override
@@ -532,7 +536,12 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
         String good = TownWork.product(person.job(), person.slot());
         if (good != null) TownWork.stock(level, town.key()).add(good, TownWork.coin(offer.getBaseCostA()) ? -1 : 1);
         TownWork.Store.get(level).setDirty();
-        if (trader instanceof ServerPlayer sp) Towns.award(sp, "town_market");
+        if (trader instanceof ServerPlayer sp) {
+            Towns.award(sp, "town_market");
+            if (TownWork.coin(offer.getBaseCostA()) && TownGoods.ware(offer.getResult())) Towns.award(sp, "town_wares");
+            if (person.job().equals("steward")) Towns.award(sp, "town_exchange");
+            if (offer.getResult().is(net.minecraft.world.item.Items.FILLED_MAP)) Towns.award(sp, "town_map");
+        }
     }
 
     @Override

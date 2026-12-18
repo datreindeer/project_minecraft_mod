@@ -1,0 +1,5 @@
+{
+  "amount": 4,
+  "random_sequence": "mechanical:trade_set/town_goods/desert_market",
+  "trades": "#mechanical:town_goods/desert_market"
+}

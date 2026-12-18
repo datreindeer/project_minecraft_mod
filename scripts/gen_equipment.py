@@ -35,9 +35,11 @@ def tag_add(path, *values):
 
 SLOTS = {
     "cloak": [M + "otter_fur_cape", M + "ermine_mantle", M + "glider_cloak", M + "elkwight_cloak",  # Elkwight Cloak: gen_elkwight.py
-              M + "town_tabard"],  # the mayor's reward (gen_town_rewards.py)
+              M + "town_tabard",  # the mayor's reward (gen_town_rewards.py)
+              M + "fine_wool_cloak"],  # a temperate town weaver's (gen_town_goods.py)
     "neck": [M + "gold_necklace", M + "silver_necklace", M + "electrum_necklace",  # Jewelry (gen_p8smith.py)
-             M + "waystone_amulet"],  # trial 5 of the Watchers (gen_stone_watchers.py)
+             M + "waystone_amulet",  # trial 5 of the Watchers (gen_stone_watchers.py)
+             M + "beaded_necklace"],  # a savanna town's (gen_town_goods.py)
     "back": [M + "leather_satchel", M + "steel_frame_pack"],
     "ring": [M + "gold_ring", M + "silver_ring", M + "electrum_ring", M + "town_signet"],  # Town Signet: gen_town_rewards.py
     "hip": [M + "quiver", M + "leather_pouch", M + "rune_pouch"],

@@ -97,12 +97,16 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Gametester: `town_goods_unique` (varorna finns bara i stadens listor, inte hos karavaner eller stammar), `town_goods_climate` (öken säljer dadlar och rug, ingen kappa), `town_goods_store` (slutsålt när lagret är tomt).
 - Advancements: `town_wares` "Made in Town" (köp en specialvara), `town_forged` "Town Steel" (sätt ihop ett verktyg av en town-forged del).
 
+- **Byggt (v0.470.0):** allt i listan. Specialvarorna ligger i `trade_set/town_goods/<sort>` (smith, baker, weaver, herbalist, desert, desert_market, savanna, hot_herbalist) och väljs i `village/TownGoods.java`. Town-forged delar visas bara upp till den metall spelaren nått (åldersflikarnas root). Fine Wool Cloak färgas i stadens fältfärg, men bara på kroppen och ikonen. Själva capen ritas inte i färgen (`EquipmentLayer` färgar inte). Testet `town_goods_unique` läser trade-filerna och karavanernas `trader_kind`. Stammarnas Java-byten kontrolleras inte. Cooling Draught märks bara där hettan går över 14, alltså vid ventiler och i öknens middag.
+
 ### Fas 2: Smed, sadelmakare och stall (1b del 1)
 - Smeden: knapparna "Mend" och "Reinforce" i samtalet. Priset efter metall och skada.
 - Sadelmakaren: en ny post i stallet (`saddler`). Säljer sadel, Saddlebags och läderbarding.
 - Hyrhäst: stallmästaren (`stablemaster`) hyr ut en häst för en deposition. Hästen märks som hyrd och går hem efter 3 dagar. Lämnas den i ett annat stads stall får man depositionen tillbaka.
 - Gametester: `town_smith_mend`, `town_smith_reinforce` (bara en gång), `town_saddlebags`, `town_stable_hire` (hästen försvinner hem och depositionen kommer tillbaka).
 - Advancements: `town_mended` "Good as New", `town_reinforced` "Built to Last", `town_saddlebags` "Packed for the Road", `town_hired_horse` "A Horse for Hire".
+
+- **Byggt (v0.470.0):** allt i listan. `village/TownServices.java` har knapparna Mend this och Reinforce this hos smeden, verktygssmeden, rustningssmeden och vapensmeden. Priset är (10 + 10 per metallsteg) gånger slitaget, och Reinforce kostar 2 × metallvärdet + 20. Sadelmakaren och stallmästaren har egna poster i `Medieval.stables`. Hyrhästen kostar 3 Silver i avgift och 2 Gold i deposition och följs i SavedData `town_horse_hires`. Inte byggt: Saddlebags syns inte på hästen, och de kan bara tas av om hästen dör eller hyran går ut.
 
 ### Fas 3: Värdshuset och förvaltaren (1b del 2, 1d)
 - Värdshuset: hyr en gästsäng (1 Silver för 3 dagar). Man vaknar där efter döden, gravarna (`graves/`) fungerar som förut.
@@ -111,6 +115,8 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Rykten: en ny attachment med "hört om"-platser per spelare. `MapNetwork.Features` skickar med dem, och kartan ritar dem blekare tills man varit där.
 - Gametester: `town_inn_rent` (sängen sätter spawn, går ut efter 3 dagar), `town_vault` (samma innehåll i två städer, ingenting försvinner när man dör), `town_maps` (kartan pekar på en riktig plats), `town_rumour` (platsen kommer med på kartan, ett rykte per person och dag).
 - Advancements: `town_inn_room` "A Room for the Night", `town_vault` "Safe Keeping", `town_map` "The Innkeeper's Map", `town_rumour` "Word on the Street".
+
+- **Byggt (v0.470.0):** `village/TownInn.java` och `TownVault.java`. Gästsängen är närmaste säng runt värdshusvärden som ingen invånare sover i. Den sätts som spawn och tas bort när de 3 dagarna gått. Valvet är SavedData `town_vaults`, och testet kör en codec-rundtur som vid en omstart. Kartorna säljs i värdshusvärdens handel: närmaste andra stad (inom 6000), fattiga by (inom 3000) och Elkwight-ruin. Rykten ger knappen "Any news?" hos värdshusvärden, tapparna och alla som har rast. De ritas bleka på kartan med namn och "heard of". Inte byggt: grottkartor (`Miners.veinMap`) och kartor till `WardRuins`. Gränsen ett rykte om dagen per person sparas inte, så den nollställs vid omstart.
 
 ### Fas 4: Marknadsdag (1c)
 - Var 7:e dag i varje stad, efter seeden. En karavan av en sort som passar ett annat klimat ställer sig på torget 08–18.

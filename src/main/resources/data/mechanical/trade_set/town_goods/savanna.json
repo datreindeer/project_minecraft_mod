@@ -1,0 +1,5 @@
+{
+  "amount": 2,
+  "random_sequence": "mechanical:trade_set/town_goods/savanna",
+  "trades": "#mechanical:town_goods/savanna"
+}

@@ -145,6 +145,7 @@ public final class TownResidents {
             Map.entry("cartographer", w(WorkerJob.SCRIBE)), Map.entry("librarian", c(CitizenRole.BOOKSELLER)), Map.entry("cleric", w(WorkerJob.APOTHECARY)),
             Map.entry("herbalist", w(WorkerJob.APOTHECARY)), Map.entry("fletcher", c(CitizenRole.COOPER)), Map.entry("leatherworker", c(CitizenRole.COBBLER)),
             Map.entry("mason", w(WorkerJob.STONEMASON)), Map.entry("clothier", w(WorkerJob.TAILOR)), Map.entry("alewife", c(CitizenRole.CHEESEWINE)),
+            Map.entry("saddler", c(CitizenRole.COBBLER)), Map.entry("stablemaster", w(WorkerJob.STABLEHAND)), // town-life-plan phase 2
             Map.entry("moneychanger", c(CitizenRole.JEWELLER)), Map.entry("goldsmith", c(CitizenRole.JEWELLER)), Map.entry("minstrel", w(WorkerJob.CRIER)));
 
     /** The trade a town house's work block stands for (by block id), as a job above; a composter's holder works the fields. */
