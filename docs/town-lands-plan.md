@@ -128,6 +128,20 @@ Allt finns på branchen `feat/town-lands`, i worktree `mm_wt/town-lands`. Inget 
 - Den mindre staden (450), de fattiga byarna och öken- och savannstil.
 - **Testsviten på branchen:** `tribe_downed` felar 3 av 3 gånger sedan kvällens ändringar (en kamrat ska skjuta en husk och resa upp en nedslagen; tiden tar slut med husken på 2 hp). `rune_brood` och `lindholt_village` felar redan på main. Orsaken är inte hittad.
 
+## Fas 6: invånarna (branchen `feat/tl-residents`, 2026-12-18)
+
+- **Vilka som bor där:** en invånare för varje säng i stadens plan. Undantag är soldaternas, vakternas, gillets och magikerns sängar (fas 8–9) och värdshusets gästsängar. Arbetsplatserna (`posts`) går först till dem som sover i samma hus, sedan till närmaste lediga säng i ett vanligt hem. Alla andra arbetar på en åker, högst 8 på varje. Bagaren och värdshusvärden har fått egna arbetsplatser i `Medieval`. Antalet räknas fram ur planen och är inte hårdkodat.
+- **Utseende:** Capitals figurer och animationer. Varje yrke har fått den figur som passar bäst, till exempel smeden som Capitals smed, garvaren som läderarbetare, mjölnaren som bärare och gruvarbetaren som stenhuggare. Entiteten heter `town_resident` ("Townsperson") och har ett eget spawn egg och två repliker per yrke.
+- **Dygnet:** sover 21–06, är hemma 06–07, arbetar 07–12, har rast 12–13 (på torget för den som arbetar inom 200 block, annars vid arbetsplatsen), arbetar 13–18, och halva staden är på torget 18–20, sedan hemma. Var och en är upp till 20 minuter före eller efter de andra. Värdshusvärden arbetar till 23. På natten ligger de i sin egen säng.
+- **Gång:** vägarna är ett nät av punkter med ca 6 blocks mellanrum. De går kortaste vägen i nätet och tar korta hopp med Minecrafts vägsökning mellan punkterna, på höger sida av vägen, så att de som möts går förbi varandra. Från dörren till vägen och från vägen till nästa dörr är det också korta hopp. Dörrar öppnas och stängs efter dem. De kliver åt sidan för en spelare och stannar aldrig i en dörr. Den som inte kommer närmare på tre försök sätts ned på nästa punkt och räknas som fast.
+- **Långt från spelare** (mer än 64 block) hoppar de från punkt till punkt, ett hopp varannan sekund. Ingen spelare inom ca 100 block från staden betyder att staden står still: invånarna sparas inte med sina chunkar.
+- **Ikapp:** när en spelare kommer nära sätts var och en ned där klockan säger, högst 12 i sekunden: i sängen på natten och vid arbetsplatsen på dagen.
+- **Döda:** rullorna (SavedData `town_residents`) håller reda på vem som lever och sedan när en död varit död. Efter 3 dagar flyttar en ny person in, med ett nytt utseende.
+- **Gamla bybor** kan inte komma in på en stads mark.
+- **Kommandon:** `/town residents` visar invånarna i staden man står i, och `/town residents respawn` sätter ned alla på nytt.
+- **Advancement:** `town_neighbour` ("Neighbours"), att tala med en invånare.
+- **Prov:** gametesterna `town_resident_day`, `_unstuck`, `_replace` och `_plan`. Serverprov: miljövariabeln `MECHANICAL_RESIDENTTRIAL` (`TownResidentTrial`).
+
 ## Öppet
 
 - Ska spelare senare kunna köpa en tomt?

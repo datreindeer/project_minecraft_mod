@@ -98,7 +98,7 @@ public class CapitalWorker extends PathfinderMob {
     }
 
     /** A variant for one a build sets at real furniture. The flag must be in before the entity is added: a chunk still being made keeps only what it is then. */
-    static int placed(int variant, boolean placed) {
+    public static int placed(int variant, boolean placed) {
         return placed ? variant | PLACED : variant;
     }
 
@@ -114,7 +114,9 @@ public class CapitalWorker extends PathfinderMob {
     /** The stops (one: stays at the post) with the way to face at each, the one it goes to, and what it does: 0 break, 1 walk, 2 work. */
     List<BlockPos> route = List.of();
     List<Integer> yaws = List.of();
-    int wp, phase = 2, timer, hold, stuck;
+    int wp, phase = 2, timer, stuck;
+    /** Ticks it stands still to hear out whoever spoke to it. */
+    protected int hold;
     /** Stops seen to be sound (solid floor, two free blocks above, no fluid) and stops given up on; a stop is looked at once, when its chunk is loaded. */
     private final BitSet settled = new BitSet(), skipped = new BitSet();
     /** The chunk it was set in (what /capital rebuild takes away with it), or Long.MIN_VALUE. */
@@ -183,6 +185,11 @@ public class CapitalWorker extends PathfinderMob {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        act(level);
+    }
+
+    /** What it does each tick: keeps its post or walks its stops. The town lands' residents live by a day of their own instead. */
+    protected void act(ServerLevel level) {
         if (post == null) { // from an egg or a command: stays where it is
             post = blockPosition();
             postYaw = getYRot();
@@ -215,7 +222,7 @@ public class CapitalWorker extends PathfinderMob {
     }
 
     /** Solid floor, two free blocks above, no fluid in any of the three. */
-    static boolean sound(Level level, BlockPos p) {
+    public static boolean sound(Level level, BlockPos p) {
         BlockPos below = p.below();
         return !level.getBlockState(below).getCollisionShape(level, below).isEmpty()
                 && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
@@ -383,7 +390,12 @@ public class CapitalWorker extends PathfinderMob {
     /** Placeholders for now: nothing harms them (only /kill takes one away), and no monster takes them for prey. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurtServer(level, source, damage);
+        return (mortal() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) && super.hurtServer(level, source, damage);
+    }
+
+    /** Whether it can be hurt and killed like anyone (the town lands' residents); the Capital's are placeholders. */
+    protected boolean mortal() {
+        return false;
     }
 
     @Override
@@ -393,6 +405,6 @@ public class CapitalWorker extends PathfinderMob {
 
     @Override
     public boolean isAttackable() {
-        return false;
+        return mortal();
     }
 }

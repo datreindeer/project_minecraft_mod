@@ -144,6 +144,8 @@ public final class MedievalTownStructure extends Structure {
                         } else build.getAsBoolean();
                         return 1;
                     }))
+                    .then(Commands.literal("residents").executes(ctx -> residents(ctx.getSource(), false))
+                            .then(Commands.literal("respawn").executes(ctx -> residents(ctx.getSource(), true))))
                     .then(Commands.literal("clear").executes(ctx -> say(ctx.getSource(), clear(ctx.getSource().getLevel(), ctx.getSource(), false)))
                             .then(Commands.literal("all").executes(ctx -> say(ctx.getSource(), clear(ctx.getSource().getLevel(), ctx.getSource(), true)))))
                     .then(Commands.literal("generate").executes(ctx -> say(ctx.getSource(), generate(ctx.getSource().getLevel(), ctx.getSource())))));
@@ -155,6 +157,16 @@ public final class MedievalTownStructure extends Structure {
             JOBS.clear();
             wait = 0;
             force(event.getServer().overworld(), null, false);
+        }
+
+        /** /town residents [respawn]: who lives in the town land the caller stands in; respawn sets everyone down afresh where the clock says. */
+        private static int residents(net.minecraft.commands.CommandSourceStack source, boolean again) {
+            String what = com.mechanical.village.TownResidents.report(source.getLevel(), BlockPos.containing(source.getPosition()), again);
+            if (what.startsWith("!")) {
+                source.sendFailure(Component.literal(what.substring(1)));
+                return 0;
+            }
+            return say(source, what);
         }
 
         private static int say(net.minecraft.commands.CommandSourceStack source, String what) {

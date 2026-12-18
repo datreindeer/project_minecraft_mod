@@ -26,7 +26,7 @@ public final class CapitalCitizenClient {
                             "textures/entity/capital/citizens/" + CapitalCitizenPoses.ROLES[r] + (g == 0 ? "_m_" : "_f_") + n + ".png");
     }
 
-    private static ModelLayerLocation layer(int role, int gender) {
+    static ModelLayerLocation layer(int role, int gender) {
         return new ModelLayerLocation(Identifier.fromNamespaceAndPath(Mechanical.MODID, "capital_citizen"), CapitalCitizenPoses.ROLES[role] + (gender == 0 ? "_m" : "_f"));
     }
 

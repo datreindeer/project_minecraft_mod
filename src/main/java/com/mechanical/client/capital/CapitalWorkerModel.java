@@ -184,6 +184,13 @@ public class CapitalWorkerModel extends EntityModel<CapitalWorkerModel.State> {
         int tk = Math.round(task);
         for (ModelPart[] row : tasks)
             for (int k = 0; k < 4; k++) if (row[k] != null) row[k].visible = k == tk;
+        boolean asleep = s.hasPose(net.minecraft.world.entity.Pose.SLEEPING); // a town resident in its bed: lies still, nothing in hand
+        toolR.visible = toolL.visible = aux.visible = !asleep;
+        if (asleep) {
+            allParts().forEach(ModelPart::resetPose);
+            if (site != null) site.visible = false;
+            return;
+        }
         if (site != null) { // the worksite grows out of the ground when the worker settles and sinks back when it walks off
             float g = smooth((1.0F - w[1] / sum - 0.25F) / 0.5F);
             site.visible = g > 0.01F && !s.placed; // set at real furniture: none of its own

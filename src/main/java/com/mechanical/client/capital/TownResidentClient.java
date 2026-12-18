@@ -1,0 +1,46 @@
+package com.mechanical.client.capital;
+
+import com.mechanical.Mechanical;
+import com.mechanical.capital.CitizenRole;
+import com.mechanical.village.TownResident;
+
+import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+
+/** The town lands' residents on the client: the Capital's workers and craftsfolk, models and skins, in one renderer (looks: workers' jobs, then citizens' roles). */
+@EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
+public final class TownResidentClient {
+    private static final int JOBS = CapitalWorkerPoses.JOBS.length, ROLES = CapitalCitizenPoses.ROLES.length;
+    private static final Identifier[][][] SKIN = new Identifier[JOBS + ROLES][2][];
+
+    static {
+        for (int j = 0; j < JOBS + ROLES; j++)
+            for (int g = 0; g < 2; g++) {
+                boolean worker = j < JOBS;
+                SKIN[j][g] = new Identifier[worker ? 5 : CitizenRole.SKINS];
+                for (int n = 0; n < SKIN[j][g].length; n++)
+                    SKIN[j][g][n] = Identifier.fromNamespaceAndPath(Mechanical.MODID, worker
+                            ? "textures/entity/capital/worker/" + CapitalWorkerPoses.JOBS[j] + (g == 0 ? "_m_" : "_f_") + n + ".png"
+                            : "textures/entity/capital/citizens/" + CapitalCitizenPoses.ROLES[j - JOBS] + (g == 0 ? "_m_" : "_f_") + n + ".png");
+            }
+    }
+
+    @SubscribeEvent
+    static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(TownResident.TYPE.get(), context -> {
+            CapitalWorkerModel[] models = new CapitalWorkerModel[(JOBS + ROLES) * 2];
+            for (int g = 0; g < 2; g++) {
+                for (int j = 0; j < JOBS; j++) models[j * 2 + g] = new CapitalWorkerModel(context.bakeLayer(CapitalWorkerModel.layer(j, g)), j, g);
+                for (int r = 0; r < ROLES; r++)
+                    models[(JOBS + r) * 2 + g] = new CapitalPlacesModel(context.bakeLayer(CapitalCitizenClient.layer(r, g)), r, g, CapitalCitizenPoses.FRAMES,
+                            CapitalCitizenPoses.ROLES[r], CitizenRole.of(r).child());
+            }
+            return new CapitalWorkerClient.Renderer(context, models, SKIN, w -> Math.min(JOBS + ROLES - 1, w.variant() & 0xFF));
+        });
+    }
+
+    private TownResidentClient() {}
+}
