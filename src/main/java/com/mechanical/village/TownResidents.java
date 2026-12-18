@@ -31,6 +31,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -63,6 +64,9 @@ public final class TownResidents {
     static int guildKind(long seed) {
         return (int) Math.floorMod(seed >>> 20, 3L);
     }
+
+    /** Hands to a field: the beds left over past them stay empty (phase 7: the town's trades fill most beds, the fields the rest). */
+    static final int FIELD_HANDS = 4;
 
     /** One resident as the plan has them (world coordinates). A door is the cell just outside it; a null door: in the open. */
     record Person(int slot, String job, int look, BlockPos bed, @Nullable BlockPos homeDoor, @Nullable BlockPos homeSpot, BlockPos post, Direction facing,
@@ -133,7 +137,31 @@ public final class TownResidents {
             Map.entry("innkeeper", w(WorkerJob.INNKEEPER)), Map.entry("child", c(CitizenRole.NOBLECHILD)),
             // the guild's and the mage's look is their own (TownGuild): these never show
             Map.entry("guild_master", w(WorkerJob.SCRIBE)), Map.entry("guild_member", w(WorkerJob.SCRIBE)), Map.entry("guild_train", w(WorkerJob.SCRIBE)),
-            Map.entry("town_mage", w(WorkerJob.APOTHECARY)));
+            Map.entry("town_mage", w(WorkerJob.APOTHECARY)),
+            // phase 7: more hands in the workplaces, the market stalls, the church, and the trades of the town houses' workshops
+            Map.entry("farmhand", w(WorkerJob.FARMER)), Map.entry("tapster", c(CitizenRole.CHEESEWINE)), Map.entry("stallkeeper", w(WorkerJob.SELLER)),
+            Map.entry("priest", w(WorkerJob.CANDLEKEEPER)), Map.entry("armorer", w(WorkerJob.BLACKSMITH)), Map.entry("toolsmith", w(WorkerJob.BLACKSMITH)),
+            Map.entry("weaponsmith", c(CitizenRole.WEAPONSELLER)), Map.entry("butcher", w(WorkerJob.BUTCHER)), Map.entry("fisherman", w(WorkerJob.FISHER)),
+            Map.entry("cartographer", w(WorkerJob.SCRIBE)), Map.entry("librarian", c(CitizenRole.BOOKSELLER)), Map.entry("cleric", w(WorkerJob.APOTHECARY)),
+            Map.entry("herbalist", w(WorkerJob.APOTHECARY)), Map.entry("fletcher", c(CitizenRole.COOPER)), Map.entry("leatherworker", c(CitizenRole.COBBLER)),
+            Map.entry("mason", w(WorkerJob.STONEMASON)), Map.entry("clothier", w(WorkerJob.TAILOR)), Map.entry("alewife", c(CitizenRole.CHEESEWINE)),
+            Map.entry("moneychanger", c(CitizenRole.JEWELLER)), Map.entry("goldsmith", c(CitizenRole.JEWELLER)), Map.entry("minstrel", w(WorkerJob.CRIER)));
+
+    /** The trade a town house's work block stands for (by block id), as a job above; a composter's holder works the fields. */
+    static final Map<String, String> CRAFTS = Map.ofEntries(Map.entry("barrel", "fisherman"), Map.entry("smoker", "butcher"), Map.entry("blast_furnace", "armorer"),
+            Map.entry("cartography_table", "cartographer"), Map.entry("brewing_stand", "cleric"), Map.entry("fletching_table", "fletcher"),
+            Map.entry("cauldron", "leatherworker"), Map.entry("lectern", "librarian"), Map.entry("stonecutter", "mason"), Map.entry("loom", "clothier"),
+            Map.entry("smithing_table", "toolsmith"), Map.entry("grindstone", "weaponsmith"), Map.entry("bread_oven", "baker"), Map.entry("ale_keg", "alewife"),
+            Map.entry("herb_table", "herbalist"), Map.entry("apiary_bench", "beekeeper"), Map.entry("counting_table", "moneychanger"),
+            Map.entry("goldsmiths_bench", "goldsmith"), Map.entry("music_stand", "minstrel"));
+
+    /** More hands at a workplace: for each post of the job, this many more of the given job beside it. */
+    static final Map<String, Map.Entry<String, Integer>> HANDS = Map.ofEntries(Map.entry("tanner", Map.entry("tanner", 1)), Map.entry("potter", Map.entry("potter", 1)),
+            Map.entry("miller", Map.entry("miller", 1)), Map.entry("baker", Map.entry("baker", 1)), Map.entry("innkeeper", Map.entry("tapster", 2)),
+            Map.entry("miner", Map.entry("miner", 1)), Map.entry("charcoaler", Map.entry("charcoaler", 2)), Map.entry("woodcutter", Map.entry("woodcutter", 2)),
+            Map.entry("milker", Map.entry("milker", 1)), Map.entry("shepherd", Map.entry("shepherd", 1)), Map.entry("hen_keeper", Map.entry("hen_keeper", 1)),
+            Map.entry("beekeeper", Map.entry("beekeeper", 1)), Map.entry("fisher", Map.entry("fisher", 1)), Map.entry("attendant", Map.entry("attendant", 1)),
+            Map.entry("farmer", Map.entry("farmhand", 2)));
 
     /** The dialog lines a job speaks (entity.mechanical.town_resident.&lt;job&gt;.line.a/b). */
     static String lines(String job) {
@@ -149,7 +177,35 @@ public final class TownResidents {
     }
 
     private static @Nullable BlockPos door(TownLand t, TownLand.Building b) {
-        return b.name.equals("castle") ? null : world(t, b.doorX, b.doorZ); // the castle's folk never leave it
+        return b.name.equals("castle") || b.name.isEmpty() ? null : world(t, b.doorX, b.doorZ); // the castle's folk never leave it; a stall stands in the open
+    }
+
+    static BlockPos doorOf(TownLand t, TownLand.Building b) {
+        return world(t, b.doorX, b.doorZ);
+    }
+
+    /** Nothing of the plan's to stand in at p (air, or no block of the plan's: the ground outside). */
+    private static boolean open(Medieval m, BlockPos p) {
+        BlockState s = m.blocks.get(p);
+        return s == null || s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+    }
+
+    /** Up to n free cells round a post, on its level and floor, for more hands at the same work (nearest first, not on another post). */
+    private static List<BlockPos> beside(Medieval m, BlockPos post, int n) {
+        List<BlockPos> out = new ArrayList<>();
+        boolean outside = m.blocks.get(post.below()) == null;
+        java.util.Set<BlockPos> taken = new java.util.HashSet<>();
+        for (Medieval.Post p : m.posts) taken.add(p.at());
+        for (int r = 2; r <= 4 && out.size() < n; r++)
+            for (int dx = -r; dx <= r && out.size() < n; dx++)
+                for (int dz = -r; dz <= r && out.size() < n; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    BlockPos c = post.offset(dx, 0, dz);
+                    boolean floor = outside ? m.blocks.get(c.below()) == null || !open(m, c.below()) : !open(m, c.below());
+                    if (!floor || !open(m, c) || !open(m, c.above()) || taken.contains(c) || out.stream().anyMatch(o -> o.distManhattan(c) < 2)) continue;
+                    out.add(c);
+                }
+        return out;
     }
 
     /** The residents of a town land, as its plan has them. */
@@ -159,9 +215,25 @@ public final class TownResidents {
         Map<TownLand.Building, BlockPos> hearth = new HashMap<>();
         Map<String, Integer> nobles = new HashMap<>();
         String ruler = ruler(t.site.seed());
-        for (TownLand.Building b : t.buildings) {
+        List<TownLand.Building> all = new ArrayList<>(t.buildings);
+        all.addAll(t.small); // the market stalls
+        for (TownLand.Building b : all) {
             Medieval m = t.drawn(b).plan();
-            for (Medieval.Home h : m.homes.values()) for (BlockPos p : h.beds()) beds.add(new Bed(p, b, ""));
+            for (Medieval.Home h : m.homes.values()) {
+                for (BlockPos p : h.beds()) beds.add(new Bed(p, b, ""));
+                for (BlockPos w : h.work()) { // a town house's workshop: its holder works at home, at the work block
+                    BlockState s = m.blocks.get(w);
+                    String craft = s == null ? null : CRAFTS.get(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath());
+                    if (craft == null) continue;
+                    for (Direction d : Direction.Plane.HORIZONTAL) {
+                        BlockPos c = w.relative(d);
+                        if (open(m, c) && open(m, c.above()) && !open(m, c.below())) {
+                            jobs.add(new Job(craft, c, d.getOpposite(), b));
+                            break;
+                        }
+                    }
+                }
+            }
             for (Medieval.Post p : m.posts) {
                 String j = p.job();
                 if (j.startsWith("bed_")) {
@@ -169,7 +241,11 @@ public final class TownResidents {
                 } else if (j.equals("hearth") || j.equals("table")) hearth.putIfAbsent(b, p.at());
                 else if (j.equals("lord") || j.equals("lady")) { // the ruler keeps the seat in the hall (the first), the consort the chamber (the second)
                     if (j.equals(ruler) == (nobles.merge(j, 1, Integer::sum) == 1)) jobs.add(new Job(j, p.at(), p.facing(), b));
-                } else if (LOOKS.containsKey(j)) jobs.add(new Job(j, p.at(), p.facing(), b));
+                } else if (LOOKS.containsKey(j)) {
+                    jobs.add(new Job(j, p.at(), p.facing(), b));
+                    var hands = HANDS.get(j);
+                    if (hands != null) for (BlockPos c : beside(m, p.at(), hands.getValue())) jobs.add(new Job(hands.getKey(), c, p.facing(), b));
+                }
             }
         }
         int[] bedOf = new int[jobs.size()];
@@ -230,7 +306,7 @@ public final class TownResidents {
             for (int s = 0; s < spots.size(); s++) {
                 int[] f = spots.get(s);
                 double d = Math.hypot(t.cx + f[0] - b.at.getX(), t.cz + f[1] - b.at.getZ());
-                if (!taken[s] && perField.getOrDefault(f[2], 0) < 8 && d < bd) {
+                if (!taken[s] && perField.getOrDefault(f[2], 0) < FIELD_HANDS && d < bd) {
                     bd = d;
                     best = s;
                 }
@@ -505,6 +581,7 @@ public final class TownResidents {
             long t0 = System.nanoTime();
             TownLand land = TownLands.plan(level, site);
             Town town = new Town(site.seed(), TownLands.name(level.getSeed(), site), people(land), new Roads(land), ServerLevel::getOverworldClockTime);
+            TownWork.places(site.seed(), land);
             Mechanical.LOGGER.info("Town residents of {}: {} in {} ms", town.name(), town.people().size(), (System.nanoTime() - t0) / 1_000_000);
             return town;
         }));
@@ -531,7 +608,9 @@ public final class TownResidents {
         active.putAll(ALWAYS);
         for (TownSites.Site s : active.values()) {
             Town town = town(level, s);
-            if (town != null) tick(level, town, ALWAYS.containsKey(s.seed()));
+            if (town == null) continue;
+            TownWork.advance(level, town);
+            tick(level, town, ALWAYS.containsKey(s.seed()));
         }
     }
 
@@ -540,6 +619,7 @@ public final class TownResidents {
         LIVE.clear();
         TOWNS.clear();
         ALWAYS.clear();
+        TownWork.forget();
     }
 
     /** The old villager towns' folk do not move onto a town land (its own residents are people). */
@@ -577,6 +657,6 @@ public final class TownResidents {
             }
         }
         return town.name() + ": " + town.people().size() + " residents, " + here + " about now, " + dead + " dead" + (again ? ", " + sent + " set down afresh" : "")
-                + ", stuck so far " + TownResident.stuck + "; " + jobs;
+                + ", stuck so far " + TownResident.stuck + "; " + jobs + "; store " + TownWork.stock(level, town.key()).goods.entrySet().stream().map(e -> e.getKey() + " " + (int) Math.floor(e.getValue())).toList();
     }
 }

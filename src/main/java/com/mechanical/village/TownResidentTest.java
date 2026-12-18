@@ -224,7 +224,7 @@ public final class TownResidentTest {
         }
         com.mechanical.Mechanical.LOGGER.info("town_resident_plan: {} residents ({} beds), {} break on the square, widest step {}; {}", people.size(), t.beds(), square, far, jobs);
         check(h, people.size() >= 70, "only " + people.size() + " residents");
-        check(h, jobs.getOrDefault("baker", 0) == 1 && jobs.getOrDefault("innkeeper", 0) == 1 && jobs.getOrDefault("smith", 0) == 1, "a baker, an innkeeper and a smith: " + jobs);
+        check(h, jobs.getOrDefault("baker", 0) >= 1 && jobs.getOrDefault("innkeeper", 0) == 1 && jobs.getOrDefault("smith", 0) == 1, "a baker, an innkeeper and a smith: " + jobs);
         h.succeed();
     }
 

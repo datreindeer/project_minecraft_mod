@@ -10,6 +10,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
 import com.mechanical.capital.CapitalWorker;
+import com.mechanical.people.Tribe;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,7 +44,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
  * roster and sets each one down where the clock says whenever a player comes near. Its variant packs its look (bits 0-7: a
  * worker's job, then {@link #CITIZENS} + a citizen's role), gender (bit 8) and skin (bits 9-15).
  */
-public class TownResident extends CapitalWorker implements MayorQuests.Ruler {
+public class TownResident extends CapitalWorker implements MayorQuests.Ruler, com.mechanical.people.TribeDialog.Talker, net.minecraft.world.item.trading.Merchant {
     public static final DeferredHolder<EntityType<?>, EntityType<TownResident>> TYPE = ENTITY_TYPES.registerEntityType("town_resident", TownResident::new,
             MobCategory.MISC, b -> b.sized(0.6F, 1.85F).eyeHeight(1.68F).clientTrackingRange(10).fireImmune());
     public static final DeferredItem<SpawnEggItem> EGG = ITEMS.registerItem("town_resident_spawn_egg", SpawnEggItem::new, p -> p.spawnEgg(TYPE.get()));
@@ -54,7 +55,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler {
     static final double NEAR = 64;
     private static final double SPEED = 0.9;
 
-    enum Place { BED, HOME, WORK, BREAK }
+    enum Place { BED, HOME, WORK, BREAK, CARRY }
 
     /** Times a resident got nowhere for three tries and was set down on its next waypoint (the tests and the trial count them). */
     static int stuck;
@@ -72,9 +73,15 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler {
     private Vec3 lastPos = Vec3.ZERO;
     private boolean near = true;
     private final List<BlockPos> opened = new ArrayList<>();
+    /** Phase 7: the door it carries goods to (and comes back from); trips set off on, for the trial. */
+    @Nullable BlockPos carryTo;
+    static int trips;
+    private net.minecraft.world.entity.player.@Nullable Player trader;
+    private net.minecraft.world.item.trading.@Nullable MerchantOffers offers;
 
     public TownResident(EntityType<? extends TownResident> type, Level level) {
         super(type, level);
+        setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0); // what it carries is the town's
         getNavigation().setCanOpenDoors(true);
         setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.TRAPDOOR, -1); // a shut trapdoor at head height (a shop's shutter) counts as open to the search
         getNavigation().setRequiredPathLength(128); // the search stops at 64 blocks walked: from a castle chamber round to its stair and back is more
@@ -104,6 +111,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler {
         at = p;
         going = null;
         way.clear();
+        setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
         BlockPos s = spot(level, p);
         snapTo(s.getX() + 0.5, s.getY(), s.getZ() + 0.5, p == Place.WORK ? person.facing().toYRot() : getRandom().nextFloat() * 360, 0);
         yBodyRot = yHeadRot = getYRot();
@@ -168,6 +176,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler {
             case BED, HOME -> person.homeDoor();
             case WORK -> person.workDoor();
             case BREAK -> person.rest() == null ? person.workDoor() : null;
+            case CARRY -> carryTo;
         };
     }
 
@@ -178,6 +187,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler {
             case HOME -> person.homeSpot() != null ? stand(level, person.homeSpot()) : bedside(level, person.bed());
             case WORK -> stand(level, person.post());
             case BREAK -> person.rest() != null ? stand(level, person.rest()) : stand(level, person.post());
+            case CARRY -> carryTo != null ? stand(level, carryTo) : stand(level, person.post());
         };
     }
 
@@ -318,18 +328,47 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler {
                 workTimer = 600 + getRandom().nextInt(1200);
                 setMode(2);
             }
+            case CARRY -> { // hands the load in at the door, a moment's pause, then back to work
+                setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+                level.playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.BUNDLE_DROP_CONTENTS, net.minecraft.sounds.SoundSource.NEUTRAL, 0.5F, 0.9F);
+                hold = 30;
+                setMode(0);
+            }
             default -> setMode(0);
         }
     }
 
-    /** At work: works 30-90 s, stops for a breath of 5-15 s, works again, facing its work; elsewhere it stands easy. */
+    /**
+     * At work: works 30-90 s, stops for a breath of 5-15 s, works again, facing its work, with the sound of its trade now and then; at
+     * the end of a spell of work, one time in three it takes what it has made on to the next workplace (if the store has any).
+     */
     private void stay(ServerLevel level) {
         if (at != Place.WORK) return;
         if (--workTimer <= 0) {
+            if (mode() == 2 && near && carry(level)) return;
             setMode(mode() == 2 ? 0 : 2);
             workTimer = mode() == 2 ? 600 + getRandom().nextInt(1200) : 100 + getRandom().nextInt(200);
         }
-        if (mode() == 2) face(person.facing().toYRot());
+        if (mode() == 2) {
+            face(person.facing().toYRot());
+            if (near && (tickCount + getId()) % 60 == 0 && getRandom().nextInt(3) > 0) {
+                net.minecraft.sounds.SoundEvent s = TownWork.sound(person.job());
+                if (s != null) level.playSound(null, blockPosition(), s, net.minecraft.sounds.SoundSource.NEUTRAL, 0.3F, 0.9F + getRandom().nextFloat() * 0.2F);
+            }
+        }
+    }
+
+    /** Sets off with a load of its trade's good to where it goes next; false if it has no such trip now. */
+    boolean carry(ServerLevel level) {
+        TownWork.Trip t = TownWork.TRIPS.get(person.job());
+        if (t == null || getRandom().nextInt(3) != 0 || TownWork.stock(level, town.key()).get(t.good()) < 1) return false;
+        BlockPos to = TownWork.destination(town.key(), t.to(), blockPosition());
+        if (to == null || to.distSqr(blockPosition()) > 260 * 260 || to.distSqr(blockPosition()) < 8 * 8) return false;
+        carryTo = to;
+        setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, TownWork.load(t));
+        start(level, Place.CARRY);
+        trips++;
+        return true;
     }
 
     private void face(float yaw) {
@@ -388,13 +427,6 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler {
     }
 
     @Override
-    public void answer(ServerPlayer player, int choice) {
-        if (!rules()) return;
-        if (choice == com.mechanical.people.TribeDialog.CHOOSE_QUEST) MayorQuests.open(player, this);
-        else if (choice == com.mechanical.people.TribeDialog.CHOOSE_CAPITAL) MayorQuests.capital(player, this);
-    }
-
-    @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer sp && person != null) {
             if (isSleeping()) {
@@ -408,9 +440,120 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler {
                 MayorQuests.talk(sp, this);
                 return InteractionResult.SUCCESS;
             }
-            com.mechanical.people.TribeDialog.open(sp, this, Component.translatable("entity.mechanical.town_resident." + TownResidents.lines(person.job()) + ".line." + (random.nextBoolean() ? "b" : "a")), 0);
+            Component line = Component.translatable("entity.mechanical.town_resident." + TownResidents.lines(person.job()) + ".line." + (random.nextBoolean() ? "b" : "a"));
+            boolean trades = !TownWork.trades(person.job(), person.slot()).isEmpty();
+            if (trades && !atWork()) line = com.mechanical.people.NpcTalk.join(line, Component.translatable("entity.mechanical.town_resident.come_by"));
+            com.mechanical.people.TribeDialog.open(sp, this, line, trades && atWork() ? com.mechanical.people.TribeDialog.TRADE : 0);
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
+    }
+
+    /** At its workplace (where it trades): there, not on its way. */
+    boolean atWork() {
+        return at == Place.WORK && going == null;
+    }
+
+    // ---- trade: at the workplace, from the town's store, prices by the player's standing with the town ----
+
+    @Override
+    public void answer(ServerPlayer player, int choice) {
+        if (choice == com.mechanical.people.TribeDialog.CHOOSE_TRADE) openTrade(player);
+        else if (!rules()) return;
+        else if (choice == com.mechanical.people.TribeDialog.CHOOSE_QUEST) MayorQuests.open(player, this);
+        else if (choice == com.mechanical.people.TribeDialog.CHOOSE_CAPITAL) MayorQuests.capital(player, this);
+    }
+
+    /** Opens its wares to the player (false if it does not trade now: not at work, someone else trading, the town against the player). */
+    boolean openTrade(ServerPlayer player) {
+        if (person == null || town == null || !atWork() || trader != null && trader != player || !(level() instanceof ServerLevel level)) return false;
+        Tribe side = Towns.tribeAt(level, blockPosition());
+        if (side != null && side.reputation(player) < 0) return false;
+        if (offers == null) offers = TownWork.offers(level, this, person.job(), person.slot());
+        if (offers.isEmpty()) return false;
+        String good = TownWork.product(person.job(), person.slot());
+        double stock = good == null ? TownWork.SHORT : TownWork.stock(level, town.key()).get(good);
+        for (net.minecraft.world.item.trading.MerchantOffer o : offers) {
+            o.setSpecialPriceDiff(0);
+            if (!TownWork.coin(o.getBaseCostA())) continue; // what it buys from the player
+            int n = o.getBaseCostA().getCount();
+            if (side != null) o.addToSpecialPriceDiff(side.priceDiff(player, n));
+            if (stock < TownWork.SHORT) o.addToSpecialPriceDiff((n + 1) / 2); // little in store: dearer
+            if (stock < 1 && o.getUses() < o.getMaxUses()) o.setToOutOfStock(); // nothing in store: sold out
+        }
+        trader = player;
+        getNavigation().stop();
+        hold = 200;
+        openTradingScreen(player, getDisplayName(), 1);
+        return true;
+    }
+
+    @Override
+    public void setTradingPlayer(@Nullable Player player) {
+        trader = player;
+    }
+
+    @Override
+    public @Nullable Player getTradingPlayer() {
+        return trader;
+    }
+
+    @Override
+    public net.minecraft.world.item.trading.MerchantOffers getOffers() {
+        return offers != null ? offers : new net.minecraft.world.item.trading.MerchantOffers();
+    }
+
+    @Override
+    public void overrideOffers(net.minecraft.world.item.trading.MerchantOffers offers) {}
+
+    /** A sale takes one of its good out of the store; something bought from the player goes into it. */
+    @Override
+    public void notifyTrade(net.minecraft.world.item.trading.MerchantOffer offer) {
+        offer.increaseUses();
+        playSound(net.minecraft.sounds.SoundEvents.VILLAGER_YES, 0.8F, getVoicePitch());
+        if (person == null || town == null || !(level() instanceof ServerLevel level)) return;
+        String good = TownWork.product(person.job(), person.slot());
+        if (good != null) TownWork.stock(level, town.key()).add(good, TownWork.coin(offer.getBaseCostA()) ? -1 : 1);
+        TownWork.Store.get(level).setDirty();
+        if (trader instanceof ServerPlayer sp) Towns.award(sp, "town_market");
+    }
+
+    @Override
+    public void notifyTradeUpdated(net.minecraft.world.item.ItemStack stack) {}
+
+    @Override
+    public int getVillagerXp() {
+        return 0;
+    }
+
+    @Override
+    public void overrideXp(int xp) {}
+
+    @Override
+    public boolean showProgressBar() {
+        return false;
+    }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent getNotifyTradeSound() {
+        return net.minecraft.sounds.SoundEvents.VILLAGER_YES;
+    }
+
+    @Override
+    public boolean isClientSide() {
+        return level().isClientSide();
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return trader == player && isAlive() && distanceToSqr(player) < 8 * 8;
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (trader != null && !stillValid(trader)) trader = null;
+        if (trader != null) hold = Math.max(hold, 20); // stays put while someone looks over its wares
+        if (offers != null && level().getGameTime() % 1200 == 0 && level().getOverworldClockTime() % 24000 < 1200) offers.forEach(net.minecraft.world.item.trading.MerchantOffer::resetUses); // new stock each dawn
     }
 }

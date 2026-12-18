@@ -1417,6 +1417,8 @@ TABS["wilderness"][1].extend([
      "Come to a town's shut gate at night in good standing: the gatekeeper winds the portcullis up for you", by_code()),
     ("town_gate_broken", "town_gate", "minecraft:iron_bars", T, "The Gate Has Fallen",
      "Be there when monsters batter down a town's portcullis under a Blood Moon", by_code()),
+    ("town_market", "town_neighbour", "copper_coin", T, "Market Day",
+     "Trade with a craftsman of a walled town land at their workplace. What they sell comes from the town's own store: wheat to the mill, flour to the baker, bread to everyone", by_code()),
     ("tribe_guests", "tribe_visit", "minecraft:campfire", T, "A Night by the Fire",
      "When the leader asks at dusk, let the band stay the night. At dawn they leave you a gift", by_code()),
     ("tribe_neighbours", "tribe_guests", "hide_tent_slope", G, "Neighbours",
