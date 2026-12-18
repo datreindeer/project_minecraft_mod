@@ -241,8 +241,8 @@ final class TownBuildings {
         }
         // the shrine by the first road in, on the grass at its edge
         double[][] l = t.roads.values().iterator().next();
-        for (int i : new int[] {l.length - 40, 30}) {
-            if (i < 8 || i >= l.length - 8) continue;
+        for (int i = 8; i < l.length - 8; i += 4) { // just inside the edge
+            if (t.past(l[i][0], l[i][1]) > -6) continue;
             double dx = l[i + 4][0] - l[i - 4][0], dz = l[i + 4][1] - l[i - 4][1], n = Math.max(0.1, Math.hypot(dx, dz));
             for (double off = 3; off <= 6; off++) {
                 int x = (int) Math.round(l[i][0] - dz / n * off), z = (int) Math.round(l[i][1] + dx / n * off);
