@@ -17,6 +17,7 @@
     {"id": "mechanical:sun_scoured_king", "required": false},
     {"id": "mechanical:rootmother", "required": false},
     "minecraft:ender_dragon",
-    "minecraft:wither"
+    "minecraft:wither",
+    {"id": "mechanical:drowned_mother", "required": false}
   ]
 }

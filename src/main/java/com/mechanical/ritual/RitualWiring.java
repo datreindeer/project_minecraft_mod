@@ -26,6 +26,7 @@ public final class RitualWiring {
         RitualBosses.register("mountain", com.mechanical.ritual.boss.Stonehewn::spawnForRitual);
         RitualBosses.register("sand", com.mechanical.ritual.boss.SunScouredKing::spawnForRitual);
         RitualBosses.register("forest", com.mechanical.ritual.boss.Rootmother::spawnForRitual);
+        RitualBosses.register("swamp", com.mechanical.ritual.boss.DrownedMother::spawnForRitual);
         RitualRewards.extraRolls.add(RitualWiring::bossLoot);
         NeoForge.EVENT_BUS.addListener((LivingIncomingDamageEvent e) -> {
             float f = e.getEntity().getPersistentData().getFloatOr(DAMAGE_TAKEN, 1F);

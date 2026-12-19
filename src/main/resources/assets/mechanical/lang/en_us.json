@@ -11145,5 +11145,11 @@
   "message.mechanical.rootmother.bloom": "The Rootmother blooms: her spores heal her. Cut the Root-Hearts!",
   "message.mechanical.rootmother.bloom_solo": "The Rootmother blooms: strike the Root-Heart while it glows!",
   "message.mechanical.rootmother.cut": "The Root-Hearts burst: the Bloom withers.",
-  "message.mechanical.rootmother.uproots": "The Rootmother tears herself out of the ground!"
+  "message.mechanical.rootmother.uproots": "The Rootmother tears herself out of the ground!",
+  "entity.mechanical.drowned_mother": "The Drowned Mother",
+  "entity.mechanical.drowned_mother_leech": "Mire Leech",
+  "entity.mechanical.drowned_mother_wisp": "Will-o'-the-Wisp",
+  "entity.mechanical.drowned_mother_lantern": "Drowned Lantern",
+  "entity.mechanical.drowned_mother_thrall": "Drowned Thrall",
+  "item.mechanical.drowned_mother_spawn_egg": "Drowned Mother Spawn Egg"
 }

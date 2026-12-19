@@ -14,6 +14,7 @@
     "minecraft:snow_golem",
     "minecraft:creaking",
     "minecraft:endermite",
-    "minecraft:silverfish"
+    "minecraft:silverfish",
+    "mechanical:drowned_mother_wisp"
   ]
 }
