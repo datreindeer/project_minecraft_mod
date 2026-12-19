@@ -98,11 +98,11 @@ public final class RitualWaves {
         return m;
     }
 
-    /** What they would get from finalizeSpawn, without its babies, jockeys and chickens: bows, axes, and a hat against the sun. */
+    /** What they would get from finalizeSpawn, without its babies, jockeys and chickens: bows, axes, and a mail coif against the sun. */
     static void arm(Mob m) {
         if (m instanceof AbstractSkeleton) m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
         if (m instanceof Vindicator) m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
-        if (m.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+        if (m.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CHAINMAIL_HELMET)); // old mail, not a brown leather cap that reads as a block
         AttributeInstance reinforce = m.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE);
         if (reinforce != null) reinforce.setBaseValue(0);
     }

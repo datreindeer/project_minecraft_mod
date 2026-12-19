@@ -69,7 +69,10 @@ public final class RitualItemsTest {
         float iron = ToolStats.of(new ItemStack(Items.IRON_SWORD)).damage(), steel = ToolStats.of(new ItemStack(Smithing.STEEL_SWORD.get())).damage();
         h.assertTrue(d3 >= iron && d3 < steel * 1.1F, "Level III is about Iron: " + d3 + " vs " + iron);
         h.assertTrue(d5 >= steel * 1.1F && d5 <= steel * 1.25F, "Level V is about Steel +15%: " + d5 + " vs " + steel);
-        h.assertTrue(one.getRarity() == Rarity.RARE && three.getRarity() == Rarity.EPIC && RitualItems.level(five) == 5, "rarity and level");
+        h.assertTrue(one.getRarity() == Rarity.EPIC && three.getRarity() == Rarity.EPIC && RitualItems.level(five) == 5, "rarity and level");
+        String effect = "Below half health two skeleton guards fight for you for 30 s. Once every 300 s";
+        java.util.List<String> wrapped = RitualEffects.wrap(effect);
+        h.assertTrue(wrapped.size() > 1 && wrapped.stream().allMatch(l -> l.length() <= 40) && String.join(" ", wrapped).equals(effect), "tooltip lines wrap at 40: " + wrapped);
         h.assertTrue(RitualEffects.rootEvery(RitualItems.makeUnique(RitualItems.ROOTBITE_AXE.get(), 5)) < RitualEffects.rootEvery(new ItemStack(RitualItems.ROOTBITE_AXE.get())),
                 "a higher level roots more often");
         ItemStack cloak = RitualItems.makeUnique(RitualItems.HOARFROST_MANTLE.get(), 5);

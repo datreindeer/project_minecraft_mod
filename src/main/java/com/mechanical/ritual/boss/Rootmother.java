@@ -108,6 +108,7 @@ public class Rootmother extends Monster {
         m.snapTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360, 0);
         m.setup(ritualLevel, participants);
         m.setPersistenceRequired();
+        m.addTag(Ritual.BOSS_TAG); // before it is seen, so no player gets its own bar beside the altar's
         level.addFreshEntity(m);
         level.sendParticles(BLIGHT, pos.x, pos.y + 1, pos.z, 60, 1.2, 1.2, 1.2, 0.02);
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.CREAKING_SPAWN, SoundSource.HOSTILE, 3, 0.5F);
@@ -131,6 +132,7 @@ public class Rootmother extends Monster {
         getAttribute(Attributes.SCALE).setBaseValue(1.4 + 0.3 * (lvl - 1));
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(walks() ? 0.19 + 0.03 * (lvl - 4) : 0);
         getAttribute(Attributes.ARMOR).setBaseValue(4 + lvl);
+        refreshDimensions(); // her box grows with her scale at once, not on her next tick
     }
 
     public int ritualLevel() {
@@ -597,7 +599,7 @@ public class Rootmother extends Monster {
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        bossEvent.addPlayer(player);
+        if (!entityTags().contains(Ritual.BOSS_TAG)) bossEvent.addPlayer(player);
     }
 
     @Override

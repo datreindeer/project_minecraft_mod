@@ -125,6 +125,7 @@ public class DrownedMother extends Monster {
         float hp = Ritual.bossHealth(ritualLevel, participants);
         m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);
         m.setHealth(hp);
+        m.addTag(Ritual.BOSS_TAG); // before it is seen, so no player gets its own bar beside the altar's
         level.addFreshEntity(m);
         return m;
     }

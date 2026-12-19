@@ -162,14 +162,13 @@ public final class RitualItems {
     }
 
     /**
-     * A unique as won at a ritual of this level (1-5): the level remembered, rarity RARE for I-II and EPIC above, attack damage,
+     * A unique as won at a ritual of this level (1-5): the level remembered (EPIC on every level, as registered), attack damage,
      * armour and toughness on the {@link #STATS} curve and its other worn stats (breath, mining speed) on the {@link #EFFECT} one.
      */
     public static ItemStack makeUnique(Item item, int level) {
         int lvl = Math.clamp(level, 1, 5);
         ItemStack stack = new ItemStack(item);
         stack.set(LEVEL.get(), lvl);
-        stack.set(DataComponents.RARITY, lvl <= 2 ? Rarity.RARE : Rarity.EPIC);
         double stat = STATS[lvl - 1], effect = EFFECT[lvl - 1];
         List<ItemAttributeModifiers.Entry> scaled = new ArrayList<>();
         for (ItemAttributeModifiers.Entry e : stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).modifiers()) {

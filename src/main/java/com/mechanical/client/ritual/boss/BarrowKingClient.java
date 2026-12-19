@@ -258,6 +258,7 @@ public final class BarrowKingClient {
                         arm[i].zRot += 1.25F * sd * w;
                         fore[i].xRot += -0.3F * w;
                     }
+                    sword.yRot += 1.45F * w; // turned point-up beside the head, not across the face
                     head.xRot += -0.3F * w;
                     jaw.xRot += 0.5F * w;
                     for (ModelPart p : spikes) p.yScale += 0.25F * w;

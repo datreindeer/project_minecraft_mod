@@ -119,6 +119,7 @@ public class BarrowKing extends Monster {
         BarrowKing king = BarrowKingMobs.BARROW_KING.get().create(level, EntitySpawnReason.MOB_SUMMONED);
         king.snapTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360, 0);
         king.setup(ritualLevel, participants);
+        king.addTag(Ritual.BOSS_TAG); // before it is seen, so no player gets its own bar beside the altar's
         level.addFreshEntity(king);
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 3, 0.6F);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.x, pos.y + 1, pos.z, 40, 1.2, 0.8, 1.2, 0.02);

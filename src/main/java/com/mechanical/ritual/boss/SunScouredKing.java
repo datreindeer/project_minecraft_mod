@@ -109,6 +109,7 @@ public class SunScouredKing extends Monster {
         k.getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);
         k.setHealth(hp);
         k.healthSet = true;
+        k.addTag(Ritual.BOSS_TAG); // before it is seen, so no player gets its own bar beside the altar's
         level.addFreshEntity(k);
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.SUSPICIOUS_SAND_BREAK, SoundSource.HOSTILE, 2.0F, 0.5F);
         level.sendParticles(SAND_BITS, pos.x, pos.y + 1, pos.z, 80, 1.0, 1.2, 1.0, 0.15);

@@ -372,9 +372,27 @@ public final class RitualEffects {
         List<Component> lines = event.getToolTip();
         int at = Math.min(1, lines.size());
         lines.add(at++, Component.translatable("tooltip.mechanical.ritual_level", roman(level(stack))).withStyle(ChatFormatting.GOLD));
-        lines.add(at++, Component.translatable("item.mechanical." + id + ".effect", args(id, stack)).withStyle(ChatFormatting.GRAY));
+        for (String l : wrap(Component.translatable("item.mechanical." + id + ".effect", args(id, stack)).getString()))
+            lines.add(at++, Component.literal(l).withStyle(ChatFormatting.GRAY));
         if (stack.is(HEART_OF_WINTER.get()) || stack.is(COLOSSUS_MAUL.get()))
-            lines.add(at, Component.translatable("item.mechanical." + id + ".drawback").withStyle(ChatFormatting.RED));
+            for (String l : wrap(Component.translatable("item.mechanical." + id + ".drawback").getString()))
+                lines.add(at++, Component.literal(l).withStyle(ChatFormatting.RED));
+    }
+
+    /** Text cut at word breaks into lines of at most ~40 characters, so a tooltip stays narrow enough to fit at GUI scale 3. */
+    static List<String> wrap(String text) {
+        List<String> out = new java.util.ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            if (!line.isEmpty() && line.length() + 1 + word.length() > 40) {
+                out.add(line.toString());
+                line.setLength(0);
+            }
+            if (!line.isEmpty()) line.append(' ');
+            line.append(word);
+        }
+        if (!line.isEmpty()) out.add(line.toString());
+        return out;
     }
 
     /** The scaled numbers in a unique's effect line, in the order its lang string takes them. */

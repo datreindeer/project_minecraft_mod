@@ -112,6 +112,7 @@ public class Stonehewn extends Monster {
         Stonehewn s = StonehewnSetup.STONEHEWN.get().create(level, EntitySpawnReason.MOB_SUMMONED);
         s.snapTo(pos.x, pos.y, pos.z, level.getRandom().nextFloat() * 360, 0);
         s.setup(ritualLevel, participants);
+        s.addTag(Ritual.BOSS_TAG); // before it is seen, so no player gets its own bar beside the altar's
         level.addFreshEntity(s);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()), pos.x, pos.y + 1, pos.z, 80, 1.5, 1, 1.5, 0.1);
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 3, 0.4F);
