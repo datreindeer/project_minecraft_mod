@@ -58,7 +58,7 @@ public final class SurtLair extends StoneAgeFeature {
         ChunkPos chunk = ChunkPos.containing(origin);
         if (!chosen(level.getSeed(), chunk.x(), chunk.z())) return false;
         BlockPos c = site(level, chunk);
-        if (c == null) return false;
+        if (c == null || RoadKeep.siteOnRoad(level, generator, c.getX(), c.getZ())) return false; // a lair is no road
         build(level, random, c, Direction.Plane.HORIZONTAL.getRandomDirection(random));
         return true;
     }

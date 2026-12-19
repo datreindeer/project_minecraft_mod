@@ -34,7 +34,8 @@ public final class RoadGenTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
     private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of("road_planner_ground", RoadGenTest::planner, "road_profile_grade",
             RoadGenTest::profileGrade, "road_network_seed", RoadGenTest::network, "road_bed_obstacles", RoadGenTest::bedObstacles,
-            "road_lanes_into", RoadGenTest::lanesInto, "tribe_village_crowns", RoadGenTest::villageCrowns, "road_spawn_wardless", RoadGenTest::spawnWardless);
+            "road_lanes_into", RoadGenTest::lanesInto, "tribe_village_crowns", RoadGenTest::villageCrowns, "road_spawn_wardless", RoadGenTest::spawnWardless, "road_keep_clear",
+            RoadGenTest::roadKeep);
 
     /**
      * Without The Old Ward (classic.mainquest=false) the World Spawn is planned from the seed into the network: a road leaves
@@ -110,6 +111,52 @@ public final class RoadGenTest {
         for (var p : crown)
             if (!plan.containsKey(h.absolutePos(p))) h.assertTrue(level.getBlockState(h.absolutePos(p)).isAir(), "the crown still hangs at " + p + ": " + level.getBlockState(h.absolutePos(p)));
         h.assertTrue(level.getBlockState(h.absolutePos(far)).is(net.minecraft.world.level.block.Blocks.OAK_LEAVES), "a leaf past the reach was taken too");
+        h.succeed();
+    }
+
+    /**
+     * Nothing placed after the roads lies on them (RoadKeep): the one road question agrees, column by column, with the roads'
+     * own widths for a plant's berth and a built feature's, surface features are asked and the ones that lay the road or work on
+     * a whole chunk are not, and a structure whose piece stands on a road is turned down.
+     */
+    private static void roadKeep(GameTestHelper h) {
+        RoadNetwork rn = RoadNetwork.forSeed(h.getLevel().getServer(), 2);
+        var hub = java.util.stream.Stream.of(new int[] {0, 0}, new int[] {2, 0}, new int[] {0, 2}, new int[] {-2, 0}, new int[] {0, -2}, new int[] {3, 3})
+                .map(s -> rn.hub(s[0], s[1])).flatMap(java.util.Optional::stream).findFirst().orElseThrow();
+        int cx = hub.x() + 320 >> 4 << 4, cz = hub.z() >> 4 << 4;
+        List<RoadNetwork.Road> roads = rn.near(new BoundingBox(cx - 96, -64, cz - 96, cx + 96, 320, cz + 96)).roads();
+        h.assertTrue(!roads.isEmpty(), "there are roads near " + cx + " " + cz);
+        RoadNetwork.Road r = roads.getFirst();
+        int k = r.size() / 2;
+        while (k < r.size() - 2 && r.onBridge()[k]) k++;
+        int x0 = (int) Math.floor(r.x()[k]), z0 = (int) Math.floor(r.z()[k]);
+        h.assertTrue(Trails.onRoad(rn, x0, z0, RoadKeep.PLANT), "a road's own column is on the road: " + x0 + " " + z0);
+        int on = 0, off = 0;
+        for (double margin : new double[] {RoadKeep.PLANT, RoadKeep.BUILT})
+            for (int x = x0 - 24; x <= x0 + 24; x++)
+                for (int z = z0 - 24; z <= z0 + 24; z++) {
+                    boolean bridge = false, want = false;
+                    for (RoadNetwork.Road o : roads) {
+                        for (var p : o.bridges()) bridge |= x >= p.bounds().minX() && x <= p.bounds().maxX() && z >= p.bounds().minZ() && z <= p.bounds().maxZ();
+                        for (int i = 0; i < o.size(); i++)
+                            want |= Math.hypot(x + 0.5 - o.x()[i], z + 0.5 - o.z()[i]) <= Trails.halfWidth(o, i) + margin;
+                    }
+                    if (bridge) continue;
+                    h.assertTrue(Trails.onRoad(rn, x, z, margin) == want, "road question at " + x + " " + z + " margin " + margin + ": want " + want);
+                    if (want) on++;
+                    else off++;
+                }
+        h.assertTrue(on > 0 && off > 0, "the square holds road (" + on + ") and open ground (" + off + ")");
+        // which features are asked, and how far
+        h.assertTrue(RoadKeep.margin(h.getLevel().registryAccess().lookupOrThrow(Registries.FEATURE).getValueOrThrow(net.minecraft.data.worldgen.features.TreeFeatures.OAK)) == RoadKeep.PLANT, "a vanilla tree keeps the plant berth");
+        h.assertTrue(RoadKeep.margin(new BearDen()) == RoadKeep.BUILT, "a den keeps the wide berth");
+        h.assertTrue(Double.isNaN(RoadKeep.margin(new Trails())), "the road feature is not asked");
+        h.assertTrue(Double.isNaN(RoadKeep.margin(new SmoothGround())), "the ground smoothing is not asked");
+        // a structure: a piece on the road is turned down, one clear of every road is not
+        h.assertTrue(RoadKeep.anyOnRoad(rn, List.of(new BoundingBox(x0 - 3, 60, z0 - 3, x0 + 3, 70, z0 + 3))), "a piece on the road");
+        int fx = x0, fz = z0;
+        while (Trails.onRoad(rn, fx, fz, RoadKeep.STRUCTURE + 6)) fx += 24;
+        h.assertTrue(!RoadKeep.anyOnRoad(rn, List.of(new BoundingBox(fx, 60, fz, fx + 2, 70, fz + 2))), "a piece in the open at " + fx + " " + fz);
         h.succeed();
     }
 
