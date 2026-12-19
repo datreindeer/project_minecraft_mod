@@ -143,6 +143,7 @@ public class DrownedMother extends Monster {
         placed = true;
         seat = getYRot();
         getAttribute(Attributes.SCALE).setBaseValue(scaleFor(ritualLevel()));
+        refreshDimensions(); // at once, not on her next tick
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(5 + 2 * ritualLevel());
         getAttribute(Attributes.ARMOR).setBaseValue(2 + 2 * ritualLevel());
     }
