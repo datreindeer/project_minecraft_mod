@@ -10987,5 +10987,11 @@
   "message.mechanical.ritual.sealed": "The ring is sealed.",
   "message.mechanical.ritual.won": "The boss is dead. The Eye cracks, and the ring falls.",
   "message.mechanical.ritual.failed": "The ritual is lost. The circle falls asleep again.",
-  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you."
+  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you.",
+  "entity.mechanical.drowned_mother": "The Drowned Mother",
+  "entity.mechanical.drowned_mother_leech": "Mire Leech",
+  "entity.mechanical.drowned_mother_wisp": "Will-o'-the-Wisp",
+  "entity.mechanical.drowned_mother_lantern": "Drowned Lantern",
+  "entity.mechanical.drowned_mother_thrall": "Drowned Thrall",
+  "item.mechanical.drowned_mother_spawn_egg": "Drowned Mother Spawn Egg"
 }
