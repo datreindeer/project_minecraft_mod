@@ -23,14 +23,14 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from box_paint import Model, h, java_method, lerp, lit, pack, paint, write_java  # noqa: E402
+from box_paint import Model, h, java_method, lerp, lit, pack, paint, shade, write_java  # noqa: E402
 
 ROOT = HERE.parent
 A = ROOT / "src/main/resources/assets/mechanical"
 D = ROOT / "src/main/resources/data"
 TEX = A / "textures/entity/ritual"
 JAVA = ROOT / "src/main/java/com/mechanical/client/ritual/boss/SunKingGeometry.java"
-SIZE, K = (128, 128), 2
+SIZE, K = (256, 256), 2
 
 
 def rgb(hx):
@@ -61,20 +61,27 @@ def linen_pal():
 
 # ------------------------------------------------------------------ materials
 def wrap(q, salt, period=2.0):
-    """Linen wound round a limb: diagonal bands, a dark seam between, here and there a gap to the dried flesh."""
+    """Linen wound round a limb: broad diagonal bands, each lapping over the one below (a soft shadow under its edge, a
+    lit rim on it), rounded across the face; old stains in large soft patches; here and there a gap to the dried flesh."""
     around = (q.X if q.face in ("front", "back") else q.Z) * (1 if q.face in ("front", "left") else -1)
-    u = (q.Y + 0.45 * around) / period
+    u = (q.Y + 0.25 * around) / (period * 1.5)
     band, frac = math.floor(u), u - math.floor(u)
-    t = 0.6 + 0.2 * h(band, salt, 3) + (h(q.tx // 2, q.ty, salt) - 0.5) * 0.05
-    if frac < 0.25:
-        t -= 0.32                                         # the seam
-    elif frac > 0.75:
-        t += 0.12                                         # the band's raised edge, catching the sun
-    if h(band, int(around * 2), salt + 7) > 0.965 and 0.3 < frac < 0.7:
-        return ramp(FLESH, 0.5 + 0.3 * h(q.tx, q.ty, 9))  # torn: the body under it
+    t = 0.62 + 0.1 * (h(band, salt, 3) - 0.5)
+    if frac < 0.14:
+        t -= 0.3                                          # the seam
+    elif frac < 0.32:
+        t -= 0.12                                         # in the shadow of the band above
+    elif frac > 0.8:
+        t += 0.1                                          # the band's rim, catching the sun
+    if q.face in ("front", "back", "left", "right") and q.fw > 2:
+        e = abs((q.i + 0.5) / q.fw - 0.5) * 2
+        t -= 0.14 * e * e                                 # rounded: darker toward the limb's edges
+    if h(band, int(around * 1.5), salt + 7) > 0.955 and 0.3 < frac < 0.75:
+        return ramp(FLESH, 0.45 + 0.25 * (frac - 0.3) * 2)  # torn: the body under it
     c = ramp(linen_pal(), t)
-    if h(q.tx // 8, q.ty // 8, salt + 3) > 0.85:
-        c = lerp(c, rgb("6e5634"), 0.25)                  # old stains
+    s = 0.5 + 0.5 * math.sin(q.X * 0.45 + q.Y * 0.3 + salt) * math.sin(q.Z * 0.5 - q.Y * 0.21 + salt * 0.7)
+    if s > 0.72:
+        c = lerp(c, rgb("5e4528") if not TRUE else rgb("c89a48"), (s - 0.72) * 1.1)   # old stains, soft-edged
     return c
 
 
@@ -100,39 +107,38 @@ def striped(q, axis_v, width=0.5):
     return gold(q) if math.floor(axis_v / width) % 2 == 0 else lapis(q)
 
 
+FACE = ["DDDDDD", "LSSDDD", "LSSSSD", "LSSESH", "GDSSSH", "GLDDSH", "GLDDDH", "GLGGDH", "GGGHHH", "GGDMMM", "GGDHHH", "DGGGGG"]
+EMBER = {(3, 3)}                                                      # (row, col from the edge)
+
+
 def mask_face(q):
-    """The death mask: gold, lapis brows and kohl, dark sockets with amber eyes, a straight nose, closed lips."""
-    x, y, ax = q.x, q.y, abs(q.x)
-    if y < -6.5:
-        return gold(q) if not (-7.5 < y < -7) else lapis(q)          # the headband of the nemes
-    # deep eye holes slanting down to the nose: black, with a small ember far inside
-    hole = -5.75 + 0.25 * (ax - 0.5) < y < -3.75 - 0.2 * ax and 0.5 < ax < 3.0
-    if hole:
-        return AMBER if 1.0 < ax < 2.0 and -4.9 < y < -4.15 else SOCKET
-    if -6.25 + 0.25 * (ax - 0.5) < y <= -5.75 + 0.25 * (ax - 0.5) and 0.25 < ax < 3.25:
-        return ramp(LAPIS, 0.25)                                      # a hard brow over each hole
-    if -3.75 - 0.2 * ax <= y < -3.25 - 0.2 * ax and 0.5 < ax < 3.0:
-        return ramp(GOLD, 0.12)                                       # the hollow under the eye
-    if -1.5 < y < -0.75 and ax < 2.0:
-        return SOCKET if ax < 1.5 else ramp(GOLD, 0.15)               # a straight grim slit of a mouth
-    crack = abs((x - 1.4) + 0.55 * (y + 3.2)) < 0.25 and y > -3.6 or abs((x + 0.8) - 0.4 * (y + 6.0)) < 0.25 and -6.5 < y < -5.6
-    if crack:
-        return ramp(GOLD, 0.05)                                       # the mask is cracked
-    t = 0.5 - 0.18 * ax / 3.5 + (h(q.tx, q.ty, 21) - 0.5) * 0.12
-    if ax < 0.5 and -3.5 < y < -2.0:
-        t += 0.1                                                      # the faintest ridge of a nose
+    """The death mask, 12 x 12 texels (the left half drawn in FACE, mirrored): deep sockets slanting down to the nose with
+    one hot ember far inside each, lapis kohl running from them like old tears, hollow cheeks, a hard ridge of a nose, a
+    thin mouth dragged down at its corners; tarnished, cracked across one side."""
+    i, j = q.i, q.j
+    m = min(i, 11 - i)
+    ch = FACE[j][m]
+    if ch == "S" or ch == "M":
+        return SOCKET
+    if ch == "E":
+        return AMBER
+    if ch == "L":
+        return ramp(LAPIS, 0.35 + 0.1 * (j % 2))
+    t = {"G": 0.56, "H": 0.72, "D": 0.3}[ch] - 0.06 * (m == 0) - 0.03 * max(0, j - 8)
+    if i < 6 and abs((i - 0.5) - 0.5 * (j - 5)) < 0.5 and 5 <= j <= 11 and ch != "D":
+        t = 0.12                                                      # a crack down the cheek
     c = ramp(GOLD, t)
-    if h(q.tx // 2, q.ty // 2, 22) > 0.78:
-        c = lerp(c, rgb("3a3a22"), 0.45)                              # tarnish
+    if 0.5 + 0.5 * math.sin(i * 0.9 + j * 0.4) * math.sin(j * 0.7 - i * 0.3) > 0.82:
+        c = lerp(c, rgb("3a3a22"), 0.3)                               # tarnish
     return c
 
 
 def head(q):
-    if q.face == "front":
-        return mask_face(q)
-    if q.face == "top":
-        return striped(q, q.z + 10, 1.0)
-    return striped(q, q.y + 10, 0.5)                                  # the nemes: stripes round the head
+    """The nemes: broad gold bands with narrow lapis ones between, round the head and over its crown."""
+    v = (q.z + 10) if q.face == "top" else (q.y + 10)
+    s = (v / 1.5) % 1.0
+    c = lapis(q) if s > 0.66 else gold(q)
+    return c
 
 
 def collar(q):
@@ -211,15 +217,22 @@ def foot(q):
 
 
 def stone(q):
-    """The sarcophagus: dark stone, a gold rim along every edge, columns of small lapis-and-gold signs on its faces."""
+    """The sarcophagus: dark stone, smooth-dressed, a thin gold inlay framing the big faces, rows of small lapis-and-gold
+    signs carved on them; the pillars ringed with gold every few pixels."""
     e = min(q.i, q.fw - 1 - q.i, q.j, q.fh - 1 - q.j)
-    if e < q.k // 2 + 1 and q.face not in ("bottom",):
-        return ramp(GOLD, 0.45 + 0.3 * h(q.tx, q.ty, 61))
-    c = ramp(STONE, 0.4 + 0.4 * h(q.tx // 2, q.ty // 2, 62))
-    if q.face in ("front", "back") and q.fw >= 6 * q.k and e >= 2 * q.k:
-        cx, cy = q.i // (2 * q.k), q.j // (2 * q.k)
-        if h(cx, cy, 63) > 0.45 and (q.i % (2 * q.k)) and (q.j % (2 * q.k)) and h(q.tx, q.ty, 64) > 0.25:
-            return ramp(LAPIS, 0.6) if h(cx, cy, 65) > 0.6 else ramp(GOLD, 0.35)
+    c = ramp(STONE, 0.45 + 0.18 * math.sin(q.Y * 0.35 + q.X * 0.2) + 0.08 * (h(q.tx // 3, q.ty // 3, 62) - 0.5))
+    if q.face == "top":
+        c = ramp(STONE, 0.7)
+    big = q.fw >= 16 and q.fh >= 16
+    if big and q.face != "bottom" and (e == 1 or e == 0 and q.face != "top"):
+        return ramp(GOLD, 0.5 if e == 1 else 0.3)
+    if q.fw <= 6 and q.face != "top" and q.fh > 30 and (q.j // q.k) % 9 in (0,):
+        return ramp(GOLD, 0.55 if q.j % q.k == 0 else 0.35)               # a gold ring round the pillar
+    if big and q.face in ("front", "back", "left", "right") and e >= 3:
+        cx, cy = q.i // 5, q.j // 6
+        ii, jj = q.i % 5, q.j % 6
+        if 1 <= ii <= 3 and 1 <= jj <= 4 and h(cx, cy, 63) > 0.35 and h(q.tx, q.ty, 64) > 0.3:
+            return ramp(LAPIS, 0.55) if h(cx, cy, 65) > 0.55 else ramp(GOLD, 0.4)
     return c
 
 
@@ -231,10 +244,15 @@ def lintel(q):
     return striped(q, q.y + 20, 0.5) if q.face in ("left", "right", "back") else gold(q)
 
 
+CRYSTAL = [rgb(c) for c in ("8a6420", "d0a850", "f0d690", "fcefc0", "fff8e0")]
+
+
 def ray(q):
-    """A sun ray of the crown: gold, paling to its point."""
-    up = (q.box[1] + q.box[4] - q.y) / q.box[4]                    # 0 at the root, 1 at the tip
-    return ramp(GOLD, 0.3 + 0.6 * up + (0.1 if q.face in ("front", "left") else 0))
+    """A sun ray of the crown: a needle of sun-glass, gold at its root, paling to white at the point; a lit edge, a dark one."""
+    up = (q.box[1] + q.box[4] - q.y) / q.box[4]                    # 0 at the root, 1 at the tip (of this segment)
+    t = {1.5: 0.15, 1.0: 0.35, 0.5: 0.6}.get(q.box[3], 0.4) + 0.3 * up      # thinner segments sit higher
+    t += {"front": 0.08, "left": 0.12, "right": -0.05, "back": -0.04}.get(q.face, 0)
+    return ramp(CRYSTAL, t)
 
 
 def band(q):
@@ -256,9 +274,9 @@ def strip(q):
     length = max(q.box[5], q.box[4])
     if along > length - 2.5 and h(q.tx, 0, 71) * 2.5 < along - (length - 2.5):
         return None
-    if h(q.tx, q.ty, 72) > 0.95:
+    if h(q.tx // 2, q.ty // 3, 72) > 0.96:
         return None
-    t = 0.55 + 0.25 * h(int(along * 2), 0, 73) - (0.25 if (q.i // q.k) == 0 else 0)
+    t = 0.6 + 0.12 * math.sin(along * 0.9 + q.tx) - (0.18 if q.i == 0 or q.j == 0 else 0)
     return ramp(linen_pal(), t)
 
 
@@ -273,9 +291,12 @@ def beard(q):
 
 MATS = dict(linen=lambda q: wrap(q, 1), torso=lambda q: wrap(q, 2, 2.0), gold=gold, lapis=lapis, head=head, collar=collar, kilt=kilt,
             apron=apron, belt=belt, scarab=scarab, bracer=bracer, hand=hand, foot=foot, stone=stone, lintel=lintel, ray=ray,
-            band=band, orb=orb, strip=strip, binding=binding, beard=beard, nemes=lambda q: striped(q, q.y + 10, 0.5),
-            uraeus=lambda q: lapis(q) if q.j < q.k else gold(q),
-            brow=lambda q: ramp(LAPIS, 0.15) if q.face == "bottom" else ramp(GOLD, 0.3 + 0.15 * h(q.tx, q.ty, 23)))
+            band=band, orb=orb, strip=strip, binding=binding, beard=beard, nemes=head,
+            mask=lambda q: mask_face(q) if q.face == "front" else ramp(GOLD, 0.4 - (0.15 if q.face == "bottom" else 0)),
+            uraeus=lambda q: (AMBER if q.face == "front" and q.j == 1 and q.i in (1, 2) else lapis(q)) if q.key == "uraeus_hood" else gold(q),
+            finger=lambda q: ramp(FLESH, 0.35 + 0.4 * (q.face == "top")) if q.box[4] < 2 else wrap(q, 55, 0.8),
+            brow=lambda q: ramp(LAPIS, 0.1) if q.face == "bottom" else (lapis(q) if q.face == "front" and q.j == q.fh - 1 else ramp(GOLD, 0.45 + 0.1 * (q.face == "top"))),
+            cheek=lambda q: ramp(GOLD, 0.62 if q.face in ("top", "front") else 0.3))
 
 
 def colour(m, q):
@@ -284,17 +305,30 @@ def colour(m, q):
         return None
     if m in ("orb",):
         return c
+    if m not in ("strip", "mask", "ray") and q.face != "bottom" and q.fw > 2 and q.fh > 2:
+        if q.j == 0 and q.face != "top":
+            c = shade(c, 1.1)                                        # every block's top edge catches the light
+        elif q.j == q.fh - 1 or q.i in (0, q.fw - 1):
+            c = shade(c, 0.86)                                       # and its other edges fall into shadow
     return lit(c, q, top=-22, bottom=24, amt=0.14)
 
 
 def glow(m, q):
     """Full-bright texels: the eyes, the ray tips, the crown's gems, the scarab's sun, the orbs; in the true form also the linen's seams."""
-    if m == "head" and q.face == "front":
-        ax = abs(q.x)
-        if -4.9 < q.y < -4.15 and 1.0 < ax < 2.0:
-            return AMBER                                             # a small ember deep in each hole
-    if m == "ray" and (q.box[1] + q.box[4] - q.y) / q.box[4] > (0.55 if TRUE else 0.75):
-        return lerp(AMBER, AMBER_W, 0.5)
+    if m == "mask" and q.face == "front":
+        mm = min(q.i, 11 - q.i)
+        if (q.j, mm) in EMBER:
+            return AMBER_W                                           # a small hot ember deep in each hole
+        if (q.j, mm) in ((4, 3), (3, 2)):
+            return (190, 80, 10, 110)
+    if m == "uraeus" and q.key == "uraeus_hood" and q.face == "front" and q.j == 1 and q.i in (1, 2):
+        return AMBER
+    if m == "ray" and q.box[3] == 0.5 and (q.box[1] + q.box[4] - q.y) / q.box[4] > (0.3 if TRUE else 0.6):
+        return lerp(AMBER, AMBER_W, 0.6)
+    if TRUE and m == "torso" and q.face == "front":
+        x, y = q.X, q.Y
+        if abs(abs(x) - (0.4 + 0.5 * (y - 2.5) + 0.3 * math.sin(y * 1.7))) < 0.3 and 0 < y < 9 or abs(x - 0.3 * math.sin(y)) < 0.3 and 3 < y < 7:
+            return (255, 200, 90, 220)                               # the sun breaking out of him in cracks
     if m == "band" and q.face == "front" and q.j >= q.k // 2 and q.j < q.fh - q.k // 2 and (q.i // q.k) % 3 == 1:
         return AMBER
     if m == "scarab" and q.face == "front" and q.y - q.box[1] < 1.0 and abs(q.x) < 0.5:
@@ -312,67 +346,146 @@ def glow(m, q):
 
 
 # ------------------------------------------------------------------ the model (pixels, y down, feet at 24, facing -z)
-RAYS = [(-4.5, -0.95, 6), (-3.2, -0.65, 8), (-2.0, -0.38, 10), (-0.9, -0.16, 11), (0, 0, 13), (0.9, 0.16, 11), (2.0, 0.38, 10),
-        (3.2, 0.65, 8), (4.5, 0.95, 6)]
+# the crown: needles of sun-glass, fanned, uneven: (x, z, lean out, lean back, length, root width); mirrored but the middle
+RAYS = [(0, -0.75, 0, -0.1, 14, 1.5), (-1.0, -0.25, -0.12, -0.28, 9, 1.0), (-1.75, -0.75, -0.22, -0.08, 12, 1.5),
+        (-2.5, 0.25, -0.4, -0.3, 7, 1.0), (-3.0, -0.5, -0.55, -0.1, 9.5, 1.0), (-3.5, 0.75, -0.8, -0.35, 5.5, 1.0),
+        (-1.5, 1.75, -0.2, -0.55, 6.5, 1.0)]
+
+
+def sided(M, n, parent, pivot, rot, *boxes, mat):
+    """A part on both sides: given for the right (-x); the left mirrors pivot, rotation and boxes (sharing the texels)."""
+    for side, s in ((-1, "right"), (1, "left")):
+        px, py, pz = pivot
+        rx, ry, rz = rot
+        M.part(n.format(s=s), parent.format(s=s) if parent else None, (px if side < 0 else -px, py, pz),
+               (rx, ry, rz) if side < 0 else (rx, -ry, -rz))
+        M.limb(n.format(s=s), side, *boxes, mat=mat)
+
+
+def needle(M, name, parent, pivot, rot, ln, w):
+    """A tapering needle up from its root: each step half a pixel thinner, a little bent, the point the longest."""
+    steps = [w - 0.5 * i for i in range(int(w / 0.5))]
+    share = [0.3, 0.3, 0.4][-len(steps):] if len(steps) == 3 else ([0.4, 0.6] if len(steps) == 2 else [1.0])
+    par, piv, r = parent, pivot, rot
+    for i, (sw, f) in enumerate(zip(steps, share)):
+        seg = max(1.0, round(ln * f * 2) / 2)
+        n = name if i == 0 else f"{name}_{i}"
+        M.part(n, par, piv, r)
+        M.box(n, "ray", -sw / 2, -seg, -sw / 2, sw, seg, sw, key=f"{name}_{i}")
+        par, piv, r = n, (0, -seg + 0.25, 0), (-0.04, 0, 0)
 
 
 def model():
     M = Model("sun_king", SIZE, K, colour)
+    # legs: a wrapped thigh, a knotted knee, a thin shin, bony ankle, a long wrapped foot; the kilt's lower hem rides on them
     for side, name in ((-1, "right_leg"), (1, "left_leg")):
         M.part(name, None, (side * 2.25, 12, 0))
-        M.limb(name, side, (-2, 0, -2, 4, 11, 4), (-2, 11, -3, 4, 1, 5), (-2.25, 9, -2.25, 4.5, 1, 4.5), mat=("linen", "foot", "gold"))
+        M.limb(name, side, (-2.25, 0, -2.25, 4.5, 5.5, 4.5), (-2.0, 5.0, -2.5, 4, 1.5, 4.5), (-1.75, 6.5, -1.75, 3.5, 3, 3.5),
+               (-1.5, 9.5, -1.5, 3, 1.5, 3), (-1.75, 11, -3.5, 3.5, 1, 5.5), (-1.5, 11.5, -4.5, 3, 0.5, 1),
+               (-2.0, 9.0, -2.0, 4, 0.5, 4), (-2.75, 0.5, -3.25, 5.5, 3, 6.5),
+               mat=("linen", "binding", "linen", "linen", "foot", "foot", "gold", "kilt"))
+        M.box(name, "strip", -2.25 if side < 0 else 2.25, 5.5, -1, 0, 5, 1.5, key="strip_knee", mirror=side > 0)
     M.part("body", None, (0, 12, 0))
-    M.box("body", "kilt", -4.5, -2, -2.75, 9, 6, 5.5)
-    M.box("body", "apron", -1.5, -1, -3.25, 3, 7.5, 0.5)
-    M.box("body", "belt", -4.75, -3, -3, 9.5, 1.5, 6)
-    M.box("body", "torso", -4, -13, -2.25, 8, 10.5, 4.5)
-    M.box("body", "collar", -5.5, -13.5, -2.75, 11, 3, 5.5)
-    M.box("body", "scarab", -1.5, -10, -2.75, 3, 2.5, 0.5)
-    M.box("body", "strip", -4.75, -2, -2, 0, 11, 1.5, key="strip_hip")  # torn linen hanging from the belt
-    M.box("body", "strip", 4.75, -2, 0.5, 0, 9, 1.5, key="strip_hip2")
-    M.part("back_strips", "body", (0, -12, 2.3), (0.08, 0, 0))
-    for i, (x, ln) in enumerate(((-3, 15), (-1, 11), (1.5, 17), (3, 12))):
-        M.box("back_strips", "strip", x, 0, 0, 1.5, ln, 0, key=f"strip_back{i}")
+    M.box("body", "belt", -4.75, -3.5, -3.0, 9.5, 1.5, 6)
+    M.box("body", "kilt", -4.5, -2.0, -2.75, 9, 3, 5.5)
+    M.box("body", "torso", -3.0, -6.5, -2.0, 6, 3.5, 4)                  # the starved waist
+    M.box("body", "torso", -4.25, -10.5, -2.75, 8.5, 4.5, 5)             # the ribs
+    M.box("body", "torso", -5.0, -13.5, -3.0, 10, 3.5, 5.5)              # the shoulders, hunched forward
+    M.box("body", "torso", -3.5, -13.5, 2.0, 7, 4.5, 1.5)                # the hump of the back
+    M.box("body", "collar", -5.75, -14.0, -3.5, 11.5, 2, 6.5)
+    M.box("body", "collar", -4.5, -12.5, -3.75, 9, 1.5, 0.5, key="collar_drop")
+    M.box("body", "scarab", -1.5, -11.0, -3.5, 3, 2.5, 0.5)
+    M.box("body", "lapis", -3.5, -10.75, -3.25, 2, 1.5, 0.5, key="scarab_wing")
+    M.box("body", "lapis", 1.5, -10.75, -3.25, 2, 1.5, 0.5, key="scarab_wing", mirror=True)
+    for i, (x, z, ln) in enumerate(((-4.75, -2.0, 10), (4.75, 0.5, 8), (-4.75, 1.0, 6.5))):
+        M.box("body", "strip", x, -2, z, 0, ln, 1.5, key=f"strip_hip{i}")
+    M.part("apron", "body", (0, -2, -3.0), (-0.12, 0, 0))
+    M.box("apron", "apron", -1.25, 0, -0.5, 2.5, 7.5, 0.5)
+    M.box("apron", "gold", -1.75, 7.5, -0.5, 3.5, 1, 0.5)
+    # loose wraps lapping round the trunk, askew
+    for i, (y, zr, xr, w, d) in enumerate(((-8.5, 0.16, 0.0, 9.5, 6), (-5.25, -0.13, 0.06, 7, 5), (-11.75, -0.07, 0.0, 11, 6.5))):
+        n = f"wrap{i}"
+        M.part(n, "body", (0, y, -0.25), (xr, 0, zr))
+        M.box(n, "binding", -w / 2, -0.5, -d / 2, w, 1, d)
+    M.part("back_strips", "body", (0, -12, 3.5), (0.08, 0, 0))
+    for i, (x, ln, w) in enumerate(((-3.0, 15, 1.5), (-1.25, 10, 1.0), (0.5, 18, 2.0), (2.75, 12, 1.5), (3.75, 7, 1.0))):
+        M.box("back_strips", "strip", x, 0, 0, w, ln, 0, key=f"strip_back{i}")
+    # level I: bound in linen, bands crossing over the folded arms and round the knees
     M.part("bindings", "body", (0, 0, 0))
-    M.box("bindings", "binding", -6, -9, -4, 12, 1.5, 7)
-    M.box("bindings", "binding", -6, -6, -4, 12, 1.5, 7)
-    M.box("bindings", "binding", -5, -1, -3.5, 10, 1, 6.5)
-    M.part("head", "body", (0, -13.5, 0))
-    M.box("head", "head", -3.5, -8, -3.5, 7, 8, 7)
-    M.box("head", "nemes", -4.25, -7.5, -2.5, 8.5, 3.5, 6.5)
-    M.box("head", "nemes", -4.5, -4.5, -2.25, 1.5, 8, 2.5, key="lappet")
-    M.box("head", "nemes", 3, -4.5, -2.25, 1.5, 8, 2.5, mirror=True, key="lappet")
-    M.box("head", "nemes", -2.5, -3, 3, 5, 5, 1.5, key="queue")
-    M.box("head", "uraeus", -0.5, -9, -4.25, 1, 2, 1)
-    M.box("head", "brow", -3.5, -6.5, -4, 7, 0.5, 0.5)                # a heavy brow: the eye holes sit in its shadow
-    M.box("head", "beard", -0.75, 0, -3.25, 1.5, 3.5, 1.5)
-    M.box("head", "band", -3.75, -9.5, -3.75, 7.5, 1.5, 7.5)
-    for i, (x, zr, ln) in enumerate(RAYS):
-        n = f"ray{i}"
-        M.part(n, "head", (x * 0.85, -9.5, -1.5 + abs(x) * 0.55), (-0.22 - 0.05 * abs(x), 0, zr * 0.55))
-        a, b = round(ln * 0.7) / 2, round(ln * 1.3) / 2         # whole texels: the root and the point
-        M.box(n, "ray", -0.5, -a, -0.5, 1, a, 1, key=f"ray{i}a")
-        M.box(n, "ray", -0.25, -a - b, -0.25, 0.5, b, 0.5, key=f"ray{i}b")
-    for side, name in ((-1, "right_arm"), (1, "left_arm")):
-        M.part(name, "body", (side * 5.5, -11.5, 0))
-        M.limb(name, side, (-1.5, -1.5, -1.5, 3, 7, 3), (-1.75, 1, -1.75, 3.5, 1, 3.5), mat=("linen", "gold"))
-        fa = name.replace("arm", "forearm")
-        M.part(fa, name, (0, 5.5, 0))
-        M.limb(fa, side, (-1.5, 0, -1.5, 3, 6, 3), (-1.75, 0.5, -1.75, 3.5, 3, 3.5), (-1.25, 6, -1.5, 2.5, 2.5, 3), mat=("linen", "bracer", "hand"))
-        ob = name.replace("arm", "orb")
-        M.part(ob, fa, (0, 8.5, -0.5))
-        M.limb(ob, side, (-1.5, -1.5, -1.5, 3, 3, 3), mat="orb")
-        st = name.replace("arm", "streamer")
-        M.part(st, fa, (side * 0.5, 3, 1.5), (0.35, 0, 0))
-        M.limb(st, side, (0, -1, 0, 0, 2.5, 16), mat="strip")
+    M.box("bindings", "binding", -5.5, -1.0, -3.5, 11, 1, 7)
+    M.box("bindings", "binding", -5.0, 7.0, -3.0, 10, 1.5, 6, key="bindings_knee")
+    for i, (y, zr) in enumerate(((-9.0, 0.32), (-6.5, -0.36))):
+        M.part(f"bindings{i}", "bindings", (0, y, 0.25), (0, 0, zr))
+        M.box(f"bindings{i}", "binding", -6.5, -0.75, -4.25, 13, 1.5, 8)
+    # the head: a nemes round a death mask set under a heavy brow, cheekbones standing out of it
+    M.part("head", "body", (0, -13.5, -1.25))
+    M.box("head", "nemes", -3.5, -8.5, -3.0, 7, 8, 6.5)
+    M.box("head", "mask", -3.0, -7.0, -3.75, 6, 6, 1)
+    M.box("head", "mask", -2.25, -1.0, -3.5, 4.5, 1.5, 1, key="chin")
+    M.box("head", "brow", -3.25, -7.5, -4.25, 6.5, 1, 1)
+    M.box("head", "cheek", -3.25, -3.5, -4.0, 1.5, 1, 0.5, key="cheek")
+    M.box("head", "cheek", 1.75, -3.5, -4.0, 1.5, 1, 0.5, key="cheek", mirror=True)
+    M.box("head", "nemes", -4.5, -8.0, -2.25, 1.5, 4.5, 5, key="flare")              # the cloth flaring over the ears
+    M.box("head", "nemes", 3.0, -8.0, -2.25, 1.5, 4.5, 5, mirror=True, key="flare")
+    M.box("head", "nemes", -4.75, -3.5, -2.5, 1.5, 4, 2.5, key="lappet")
+    M.box("head", "nemes", 3.25, -3.5, -2.5, 1.5, 4, 2.5, mirror=True, key="lappet")
+    M.box("head", "nemes", -5.0, 0.5, -2.75, 2, 4.5, 2.5, key="lappet_lo")
+    M.box("head", "nemes", 3.0, 0.5, -2.75, 2, 4.5, 2.5, mirror=True, key="lappet_lo")
+    M.box("head", "nemes", -2.0, -2.5, 3.0, 4, 4, 1.5, key="queue")
+    M.box("head", "nemes", -1.5, 1.5, 3.0, 3, 3, 1.5, key="queue_lo")
+    M.box("head", "band", -3.75, -9.75, -3.25, 7.5, 1.5, 7)
+    M.box("head", "uraeus", -0.5, -10.0, -4.25, 1, 2.5, 1, key="uraeus")
+    M.box("head", "uraeus", -1.0, -11.0, -4.5, 2, 1.5, 0.5, key="uraeus_hood")
+    M.part("beard", "head", (0, -0.5, -3.0), (-0.14, 0, 0))
+    M.box("beard", "beard", -0.75, 0, -0.75, 1.5, 3.5, 1.5)
+    M.part("beard_tip", "beard", (0, 3.25, 0), (-0.45, 0, 0))
+    M.box("beard_tip", "gold", -0.5, 0, -0.5, 1, 1.5, 1)
+    for i, (x, z, out, back, ln, w) in enumerate(RAYS):
+        for s, suf in (((-1, "r"), (1, "l")) if x else ((-1, ""),)):
+            needle(M, f"ray{i}{suf}", "head", (x if s < 0 else -x, -9.5, z), (back, 0, out if s < 0 else -out), ln, w)
+    # arms: a shoulder thick with wraps, a thin upper arm under a gold armlet, a forearm narrowing to the wrist, long fingers
+    sided(M, "{s}_arm", "body", (-5.75, -12, -0.5), (0, 0, 0),
+          (-2.25, -2.0, -2.0, 3.5, 3.5, 4), (-1.5, 1.5, -1.5, 3, 4.5, 3), (-1.75, 1.5, -1.75, 3.5, 1, 3.5),
+          mat=("linen", "linen", "gold"))
+    sided(M, "{s}_forearm", "{s}_arm", (0, 5.5, 0), (0, 0, 0),
+          (-1.5, 0, -1.5, 3, 3, 3), (-1.25, 3, -1.25, 2.5, 3.5, 2.5), (-1.75, 0.5, -1.75, 3.5, 2.5, 3.5),
+          (-1.25, 6.5, -1.5, 2.5, 1.5, 3),
+          mat=("linen", "linen", "bracer", "hand"))
+    M.box("right_forearm", "strip", -0.75, 1, 1.5, 1.5, 6, 0, key="strip_elbow")
+    M.box("left_forearm", "strip", -0.75, 1, 1.5, 1.5, 6, 0, key="strip_elbow", mirror=True)
+    for f, (x, z, rx, rz, ln) in enumerate(((-0.75, -1.0, -0.35, 0.12, 3.0), (0.0, -1.25, -0.45, 0.0, 3.5), (0.75, -1.0, -0.35, -0.12, 3.0),
+                                           (-1.0, 0.5, 0.3, 0.3, 2.5))):
+        sided(M, "{s}_finger%d" % f, "{s}_forearm", (x, 7.75, z), (rx, 0, rz), (-0.25, 0, -0.25, 0.5, ln, 0.5), mat="finger")
+        sided(M, "{s}_claw%d" % f, "{s}_finger%d" % f, (0, ln - 0.25, 0), (-0.6 if f < 3 else 0.6, 0, 0), (-0.25, 0, -0.25, 0.5, 1.5, 0.5), mat="finger")
+    for side, name in ((-1, "right_orb"), (1, "left_orb")):
+        M.part(name, name.replace("orb", "forearm"), (0, 9.5, -1.0))
+        M.limb(name, side, (-1.5, -1.5, -1.5, 3, 3, 3), mat="orb")
+    for side, name in ((-1, "right_streamer"), (1, "left_streamer")):
+        M.part(name, name.replace("streamer", "forearm"), (side * 0.5, 3, 1.25), (0.35, 0, 0))
+        M.limb(name, side, (0, -1, 0, 0, 1.5, 18), (0, 1.0, 1.0, 0, 1, 13), (0.25, 2.5, 0.5, 0, 1, 9), mat="strip")
+    # the sarcophagus: a stepped plinth, a carved back wall, pillars with gold capitals, a flared cornice under a winged sun
     M.part("sarcophagus", None, (0, 24, 0))
-    M.box("sarcophagus", "stone", -7.5, -1, -5, 15, 1, 11)
-    M.box("sarcophagus", "stone", -6.5, -46, 4, 13, 45, 2)       # tall enough for his crown under the lintel
-    M.box("sarcophagus", "stone", -8, -46, -2, 1.5, 45, 7, key="sarc_side")
-    M.box("sarcophagus", "stone", 6.5, -46, -2, 1.5, 45, 7, mirror=True, key="sarc_side")
-    M.box("sarcophagus", "lintel", -8.5, -49, -2.5, 17, 3, 9)
-    for i, (x, ln) in enumerate(((-6, 2), (-3, 3), (0, 4), (3, 3), (6, 2))):
-        M.box("sarcophagus", "ray", x - 0.5, -49 - ln, 0.5, 1, ln, 1, key=f"sarc_ray{i}")
+    M.box("sarcophagus", "stone", -9.0, -1, -6.5, 18, 1, 13)
+    M.box("sarcophagus", "stone", -8.0, -2, -5.5, 16, 1, 11.5, key="sarc_step")
+    M.box("sarcophagus", "stone", -6.5, -47, 4.0, 13, 45, 2)
+    M.box("sarcophagus", "stone", -8.0, -47, -1.5, 1.5, 45, 6, key="sarc_side")
+    M.box("sarcophagus", "stone", 6.5, -47, -1.5, 1.5, 45, 6, mirror=True, key="sarc_side")
+    M.box("sarcophagus", "stone", -9.0, -47, -3.5, 2.5, 45, 2.5, key="sarc_pillar")
+    M.box("sarcophagus", "stone", 6.5, -47, -3.5, 2.5, 45, 2.5, mirror=True, key="sarc_pillar")
+    M.box("sarcophagus", "gold", -9.5, -49, -4.0, 3.5, 2, 3.5, key="sarc_capital")
+    M.box("sarcophagus", "gold", 6.0, -49, -4.0, 3.5, 2, 3.5, mirror=True, key="sarc_capital")
+    M.box("sarcophagus", "lintel", -9.5, -52, -4.0, 19, 3, 10.5)
+    M.box("sarcophagus", "gold", -10.5, -54, -5.0, 21, 2, 12, key="sarc_cornice")
+    M.box("sarcophagus", "orb", -1.5, -52.5, -4.5, 3, 3, 0.5, key="sarc_sun")
+    M.box("sarcophagus", "lapis", -7.0, -51.75, -4.25, 5.5, 1.5, 0.5, key="sarc_wing")
+    M.box("sarcophagus", "lapis", 1.5, -51.75, -4.25, 5.5, 1.5, 0.5, mirror=True, key="sarc_wing")
+    for i, (x, ln) in enumerate(((-8.5, 2.5), (-5.5, 4), (-2.5, 3), (0, 6), (2.5, 3), (5.5, 4), (8.5, 2.5))):
+        needle(M, f"sarcophagus_spike{i}", "sarcophagus", (x, -54, 1), (0, 0, 0), ln, 1.0)
+    for i, (x, z, ln) in enumerate(((-6.0, -2.5, 26), (-5.0, -1.0, 17), (5.25, -2.0, 21), (6.0, 0.5, 31), (-6.0, 2.0, 12))):
+        M.box("sarcophagus", "strip", x, -47, z, 0, ln, 1.5, key=f"sarc_shroud{i}")      # old linen hanging in the opening
+    M.part("sarcophagus_lid", "sarcophagus", (10.5, -2, 1.5), (0, -0.35, -0.1))
+    M.box("sarcophagus_lid", "stone", 0, -40, -6, 1.5, 40, 12, key="sarc_lid")
+    M.box("sarcophagus_lid", "gold", 1.5, -33, -3, 0.5, 26, 6, key="sarc_lid_king")
     return M
 
 
@@ -473,23 +586,58 @@ def data():
 # ------------------------------------------------------------------ previews (poses as SunKingModel sets them, roughly)
 LEVEL_PARTS = {1: {"streamer", "orb"}, 2: {"streamer", "orb", "bindings"}, 3: {"streamer", "orb", "bindings", "sarcophagus"},
                4: {"orb", "bindings", "sarcophagus"}, 5: {"bindings", "sarcophagus"}}
-CROSSED = {"right_arm": ((0, 0, 0), (-0.6, 0, 0.15)), "right_forearm": ((0, 0, 0), (-1.75, -1.3, 0)),
-           "left_arm": ((0, 0, 0), (-0.6, 0, -0.15)), "left_forearm": ((0, 0, 0), (-1.95, 1.3, 0))}
-STRIDE = {"right_leg": ((0, 0, 0), (-0.45, 0, 0)), "left_leg": ((0, 0, 0), (0.4, 0, 0)), "right_arm": ((0, 0, 0), (-2.4, 0.2, 0.25)),
-          "left_arm": ((0, 0, 0), (-0.7, 0, -0.35)), "left_forearm": ((0, 0, 0), (-0.6, 0, 0)), "right_streamer": ((0, 0, 0), (0.6, 0.3, 0)),
-          "left_streamer": ((0, 0, 0), (0.9, -0.2, 0)), "back_strips": ((0, 0, 0), (0.6, 0, 0))}
-RAISED = {"right_arm": ((0, 0, 0), (-0.7, 0, 0.45)), "left_arm": ((0, 0, 0), (-0.7, 0, -0.45)), "head": ((0, 0, 0), (-0.1, 0, 0)),
-          "right_streamer": ((0, 0, 0), (0.3, 0.4, 0)), "left_streamer": ((0, 0, 0), (0.3, -0.4, 0)), "back_strips": ((0, 0, 0), (0.4, 0, 0))}
+def P(**kw):
+    """A pose as SunKingClient.Model sets it: {part: rotation}; arms, forearms, legs, head and body have no rest rotation."""
+    return {k: ((0, 0, 0), v) for k, v in kw.items()}
+
+
+IDLE = P(right_arm=(-0.12, 0, 0.1), left_arm=(-0.12, 0, -0.1), right_forearm=(-0.3, 0, 0), left_forearm=(-0.3, 0, 0))
+CROSSED = P(right_arm=(-0.6, 0, 0.15), right_forearm=(-1.75, -1.3, 0), left_arm=(-0.6, 0, -0.15), left_forearm=(-1.95, 1.3, 0),
+            head=(0.15, 0, 0))
+STRIDE = P(right_leg=(0.6, 0, 0), left_leg=(-0.6, 0, 0), right_arm=(-1.31, 0, 0.1), right_forearm=(-0.25, 0, 0), left_arm=(0.36, 0, -0.1),
+           left_forearm=(-0.3, 0, 0), body=(0.1, 0, 0), right_streamer=(0.2, 0.2, 0), left_streamer=(-0.15, -0.2, 0), back_strips=(0.25, 0, 0))
+RAISED = P(right_arm=(-2.85, 0, -0.4), left_arm=(-2.85, 0, 0.4), right_forearm=(-0.2, 0, 0), left_forearm=(-0.2, 0, 0), head=(-0.45, 0, 0),
+           body=(-0.15, 0, 0), back_strips=(0.25, 0, 0))
+TELLS = [  # (title, level, pose)
+    ("I burst tell", 1, {**CROSSED, **P(head=(-0.45, 0, 0), body=(-0.12, 0, 0.04))}),
+    ("III burst tell", 3, P(right_arm=(-0.3, 0, 1.35), left_arm=(-0.3, 0, -1.35), right_forearm=(-0.7, 0, 0), left_forearm=(-0.7, 0, 0),
+                            body=(-0.25, 0, 0), head=(-0.45, 0, 0))),
+    ("III shards tell", 3, P(right_arm=(-2.62, 0, -0.35), right_forearm=(-0.8, 0, 0), body=(0, 0.3, 0), left_arm=(-0.9, 0, -0.1),
+                             left_forearm=(-0.3, 0, 0))),
+    ("III summon", 3, P(right_arm=(-1.35, 0, 0.1), left_arm=(-1.35, 0, -0.1), right_forearm=(-0.15, 0, 0), left_forearm=(-0.15, 0, 0),
+                        head=(0.35, 0, 0), body=(0.15, 0, 0))),
+    ("IV burial tell", 4, P(right_arm=(-1.6, -0.15, 0.1), right_forearm=(-0.1, 0, 0), left_arm=(-0.12, 0, -0.1), left_forearm=(-0.3, 0, 0),
+                            body=(0.2, 0, 0), head=(0.2, 0, 0))),
+    ("IV stride", 4, STRIDE),
+    ("V sunfall", 5, RAISED),
+]
+LEVEL_POSE = {1: CROSSED, 2: IDLE, 3: IDLE, 4: STRIDE, 5: RAISED}
+
+
+def shown_parts(M, lvl):
+    return [p for p in M.parts if not any(s in p["name"] for s in LEVEL_PARTS[lvl])]
 
 
 def previews(M, uv, skins, out):
-    from model_preview import preview
-    drop = lambda lvl: [p for p in M.parts if not any(p["name"].startswith(s) or p["name"].endswith(s) or s in p["name"] for s in LEVEL_PARTS[lvl])]
-    for lvl, pose in ((1, CROSSED), (2, None), (3, None), (4, STRIDE), (5, RAISED)):
+    """A sheet of the tells: front, three-quarter and side of each, to look for clipping."""
+    import numpy as np
+    from PIL import ImageDraw
+    from model_preview import texels, view
+    cell, rows = (300, 420), []
+    for title, lvl, pose in TELLS:
         skin, gl = skins[lvl == 5]
         shown = skin.copy()
         shown.alpha_composite(gl)
-        preview(drop(lvl), uv, M.size, shown, gl, out.replace(".png", f"_{lvl}.png"), pose=pose, k=K, cell=(420, 560), title=f"Sun-Scoured King {lvl}")
+        pos, nrm, col, two = texels(shown_parts(M, lvl), uv, K, shown, gl, pose)
+        row = Image.new("RGB", (cell[0] * 3, cell[1] + 20), (20, 10, 12))
+        for i, yaw in enumerate((0.0, 0.7, 1.5708)):
+            row.paste(view(pos, nrm, col, two, yaw, 0.15, 6.0, cell, K, np.array([0.0, 6.0, 0.0])), (i * cell[0], 20))
+        ImageDraw.Draw(row).text((8, 4), title, fill=(230, 210, 170))
+        rows.append(row)
+    sheet = Image.new("RGB", (rows[0].width * 2, rows[0].height * ((len(rows) + 1) // 2)), (20, 10, 12))
+    for i, r in enumerate(rows):
+        sheet.paste(r, ((i % 2) * r.width, (i // 2) * r.height))
+    sheet.save(out)
 
 
 LINEUP = Path("C:/Users/Yngve/AppData/Local/Temp/claude/s/754825163472/scratchpad/lineups/sun_king.png")
@@ -504,8 +652,8 @@ def lineup(M, uv, skins, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     H, unit = 900, 5.2                                               # screen pixels per model pixel at size 1
     cells = []
-    for lvl, pose in ((1, CROSSED), (2, None), (3, None), (4, STRIDE), (5, RAISED)):
-        parts = [p for p in M.parts if not any(s in p["name"] for s in LEVEL_PARTS[lvl])]
+    for lvl, pose in LEVEL_POSE.items():
+        parts = shown_parts(M, lvl)
         skin, gl = skins[lvl == 5]
         shown = skin.copy()
         shown.alpha_composite(gl)

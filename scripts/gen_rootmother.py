@@ -74,11 +74,11 @@ def across(q):
 def bark(q, twist=0.0, blight=True, veins=True, salt=0):
     u, v = across(q), q.Y * K
     w = u + twist * v + 1.6 * math.sin(v * .11 + u * .07 + salt) + (noise(u // 2, v // 6, salt) - .5) * 1.4
-    g = (w % 5) / 5
-    t = .48 + .2 * math.sin(g * math.pi) + light(q) + (noise(u, v, 3 + salt) - .5) * .12
-    groove = g < .2
+    g = (w % 7) / 7
+    t = .5 + .18 * math.sin(g * math.pi) + light(q) + (noise(u // 2, v // 2, 3 + salt) - .5) * .06
+    groove = g < .16
     if groove:
-        t = .08 + (noise(u, v // 3, salt) * .08)
+        t = .24 + (noise(u, v // 3, salt) * .06)
     if q.face == "top":
         t = .5 + (noise(q.X * K, q.Z * K, salt) - .5) * .3
     c = ramp(BARK, t)
@@ -204,6 +204,11 @@ def mask(q):
     return c, None
 
 
+def brow(q):
+    """The mask's heavy brow and cheekbones: the same pale wood, in shadow underneath."""
+    return ramp(MASK, .42 + light(q) * 1.5 + (noise(q.X * K, q.Y * K, 4) - .5) * .08), None
+
+
 def beard(q):
     """Moss and root-threads hanging from the chin."""
     col = q.i
@@ -295,88 +300,130 @@ def P(name, parent, pivot, rot, *cubes):
     return part(name, parent, list(pivot), list(rot), [cube(k, *b, mat=m, mirror=mi) for k, b, m, mi in cubes])
 
 
+def chain(S, name, parent, pivot, rot, segs, mat, s, key, up=False, tip=None):
+    """A tapering, bending chain of parts: segs [(length, width, bend)] along +y (or -y when up); the first segment's bend
+    is added to rot. Built for the left side (s > 0) and mirrored for the right (s < 0): pivot x and the y/z turns flip."""
+    par, piv = parent, pivot
+    for i, (ln, w, r) in enumerate(segs):
+        n = name if i == 0 else f"{name}_{i}"
+        rr = tuple(a + b for a, b in zip(rot, r)) if i == 0 else r
+        rr = (rr[0], rr[1] * (1 if s > 0 else -1), rr[2] * (1 if s > 0 else -1))
+        m = tip if tip and i == len(segs) - 1 else mat
+        S.append(P(n, par, (piv[0] if i else piv[0] * (1 if s > 0 else -1), piv[1], piv[2]), rr,
+                   (f"{key}_{i}", (-w / 2, -ln if up else 0, -w / 2, w, ln, w), m, s < 0)))
+        par, piv = n, (0, (-ln + .25) if up else (ln - .25), 0)
+    return par
+
+
+def both(fn):
+    for s, side in ((1, "left"), (-1, "right")):
+        fn(s, side)
+
+
 def mother():
     S = [
         P("body", None, (0, 14, 0), (0, 0, 0), ("waist", (-4.5, -3, -3.5, 9, 6, 7), body, False)),
-        P("chest", "body", (0, -3, .5), (.08, 0, 0),
+        P("chest", "body", (0, -3, .5), (.2, 0, 0),
           ("back", (-6, -11, 0, 12, 11, 4), cavity, False),
+          ("hump", (-5, -13, 3.5, 10, 7, 2), body, False),
           ("sill", (-4, -2.5, -4, 8, 2.5, 4), chest_wall, False),
           ("yoke", (-7, -13.5, -4.5, 14, 3, 9), chest_wall, False),
-          ("core", (-3, -9.5, -2, 6, 7, 2.5), core, False)),
+          ("core", (-3, -9.5, -2, 6, 7, 2.5), core, False),
+          ("drape", (-6.5, -11, -4.6, 3, 8, 0), hair, False), ("drape_r", (3.5, -11, -4.6, 3, 9, 0), hair, False),
+          ("drape_b", (-6, -11, 5.6, 12, 12, 0), hair, False)),
         P("left_wall", "chest", (4, 0, 0), (0, 0, 0), ("wall", (0, -11, -4.5, 2, 11, 4.5), chest_wall, False)),
         P("right_wall", "chest", (-4, 0, 0), (0, 0, 0), ("wall", (-2, -11, -4.5, 2, 11, 4.5), chest_wall, True)),
-        P("neck", "chest", (0, -13, -.5), (0, 0, 0), ("neck", (-2, -2, -2, 4, 2, 4), body, False)),
+        P("neck", "chest", (0, -13, -.5), (-.14, 0, 0), ("neck", (-2, -2, -2, 4, 2, 4), body, False)),
         P("head", "neck", (0, -1.5, -.5), (0, 0, 0),
           ("skull", (-3.5, -9.5, -3, 7, 10, 6), skull, False),
           ("cap", (-4, -10.5, -3.5, 8, 1.5, 7), moss, False),
           ("mask", (-3, -8.5, -4, 6, 8, 1), mask, False),
+          ("brow", (-3.5, -7.5, -4.75, 7, 1, 1.5), brow, False),
+          ("cheek", (-3.25, -4, -4.5, 1.5, 1.5, .5), brow, False), ("cheek_r", (1.75, -4, -4.5, 1.5, 1.5, .5), brow, False),
           ("back_hair", (-3.5, -9, 3.1, 7, 16, 0), hair, False)),
         P("jaw", "head", (0, -.5, -3), (0, 0, 0), ("jaw", (-2.5, 0, -1.2, 5, 1.5, 1.5), jaw, False),
-          ("beard", (-2.5, 1.5, -1.3, 5, 5, 0), beard, False)),
-        P("left_hair", "head", (3.6, -9, -1), (0, -.45, -.1), ("side_hair", (0, 0, -3, 0, 15, 6), hair, False)),
-        P("right_hair", "head", (-3.6, -9, -1), (0, .45, .1), ("side_hair", (0, 0, -3, 0, 15, 6), hair, True)),
+          ("beard", (-2.5, 1.5, -1.3, 5, 6, 0), beard, False)),
+        P("left_hair", "head", (3.6, -9, -1), (0, -.45, -.1), ("side_hair", (0, 0, -3, 0, 16, 6), hair, False)),
+        P("right_hair", "head", (-3.6, -9, -1), (0, .45, .1), ("side_hair", (0, 0, -3, 0, 16, 6), hair, True)),
         P("skirt", "body", (0, 3, 0), (0, 0, 0), ("flare", (-5.5, 0, -4.5, 11, 4, 9), root_mat(.2, 3, True), False)),
         P("bind", "body", (0, 0, 0), (0, 0, 0), ("band", (-5, -1.5, -4, 10, 1.5, 8), band, False)),
         P("bind2", "body", (0, 1.5, 0), (0, 0, .12), ("band2", (-5, -1, -4, 10, 1, 8), band, False)),
         P("tatters", "body", (0, 3, 0), (0, 0, 0),
-          ("tatter_f", (-4.5, 0, -3.6, 9, 3.5, 0), tatter, False),
-          ("tatter_b", (-4.5, 0, 3.6, 9, 3.5, 0), tatter, False)),
+          ("tatter_f", (-4.5, 0, -3.6, 9, 4.5, 0), tatter, False),
+          ("tatter_b", (-4.5, 0, 3.6, 9, 4.5, 0), tatter, False)),
     ]
-    # the root skirt: nine roots splaying out to the ground, two pieces each
+    # the root skirt (Levels I-III): nine roots splaying far over the floor, thinning, diving in at their ends
     for n in range(9):
         a = n / 9 * math.tau + .3
         dx, dz = math.sin(a), math.cos(a)
-        ln = 5.5
-        S.append(P(f"root_{n}", "skirt", (dx * 3.5, 2, dz * 3), (1.0, a, 0),
-                   (f"root_up", (-1.5, 0, -1.5, 3, 5, 3), root_mat(.5, n), False)))
-        S.append(P(f"root_{n}_low", f"root_{n}", (0, 4.5, 0), (.45, 0, 0),
-                   (f"root_low", (-1, 0, -1, 2, ln, 2), root_mat(.6, n), False)))
-    for s, side in ((1, "left"), (-1, "right")):
+        k = .8 + .45 * noise(n, 5)
+        chain(S, f"root_{n}", "skirt", (dx * 3.5, 2, dz * 3), (1.3, a, 0),
+              [(round(6 * k * 2) / 2, 3, (0, 0, 0)), (round(5 * k * 2) / 2, 2, (-.05, 0, 0)), (4.5, 1.5, (-.3, 0, 0)), (3, 1, (-.5, 0, 0))],
+              root_mat(.55, n), 1, f"root{n}")
+    for n in range(7):                                             # thinner rootlets between them
+        a = (n + .5) / 7 * math.tau + .1
+        chain(S, f"rootlet_{n}", "skirt", (math.sin(a) * 3.5, 2.5, math.cos(a) * 3), (1.15, a, 0),
+              [(5, 1.5, (0, 0, 0)), (5, 1, (-.15, 0, 0)), (3, .5, (-.4, 0, 0))], root_mat(.7, 20 + n), 1, f"rootlet{n % 3}")
+
+    def side(s, sd):
         m = s < 0
 
         def bx(x, y, z, w, h, d):
             return (x if s > 0 else -x - w, y, z, w, h, d)
-        S += [
-            P(f"{side}_arm", "chest", (s * 7, -11, -1), (-.1, 0, s * -.22),
-              ("arm", bx(-1.5, -1.5, -1.5, 3, 10, 3), arm, m),
-              ("shoulder", bx(-2.5, -2.5, -2.5, 4.5, 3.5, 5), arm, m)),
-            P(f"{side}_arm_band", f"{side}_arm", (0, 3, 0), (0, 0, s * .15), ("arm_band", bx(-2, 0, -2, 4, 1.5, 4), band, m)),
-            P(f"{side}_forearm", f"{side}_arm", (0, 9, 0), (-.35, 0, s * .1),
-              ("forearm", bx(-1, 0, -1, 2, 9, 2.5), arm, m)),
-            P(f"{side}_hand", f"{side}_forearm", (0, 8.5, .2), (0, 0, 0),
-              ("palm", bx(-1.5, 0, -1.5, 3, 2, 3), arm, m)),
-            P(f"{side}_antler", "head", (s * 2.2, -10, .5), (-.1, 0, s * .55),
-              ("beam", (-.5, -6, -.5, 1.5, 6, 1.5), antler, m)),
-            P(f"{side}_antler_2", f"{side}_antler", (0, -5.5, 0), (0, 0, s * -.35),
-              ("beam2", (-.5, -6, -.5, 1, 6, 1), antler, m)),
-            P(f"{side}_antler_3", f"{side}_antler_2", (0, -5.5, 0), (.1, 0, s * .3),
-              ("beam3", (-.5, -4, -.5, 1, 4, 1), antler_tip, m)),
-            P(f"{side}_tine", f"{side}_antler", (0, -3, 0), (-.5, 0, s * .9),
-              ("tine", (-.5, -3.5, -.5, 1, 3.5, 1), antler_tip, m)),
-            P(f"{side}_tine_2", f"{side}_antler_2", (0, -3, 0), (.6, 0, s * -.7),
-              ("tine2", (-.5, -3, -.5, 1, 3, 1), antler_tip, m)),
-            P(f"{side}_tine_3", f"{side}_antler_2", (0, -1, 0), (0, 0, s * 1.0),
-              ("tine3", (-.5, -2.5, -.5, 1, 2.5, 1), antler_tip, m)),
-            # root legs (Levels IV-V)
-            P(f"{side}_leg", "body", (s * 2.5, 3, 0), (0, 0, s * -.2),
-              ("thigh", bx(-2, 0, -2, 4, 4.5, 4), root_mat(.7, 7), m)),
-            P(f"{side}_shin", f"{side}_leg", (0, 4, 0), (0, 0, s * .16),
-              ("shin", bx(-1.5, 0, -1.5, 3, 4.5, 3), root_mat(.8, 8), m)),
-        ]
-        for r in range(3):  # bark ribs over the hollow, sloping down to the middle like a cage
-            S.append(P(f"{side}_rib_{r}", "chest", (s * 4.2, -10 + r * 2.6, -4), (0, s * .12, s * -.3),
+        # arms: three braided strands, bark plates layered over the shoulder, long jointed root fingers
+        S.extend([
+            P(f"{sd}_arm", "chest", (s * 7, -11, -1), (-.3, 0, s * -.42),
+              ("arm", bx(-1.25, -1, -1.25, 2.5, 10, 2.5), arm, m),
+              ("arm_vine", bx(-1.5, 2, 1.4, 3, 8, 0), hair, m)),
+            P(f"{sd}_arm_strand", f"{sd}_arm", (s * .9, 0, -.7), (0, 0, s * .07), ("strand", (-.5, -1, -.5, 1, 10.5, 1), arm, m)),
+            P(f"{sd}_arm_strand2", f"{sd}_arm", (s * -.7, 0, .9), (.06, 0, s * -.05), ("strand", (-.5, -1, -.5, 1, 10.5, 1), arm, m)),
+            P(f"{sd}_pauldron", f"{sd}_arm", (0, -2, 0), (0, 0, s * -.35), ("plate", bx(-2, -1, -2.5, 5, 1.5, 5), arm, m)),
+            P(f"{sd}_pauldron2", f"{sd}_arm", (s * 1.5, .5, 0), (0, 0, s * -.7), ("plate2", bx(-1.5, -.75, -2, 4, 1.5, 4), arm, m)),
+            P(f"{sd}_arm_band", f"{sd}_arm", (0, 3, 0), (0, 0, s * .15), ("arm_band", bx(-2, 0, -2, 4, 1.5, 4), band, m)),
+            P(f"{sd}_forearm", f"{sd}_arm", (0, 9, 0), (-.75, 0, s * .2),
+              ("forearm", bx(-1, 0, -1, 2, 5, 2), arm, m), ("wrist", bx(-.75, 4.75, -.75, 1.5, 4, 1.5), arm, m)),
+            P(f"{sd}_fore_strand", f"{sd}_forearm", (s * .6, 0, -.5), (0, 0, s * .1), ("fstrand", (-.5, 0, -.5, 1, 7.5, 1), arm, m)),
+            P(f"{sd}_hand", f"{sd}_forearm", (0, 8.5, .2), (0, 0, 0), ("palm", bx(-1.25, 0, -1.25, 2.5, 1.5, 2.5), arm, m)),
+        ])
+        for f in range(4):                                         # three fingers and a thumb, each in three joints
+            fa = (f - 1) * .4 if f < 3 else -.9
+            px, pz = ((f - 1) * .8, -.6 + abs(f - 1) * .5) if f < 3 else (-.9, .8)
+            chain(S, f"{sd}_finger_{f}", f"{sd}_hand", (px, 1.25, pz), (-.25 + abs(f - 1) * .1 if f < 3 else .4, 0, fa),
+                  [(2.5, 1, (0, 0, 0)), (2.5 if f < 3 else 2, .5, (-.35, 0, 0)), (2, .5, (-.45, 0, 0))], finger, s, f"finger{min(f, 3)}", tip=claw)
+        for r in range(3):                                         # bark ribs over the hollow, sloping down to the middle like a cage
+            S.append(P(f"{sd}_rib_{r}", "chest", (s * 4.2, -10 + r * 2.6, -4), (0, s * .12, s * -.3),
                        ("rib", bx(-4.5, 0, -.5, 4.5, 1, 1), rib, m)))
-        for f in range(3):  # three root fingers, splayed
-            fa = (f - 1) * .45
-            S.append(P(f"{side}_finger_{f}", f"{side}_hand", (s * (f - 1) * .9, 1.5, -.8 + abs(f - 1) * .6), (-.25 + abs(f - 1) * .1, 0, s * fa),
-                       (f"finger", (-.5, 0, -.5, 1, 4.5, 1), finger, m)))
-            S.append(P(f"{side}_finger_{f}_tip", f"{side}_finger_{f}", (0, 4.2, 0), (-.5, 0, 0),
-                       ("claw", (-.5, 0, -.5, 1, 3, 1), claw, m)))
-        for t in range(3):  # root toes
-            ta = (t - 1) * .7
-            S.append(P(f"{side}_toe_{t}", f"{side}_shin", (s * (t - 1) * .6, 4, 0), (1.35, ta + (3.14 if t == 3 else 0), 0),
-                       ("toe", (-.5, 0, -.5, 1, 3.5, 1), root_mat(.4, 9), m)))
-        S.append(P(f"{side}_heel", f"{side}_shin", (0, 4, .5), (-1.2, 0, 0), ("heel", (-.5, 0, -.5, 1, 2.5, 1), root_mat(.4, 10), m)))
+        S.append(P(f"{sd}_shard", "chest", (s * 5.5, -9.5, -4.25), (-.25, s * .35, s * .2), ("shard", bx(-1, 0, -.5, 2.5, 5, 1), chest_wall, m)))
+        # the antlers: long, thin, forking dead wood, a spark at every point
+        beam = [(6, 1, (0, 0, 0)), (6, 1, (0, 0, -.28)), (5.5, .5, (.12, 0, .22)), (4.5, .5, (-.1, 0, -.18))]
+        chain(S, f"{sd}_antler", "head", (2.2, -10, .5), (-.12, 0, .5), beam, antler, s, "antler", up=True, tip=antler_tip)
+        for i, (seg, y, r, segs) in enumerate(((0, -3.5, (.45, 0, .8), [(3, 1, (0, 0, 0)), (3, .5, (0, 0, -.35))]),
+                                               (1, -2.5, (-.55, 0, -.55), [(4, 1, (0, 0, 0)), (3, .5, (.25, 0, .3))]),
+                                               (2, -2, (.35, 0, .85), [(3.5, .5, (0, 0, 0)), (2.5, .5, (0, 0, -.3))]),
+                                               (2, -4, (-.3, 0, -.6), [(3, .5, (0, 0, 0))]),
+                                               (3, -2, (.2, 0, .75), [(2.5, .5, (0, 0, 0))]))):
+            par = f"{sd}_antler" + (f"_{seg}" if seg else "")
+            chain(S, f"{sd}_tine{i}", par, (0, y, 0), r, segs, antler, s, f"tine{i}", up=True, tip=antler_tip)
+        # binding roots (Levels I-III): up out of the floor behind her, over the shoulder, hooking down her chest
+        chain(S, f"{sd}_bind_root", "bind", (5.5, 10, 9.5), (.02, 0, .03),
+              [(10, 3, (0, 0, 0)), (10, 2.5, (.05, 0, 0)), (7, 2, (.3, 0, .02)), (5, 1.5, (1.15, 0, -.05)), (6, 1, (.55, 0, -.1))],
+              band, s, "bind_root", up=True)
+        # root legs (Levels IV-V): out and up from the hip like a spider's, the shin down to a splayed root foot
+        S.extend([
+            P(f"{sd}_leg", "body", (s * 2.5, 3, 0), (0, 0, s * -1.85),
+              ("thigh", (-1.5, 0, -1.5, 3, 6.5, 3), root_mat(.7, 7), m), ("knee", (-1.75, 5.25, -1.75, 3.5, 2, 3.5), root_mat(.3, 11), m)),
+            P(f"{sd}_leg_strand", f"{sd}_leg", (s * .1, 0, -1.25), (.08, 0, 0), ("lstrand", (-.5, 0, -.5, 1, 6, 1), root_mat(.9, 12), m)),
+            P(f"{sd}_shin", f"{sd}_leg", (0, 6.25, 0), (0, 0, s * 1.5),
+              ("shin", (-1.25, 0, -1.25, 2.5, 5, 2.5), root_mat(.8, 8), m), ("shin_lo", (-1, 4.75, -1, 2, 4.5, 2), root_mat(.8, 9), m)),
+            P(f"{sd}_foot", f"{sd}_shin", (0, 9.25, 0), (0, 0, s * .35)),
+        ])
+        for t, (a, ln) in enumerate(((math.pi, 5), (2.3, 4.5), (1.35, 4), (.25, 3.5))):
+            chain(S, f"{sd}_toe_{t}", f"{sd}_foot", (0, 0, 0), (1.35, a, 0), [(ln, 1, (0, 0, 0)), (2.5, .5, (-.5, 0, 0))],
+                  root_mat(.4, 9 + t), s, f"toe{t}")
+        for t, (x, z, a) in enumerate(((2.5, 3, .4), (-1, 3.5, -.3), (4, -1, 1.9))):  # root tendrils trailing from the hips (IV-V)
+            chain(S, f"{sd}_tendril_{t}", "tatters", (x, 0, z), (.35, a, 0), [(4, 1.5, (0, 0, 0)), (3.5, 1, (.3, 0, 0)), (3, .5, (.45, 0, 0))],
+                  root_mat(.6, 30 + t), s, f"tendril{t}")
+    both(side)
     return S
 
 
@@ -551,7 +598,7 @@ def warden_model():
 # ---------------------------------------------------------------- painting, Java
 def for_paint(parts):
     """Mirrored boxes share their twin's texels: paint the unmirrored ones only."""
-    return [p for p in parts if not any(c["mirror"] for c in p["cubes"])]
+    return [{**p, "cubes": []} if any(c["mirror"] for c in p["cubes"]) else p for p in parts]   # kept empty: their children still hang on them
 
 
 def layers(parts, size):
@@ -649,7 +696,7 @@ def data():
         path.write_text(body_ + "".join(f",\n  {json.dumps(k)}: {json.dumps(v)}" for k, v in add.items()) + "\n}\n", encoding="utf-8")
 
 
-MODELS = [("createMother", mother, (128, 128), "rootmother"), ("createRoot", root_model, (64, 32), "rootmother_root"),
+MODELS = [("createMother", mother, (256, 256), "rootmother"), ("createRoot", root_model, (64, 32), "rootmother_root"),
           ("createHeart", heart_model, (64, 64), "rootmother_heart"), ("createSpirit", spirit_model, (32, 32), "thorn_spirit"),
           ("createWarden", warden_model, (64, 64), "thornwarden")]
 
