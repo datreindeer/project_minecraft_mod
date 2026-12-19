@@ -67,8 +67,8 @@ public final class DrownedMotherClient {
     static class Model extends EntityModel<State> {
         private final ModelPart throne, hips, belly, torso, head, jaw;
         private final ModelPart[] arm = new ModelPart[2], forearm = new ModelPart[2], hand = new ModelPart[2], thigh = new ModelPart[2],
-                shin = new ModelPart[2], tendril = new ModelPart[7], hair = new ModelPart[10], veil = new ModelPart[4], drool = new ModelPart[3];
-        private final ModelPart[][] claw = new ModelPart[2][3];
+                shin = new ModelPart[2], tendril = new ModelPart[7], hair = new ModelPart[8], veil = new ModelPart[4], drool = new ModelPart[3], shroud = new ModelPart[4];
+        private final ModelPart[][] claw = new ModelPart[2][4];
 
         Model(ModelPart root) {
             super(root);
@@ -83,7 +83,7 @@ public final class DrownedMotherClient {
                 arm[i] = torso.getChild(s + "_arm");
                 forearm[i] = arm[i].getChild(s + "_forearm");
                 hand[i] = forearm[i].getChild(s + "_hand");
-                for (int c = 0; c < 3; c++) claw[i][c] = hand[i].getChild(s + "_claw_" + c);
+                for (int c = 0; c < 4; c++) claw[i][c] = hand[i].getChild(s + "_claw_" + c);
                 thigh[i] = hips.getChild(s + "_thigh");
                 shin[i] = thigh[i].getChild(s + "_shin");
             }
@@ -92,6 +92,7 @@ public final class DrownedMotherClient {
             for (int i = 0; i < hair.length; i++) hair[i] = head.getChild("hair_" + i);
             for (int i = 0; i < veil.length; i++) veil[i] = head.getChild("veil_" + i);
             for (int i = 0; i < drool.length; i++) drool[i] = jaw.getChild("drool_" + i);
+            for (int i = 0; i < shroud.length; i++) shroud[i] = hips.getChild("shroud_" + i);
         }
 
         @Override
@@ -129,6 +130,7 @@ public final class DrownedMotherClient {
                 hair[i].zRot += Mth.sin(age * 0.05F + i * 0.7F) * 0.05F;
             }
             for (int i = 0; i < veil.length; i++) veil[i].xRot += Mth.sin(age * 0.05F + i) * 0.07F;
+            for (int i = 0; i < shroud.length; i++) shroud[i].xRot += Mth.sin(age * 0.045F + i * 1.7F) * 0.06F;
             for (int i = 0; i < drool.length; i++) drool[i].xRot += Mth.sin(age * 0.09F + i * 2) * 0.1F;
             for (int i = 1; i < tendril.length; i++) {
                 tendril[i].xRot += Mth.sin(age * 0.09F - i * 0.7F) * 0.12F;
@@ -164,7 +166,7 @@ public final class DrownedMotherClient {
                     for (int i = 0; i < 2; i++) {
                         arm[i].xRot -= 1.9F * up * w;
                         arm[i].zRot += (i == 0 ? 0.5F : -0.5F) * up * w;
-                        for (ModelPart c : claw[i]) c.zRot += (c == claw[i][1] ? 0 : c == claw[i][0] ? -0.4F : 0.4F) * up * w;
+                        for (int c = 0; c < 4; c++) claw[i][c].zRot += (c - 1.5F) * 0.27F * up * w; // fingers splayed
                     }
                     tendril[0].xRot -= 1.9F * up * w;
                     head.xRot -= 0.35F * up * w;
@@ -198,7 +200,7 @@ public final class DrownedMotherClient {
                     float out = holds ? 1 : Math.min(1, t / 10);
                     arm[1].xRot -= 2.1F * out * w;
                     forearm[1].xRot += 0.3F * out * w;
-                    for (int c = 0; c < 3; c++) claw[1][c].xRot += (holds ? 0.9F : -0.4F) * out * w;
+                    for (int c = 0; c < 4; c++) claw[1][c].xRot += (holds ? 0.9F : -0.4F) * out * w;
                     if (right < 0) tendril[0].zRot += 0.4F * out * w;
                     head.xRot -= 0.15F * w;
                     jaw.xRot += (holds ? 0.55F : 0.3F) * w;

@@ -16,13 +16,14 @@ import math
 import random
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from box_paint import Model, h, java_method, pack, paint, shade, write_java  # noqa: E402
+from box_paint import Model, h, java_method, lerp, pack, paint, shade, write_java  # noqa: E402
 
 ROOT = HERE.parent
 A = ROOT / "src/main/resources/assets/mechanical"
@@ -37,6 +38,7 @@ RUBBLE = (84, 78, 72)
 
 # ---------------------------------------------------------------- crack walks, cached per box face
 _cracks = {}
+BOSS_K = 2          # the boss is painted 2 texels a pixel: chisel bevels, chips and thin cracks need the finer grain
 
 
 def crack_set(q, count, salt):
@@ -46,7 +48,7 @@ def crack_set(q, count, salt):
         return _cracks[key]
     r = random.Random(f"{q.key}{q.face}{salt}")
     out = {}
-    n = round(count * q.fw * q.fh / 80)
+    n = round(count * q.fw * q.fh / (80 * q.k * q.k))
     for _ in range(n):
         i, j = r.randrange(q.fw), 0 if r.random() < 0.6 else r.randrange(q.fh)
         steps = r.randrange(q.fh // 2 + 2, q.fh + 5)
@@ -59,7 +61,7 @@ def crack_set(q, count, salt):
             if r.random() < 0.08:  # a branch kicks off sideways for a few texels
                 bi, bj = i, j
                 d = r.choice((-1, 1))
-                for _ in range(r.randrange(2, 5)):
+                for _ in range(r.randrange(2, 5) * q.k):
                     bi += d
                     bj += r.choice((0, 1))
                     out[(bi, bj)] = 2
@@ -69,54 +71,122 @@ def crack_set(q, count, salt):
     return out
 
 
+def vnoise(x, y, z, s, salt=0):
+    """Smooth value noise over s pixels (model space): broad weathering, not texel speckle."""
+    x, y, z = x / s, y / s, z / s
+    ix, iy, iz = math.floor(x), math.floor(y), math.floor(z)
+    fx, fy, fz = (f * f * (3 - 2 * f) for f in (x - ix, y - iy, z - iz))
+    out = 0.0
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                w = (fx if dx else 1 - fx) * (fy if dy else 1 - fy) * (fz if dz else 1 - fz)
+                out += w * h(ix + dx + 31 * (iz + dz), iy + dy, salt + 101)
+    return out
+
+
 def grain(q, base, spread=0.12, salt=7):
     return shade(base, 1 - spread / 2 + spread * h(q.tx, q.ty, salt))
 
 
+def chisel(q, col, rim=RIM, bevel=1.0):
+    """A carved block's edges: a pale chamfer along the top edge, a dark seam at the foot, shaded sides, and chipped corners."""
+    k = q.k
+    top_rows, foot = q.j < k, q.j >= q.fh - k
+    side = q.i < k or q.i >= q.fw - k
+    if q.face == "top":
+        if q.i < k or q.j < k or q.i >= q.fw - k or q.j >= q.fh - k:
+            return lerp(col, rim, 0.45 * bevel)
+        return shade(col, 1.06)
+    if q.face == "bottom":
+        return shade(col, 0.7)
+    # a chip knocked out of a corner: a dark scar with a pale broken lip
+    for ci, cj, c in ((0, 0, 0), (q.fw - 1, 0, 1), (0, q.fh - 1, 2), (q.fw - 1, q.fh - 1, 3)):
+        if h(zlib.crc32(q.key.encode()) & 0xffff, zlib.crc32(q.face.encode()) & 0xff, 300 + c) > 0.55:
+            rr = (1.2 + 1.6 * h(zlib.crc32(q.key.encode()) & 0xffff, c, 301)) * k
+            d = math.hypot(q.i - ci, q.j - cj)
+            if d < rr - 0.8:
+                return shade(col, 0.58)
+            if d < rr:
+                return lerp(col, rim, 0.5)
+    if top_rows:
+        return lerp(col, rim, 0.38 * bevel)
+    if foot:
+        return shade(col, 0.72)
+    f = 1.04 - 0.12 * q.j / max(1, q.fh - 1)   # light from above: each face darker towards its foot
+    if side:
+        f *= 0.9
+    return shade(col, f)
+
+
 def basalt(q, density=1.0, base=BASALT):
-    """Dark basalt with blocky shading and molten cracks: (rgb, shines)."""
+    """Dark basalt in big chiselled courses, split by molten cracks: (rgb, shines)."""
     c = crack_set(q, density, 1).get((q.i, q.j))
     if c == 2:
         return (HOT if h(q.tx, q.ty, 5) > 0.7 else GLOW), True
     if c == 1:
-        return (74, 46, 36), False  # the scorched lip of the crack
-    col = grain(q, base, 0.16)
-    # big chiselled blocks: a darker seam every few texels
-    if (q.j % 6 == 5 and h(q.i // 5, q.j // 6, 3) > 0.35) or (q.i % 7 == 6 and h(q.i // 7, q.j // 6, 4) > 0.55):
-        col = shade(col, 0.72)
-    return col, False
+        return (92, 44, 28), False  # the scorched lip of the crack
+    col = shade(base, 0.86 + 0.24 * vnoise(q.X, q.Y, q.Z, 3.5) + 0.04 * h(q.tx, q.ty, 3))
+    k = q.k
+    if q.face not in ("top", "bottom"):
+        row = (q.j // k) % 6
+        if row == 5 and (q.j % k == k - 1):
+            col = shade(col, 0.55)              # the seam between two courses
+        elif row == 0 and q.j % k == 0 and q.j > 0:
+            col = shade(col, 1.18)              # the chisel bevel under it
+        if (q.i // k + 3 * ((q.j // k) // 6)) % 7 == 6 and q.i % k == k - 1:
+            col = shade(col, 0.62)              # upright joints, staggered course to course
+    return chisel(q, col, (126, 126, 134), 0.7), False
 
 
 def granite(q, moss=0.0, base=GRANITE):
-    """Light granite plate: speckles, a bright chiselled rim, dark hairline cracks, moss on the tops."""
-    g = h(q.tx, q.ty, 11)
-    col = grain(q, base, 0.1)
-    if g > 0.93:
-        col = shade(col, 0.72)
-    elif g < 0.06:
-        col = shade(col, 1.12)
-    edge_top, edge_bottom = q.j == 0, q.j == q.fh - 1
-    edge_side = q.i in (0, q.fw - 1)
-    if q.face == "top" or edge_top:
-        col = tuple(min(255, round(a * 0.5 + b * 0.5)) for a, b in zip(col, RIM))
-    elif edge_bottom:
-        col = shade(col, 0.74)
-    elif edge_side:
-        col = shade(col, 0.9)
-    if crack_set(q, 0.35, 9).get((q.i, q.j)) == 2 and not edge_top:
-        col = shade(col, 0.55)
+    """Light granite: broad weathering, a pale chamfered rim, chipped corners, dark hairline cracks, moss on the tops."""
+    w = vnoise(q.X, q.Y, q.Z, 4)
+    col = shade(base, 0.88 + 0.2 * w + 0.03 * h(q.tx, q.ty, 11))
+    if q.face not in ("top", "bottom") and h(math.floor(q.x * 2 + q.z * 2), 17, 13) > 0.8:
+        col = shade(col, 0.93 - 0.06 * q.j / max(1, q.fh))   # rain streaks down from the top
+    if h(q.tx, q.ty, 12) > 0.985:
+        col = shade(col, 0.75)                               # a pit in the stone
+    col = chisel(q, col)
+    if crack_set(q, 0.3, 9).get((q.i, q.j)) == 2 and q.j >= q.k:
+        col = shade(col, 0.5)
     if moss:
-        m = h(q.tx // 2, q.ty // 2, 17)
+        m = vnoise(q.X, q.Y * 0.5, q.Z, 2.2, 17)
         if q.face == "top" and m < moss:
-            col = grain(q, LICHEN if h(q.tx, q.ty, 19) > 0.7 else MOSS, 0.2)
-        elif q.face not in ("top", "bottom") and q.j < (2 if m < moss * 0.8 else 1) and m < moss:
-            col = grain(q, MOSS, 0.2)
+            t = (moss - m) / moss
+            return lerp(MOSS, LICHEN, 0.6 * h(q.tx // 2, q.ty // 2, 19) * (1 - t)) if t > 0.15 else shade(MOSS, 0.8), False
+        if q.face not in ("top", "bottom") and q.j < q.k * (1 + 3 * h(q.i // q.k, 3, 18)) and m < moss * 0.9:
+            return shade(MOSS, 0.85 - 0.1 * q.j / q.k), False  # moss hanging over the edge
     return col, False
 
 
 GLYPHS = {"M": ["X.X", "XXX", "XXX", "X.X", "X.X"], "A": ["XX.", "X.X", "XX.", "X.X", "X.."],
           "R": ["XX.", "X.X", "XX.", "X.X", "X.X"], "V": ["X.X", "X.X", "X.X", ".X.", ".X."],
           "T": ["XXX", ".X.", ".X.", ".X.", ".X."]}
+
+# runes as strokes in a 3 x 6 cell (pixels): Mannaz, Fehu, Raido, as on the mockup's chest plate
+RUNES = [[(0, 0, 0, 6), (3, 0, 3, 6), (0, 0, 3, 2.4), (3, 0, 0, 2.4)],
+         [(.6, 0, .6, 6), (.6, 2, 3, .4), (.6, 3.8, 3, 2.2)],
+         [(.6, 0, .6, 6), (.6, 0, 2.7, 1.4), (2.7, 1.4, .6, 2.9), (.6, 2.9, 2.9, 6)]]
+
+
+def seg_dist(px, py, x0, y0, x1, y1):
+    dx, dy = x1 - x0, y1 - y0
+    t = max(0.0, min(1.0, ((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - x0 - t * dx, py - y0 - t * dy)
+
+
+def rune_at(u, v, fw_px, fh_px):
+    """Distance (pixels) from (u, v) on a face to the nearest rune stroke, the three runes centred."""
+    cell, gap = 3.0, 1.8
+    x0 = (fw_px - (3 * cell + 2 * gap)) / 2
+    y0 = (fh_px - 6) / 2
+    best = 99.0
+    for n, strokes in enumerate(RUNES):
+        ox = x0 + n * (cell + gap)
+        for a, b, c, d in strokes:
+            best = min(best, seg_dist(u, v, ox + a, y0 + b, ox + c, y0 + d))
+    return best
 
 
 def glyph_at(word, i, j, fw, top):
@@ -132,6 +202,8 @@ def glyph_at(word, i, j, fw, top):
 def own(m, q):
     """(rgb or None, shines) for every material."""
     g = h(q.tx, q.ty, 23)
+    k = q.k
+    u, v = (q.i + .5) / k, (q.j + .5) / k          # pixels across / down the face
     if m == "basalt":
         return basalt(q)
     if m == "basalt_dim":
@@ -139,49 +211,59 @@ def own(m, q):
     if m == "granite":
         return granite(q)
     if m == "granite_moss":
-        return granite(q, 0.5)
+        return granite(q, 0.42)
+    if m == "granite_dark":
+        return granite(q, 0.25, (132, 126, 116))
     if m == "spike":
         return granite(q, 0.15, (150, 145, 135))
-    if m == "plate":  # the chest plate: runes carved in its face, lit from inside
+    if m == "plate":  # the chest plate: three runes carved deep in its face, molten light inside
         if q.face == "front":
-            if q.i in (1, q.fw - 2) and 1 <= q.j <= q.fh - 2 or q.j in (1, q.fh - 2) and 1 <= q.i <= q.fw - 2:
-                return shade(GRANITE, 0.6), False  # a carved frame
-            c = crack_set(q, 3.5, 77).get((q.i, q.j))
-            if c == 2 and 2 <= q.i <= q.fw - 3 and 2 <= q.j <= q.fh - 3:
-                return (HOT if h(q.tx, q.ty, 79) > 0.6 else GLOW), True
-        return granite(q, 0.25) if q.face == "top" else (grain(q, (160, 154, 143), 0.08), False)
-    if m == "face":  # the head: a stern carved face (deep dark sockets, a molten slit in each), moss on the crown
-        if q.face == "front":
-            eye_l = 1 <= q.i <= 4
-            eye_r = q.fw - 5 <= q.i <= q.fw - 2
-            if (eye_l or eye_r) and 3 <= q.j <= 5:
-                if q.j == 4:  # a narrow ember slit, hottest towards the nose
-                    inner = q.i in (3, 4, q.fw - 5, q.fw - 4)
-                    return (HOT if inner else GLOW), True
-                return ((20, 16, 16) if q.j == 3 else (40, 36, 36)), False  # deep sockets under the brow
-            if q.i == 2 and 6 < q.j < q.fh and g > 0.2:  # a burning crack runs down from the left eye
+            fwp, fhp = q.fw / k, q.fh / k
+            if (0.7 <= u < 1.2 or fwp - 1.2 <= u < fwp - 0.7) and 0.7 <= v < fhp - 0.7 or \
+                    (0.7 <= v < 1.2 or fhp - 1.2 <= v < fhp - 0.7) and 0.7 <= u < fwp - 0.7:
+                return shade(GRANITE, 0.55), False  # a carved frame
+            d = rune_at(u, v, fwp, fhp)
+            if d < 0.3:
+                return HOT, True
+            if d < 0.55:
                 return GLOW, True
-            if q.i in (q.fw - 2,) and 7 < q.j < q.fh and g > 0.5:  # a dark split on the right cheek
-                return (52, 48, 46), False
-            # the cheeks under the sockets lie in shadow: the face reads carved, not flat
-            if 6 <= q.j and (q.i < 2 or q.i > q.fw - 3):
-                return shade(granite(q)[0], 0.78), False
-            return shade(granite(q, 0.0, (150, 144, 134))[0], 1.0), False
-        return granite(q, 0.55 if q.face == "top" else 0.2)
+            if d < 0.85:
+                return (70, 40, 30), False     # the cut's scorched walls
+            c = crack_set(q, 0.6, 77).get((q.i, q.j))
+            if c == 2 and 1.5 <= u < fwp - 1.5 and 1.5 <= v < fhp - 1.5:
+                return shade(GRANITE, 0.5), False
+        return granite(q, 0.3, (164, 158, 146))
+    if m == "face":  # the head: a stern carved face, deep sockets under the brow slab with molten slits, moss on the crown
+        if q.face == "front":
+            fwp = q.fw / k
+            x = abs(u - fwp / 2)                      # from the middle of the face
+            slit = 3.2 + (4.0 - x) * 0.3             # the slit's centre line: lower towards the nose, a glare
+            if 0.9 <= x < 4.2 and 2.2 <= v < 5.2:
+                if abs(v - slit) < 0.5:
+                    return (CORE if abs(v - slit) < .2 and 1.6 < x < 3.4 else HOT if x < 3 else GLOW), True
+                return ((14, 10, 10) if v < slit else (34, 28, 28)), False   # deep sockets
+            if u < fwp / 2 and 3.2 < x < 3.7 and v >= 5.2 and h(q.i, q.j // 3, 7) > .25:
+                return GLOW, True                     # a burning crack runs down from its right eye
+            if 5 <= v and 3.0 < x < 4.4:
+                return shade(granite(q, 0.0, (150, 144, 134))[0], 0.72), False   # hollow cheeks
+            if v < 1.0:
+                return shade(granite(q, 0.0, (150, 144, 134))[0], 1.12), False
+            return granite(q, 0.0, (152, 146, 136))
+        return granite(q, 0.6 if q.face == "top" else 0.2)
     if m == "band":  # the chest plate's heavy lip: plain dark stone
-        return grain(q, GRANITE_DARK, 0.1), False
+        return chisel(q, grain(q, GRANITE_DARK, 0.06)), False
     if m == "brow":
-        return granite(q, 0.0, (138, 132, 122))
+        return granite(q, 0.35, (142, 136, 126))
+    if m == "nose":
+        return granite(q, 0.0, (146, 140, 130))
     if m == "jaw":  # cracked jaw: a grim straight seam of a mouth with heat behind it, a split down the chin
         if q.face == "top":  # in the shadow of the head
             return grain(q, (40, 36, 34), 0.2), False
         if q.face == "front":
-            if q.j == 0:
+            if q.j < k:
                 return (24, 18, 18), False  # a grim straight seam
-            if q.i == q.fw // 2 - 1 + (q.j % 2) and q.j > 0:
+            if abs(u - q.fw / k / 2 + 0.6 - 0.4 * (q.j // k % 2)) < 0.3:
                 return GLOW, True
-            if q.j == q.fh - 1:
-                return shade(GRANITE_DARK, 0.9), False
         return granite(q, 0.0, (134, 128, 119))
     if m == "core":  # the Heartstone: white-hot in the middle
         dx, dy = (q.i - (q.fw - 1) / 2) / max(1, q.fw / 2), (q.j - (q.fh - 1) / 2) / max(1, q.fh / 2)
@@ -189,33 +271,44 @@ def own(m, q):
         return (CORE if r < 0.45 else HOT if r < 0.85 else GLOW), True
     if m == "core_rim":  # the jagged black lip round the core
         return grain(q, (34, 30, 30), 0.2), q.face == "front" and g > 0.8
-    if m == "bone":  # the wings' spars
-        return grain(q, BONE, 0.1) if q.j else grain(q, (238, 232, 218), 0.06), False
-    if m == "membrane":  # stone bat-wing: slate with dark veins, a scalloped trailing edge
+    if m == "bone":  # the wings' spars: pale weathered stone bone, darker joints
+        col = shade(BONE, 0.9 + 0.12 * vnoise(q.X, q.Y, q.Z, 2))
+        if q.face == "bottom":
+            col = shade(col, 0.7)
+        elif q.j < k and q.face != "top":
+            col = lerp(col, (245, 240, 228), .4)
+        return col, False
+    if m == "knuckle":
+        return chisel(q, shade(BONE, 0.85 + 0.1 * vnoise(q.X, q.Y, q.Z, 1.5))), False
+    if m == "membrane":  # stone bat-wing: a triangle of slate under its spar, ragged scallops, veins, holes
         if q.face in ("front", "back"):
-            bays = 3
-            t = (q.i + 0.5) / q.fw * bays
-            cut = round(q.fh * 0.28 * abs(math.sin(math.pi * t)))
-            if q.j >= q.fh - cut:
+            L = q.box[3]
+            frac = max(0.0, min(1.0, (q.box[0] + L - q.x) / L))   # 0 at the knuckle .. 1 at the spar's end
+            depth = q.box[4] * (0.25 + 0.75 * math.sqrt(frac))
+            scallop = 1.6 * abs(math.sin(frac * math.pi * 2.5)) + 0.6 * h(q.i // k, 5, 33)
+            dv = q.y - q.box[1]
+            if dv > depth - scallop:
                 return None, False
-            vein = abs(((q.i + q.j * 0.45) % (q.fw / bays)) - 1) < 0.6
-            col = grain(q, SLATE, 0.14)
-            if vein:
-                col = shade(col, 0.66)
-            if crack_set(q, 0.25, 31).get((q.i, q.j)) == 2:
+            if h(q.i // (2 * k), q.j // (2 * k), 34) > 0.97:
+                return None, False                          # a torn hole
+            col = shade(SLATE, 0.8 + 0.3 * vnoise(q.X, q.Y, q.Z, 2.5))
+            if abs(((frac * 4.0 + dv * 0.12) % 1.0) - 0.5) < 0.05:
+                col = shade(col, 0.62)                      # veins fanning from the spar
+            if dv < 0.6:
+                col = shade(col, 0.7)                       # tucked under the spar
+            if crack_set(q, 0.2, 31).get((q.i, q.j)) == 2:
                 return GLOW, True
             return col, False
         return grain(q, SLATE, 0.1), False
-    if m == "rubble":  # the mound it is buried in: broken stone, gravel, moss
-        col = grain(q, RUBBLE, 0.3)
-        b = h(q.tx // 3, q.ty // 3, 41)
-        if b > 0.72:
-            col = grain(q, (128, 122, 113), 0.2)
-        if q.face == "top" and h(q.tx // 2, q.ty // 2, 43) < 0.22:
-            col = grain(q, MOSS, 0.25)
-        if crack_set(q, 0.3, 45).get((q.i, q.j)) == 2:
+    if m == "rubble":  # the mound it is buried in: broken stone, gravel, moss, the ground cracked and glowing
+        col = shade(RUBBLE, 0.85 + 0.25 * vnoise(q.X, q.Y, q.Z, 2.5))
+        if vnoise(q.X, q.Y, q.Z, 1.5, 41) > 0.78:
+            col = shade((128, 122, 113), 0.85 + 0.2 * h(q.tx, q.ty, 42))
+        if q.face == "top" and vnoise(q.X, q.Y, q.Z, 2, 43) < 0.28:
+            col = shade(MOSS, 0.8 + 0.3 * h(q.tx, q.ty, 44))
+        if crack_set(q, 0.5, 45).get((q.i, q.j)) == 2:
             return GLOW, True
-        return col, False
+        return chisel(q, col, (150, 144, 134), 0.5), False
     if m == "pillar":  # Heartstone pillar block: granite, a glowing rune in each face, a crack
         if q.face not in ("top", "bottom") and glyph_at("V", q.i, q.j, q.fw, q.fh // 2 - 2):
             return (HOT if q.j == q.fh // 2 - 2 else GLOW), True
@@ -256,59 +349,80 @@ def mirrored(sx, x, w):
 # ---------------------------------------------------------------- the boxes (pixels, y down, ground at y = 24, -z front)
 
 def stonehewn(m):
-    """About 2.2 blocks at scale 1 (the ritual level sets its scale): short thick basalt legs, a huge torso, granite
-    fists hanging to the knees."""
+    """About 2.3 blocks at scale 1 (the ritual level sets its scale): a hunched carved colossus. The head sits low and
+    forward between two uneven, spiked pauldrons; a broad stepped chest over a narrower waist; short thick legs;
+    stepped granite fists hanging to the knees."""
     m.part("body", None, (0, 13, 0))
-    m.box("body", "basalt_dim", -8, -3, -4.5, 16, 5, 9)
-    m.box("body", "basalt", -9.5, -15, -5.5, 19, 12, 11)
-    m.box("body", "basalt", -10.5, -19, -6, 21, 5, 12)
-    m.part("core", "body", (0, -12, -5.0))
-    m.box("core", "core", -2.5, -2.5, -1, 5, 5, 1)
-    for x, y, w, hh in ((-3.5, -3.5, 7, 1), (-3.5, 2.5, 7, 1), (-3.5, -2.5, 1, 5), (2.5, -2.5, 1, 5)):
-        m.box("core", "core_rim", x, y, -1.3, w, hh, 1)
+    m.box("body", "basalt_dim", -7, -3, -4.5, 14, 5, 9)
+    m.box("body", "basalt", -8.5, -11, -5, 17, 8.5, 10)
+    m.box("body", "basalt", -10.5, -19, -6, 21, 8.5, 12)
+    m.box("body", "basalt", -8, -21.5, -1.5, 16, 3, 7.5)          # the hunch behind the head
+    m.box("body", "granite_dark", -9.5, -11.5, -5.5, 4, 2, 3.5)   # broken ledges where the chest steps in
+    m.box("body", "granite_dark", 6, -11.5, -5.5, 3.5, 2, 3)
+    m.part("core", "body", (0, -12.5, -5.5))
+    m.box("core", "core", -3, -3, -1, 6, 6, 1.5)
+    # a jagged black lip round it: uneven shards, not a frame
+    for x, y, w, hh in ((-3.5, -4, 4, 1.5), (.5, -3.5, 3.5, 1), (-4, -2.5, 1, 4), (3, -3, 1.5, 3.5), (-3, 3, 3.5, 1), (0, 2.5, 4, 1.5),
+                        (-4.5, 1, 1.5, 2.5), (3.5, .5, 1, 2.5)):
+        m.box("core", "core_rim", x, y, -1.5, w, hh, 1.5)
     m.part("chest_plate", "body", (0, -10, -6))
-    m.box("chest_plate", "plate", -7, -6, -1, 14, 10, 1)
-    m.box("chest_plate", "band", -8, -7, -1.5, 16, 1, 2)
-    # head: a granite block, a heavy V-brow, a nose, a jaw that opens
-    m.part("head", "body", (0, -18, -1))
-    m.box("head", "face", -6, -10, -5.5, 12, 10, 11)
-    m.box("head", "brow", -1, -7, -6.5, 2, 3, 1)
+    m.box("chest_plate", "plate", -7.5, -6, -1, 15, 10, 1.5)
+    m.box("chest_plate", "band", -8.5, -7.5, -1.5, 17, 1.5, 2.5)
+    # head: smaller than the shoulders, sunk low and forward; a heavy brow slab, a nose ridge, a mossy crown
+    m.part("head", "body", (0, -16.5, -4))
+    m.box("head", "face", -5, -8, -5, 10, 8, 9)
+    m.box("head", "brow", -5.5, -6.5, -6.5, 11, 1.5, 2.5)
+    m.box("head", "nose", -1, -5, -5.75, 2, 3.5, 1)
+    m.box("head", "granite_dark", -2.5, -8.5, -2, 5, .5, 4)
     for side, sx in (("left", 1), ("right", -1)):
-        m.part(f"{side}_brow", "head", (3.0 * sx, -7.6, -5.7), (0, 0, -0.3 * sx))
-        m.limb(f"{side}_brow", sx, (-3.5, -1, -1.6, 7, 2, 3), mat="brow")
+        m.part(f"{side}_brow", "head", (3.0 * sx, -6.2, -6.2), (0, 0, -0.28 * sx))
+        m.limb(f"{side}_brow", sx, (-3, -1, -.5, 6, 1.5, 1.5), mat="brow")
     m.part("jaw", "head", (0, 0, -0.5))
-    m.box("jaw", "jaw", -5.5, 0, -5, 11, 3, 10)
-    # arms: pauldron (armour, moss and spikes), basalt upper arm, forearm, a granite fist like a boulder
+    m.box("jaw", "jaw", -4.5, 0, -4.5, 9, 2.5, 8)
+    # arms: pauldron (armour, moss and spikes; the left one bigger), a tapering basalt arm, a stepped granite fist
     for side, sx in (("left", 1), ("right", -1)):
         arm = f"{side}_arm"
-        m.part(arm, "body", (13 * sx, -16, 0), (0, 0, -0.08 * sx))
-        m.limb(arm, sx, (-3.5, 0, -3.5, 7, 9, 7), mat="basalt")
+        m.part(arm, "body", (12.5 * sx, -16.5, 0), (0, 0, -0.08 * sx))
+        m.limb(arm, sx, (-3.5, 0, -3.5, 7, 5, 7), (-3, 5, -3, 6, 4.5, 6), mat=["basalt", "basalt"])
         m.part(f"{side}_pauldron", arm, (0, 0, 0))
-        m.limb(f"{side}_pauldron", sx, (-5.5, -4, -6, 11, 7, 12), (-3.5, -8, -2.5, 3, 4, 3), (-2.5, -10, -1.5, 1, 2, 1),
-               (0.5, -7, -0.5, 3, 3, 3), (1.5, -9, 0.5, 1, 2, 1), mat=["granite_moss", "spike", "spike", "spike", "spike"])
+        m.limb(f"{side}_pauldron", sx, (-6, -5, -6.5, 12, 8, 13), (-5, -6.5, -5, 9, 1.5, 9), (-3.5, -9.5, -2.5, 3, 3, 3),
+               (-2.5, -11.5, -1.5, 1, 2, 1), (0.5, -8.5, -0.5, 3, 2, 3), (1.5, -10.5, 0.5, 1, 2, 1),
+               mat=["granite_moss", "granite", "spike", "spike", "spike", "spike"])
         m.part(f"{side}_fore", arm, (0, 9, 0))
-        m.limb(f"{side}_fore", sx, (-3, 0, -3, 6, 5, 6), (-5, 4, -5, 10, 9, 10), mat=["basalt", "granite_moss"])
-    # legs
+        m.limb(f"{side}_fore", sx, (-3, 0, -3, 6, 4, 6), (-5, 3.5, -5, 10, 7, 10), (-4.5, 10.5, -5.5, 9, 2, 9),
+               (-4, 4.5, -5.5, 8, 2, .5), mat=["basalt", "granite_moss", "granite", "band"])
+    # uneven shoulders: a third tall spike and a slab of fallen stone on the left, a broken stub on the right
+    m.box("left_pauldron", "spike", 1, -12.5, -3, 3, 4, 3)
+    m.box("left_pauldron", "spike", 1.5, -14.5, -2.5, 2, 2, 2)
+    m.box("left_pauldron", "granite_moss", -1, -7.5, 2, 6, 2.5, 4)
+    m.box("right_pauldron", "granite_dark", -5, -2, -7, 4, 3, 1)
+    # legs: thick basalt, a granite knee plate, a heavy stepped boot
     for side, sx in (("left", 1), ("right", -1)):
         m.part(f"{side}_leg", None, (5 * sx, 15, 0))
-        m.limb(f"{side}_leg", sx, (-4, 0, -4, 8, 7, 8), (-4.5, 6, -5, 9, 3, 10), mat=["basalt", "granite"])
-    # gargoyle wings (IV-V): bone spars with stone membranes, folded up and out behind the shoulders
+        m.limb(f"{side}_leg", sx, (-4, 0, -4, 8, 7, 8), (-4.5, 1, -4.5, 9, 3, 1), (-4.5, 6, -5, 9, 3, 10), (-4, 5, -4.5, 8, 1, 9),
+               mat=["basalt", "granite", "granite", "granite_dark"])
+    # gargoyle wings (IV-V): a stone-bone arm spar, a knuckle, three finger spars fanned out, ragged membranes between
     for side, sx in (("left", 1), ("right", -1)):
         w = f"{side}_wing"
-        m.part(w, "body", (5 * sx, -17, 5.5), (0, -0.35 * sx, -0.75 * sx))
-        m.limb(w, sx, (-16, -1, -1, 16, 2, 2), (-16, 1, 0, 16, 14, 0), mat=["bone", "membrane"])
-        m.part(f"{side}_wing_tip", w, (16 * sx, 0, 0), (0, 0, -0.45 * sx))
-        m.limb(f"{side}_wing_tip", sx, (-14, -1, -1, 14, 2, 2), (-14, 1, 0, 14, 12, 0), (-15, -3, -1, 2, 3, 2), mat=["bone", "membrane", "bone"])
-    # the rubble it is buried in at Level I (shown by the renderer only then)
+        m.part(w, "body", (5 * sx, -18, 5.5), (0, -0.35 * sx, -0.75 * sx))
+        m.limb(w, sx, (-15, -1, -1, 15, 2, 2), (-15, 1, 0, 15, 11, 0), mat=["bone", "membrane"])
+        m.part(f"{side}_wing_tip", w, (15 * sx, 0, 0), (0, 0, -0.45 * sx))
+        m.limb(f"{side}_wing_tip", sx, (-1.5, -1.5, -1.5, 3, 3, 3), (-2.5, -4, -.75, 1.5, 3, 1.5), mat=["knuckle", "bone"])
+        for f, (ln, a) in enumerate(((15, 0.0), (13, 0.5), (10, 1.0))):
+            fn = f"{side}_finger_{f}"
+            m.part(fn, f"{side}_wing_tip", (0, 0, 0), (0, 0, a * sx))
+            m.limb(fn, sx, (-ln, -.5, -.5, ln, 1, 1), (-ln, .5, 0, ln, 7 if f < 2 else 9, 0), mat=["bone", "membrane"])
+    # the rubble it is buried in at Level I (shown by the renderer only then): a stepped mound, carved blocks tumbled round
     m.part("rubble", None, (0, 24, 0))
-    m.box("rubble", "rubble", -15, -6, -12, 30, 6, 24)
-    m.box("rubble", "rubble", -11, -9, -9, 22, 3, 18)
-    for k in range(9):
-        a = k / 9 * math.tau + 0.3
-        r = 15 + (k % 3) * 2
-        s = 4 + (k * 5) % 4
-        m.box("rubble", "granite_moss" if k % 2 else "rubble", round(math.cos(a) * r - s / 2), -s - (k % 2) * 2,
-              round(math.sin(a) * r - s / 2), s, s + (k % 2) * 2, s)
+    m.box("rubble", "rubble", -16, -5, -13, 32, 5, 26)
+    m.box("rubble", "rubble", -13, -9, -10.5, 26, 4, 21)
+    m.box("rubble", "rubble", -10, -11, -8, 20, 2, 16)
+    chunks = [(-15, -14, .2, .4, "granite_moss", 6, 5, 6), (13, -12, -.3, -.2, "granite", 7, 4, 5), (-17, 4, .5, .1, "granite", 5, 7, 5),
+              (16, 6, -.4, .3, "granite_moss", 6, 6, 6), (-8, 15, .15, .6, "rubble", 8, 3, 5), (7, 15, -.2, -.5, "granite_dark", 5, 5, 5),
+              (0, -16, .3, 0, "granite", 4, 3, 4), (-19, -4, -.25, .7, "granite_dark", 4, 9, 4)]
+    for n, (x, z, rx, rz, mat, w, hh, d) in enumerate(chunks):
+        m.part(f"rubble_{n}", "rubble", (x, -4, z), (rx, rz * 2, rz))
+        m.box(f"rubble_{n}", mat, -w / 2, -hh / 2, -d / 2, w, hh, d)
 
 
 def pillar(m):
@@ -418,20 +532,21 @@ def build(preview=None):
                 if glow:
                     return tuple(c) if shines else None
                 return tuple(c)
-            model = Model(name, size, 1, colour)
+            k = BOSS_K if name == "stonehewn" else 1
+            model = Model(name, size, k, colour)
             shape(model)
             if uv is None:
                 uv = pack(model.parts, *size)
                 methods.append(java_method(name.replace("stonehewn_", "") if name != "stonehewn" else "stonehewn", model.parts, uv, size))
-            imgs[suffix] = paint(model.parts, uv, size)
+            imgs[suffix] = paint(model.parts, uv, size, k)
             imgs[suffix].save(tex / f"{name}{suffix}.png")
-        shown.append((name, model.parts, uv, size, imgs))
+        shown.append((name, model.parts, uv, size, imgs, k))
     write_java(ROOT / "src/main/java/com/mechanical/client/ritual/boss/StonehewnGeometry.java", "com.mechanical.client.ritual.boss",
                "StonehewnGeometry", "scripts/gen_stonehewn.py", methods)
     data()
     if preview:
         from model_preview import preview as pv
-        for name, parts, uv, size, imgs in shown:
+        for name, parts, uv, size, imgs, k in shown:
             skin = imgs[""].copy()
             skin.alpha_composite(imgs["_glow"])
             if name == "stonehewn":
@@ -439,9 +554,12 @@ def build(preview=None):
                 for lvl, drop in ((1, {"left_wing", "right_wing", "left_wing_tip", "right_wing_tip", "left_leg", "right_leg"}),
                                   (3, {"rubble", "chest_plate", "left_pauldron", "right_pauldron", "left_wing", "right_wing", "left_wing_tip", "right_wing_tip"}),
                                   (5, hide)):
+                    for p in parts:  # a dropped part takes its children with it
+                        if p["parent"] in drop:
+                            drop = drop | {p["name"]}
                     keep = [p for p in parts if p["name"] not in drop]
                     pose = {"body": ((0, 11, 0), (0, 0, 0))} if lvl == 1 else None
-                    pv(keep, uv, size, skin, imgs["_glow"], preview.replace(".png", f"_{name}_{lvl}.png"), pose=pose, cell=(420, 460), title=f"Stonehewn {lvl}")
+                    pv(keep, uv, size, skin, imgs["_glow"], preview.replace(".png", f"_{name}_{lvl}.png"), pose=pose, k=k, cell=(420, 460), title=f"Stonehewn {lvl}")
             else:
                 pv(parts, uv, size, skin, imgs["_glow"], preview.replace(".png", f"_{name}.png"), cell=(300, 360), title=name)
 
