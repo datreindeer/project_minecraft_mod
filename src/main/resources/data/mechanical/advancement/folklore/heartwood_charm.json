@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:folklore/ritual_true_form",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:heartwood_charm"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:heartwood_charm"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.heartwood_charm.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.heartwood_charm.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

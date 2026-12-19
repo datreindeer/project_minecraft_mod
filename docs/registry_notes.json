@@ -12216,5 +12216,241 @@
   "letters_patent": {
     "text": "Ges av en stads lord eller lady när man svurit trohet, sista steget i lordens kedja. Med den blir man Baron eller Baroness av staden (en per stad) och får ett hus vid torget. Högerklick växlar mellan Baron och Baroness och gör den här staden till den man kallas efter.",
     "category": "misc"
+  },
+  "rime_edge": {
+    "text": "Unikt föremål från Ritual Cache efter en vunnen ritual mot [[entity:hoarwight]] (kalla länder), nivå I-V. Chans per vinnare 10/15/25/35/50 % på nivå I-V. Svärd, 6,5 skada. 25 % chans att sakta ner målet (Slowness II, 3 s). Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[hoar_shard]] eller [[rimed_bone]]. En gem-plats (Gem Bench).",
+    "category": "tools"
+  },
+  "hoarfrost_mantle": {
+    "text": "Unikt föremål från Ritual Cache efter en vunnen ritual mot [[entity:hoarwight]] (kalla länder), nivå III-V. Chans per vinnare 10/15/25/35/50 % på nivå I-V. Cloak, 5 rustning och 2 seghet, halverar kylan från temperaturen. Den som slår dig saktas ner 1 s. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[hoar_shard]] eller [[rimed_bone]].",
+    "category": "tools"
+  },
+  "heart_of_winter": {
+    "text": "Signaturföremål: finns bara i Ritual Cache efter en **nivå V**-ritual mot [[entity:hoarwight]] (kalla länder), det sällsyntaste av bossens tre. Charm: fiender inom 5 block rör sig 15 % långsammare och du fryser aldrig. Nackdel: lite kallare överallt. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[hoar_shard]] eller [[rimed_bone]].",
+    "category": "tools"
+  },
+  "hoar_shard": {
+    "text": "Bossmaterial från [[entity:hoarwight]]: 40-60 % chans (mer på höga nivåer), 1 till nivån st. per vinnare i Ritual Cache. Lagar bossens unika föremål; recept kommer senare.",
+    "category": "materials"
+  },
+  "rimed_bone": {
+    "text": "Bossmaterial från [[entity:hoarwight]]: 40-60 % chans (mer på höga nivåer), 1 till nivån st. per vinnare i Ritual Cache. Lagar bossens unika föremål; recept kommer senare.",
+    "category": "materials"
+  },
+  "frozen_tear": {
+    "text": "Kuriosa från [[entity:hoarwight]]: 25-35 % chans per vinnare i Ritual Cache. Ingen användning än.",
+    "category": "materials"
+  },
+  "wolf_fang_of_the_north": {
+    "text": "Kuriosa från [[entity:hoarwight]]: 25-35 % chans per vinnare i Ritual Cache. Ingen användning än.",
+    "category": "materials"
+  },
+  "hoarwights_crown": {
+    "text": "Trofé från [[entity:hoarwight]] (EPIC, tål eld): 10 % chans per vinnare i Ritual Cache. Bara för att visa upp.",
+    "category": "materials"
+  },
+  "glasswind_blade": {
+    "text": "Unikt föremål från Ritual Cache efter en vunnen ritual mot **The Sun-Scoured King** (öknar), nivå I-V. Chans per vinnare 10/15/25/35/50 % på nivå I-V. Snabbt svärd, 5,5 skada (fart 2,0). Träffar ger blödning (3 s). Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[fused_glass_shard]] eller [[sun_dried_linen]]. En gem-plats (Gem Bench).",
+    "category": "tools"
+  },
+  "mirage_cloak": {
+    "text": "Unikt föremål från Ritual Cache efter en vunnen ritual mot **The Sun-Scoured King** (öknar), nivå III-V. Chans per vinnare 10/15/25/35/50 % på nivå I-V. Cloak, 4 rustning, 10 % chans att helt undvika en träff, skydd mot hettan i öknen. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[fused_glass_shard]] eller [[sun_dried_linen]].",
+    "category": "tools"
+  },
+  "scarab_signet": {
+    "text": "Signaturföremål: finns bara i Ritual Cache efter en **nivå V**-ritual mot **The Sun-Scoured King** (öknar), det sällsyntaste av bossens tre. Ring: ett skarabéskal tar nästa träff och förnyas var 40:e sekund. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[fused_glass_shard]] eller [[sun_dried_linen]].",
+    "category": "tools"
+  },
+  "fused_glass_shard": {
+    "text": "Bossmaterial från **The Sun-Scoured King**: 40-60 % chans (mer på höga nivåer), 1 till nivån st. per vinnare i Ritual Cache. Lagar bossens unika föremål; recept kommer senare.",
+    "category": "materials"
+  },
+  "sun_dried_linen": {
+    "text": "Bossmaterial från **The Sun-Scoured King**: 40-60 % chans (mer på höga nivåer), 1 till nivån st. per vinnare i Ritual Cache. Lagar bossens unika föremål; recept kommer senare.",
+    "category": "materials"
+  },
+  "scarab_husk": {
+    "text": "Kuriosa från **The Sun-Scoured King**: 25-35 % chans per vinnare i Ritual Cache. Ingen användning än.",
+    "category": "materials"
+  },
+  "salt_crown_fragment": {
+    "text": "Kuriosa från **The Sun-Scoured King**: 25-35 % chans per vinnare i Ritual Cache. Ingen användning än.",
+    "category": "materials"
+  },
+  "sun_scoured_death_mask": {
+    "text": "Trofé från **The Sun-Scoured King** (EPIC, tål eld): 10 % chans per vinnare i Ritual Cache. Bara för att visa upp.",
+    "category": "materials"
+  },
+  "rootbite_axe": {
+    "text": "Unikt föremål från Ritual Cache efter en vunnen ritual mot **The Rootmother** (skogar), nivå I-V. Chans per vinnare 10/15/25/35/50 % på nivå I-V. Yxa, 8 skada (fart 1,0), +50 % trädfällning. Var 10:e träff rotar fast målet 1 s. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[blighted_sap]] eller [[heartwood_splinter]]. En gem-plats (Gem Bench).",
+    "category": "tools"
+  },
+  "sapling_cloak": {
+    "text": "Unikt föremål från Ritual Cache efter en vunnen ritual mot **The Rootmother** (skogar), nivå III-V. Chans per vinnare 10/15/25/35/50 % på nivå I-V. Cloak, 4 rustning, långsam läkning när du står på gräs eller i skog. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[blighted_sap]] eller [[heartwood_splinter]].",
+    "category": "tools"
+  },
+  "heartwood_charm": {
+    "text": "Signaturföremål: finns bara i Ritual Cache efter en **nivå V**-ritual mot **The Rootmother** (skogar), det sällsyntaste av bossens tre. Charm: var 30:e sekund läker den dig och vänner inom 8 block 4 hjärtan. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[blighted_sap]] eller [[heartwood_splinter]].",
+    "category": "tools"
+  },
+  "blighted_sap": {
+    "text": "Bossmaterial från **The Rootmother**: 40-60 % chans (mer på höga nivåer), 1 till nivån st. per vinnare i Ritual Cache. Lagar bossens unika föremål; recept kommer senare.",
+    "category": "materials"
+  },
+  "heartwood_splinter": {
+    "text": "Bossmaterial från **The Rootmother**: 40-60 % chans (mer på höga nivåer), 1 till nivån st. per vinnare i Ritual Cache. Lagar bossens unika föremål; recept kommer senare.",
+    "category": "materials"
+  },
+  "thorn_bundle": {
+    "text": "Kuriosa från **The Rootmother**: 25-35 % chans per vinnare i Ritual Cache. Ingen användning än.",
+    "category": "materials"
+  },
+  "rotleaf_wreath": {
+    "text": "Kuriosa från **The Rootmother**: 25-35 % chans per vinnare i Ritual Cache. Ingen användning än.",
+    "category": "materials"
+  },
+  "rootmothers_heartknot": {
+    "text": "Trofé från **The Rootmother** (EPIC, tål eld): 10 % chans per vinnare i Ritual Cache. Bara för att visa upp.",
+    "category": "materials"
+  },
+  "bogbound_dagger": {
+    "text": "Unikt föremål från Ritual Cache efter en vunnen ritual mot **The Drowned Mother** (träsk), nivå I-V. Chans per vinnare 10/15/25/35/50 % på nivå I-V. Snabb dolk, 4 skada (fart 2,4). Gift som staplas, mer skada mot förgiftade. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[bog_pearl]] eller [[mire_moss]]. En gem-plats (Gem Bench).",
+    "category": "tools"
+  },
+  "mire_cloak": {
+    "text": "Unikt föremål från Ritual Cache efter en vunnen ritual mot **The Drowned Mother** (träsk), nivå III-V. Chans per vinnare 10/15/25/35/50 % på nivå I-V. Cloak, 4 rustning, immun mot gift, ingen inbromsning i vatten eller lera. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[bog_pearl]] eller [[mire_moss]].",
+    "category": "tools"
+  },
+  "lantern_of_the_drowned": {
+    "text": "Signaturföremål: finns bara i Ritual Cache efter en **nivå V**-ritual mot **The Drowned Mother** (träsk), det sällsyntaste av bossens tre. Charm: dubbel andning, klar sikt under vatten och ett irrbloss som lyser upp vägen (ljus 12). Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[bog_pearl]] eller [[mire_moss]].",
+    "category": "tools"
+  },
+  "bog_pearl": {
+    "text": "Bossmaterial från **The Drowned Mother**: 40-60 % chans (mer på höga nivåer), 1 till nivån st. per vinnare i Ritual Cache. Lagar bossens unika föremål; recept kommer senare.",
+    "category": "materials"
+  },
+  "mire_moss": {
+    "text": "Bossmaterial från **The Drowned Mother**: 40-60 % chans (mer på höga nivåer), 1 till nivån st. per vinnare i Ritual Cache. Lagar bossens unika föremål; recept kommer senare.",
+    "category": "materials"
+  },
+  "leech_heart": {
+    "text": "Kuriosa från **The Drowned Mother**: 25-35 % chans per vinnare i Ritual Cache. Ingen användning än.",
+    "category": "materials"
+  },
+  "drowned_coin": {
+    "text": "Kuriosa från **The Drowned Mother**: 25-35 % chans per vinnare i Ritual Cache. Ingen användning än.",
+    "category": "materials"
+  },
+  "drowned_mothers_veil": {
+    "text": "Trofé från **The Drowned Mother** (EPIC, tål eld): 10 % chans per vinnare i Ritual Cache. Bara för att visa upp.",
+    "category": "materials"
+  },
+  "colossus_maul": {
+    "text": "Unikt föremål från Ritual Cache efter en vunnen ritual mot **The Stonehewn** (berg), nivå I-V. Chans per vinnare 10/15/25/35/50 % på nivå I-V. Tvåhandshammare, 12 skada, långsam (fart 0,6). En kritisk träff bedövar och slår bort fiender. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[rubble_core]] eller [[chiselled_rune_stone]]. En gem-plats (Gem Bench).",
+    "category": "tools"
+  },
+  "miners_oath": {
+    "text": "Unikt föremål från Ritual Cache efter en vunnen ritual mot **The Stonehewn** (berg), nivå III-V. Chans per vinnare 10/15/25/35/50 % på nivå I-V. Charm: +15 % brytfart, immun mot grottkyla och malm skimrar i närheten. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[rubble_core]] eller [[chiselled_rune_stone]].",
+    "category": "tools"
+  },
+  "heartstone_amulet": {
+    "text": "Signaturföremål: finns bara i Ritual Cache efter en **nivå V**-ritual mot **The Stonehewn** (berg), det sällsyntaste av bossens tre. Halsband: ingen knockback och 10 % mindre skada när du står still. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[rubble_core]] eller [[chiselled_rune_stone]].",
+    "category": "tools"
+  },
+  "rubble_core": {
+    "text": "Bossmaterial från **The Stonehewn**: 40-60 % chans (mer på höga nivåer), 1 till nivån st. per vinnare i Ritual Cache. Lagar bossens unika föremål; recept kommer senare.",
+    "category": "materials"
+  },
+  "chiselled_rune_stone": {
+    "text": "Bossmaterial från **The Stonehewn**: 40-60 % chans (mer på höga nivåer), 1 till nivån st. per vinnare i Ritual Cache. Lagar bossens unika föremål; recept kommer senare.",
+    "category": "materials"
+  },
+  "gargoyle_wing_scrap": {
+    "text": "Kuriosa från **The Stonehewn**: 25-35 % chans per vinnare i Ritual Cache. Ingen användning än.",
+    "category": "materials"
+  },
+  "old_quarry_chisel": {
+    "text": "Kuriosa från **The Stonehewn**: 25-35 % chans per vinnare i Ritual Cache. Ingen användning än.",
+    "category": "materials"
+  },
+  "stonehewns_face": {
+    "text": "Trofé från **The Stonehewn** (EPIC, tål eld): 10 % chans per vinnare i Ritual Cache. Bara för att visa upp.",
+    "category": "materials"
+  },
+  "barrowblade": {
+    "text": "Unikt föremål från Ritual Cache efter en vunnen ritual mot [[entity:barrow_king]] (slätter och höglänt gräsmark), nivå I-V. Chans per vinnare 10/15/25/35/50 % på nivå I-V. Svärd, 6,5 skada, +50 % mot odöda. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[grave_iron]] eller [[barrow_chalk]]. En gem-plats (Gem Bench).",
+    "category": "tools"
+  },
+  "chalk_pale_shroud": {
+    "text": "Unikt föremål från Ritual Cache efter en vunnen ritual mot [[entity:barrow_king]] (slätter och höglänt gräsmark), nivå III-V. Chans per vinnare 10/15/25/35/50 % på nivå I-V. Cloak, 4 rustning. Odöda märker dig först på halva avståndet. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[grave_iron]] eller [[barrow_chalk]].",
+    "category": "tools"
+  },
+  "crown_of_the_mound": {
+    "text": "Signaturföremål: finns bara i Ritual Cache efter en **nivå V**-ritual mot [[entity:barrow_king]] (slätter och höglänt gräsmark), det sällsyntaste av bossens tre. Charm: under halva livet, en gång var 3:e minut, kommer två skelettvakter och hjälper dig i 20 s. Minns ritualnivån den kom från (I-V, syns i tooltipen): effekterna x0,6/0,8/1,0/1,2/1,5, skada och rustning x0,8/0,9/1,0/1,1/1,2. Rarity RARE på nivå I-II, EPIC på III-V. Lagas med [[grave_iron]] eller [[barrow_chalk]].",
+    "category": "tools"
+  },
+  "grave_iron": {
+    "text": "Bossmaterial från [[entity:barrow_king]]: 40-60 % chans (mer på höga nivåer), 1 till nivån st. per vinnare i Ritual Cache. Lagar bossens unika föremål; recept kommer senare.",
+    "category": "materials"
+  },
+  "barrow_chalk": {
+    "text": "Bossmaterial från [[entity:barrow_king]]: 40-60 % chans (mer på höga nivåer), 1 till nivån st. per vinnare i Ritual Cache. Lagar bossens unika föremål; recept kommer senare.",
+    "category": "materials"
+  },
+  "burial_coin": {
+    "text": "Kuriosa från [[entity:barrow_king]]: 25-35 % chans per vinnare i Ritual Cache. Ingen användning än.",
+    "category": "materials"
+  },
+  "bone_hairpin": {
+    "text": "Kuriosa från [[entity:barrow_king]]: 25-35 % chans per vinnare i Ritual Cache. Ingen användning än.",
+    "category": "materials"
+  },
+  "barrow_kings_skull": {
+    "text": "Trofé från [[entity:barrow_king]] (EPIC, tål eld): 10 % chans per vinnare i Ritual Cache. Bara för att visa upp.",
+    "category": "materials"
+  },
+  "entity:hoarwight": {
+    "text": "The Hoarwight, bossen för **Cold**-ritualer: en frusen död kung i kedjor. Samma gestalt på alla nivåer men den växer: I **Ice Spikes** (golvet vitnar 1,2 s först), kedjad och stilla; II + **Frost Breath** (bröstets ishjärta lyser) och två Frost Draugr; III fas 2 vid halva livet: halt isgolv och **Ice Walls**; IV kedjorna brister, den går och gör **Shatter Leap**; V sann form, större och lysande, fas 3 **Whiteout** (en snöstorm: stå inom 3 block från en annan spelare eller en lysande runa). Immun mot kyla, tappar inget själv: belöningen ligger i Ritual Cache. Liv 120/180/260/360/500 för nivå I-V, +60 % per extra deltagare.",
+    "category": "wildlife"
+  },
+  "entity:barrow_king": {
+    "text": "The Barrow King, bossen för **Plains/Downs**-ritualer: gravhögskungen, draugarnas herre (storlek 1,3 till 2,5). I **Raise Dead** (marken spricker först) från sin gravtron, slår den som kommer nära; II + **Chalk Dust** (en kon som bländar) och kall dimma; III reser sig vid halva livet och drar svärdet: **Bursting Graves** i blekgröna ringar; IV på en skeletthäst: **Charge**, Barrow Knights bland de döda; V sann form till fots, vid en tredjedel liv **Call of the Mound**: två spelare måste stå på de två lysande gravhällarna samtidigt (ensam: en häll, kortare tid). Hans döda brinner inte i solen och smulas sönder med honom. Liv 120/180/260/360/500 för nivå I-V, +60 % per extra deltagare.",
+    "category": "wildlife"
+  },
+  "ritual_stone": {
+    "text": "Byggblock för Ritual Circles (op-kommandot `/ritual place <nivå> <grupp>` bygger en cirkel). Svart sten, cirkelns golv.",
+    "category": "blocks"
+  },
+  "ritual_bloodstone": {
+    "text": "Byggblock för Ritual Circles (op-kommandot `/ritual place <nivå> <grupp>` bygger en cirkel). Blodsten med röda ådror, cirkelns ringar.",
+    "category": "blocks"
+  },
+  "ritual_fissure": {
+    "text": "Byggblock för Ritual Circles (op-kommandot `/ritual place <nivå> <grupp>` bygger en cirkel). Glödande glödspricka som strålar ut från altaret; lyser.",
+    "category": "blocks"
+  },
+  "ritual_rune_stone": {
+    "text": "Byggblock för Ritual Circles (op-kommandot `/ritual place <nivå> <grupp>` bygger en cirkel). Sten med inristade runor.",
+    "category": "blocks"
+  },
+  "ritual_ash": {
+    "text": "Byggblock för Ritual Circles (op-kommandot `/ritual place <nivå> <grupp>` bygger en cirkel). Sot och aska på golvet.",
+    "category": "blocks"
+  },
+  "ritual_obelisk": {
+    "text": "Byggblock för Ritual Circles (op-kommandot `/ritual place <nivå> <grupp>` bygger en cirkel). Taggig obelisk med springögon, står vid cirkelns fyra diagonaler; vågornas monster kommer fram vid dem.",
+    "category": "blocks"
+  },
+  "ritual_brazier": {
+    "text": "Byggblock för Ritual Circles (op-kommandot `/ritual place <nivå> <grupp>` bygger en cirkel). Fyrfat som brinner runt altaret.",
+    "category": "blocks"
+  },
+  "ritual_altar": {
+    "text": "Ritual Circles mitt. Högerklicka för skärmen (nivå, vågor, deltagare, belöning, Start/Leave). Start: alla inom den inre ringen (radie 6,5) är med, en osynlig vägg stänger arenan, 3/4/5/6/8 vågor för nivå I-V och sist bossen för cirkelns biomgrupp. Vinst: varje överlevare får sin del i [[ritual_cache]] och cirkeln är förbrukad för honom. Alla döda: inget förlorat, cirkeln kan göras om. Nivå efter avstånd från 0,0 (I under 800 block, V bortom 4000). Advancements i Folklore-fliken.",
+    "category": "blocks"
+  },
+  "ritual_cache": {
+    "text": "Ställs två block norr om [[ritual_altar]] när en ritual vinns. En del per vinnare (27 platser) som bara ägaren kan öppna: Scroll of Experience (Greater på III-IV, Superior på V), gems (råa på I-III, Flawless på IV-V), metaller, biomens material, bossens material, kuriosa, ibland ett unikt föremål eller en trofé. Tomma delar försvinner, kistan med den sista.",
+    "category": "blocks"
   }
 }

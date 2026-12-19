@@ -821,6 +821,47 @@ kniv över stål.
 (ställ upp yxan), **All Hands** (dra kroppen med tre andra), **Mantle of the Wight**, **Bone Charm** och **Crowned** (häng
 upp hornkronan). I Hunting-fliken: Elkwight under Predators.
 
+## Ritual Circles: vågor och bossar (byggd, TODO #51, 2026-12-19)
+
+Plan och beslut: [ritual-circles-plan.md](../ritual-circles-plan.md). Sällsynta cirklar av svart sten och blodsten (ungefär
+en per 40x40 chunks) med ett altare i mitten. Biomen ger gruppen (Cold, Sand, Forest, Swamp, Mountain, Plains/Downs),
+avståndet från 0,0 ger nivån: I under 800 block, II 800–1600, III 1600–2600, IV 2600–4000, V bortom 4000. Nivå I–II
+går att klara redan i stenåldern; IV–V är tänkta för järn- och stålåldern. Op-kommandot `/ritual place <nivå> <grupp>`
+bygger en cirkel där du står.
+
+- **Start**: högerklicka **Ritual Altar** och tryck Start. Alla inom den inre ringen (radie 6,5) är med, 3 s nedräkning,
+  sedan stänger en osynlig vägg arenan. Inga pärlor, teleporter eller ridjur ut; inga block bryts eller sätts inne.
+- **Vågor**: 3/4/5/6/8 för nivå I–V, monstren kommer ut vid de fyra obeliskerna med en glödvarning. Elitmonster på IV–V.
+  Vågornas monster tappar inget. Sista vågen är bossen: liv 120/180/260/360/500, +60 % per extra deltagare.
+- **Bossar**: **The Hoarwight** (Cold) och **The Barrow King** (Plains/Downs) är byggda, samma gestalt på alla nivåer men
+  med fler drag för varje nivå (fas 2 på III, uppvaknad på IV, sann form med ett samarbetsdrag på V). Rootmother,
+  Sun-Scoured King, Drowned Mother och Stonehewn kommer; tills dess står en namngiven vanilla-boss i deras ställe.
+- **Vinst**: varje överlevare får sin egen del i en **Ritual Cache** två block norr om altaret (bara ägaren öppnar den)
+  och cirkeln är förbrukad för honom. Alla döda: inget förlorat, cirkeln kan göras om.
+- **Belöning per vinnare**: Scroll of Experience (Greater på III–IV, Superior på V), 2–4 gems (råa på I–III, Flawless
+  på IV–V, ibland en magisk gem på V), metaller (tenn och bly på I upp till stål på IV–V), biomens material, bossens två
+  material (40–60 %), två kuriosa (25–35 %), en trofé (10 %) och kanske ett unikt föremål (10/15/25/35/50 %).
+
+| Boss | Unika (1:a / 2:a / **signatur**, bara nivå V) | Material | Kuriosa | Trofé |
+|---|---|---|---|---|
+| Hoarwight | Rime Edge / Hoarfrost Mantle / **Heart of Winter** | Hoar Shard, Rimed Bone | Frozen Tear, Wolf-Fang of the North | The Hoarwight's Crown |
+| Sun-Scoured King | Glasswind Blade / Mirage Cloak / **Scarab Signet** | Fused Glass Shard, Sun-Dried Linen | Scarab Husk, Salt Crown Fragment | Death Mask of the Sun-Scoured King |
+| Rootmother | Rootbite Axe / Sapling Cloak / **Heartwood Charm** | Blighted Sap, Heartwood Splinter | Thorn Bundle, Rotleaf Wreath | The Rootmother's Heartknot |
+| Drowned Mother | Bogbound Dagger / Mire Cloak / **Lantern of the Drowned** | Bog Pearl, Mire Moss | Leech Heart, Drowned Coin | The Drowned Mother's Veil |
+| Stonehewn | Colossus Maul / Miner's Oath / **Heartstone Amulet** | Rubble Core, Chiselled Rune Stone | Gargoyle Wing Scrap, Old Quarry Chisel | The Stonehewn's Face |
+| Barrow King | Barrowblade / Chalk-Pale Shroud / **Crown of the Mound** | Grave Iron, Barrow Chalk | Burial Coin, Bone Hairpin | The Barrow King's Skull |
+
+De unika minns ritualnivån (I–V): effekter x0,6–1,5, skada och rustning x0,8–1,2 (nivå V ungefär stål +15 %). Vapnen
+har en gem-plats. Allt lagas med bossens två material. Effekterna står i planen och i registry.html.
+
+Block: Ritual Stone, Ritual Bloodstone, Ritual Fissure (lyser), Ritual Rune Stone, Ritual Ash, Ritual Obelisk, Ritual
+Brazier, Ritual Altar, Ritual Cache. Inga recept: cirklarna finns bara i världen.
+
+**Advancements (Folklore-fliken):** **The Circle Wakes** (starta en ritual) → **Rite Complete** (vinn en) → **True Form**
+(vinn på nivå V), **Bound to None** (vinn en ritual du startade ensam), en per boss (**Thaw the Frozen King**, **Back Into
+the Mound**; de fyra andra kommer med sina bossar) och en per signaturföremål efter True Form: **Winter Carried Close**,
+**Sealed by the Scarab**, **Heart of the Wood**, **A Light Below**, **Unmoved**, **Crown Under Earth**.
+
 ## Järnålderns kök (flora och mat, fas 5, byggt)
 
 | Redskap | Recept | Används |
