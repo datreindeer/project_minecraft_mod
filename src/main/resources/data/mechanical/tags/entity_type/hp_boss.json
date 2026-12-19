@@ -11,6 +11,7 @@
     {"id": "mechanical:woolly_mammoth", "required": false},
     {"id": "mechanical:lindworm", "required": false},
     {"id": "mechanical:mother_phantom", "required": false},
+    {"id": "mechanical:stonehewn", "required": false},
     "minecraft:ender_dragon",
     "minecraft:wither"
   ]
