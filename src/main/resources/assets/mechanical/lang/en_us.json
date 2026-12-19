@@ -11116,5 +11116,11 @@
   "message.mechanical.stonehewn.heartstone": "Its Heartstone hardens. Topple the pillars onto it",
   "message.mechanical.stonehewn.heartstone_solo": "Its Heartstone hardens. Topple the pillar onto it",
   "message.mechanical.stonehewn.exposed": "The Heartstone cracks open: strike it now",
-  "message.mechanical.stonehewn.one_pillar": "One pillar is not enough: bring down the other, quickly"
+  "message.mechanical.stonehewn.one_pillar": "One pillar is not enough: bring down the other, quickly",
+  "entity.mechanical.sun_scoured_king": "The Sun-Scoured King",
+  "entity.mechanical.sun_king_scarab": "Scarab",
+  "entity.mechanical.sun_king_mummy": "Mummy",
+  "entity.mechanical.sun_king_shard": "Glass Shard",
+  "entity.mechanical.sun_king_hazard": "Drifting Sand",
+  "item.mechanical.sun_scoured_king_spawn_egg": "Sun-Scoured King Spawn Egg"
 }
