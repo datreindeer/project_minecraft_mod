@@ -219,6 +219,74 @@ for kind in KINDS:
 w(D / "mechanical/tags/item/repairs_guild_cloak.json", {"values": ["#minecraft:wool"]})
 
 
+def tag_add(path, ids):
+    """Adds ids to a tag other generators write too (gen_data.py writes these whole, so this runs after it)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["values"] += [i for i in ids if i not in data["values"]]
+    w(path, data)
+
+
+tag_add(D / "minecraft/tags/item/arrows.json", ["mechanical:bodkin_arrow"])
+tag_add(D / "minecraft/tags/item/enchantable/bow.json", ["mechanical:guild_longbow"])
+tag_add(D / "minecraft/tags/item/enchantable/durability.json", ["mechanical:guild_longbow"])
+
+
+# ---------------------------------------------------------------- the guild of the bow's goods
+def bodkin():
+    """The Bodkin Arrow: the Bronze Arrow's shaft and vanes under a long, narrow, square iron point and its socket."""
+    img = Image.open(TEX / "item/bronze_arrow.png").convert("RGBA")
+    for x in range(10, 16):
+        for y in range(0, 7):
+            if (x, y) != (10, 6):
+                img.putpixel((x, y), (0, 0, 0, 0))
+    L, M, Dk, S = rgb("dfe3ea"), rgb("969ca6"), rgb("464a54"), rgb("34302c")
+    for xy, c in {(10, 5): S, (11, 5): S, (11, 4): M, (12, 4): Dk, (12, 3): M, (13, 3): Dk, (13, 2): L, (14, 2): Dk, (14, 1): L}.items():
+        img.putpixel(xy, c)
+    return img
+
+
+YEW = {rgb("ce6c3e"): rgb("a8492c"), rgb("a2502c"): rgb("7e321e"), rgb("8a4124"): rgb("6a2a1a"), rgb("68301b"): rgb("461a10"),
+       rgb("c06338"): rgb("98402a"), rgb("9b4c2a"): rgb("74301e"), rgb("602c19"): rgb("401810"), rgb("bc6137"): rgb("923e28"),
+       rgb("604228"): rgb("23421f"), rgb("967046"): rgb("3f6e36")}  # the grip wrapped in the guild's green
+BRASS, BRASS_D = rgb("e8c060"), rgb("a07a2c")
+
+
+def longbow(frame):
+    """The Guild Longbow: the Yew Longbow's frames in dark heartwood, its grip wrapped green, brass on the nocks and above the grip."""
+    img = Image.open(TEX / f"item/yew_longbow{frame}.png").convert("RGBA")
+    wood = []
+    for x in range(16):
+        for y in range(16):
+            c = img.getpixel((x, y))
+            if c in YEW:
+                img.putpixel((x, y), YEW[c])
+                if c not in (rgb("604228"), rgb("967046")):
+                    wood.append((x, y))
+    top = max(wood, key=lambda p: (p[0] - p[1], -p[1]))
+    low = min(wood, key=lambda p: (p[0] - p[1], p[1]))
+    img.putpixel(top, BRASS)
+    img.putpixel(low, BRASS)
+    grip = [p for p in wood if any(img.getpixel((p[0] + dx, p[1] + dy)) == rgb("3f6e36") for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1))
+                                   if 0 <= p[0] + dx < 16 and 0 <= p[1] + dy < 16)]
+    if grip:
+        img.putpixel(min(grip, key=lambda p: p[1]), BRASS_D)
+    return img
+
+
+bodkin().save(TEX / "item/bodkin_arrow.png")
+w(A / "models/item/bodkin_arrow.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "mechanical:item/bodkin_arrow"}})
+for frame in ("", "_pulling_0", "_pulling_1", "_pulling_2"):
+    longbow(frame).save(TEX / f"item/guild_longbow{frame}.png")
+    w(A / f"models/item/guild_longbow{frame}.json", {"parent": "minecraft:item/bow", "textures": {"layer0": f"mechanical:item/guild_longbow{frame}"}})
+# the item definitions are the plain ones; gen_arrow_parts.py (run after this) lays the nocked arrow's parts into the pulling frames
+w(A / "items/bodkin_arrow.json", {"model": {"type": "minecraft:model", "model": "mechanical:item/bodkin_arrow"}})
+pull = lambda n: {"type": "minecraft:model", "model": f"mechanical:item/guild_longbow_pulling_{n}"}
+w(A / "items/guild_longbow.json", {"model": {"type": "minecraft:condition", "property": "minecraft:using_item",
+                                             "on_false": {"type": "minecraft:model", "model": "mechanical:item/guild_longbow"},
+                                             "on_true": {"type": "minecraft:range_dispatch", "property": "minecraft:use_duration", "scale": 1 / 30,
+                                                         "entries": [{"threshold": 0.65, "model": pull(1)}, {"threshold": 0.9, "model": pull(2)}],
+                                                         "fallback": pull(0)}}})
+
 GUILD = {"magic": "Guild of the Circle", "archery": "Guild of the Bow", "melee": "Guild of the Blade"}
 lang = {
     "guild.mechanical.kind.magic": GUILD["magic"],
@@ -236,6 +304,8 @@ lang = {
     "item.mechanical.guild_cloak_magic": "Cloak of the Circle",
     "item.mechanical.guild_cloak_archery": "Cloak of the Bow",
     "item.mechanical.guild_cloak_melee": "Cloak of the Blade",
+    "item.mechanical.bodkin_arrow": "Bodkin Arrow",
+    "item.mechanical.guild_longbow": "Guild Longbow",
     "gui.mechanical.tribe_dialog.trial": "Take the trial",
     "gui.mechanical.tribe_dialog.train": "Train an hour",
     "message.mechanical.guild.rank": "You are now %s",
@@ -265,6 +335,13 @@ lang = {
     "talk.mechanical.town_guild.melee.master.member": "Welcome back, %s. The yard is yours.",
     "talk.mechanical.town_guild.melee.master.welcome": "\"Good. You stood your ground. Welcome to the guild, Apprentice.\"",
     "talk.mechanical.town_guild.melee.master.rest": "\"You are hurt already. Rest, then come back for your bout.\"",
+    "message.mechanical.guild.train.poor": "An hour in the yard costs %s copper",
+    "message.mechanical.guild.train.capped": "The yard has nothing more to teach you past level %s: the rest you learn out in the world",
+    "message.mechanical.guild.train.tired": "Enough for today: the yard has taught you all it can until tomorrow (%s XP)",
+    "message.mechanical.guild.train.begun.magic": "An hour at the targets (%s copper): every spell that strikes them teaches you",
+    "message.mechanical.guild.train.begun.archery": "An hour at the butts (%s copper): every arrow teaches you, the nearer the middle the more",
+    "message.mechanical.guild.train.begun.melee": "An hour at the straw men (%s copper): every blow with a weapon teaches you",
+    "message.mechanical.guild.shop.empty": "The guild has nothing for your rank and age yet",
 }
 lp = A / "lang/en_us.json"
 data = json.loads(lp.read_text(encoding="utf-8"))

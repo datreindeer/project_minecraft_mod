@@ -27,6 +27,16 @@ public class YewLongbowItem extends BowItem {
         super(properties);
     }
 
+    /** How much faster than a plain bow's its arrows fly (the Guild Longbow's more). */
+    public float speed() {
+        return SPEED_FACTOR;
+    }
+
+    /** Its spread against a plain bow's. */
+    protected float spread() {
+        return 1.0F;
+    }
+
     /** Vanilla's power curve stretched over {@link #DRAW_TICKS}. */
     public static float powerForTime(int timeHeld) {
         return getPowerForTime(timeHeld * MAX_DRAW_DURATION / DRAW_TICKS);
@@ -47,6 +57,6 @@ public class YewLongbowItem extends BowItem {
 
     @Override
     protected void shootProjectile(LivingEntity shooter, Projectile projectile, int index, float power, float uncertainty, float angle, LivingEntity target) {
-        super.shootProjectile(shooter, projectile, index, power * SPEED_FACTOR, uncertainty, angle, target);
+        super.shootProjectile(shooter, projectile, index, power * speed(), uncertainty * spread(), angle, target);
     }
 }

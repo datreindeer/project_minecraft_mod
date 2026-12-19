@@ -56,7 +56,7 @@ public final class ToolStats {
         float bow = 3.0F * ToolParts.ranged(stack).power();
         if (stack.getItem() instanceof com.mechanical.CrudeBowItem) return bow * (float) com.mechanical.CrudeBowItem.DAMAGE_FACTOR;
         if (stack.getItem() instanceof com.mechanical.wildlife.mountain.HornBowItem) return bow * com.mechanical.wildlife.mountain.HornBowItem.SPEED_FACTOR;
-        if (stack.getItem() instanceof com.mechanical.YewLongbowItem) return bow * com.mechanical.YewLongbowItem.SPEED_FACTOR;
+        if (stack.getItem() instanceof com.mechanical.YewLongbowItem yew) return bow * yew.speed();
         return bow;
     }
 

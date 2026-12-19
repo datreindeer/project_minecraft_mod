@@ -131,6 +131,7 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Gillets lista per grad: Bodkin Arrow, Guild Longbow, town-forged svärdsdelar, runor, novisstavar.
 - Gametester: `town_guild_training` (XP per träff), `town_guild_training_cap` (inget över taket), `town_guild_goods` (bara medlemmar, rätt grad).
 - Advancements: `guild_training` "Practice Makes Perfect", `guild_goods` "Members Only".
+- **Byggt (v0.480.1):** `GuildTraining` (knappen "Train an hour": 5 Copper, mindre per grad och med Badge; XP per träff i mästarens gård, 300 XP om dagen, inget över nivå 30), `GuildGoods` (knappen "Shop" för medlemmar: runor och novisstavar, Bodkin Arrow (järnåldern, halva rustningen), Guild Longbow (Adept, bronsåldern), svärdsblad efter ålder; Badge ger 10 % rabatt). Town-forged svärdsdelar finns inte på den här grenen (fas 1), så gillet säljer vanliga blad. Magins träning räknar alla gårdens mål, inte bara runcirkeln.
 
 ### Fas 7: Gillesuppdrag (2d)
 - En ny uppdragslinje per gillessort med `OakQuests.Quest`. Nya `Task`-sorter: `HUNT` (ett visst monster) och `CONTEST` (vinn en tävling).

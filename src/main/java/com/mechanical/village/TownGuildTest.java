@@ -49,17 +49,23 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * (Apprentice) or the player is (nothing), and nobody stays sparring. town_guild_trial_archery: ten arrows at a target's middle pass, only
  * with the trial's level. town_guild_trial_magic: six spells at the arcane target pass. town_guild_rank: a rank counts with the master of
  * another town's guild of that kind, not with another kind's; Journeyman brings the Badge, Master the Cloak (+2 to the skill when worn).
+ * Phase 6: town_guild_training (an hour paid gives XP a hit, only in its own skill and yard), town_guild_training_cap (nothing past the
+ * day's XP or level 30), town_guild_goods (only members, only up to their rank and age, a tenth off with the Badge).
  */
 @EventBusSubscriber(modid = MODID)
 public final class TownGuildTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] NAMES = {"town_guild_trial_melee", "town_guild_trial_archery", "town_guild_trial_magic", "town_guild_rank"};
+    private static final String[] NAMES = {"town_guild_trial_melee", "town_guild_trial_archery", "town_guild_trial_magic", "town_guild_rank",
+            "town_guild_training", "town_guild_training_cap", "town_guild_goods"};
 
     static {
         TEST_FUNCTIONS.register(NAMES[0], () -> TownGuildTest::melee);
         TEST_FUNCTIONS.register(NAMES[1], () -> TownGuildTest::archery);
         TEST_FUNCTIONS.register(NAMES[2], () -> TownGuildTest::magic);
         TEST_FUNCTIONS.register(NAMES[3], () -> TownGuildTest::rank);
+        TEST_FUNCTIONS.register(NAMES[4], () -> TownGuildTest::training);
+        TEST_FUNCTIONS.register(NAMES[5], () -> TownGuildTest::trainingCap);
+        TEST_FUNCTIONS.register(NAMES[6], () -> TownGuildTest::goods);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -219,6 +225,73 @@ public final class TownGuildTest {
         Equipment.of(p).set(Accessory.CLOAK, cloak);
         check(h, Skills.effectiveLevel(p, Skill.ARCHERY) == before + GuildRanks.CLOAK_LEVELS && Skills.effectiveLevel(p, Skill.MAGIC) == GuildRanks.TRIAL_LEVEL,
                 "the worn Cloak adds 2 to its own guild's skill only");
+        h.succeed();
+    }
+
+    private static void training(GameTestHelper h) {
+        floor(h);
+        Entity master = master(h, 2, 2, 2);
+        ServerPlayer p = player(h, "guild-train", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8, 1, 8))));
+        BlockPos straw = h.absolutePos(new BlockPos(8, 1, 10));
+        Skill melee = GuildRanks.SKILLS[2];
+        check(h, GuildTraining.hit(p, 2, straw, GuildTraining.BLOW_XP) == 0, "no hour paid for: a blow teaches nothing");
+        TownGuild.answer(p, master, TribeDialog.CHOOSE_TRAIN);
+        check(h, !GuildTraining.training(p, 2, straw), "no coin, no hour");
+        com.mechanical.Coins.give(p, 10);
+        int xp = Skills.xp(p, melee);
+        TownGuild.answer(p, master, TribeDialog.CHOOSE_TRAIN);
+        check(h, com.mechanical.Coins.worth(p) == 5 && GuildTraining.training(p, 2, straw), "an hour costs a stranger 5 copper");
+        check(h, GuildTraining.hit(p, 2, straw, GuildTraining.BLOW_XP) == GuildTraining.BLOW_XP && Skills.xp(p, melee) == xp + GuildTraining.BLOW_XP,
+                "a blow in the hour teaches Melee");
+        check(h, GuildTraining.hit(p, 0, straw, GuildTraining.SPELL_XP) == 0, "an hour of the blade teaches no magic");
+        check(h, GuildTraining.hit(p, 2, straw.offset((int) GuildYard.REACH + 10, 0, 0), GuildTraining.BLOW_XP) == 0, "only in the master's own yard");
+        GuildRanks.promote(p, 2, GuildRanks.ADEPT);
+        check(h, GuildTraining.price(p, 2) == 3, "an Adept pays two copper less");
+        h.succeed();
+    }
+
+    private static void trainingCap(GameTestHelper h) {
+        floor(h);
+        Entity master = master(h, 0, 2, 2);
+        BlockPos target = h.absolutePos(new BlockPos(8, 1, 10));
+        Skill magic = GuildRanks.SKILLS[0];
+        ServerPlayer high = player(h, "guild-cap-a", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8, 1, 8)))),
+                tired = player(h, "guild-cap-b", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(6, 1, 8))));
+        com.mechanical.Coins.give(high, 10);
+        skilled(high, 0, GuildTraining.LEVEL_CAP);
+        TownGuild.answer(high, master, TribeDialog.CHOOSE_TRAIN);
+        check(h, com.mechanical.Coins.worth(high) == 10 && !GuildTraining.training(high, 0, target), "at level 30 the yard takes no coin: nothing left to learn");
+        com.mechanical.Coins.give(tired, 10);
+        skilled(tired, 0, 20);
+        TownGuild.answer(tired, master, TribeDialog.CHOOSE_TRAIN);
+        int xp = Skills.xp(tired, magic), given = 0;
+        for (int i = 0; i < 100; i++) given += GuildTraining.hit(tired, 0, target, GuildTraining.SPELL_XP);
+        check(h, given == GuildTraining.XP_PER_DAY && Skills.xp(tired, magic) == xp + GuildTraining.XP_PER_DAY, "no more than " + GuildTraining.XP_PER_DAY + " XP a day");
+        h.succeed();
+    }
+
+    private static void goods(GameTestHelper h) {
+        floor(h);
+        Entity mages = master(h, 0, 2, 2);
+        ServerPlayer p = player(h, "guild-goods", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 4))));
+        check(h, !GuildGoods.open(p, mages, 0) && GuildGoods.offers(p, 0).isEmpty(), "a stranger is sold nothing");
+        GuildRanks.promote(p, 0, GuildRanks.APPRENTICE);
+        var offers = GuildGoods.offers(p, 0);
+        check(h, offers.size() == 2 && offers.stream().allMatch(o -> o.getResult().is(com.mechanical.people.MagicGoods.RUNE_OF_FLAME.get())
+                || o.getResult().is(com.mechanical.people.MagicGoods.RUNE_OF_FROST.get())), "an Apprentice of the circle: the two common runes");
+        check(h, offers.get(0).getBaseCostA().is(com.mechanical.Coins.GOLD_COIN.get()) && offers.get(0).getBaseCostA().getCount() == 4, "a rune for 4 Gold");
+        GuildRanks.promote(p, 0, GuildRanks.ADEPT);
+        long upTo = GuildGoods.GOODS.stream().filter(g -> g.kind() == 0 && g.rank() <= GuildRanks.ADEPT).count();
+        offers = GuildGoods.offers(p, 0);
+        check(h, offers.size() == upTo && upTo > 2 && offers.stream().anyMatch(o -> o.getResult().getItem() instanceof com.mechanical.magic.Staffs.StaffItem),
+                "an Adept: more runes and the novice staves");
+        Equipment.of(p).set(Accessory.CHARM, new ItemStack(GuildRanks.BADGES.get(0).get()));
+        check(h, GuildGoods.offers(p, 0).get(0).getBaseCostA().is(com.mechanical.Coins.SILVER_COIN.get())
+                && GuildGoods.offers(p, 0).get(0).getBaseCostA().getCount() == 36, "the Badge worn: a tenth off (36 Silver)");
+        GuildRanks.promote(p, 1, GuildRanks.MASTER);
+        check(h, GuildGoods.offers(p, 1).isEmpty(), "the bow's goods wait for their ages (Bronze, Iron): none in the Stone Age");
+        check(h, GuildGoods.GOODS.stream().anyMatch(g -> g.kind() == 1 && g.rank() == GuildRanks.ADEPT && g.item().get().is(GuildGoods.GUILD_LONGBOW.get())),
+                "the Guild Longbow for an Adept of the bow");
         h.succeed();
     }
 

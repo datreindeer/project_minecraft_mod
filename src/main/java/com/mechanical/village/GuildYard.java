@@ -180,9 +180,13 @@ public final class GuildYard {
         if (name == null) return;
         BlockPos pos = ((BlockHitResult) hit).getBlockPos();
         Test t = running(player);
-        int kind = arrow ? 1 : 0;
-        if (t == null || t.kind != kind || !near(t, pos)) return;
-        int got = arrow ? points(level, pos, name, hit.getLocation()) : 1;
+        int kind = arrow ? 1 : 0, points = arrow ? points(level, pos, name, hit.getLocation()) : 1;
+        if (t == null) {
+            GuildTraining.hit(player, kind, pos, arrow ? points : GuildTraining.SPELL_XP);
+            return;
+        }
+        if (t.kind != kind || !near(t, pos)) return;
+        int got = points;
         t.done += got;
         player.sendOverlayMessage(Component.translatable("message.mechanical.guild.trial.score." + TownGuild.KINDS[kind], got, t.done, t.need));
     }
@@ -209,9 +213,15 @@ public final class GuildYard {
         if (name != null && name.startsWith("melee_")) struck(player, event.getPos());
     }
 
-    /** What a blow at a yard's target counts for (none yet but the training's, GuildTraining). */
-    static boolean struck(ServerPlayer player, BlockPos pos) {
-        return player.getAttributeValue(Attributes.ATTACK_DAMAGE) > 1.0;
+    /** When each player last struck at a target: one blow a swing counts. */
+    private static final Map<UUID, Long> LAST_BLOW = new HashMap<>();
+
+    /** A blow at a yard's straw man or pell with a weapon in hand: XP in an hour of training. Returns the XP given. */
+    static int struck(ServerPlayer player, BlockPos pos) {
+        long now = player.level().getGameTime();
+        Long last = LAST_BLOW.put(player.getUUID(), now);
+        if (last != null && now - last < 10 || player.getAttributeValue(Attributes.ATTACK_DAMAGE) <= 1.0) return 0;
+        return GuildTraining.hit(player, 2, pos, GuildTraining.BLOW_XP);
     }
 
     // ---- the end of a trial

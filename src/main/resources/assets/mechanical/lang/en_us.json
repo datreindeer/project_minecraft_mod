@@ -10622,5 +10622,18 @@
   "advancements.mechanical.wilderness.guild_adept.title": "Adept",
   "advancements.mechanical.wilderness.guild_adept.description": "Finish a guild's three Journeyman tasks and rise to Adept",
   "advancements.mechanical.wilderness.guild_master.title": "Master of the Guild",
-  "advancements.mechanical.wilderness.guild_master.description": "Finish a guild's three Adept tasks and become a Master. The guild's Cloak is yours: worn, it adds 2 to the guild's skill"
+  "advancements.mechanical.wilderness.guild_master.description": "Finish a guild's three Adept tasks and become a Master. The guild's Cloak is yours: worn, it adds 2 to the guild's skill",
+  "item.mechanical.bodkin_arrow": "Bodkin Arrow",
+  "item.mechanical.guild_longbow": "Guild Longbow",
+  "message.mechanical.guild.train.poor": "An hour in the yard costs %s copper",
+  "message.mechanical.guild.train.capped": "The yard has nothing more to teach you past level %s: the rest you learn out in the world",
+  "message.mechanical.guild.train.tired": "Enough for today: the yard has taught you all it can until tomorrow (%s XP)",
+  "message.mechanical.guild.train.begun.magic": "An hour at the targets (%s copper): every spell that strikes them teaches you",
+  "message.mechanical.guild.train.begun.archery": "An hour at the butts (%s copper): every arrow teaches you, the nearer the middle the more",
+  "message.mechanical.guild.train.begun.melee": "An hour at the straw men (%s copper): every blow with a weapon teaches you",
+  "message.mechanical.guild.shop.empty": "The guild has nothing for your rank and age yet",
+  "advancements.mechanical.wilderness.guild_training.title": "Practice Makes Perfect",
+  "advancements.mechanical.wilderness.guild_training.description": "Pay a guild's master for an hour in the yard and learn from the targets: blows at the straw men, arrows at the butts or spells on the targets",
+  "advancements.mechanical.wilderness.guild_goods.title": "Members Only",
+  "advancements.mechanical.wilderness.guild_goods.description": "Buy something from a guild's own goods, sold only to its members: runes and staves, Bodkin Arrows and the Guild Longbow, sword blades"
 }

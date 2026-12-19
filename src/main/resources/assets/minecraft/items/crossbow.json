@@ -66,6 +66,13 @@
                         "type": "minecraft:model",
                         "model": "mechanical:item/arrow_parts/crossbow/mechanical_item_tool_parts_crossbow_arrow_fixed_tip_steel_bolt"
                       }
+                    },
+                    {
+                      "when": "bodkin",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "mechanical:item/arrow_parts/crossbow/mechanical_item_tool_parts_crossbow_arrow_fixed_tip_bodkin"
+                      }
                     }
                   ],
                   "fallback": {

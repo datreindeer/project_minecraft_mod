@@ -161,13 +161,17 @@ public final class TownGuild {
         String at = "talk.mechanical.town_guild." + KINDS[kind] + ".master.";
         Component words;
         if (GuildYard.running(player) != null) words = Component.translatable(at + "trial");
-        else if (rank > GuildRanks.NONE) words = Component.translatable(at + "member", GuildRanks.title(kind, rank));
+        else if (rank > GuildRanks.NONE) {
+            words = Component.translatable(at + "member", GuildRanks.title(kind, rank));
+            buttons |= com.mechanical.people.TribeDialog.SHOP;
+        }
         else if (com.mechanical.skills.Skills.level(player, GuildRanks.SKILLS[kind]) < GuildRanks.TRIAL_LEVEL)
             words = Component.translatable(at + "train", GuildRanks.TRIAL_LEVEL);
         else {
             words = Component.translatable(at + "invite", GuildYard.need(kind, 0));
             buttons |= com.mechanical.people.TribeDialog.TRIAL;
         }
+        if (GuildYard.running(player) == null) buttons |= com.mechanical.people.TribeDialog.TRAIN; // anyone may pay for an hour in the yard
         com.mechanical.people.TribeDialog.open(player, master, words, buttons);
         return buttons;
     }
@@ -179,6 +183,8 @@ public final class TownGuild {
         if (choice == com.mechanical.people.TribeDialog.CHOOSE_TRIAL && GuildRanks.rank(player, kind) == GuildRanks.NONE
                 && com.mechanical.skills.Skills.level(player, GuildRanks.SKILLS[kind]) >= GuildRanks.TRIAL_LEVEL)
             GuildYard.start(player, speaker, kind, null, 0);
+        else if (choice == com.mechanical.people.TribeDialog.CHOOSE_TRAIN && GuildYard.running(player) == null) GuildTraining.start(player, speaker, kind);
+        else if (choice == com.mechanical.people.TribeDialog.CHOOSE_SHOP) GuildGoods.open(player, speaker, kind);
     }
 
     static int kindOf(Entity e) {

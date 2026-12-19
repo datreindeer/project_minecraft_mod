@@ -69,6 +69,13 @@
                       "type": "minecraft:model",
                       "model": "mechanical:item/arrow_parts/pull1/minecraft_item_bow_pulling_1_tip_steel_bolt"
                     }
+                  },
+                  {
+                    "when": "bodkin",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/minecraft_item_bow_pulling_1_tip_bodkin"
+                    }
                   }
                 ],
                 "fallback": {
@@ -233,6 +240,13 @@
                       "type": "minecraft:model",
                       "model": "mechanical:item/arrow_parts/pull2/minecraft_item_bow_pulling_2_tip_steel_bolt"
                     }
+                  },
+                  {
+                    "when": "bodkin",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/minecraft_item_bow_pulling_2_tip_bodkin"
+                    }
                   }
                 ],
                 "fallback": {
@@ -396,6 +410,13 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "mechanical:item/arrow_parts/pull0/minecraft_item_bow_pulling_0_tip_steel_bolt"
+                }
+              },
+              {
+                "when": "bodkin",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/minecraft_item_bow_pulling_0_tip_bodkin"
                 }
               }
             ],

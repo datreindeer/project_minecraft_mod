@@ -12170,5 +12170,11 @@
   },
   "guild_cloak_melee": {
     "text": "Mästarens mantel i **Guild of the Blade**: mörkröd med stålkant och ett svärd på ryggen. Fås vid **Master**. **Cloak**-platsen, ger **Melee +2**. Lagas med ull."
+  },
+  "bodkin_arrow": {
+    "text": "Pil med en lång, smal fyrkantig järnspets. Säljs bara av **Guild of the Bow** till medlemmar (Apprentice: 4 st, Journeyman: 8 st, Master: 16 st), och först när man nått **järnåldern**. Slår lite hårdare än en vanlig pil (2,5 mot 2), och spetsen går igenom **hälften av rustningen** den träffar."
+  },
+  "guild_longbow": {
+    "text": "Gillets egen långbåge av mörk idegran, lindad i grönt med mässing vid nockarna. Säljs av **Guild of the Bow** till den som är **Adept** (4 Gold), från **bronsåldern**. Skjuter snabbare (1,45x) och rakare (mindre spridning) än Yew Longbow, och håller 640 skott."
   }
 }

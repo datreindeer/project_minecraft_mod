@@ -1422,6 +1422,11 @@ TABS["wilderness"][1].extend([
      "Finish a guild's three Journeyman tasks and rise to Adept", by_code()),
     ("guild_master", "guild_adept", "guild_cloak_archery", C, "Master of the Guild",
      "Finish a guild's three Adept tasks and become a Master. The guild's Cloak is yours: worn, it adds 2 to the guild's skill", by_code()),
+    # phase 6 (GuildTraining, GuildGoods)
+    ("guild_training", "town_guild", "minecraft:hay_block", T, "Practice Makes Perfect",
+     "Pay a guild's master for an hour in the yard and learn from the targets: blows at the straw men, arrows at the butts or spells on the targets", by_code()),
+    ("guild_goods", "guild_apprentice", "guild_longbow", T, "Members Only",
+     "Buy something from a guild's own goods, sold only to its members: runes and staves, Bodkin Arrows and the Guild Longbow, sword blades", by_code()),
     ("town_after_dark", "town_gate", "minecraft:lantern", T, "After Dark",
      "Come to a town's shut gate at night in good standing: the gatekeeper winds the portcullis up for you", by_code()),
     ("town_gate_broken", "town_gate", "minecraft:iron_bars", T, "The Gate Has Fallen",

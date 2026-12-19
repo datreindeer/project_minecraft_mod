@@ -951,3 +951,30 @@ graden), Master gillets **Cloak** (Cloak-platsen: Cloak of the Circle / Bow / Bl
 lagas med ull). Advancements i Wilderness-fliken efter *Guild Hall*: *Taken On*, *Journeyman*, *Adept*, *Master of the Guild*.
 Kod: `village/GuildRanks.java`, `GuildYard.java`, `TownGuild.java`. Gametester `town_guild_trial_melee`, `_archery`,
 `_magic`, `town_guild_rank`.
+
+### Stadens gillen: träning och gillesvaror (byggt, v0.480.1)
+
+**Träning:** knappen *Train an hour* hos gillesmästaren. En timme (3000 ticks) kostar **5 Copper**, en mindre för varje grad
+över Apprentice och en mindre med gillets Badge på (aldrig under 1). Under timmen ger varje träff vid gårdens mål nära mästaren
+XP i gillets skill: ett slag med vapen mot halmdocka eller pell **4**, en besvärjelse på ett mål **6**, en pil sina poäng
+(mitten 10). Högst **300 XP per dag** och skill, och ingenting över **nivå 30** (då tar mästaren inte betalt).
+
+**Gillesvaror** (knappen *Shop*, bara medlemmar, upp till ens grad och ålder):
+
+| Gille | Grad | Vara | Pris | Ålder |
+|---|---|---|---|---|
+| Magi | Apprentice | Rune of Flame, Rune of Frost | 4 Gold | |
+| Magi | Journeyman | Rune of Light, Rune of Ward; novisstav (ek + granat, björk + kalcedon) | 4 / 3 Gold | |
+| Magi | Adept | Rune of Storm, Gale, Stone, Growth; novisstav (idegran + bergkristall) | 6 / 5 Gold | |
+| Magi | Master | Rune of Shade, Rune of Mind | 6 Gold | |
+| Båge | Apprentice / Journeyman / Master | **Bodkin Arrow** x4 / x8 / x16 | 8 C / 15 C / 2 S | järn |
+| Båge | Adept | **Guild Longbow** (se bronsåldern) | 4 Gold | brons |
+| Närstrid | Apprentice / Journeyman / Adept | Bronze / Iron / Steel Sword Blade | 6 S / 12 S / 3 G | brons / järn / järn |
+
+Gillets Badge på ger en tiondel av alla priser.
+
+**Bodkin Arrow:** en pil med lång, smal fyrkantig järnspets, bara från gillet. Skada 2,5 (vanlig pil 2) och spetsen går igenom
+**hälften av rustningen** den träffar. Ritas av `scripts/gen_town_guild.py`, spetsen på strängen av `gen_arrow_parts.py`.
+
+Advancements: *Practice Makes Perfect* (träna en timme, efter *Guild Hall*), *Members Only* (köp av gillet, efter *Taken On*).
+Kod: `village/GuildTraining.java`, `GuildGoods.java`. Gametester `town_guild_training`, `town_guild_training_cap`, `town_guild_goods`.
