@@ -83,7 +83,7 @@
     {
       "from": [
         3,
-        0,
+        -0.02,
         9
       ],
       "to": [
@@ -93,22 +93,58 @@
       ],
       "faces": {
         "north": {
-          "texture": "#stake"
+          "texture": "#stake",
+          "uv": [
+            2,
+            14.75,
+            13,
+            16
+          ]
         },
         "south": {
-          "texture": "#stake"
+          "texture": "#stake",
+          "uv": [
+            3,
+            14.75,
+            14,
+            16
+          ]
         },
         "east": {
-          "texture": "#stake"
+          "texture": "#stake",
+          "uv": [
+            6,
+            14.75,
+            7,
+            16
+          ]
         },
         "west": {
-          "texture": "#stake"
+          "texture": "#stake",
+          "uv": [
+            9,
+            14.75,
+            10,
+            16
+          ]
         },
         "up": {
-          "texture": "#stake"
+          "texture": "#stake",
+          "uv": [
+            3,
+            9,
+            14,
+            10
+          ]
         },
         "down": {
-          "texture": "#stake"
+          "texture": "#stake",
+          "uv": [
+            3,
+            6,
+            14,
+            7
+          ]
         }
       },
       "rotation": {

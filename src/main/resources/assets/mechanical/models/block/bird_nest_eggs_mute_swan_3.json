@@ -48,32 +48,68 @@
     {
       "from": [
         8.5,
-        1,
+        0.98,
         7
       ],
       "to": [
         12.0,
-        4.5,
+        4.52,
         11.5
       ],
       "faces": {
         "down": {
-          "texture": "#egg"
+          "texture": "#egg",
+          "uv": [
+            8.5,
+            4.5,
+            12.0,
+            9
+          ]
         },
         "up": {
-          "texture": "#egg"
+          "texture": "#egg",
+          "uv": [
+            8.5,
+            7,
+            12.0,
+            11.5
+          ]
         },
         "north": {
-          "texture": "#egg"
+          "texture": "#egg",
+          "uv": [
+            4.0,
+            11.5,
+            7.5,
+            15
+          ]
         },
         "south": {
-          "texture": "#egg"
+          "texture": "#egg",
+          "uv": [
+            8.5,
+            11.5,
+            12.0,
+            15
+          ]
         },
         "east": {
-          "texture": "#egg"
+          "texture": "#egg",
+          "uv": [
+            4.5,
+            11.5,
+            9,
+            15
+          ]
         },
         "west": {
-          "texture": "#egg"
+          "texture": "#egg",
+          "uv": [
+            7,
+            11.5,
+            11.5,
+            15
+          ]
         }
       },
       "rotation": {
@@ -89,32 +125,68 @@
     {
       "from": [
         6,
-        1,
+        0.96,
         9
       ],
       "to": [
         9.5,
-        4.5,
+        4.54,
         13.5
       ],
       "faces": {
         "down": {
-          "texture": "#egg"
+          "texture": "#egg",
+          "uv": [
+            6,
+            2.5,
+            9.5,
+            7
+          ]
         },
         "up": {
-          "texture": "#egg"
+          "texture": "#egg",
+          "uv": [
+            6,
+            9,
+            9.5,
+            13.5
+          ]
         },
         "north": {
-          "texture": "#egg"
+          "texture": "#egg",
+          "uv": [
+            6.5,
+            11.5,
+            10,
+            15
+          ]
         },
         "south": {
-          "texture": "#egg"
+          "texture": "#egg",
+          "uv": [
+            6,
+            11.5,
+            9.5,
+            15
+          ]
         },
         "east": {
-          "texture": "#egg"
+          "texture": "#egg",
+          "uv": [
+            2.5,
+            11.5,
+            7,
+            15
+          ]
         },
         "west": {
-          "texture": "#egg"
+          "texture": "#egg",
+          "uv": [
+            9,
+            11.5,
+            13.5,
+            15
+          ]
         }
       },
       "rotation": {

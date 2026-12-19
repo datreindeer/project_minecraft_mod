@@ -10,6 +10,7 @@ Generator order: ... gen_fauna_*.py, gen_tribes2.py, gen_block_items.py, gen_unl
 Run: python scripts/gen_tribes2.py"""
 import json
 from pathlib import Path
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent / "src/main/resources"
 A, D = ROOT / "assets/mechanical", ROOT / "data"
@@ -19,6 +20,7 @@ TEX = {"outer": M + "block/hide_canvas", "inner": M + "block/hide_canvas_inner",
 
 
 def w(path, obj):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 

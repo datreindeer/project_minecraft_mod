@@ -206,7 +206,7 @@
     {
       "from": [
         0,
-        5,
+        4.98,
         6.5
       ],
       "to": [
@@ -216,24 +216,60 @@
       ],
       "faces": {
         "down": {
-          "texture": "#iron"
+          "texture": "#iron",
+          "uv": [
+            0,
+            6.5,
+            16,
+            9.5
+          ]
         },
         "up": {
-          "texture": "#iron"
+          "texture": "#iron",
+          "uv": [
+            0,
+            6.5,
+            16,
+            9.5
+          ]
         },
         "north": {
-          "texture": "#iron"
+          "texture": "#iron",
+          "uv": [
+            0,
+            9.5,
+            16,
+            11
+          ]
         },
         "south": {
-          "texture": "#iron"
+          "texture": "#iron",
+          "uv": [
+            0,
+            9.5,
+            16,
+            11
+          ]
         },
         "east": {
           "texture": "#iron",
-          "cullface": "east"
+          "cullface": "east",
+          "uv": [
+            6.5,
+            9.5,
+            9.5,
+            11
+          ]
         },
         "west": {
           "texture": "#iron",
-          "cullface": "west"
+          "cullface": "west",
+          "uv": [
+            6.5,
+            9.5,
+            9.5,
+            11
+          ]
         }
       }
     },

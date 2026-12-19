@@ -13,6 +13,7 @@ gen_advancements and gen_loot_format. Idempotent. Run: python scripts/gen_cave_c
 import json
 import math
 from pathlib import Path
+from model_zfix import defight_model  # noqa: E402
 
 BASE = Path(__file__).resolve().parent.parent
 ROOT = BASE / "src/main/resources"
@@ -27,6 +28,7 @@ EDIBLE = ["cave_oyster", "pale_inkcap"]  # roast into Roasted Mushrooms; Ghost C
 
 
 def w(path, obj, ascii=False):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=ascii) + "\n", encoding="utf-8")
 

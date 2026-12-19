@@ -17,6 +17,7 @@ import random
 from pathlib import Path
 
 from PIL import Image
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
@@ -36,6 +37,7 @@ def save(img, path):
 
 
 def write_json(path, data):
+    data = defight_model(data)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 

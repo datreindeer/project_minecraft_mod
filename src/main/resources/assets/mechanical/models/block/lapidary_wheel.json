@@ -202,33 +202,69 @@
     },
     {
       "from": [
-        7,
+        6.98,
         2.5,
         2.5
       ],
       "to": [
-        9,
+        9.02,
         13.5,
         13.5
       ],
       "faces": {
         "north": {
-          "texture": "#wheel"
+          "texture": "#wheel",
+          "uv": [
+            7,
+            2.5,
+            9,
+            13.5
+          ]
         },
         "south": {
-          "texture": "#wheel"
+          "texture": "#wheel",
+          "uv": [
+            7,
+            2.5,
+            9,
+            13.5
+          ]
         },
         "east": {
-          "texture": "#wheel_face"
+          "texture": "#wheel_face",
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            13.5
+          ]
         },
         "west": {
-          "texture": "#wheel_face"
+          "texture": "#wheel_face",
+          "uv": [
+            2.5,
+            2.5,
+            13.5,
+            13.5
+          ]
         },
         "up": {
-          "texture": "#wheel"
+          "texture": "#wheel",
+          "uv": [
+            7,
+            2.5,
+            9,
+            13.5
+          ]
         },
         "down": {
-          "texture": "#wheel"
+          "texture": "#wheel",
+          "uv": [
+            7,
+            2.5,
+            9,
+            13.5
+          ]
         }
       },
       "rotation": {

@@ -12,6 +12,7 @@ gen_loot_format.py. Run: python scripts/gen_husbandry.py
 """
 import json
 from pathlib import Path
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 A, D = ROOT / "src/main/resources/assets/mechanical", ROOT / "src/main/resources/data"
@@ -20,6 +21,7 @@ PLANKS, WATER, HAY = "minecraft:block/spruce_planks", "minecraft:block/water_sti
 
 
 def w(path, obj):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 

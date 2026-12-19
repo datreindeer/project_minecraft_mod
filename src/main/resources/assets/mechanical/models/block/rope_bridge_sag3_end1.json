@@ -319,7 +319,7 @@
     },
     {
       "from": [
-        0,
+        -0.02,
         0,
         0
       ],
@@ -330,19 +330,49 @@
       ],
       "faces": {
         "north": {
-          "texture": "#post"
+          "texture": "#post",
+          "uv": [
+            13.5,
+            -2,
+            16,
+            16
+          ]
         },
         "south": {
-          "texture": "#post"
+          "texture": "#post",
+          "uv": [
+            0,
+            -2,
+            2.5,
+            16
+          ]
         },
         "east": {
-          "texture": "#post"
+          "texture": "#post",
+          "uv": [
+            13.5,
+            -2,
+            16,
+            16
+          ]
         },
         "west": {
-          "texture": "#post"
+          "texture": "#post",
+          "uv": [
+            0,
+            -2,
+            2.5,
+            16
+          ]
         },
         "up": {
-          "texture": "#post_top"
+          "texture": "#post_top",
+          "uv": [
+            0,
+            0,
+            2.5,
+            2.5
+          ]
         }
       }
     },
@@ -380,7 +410,7 @@
     },
     {
       "from": [
-        0,
+        -0.02,
         0,
         13.5
       ],
@@ -391,19 +421,49 @@
       ],
       "faces": {
         "north": {
-          "texture": "#post"
+          "texture": "#post",
+          "uv": [
+            13.5,
+            -2,
+            16,
+            16
+          ]
         },
         "south": {
-          "texture": "#post"
+          "texture": "#post",
+          "uv": [
+            0,
+            -2,
+            2.5,
+            16
+          ]
         },
         "east": {
-          "texture": "#post"
+          "texture": "#post",
+          "uv": [
+            0.0,
+            -2,
+            2.5,
+            16
+          ]
         },
         "west": {
-          "texture": "#post"
+          "texture": "#post",
+          "uv": [
+            13.5,
+            -2,
+            16.0,
+            16
+          ]
         },
         "up": {
-          "texture": "#post_top"
+          "texture": "#post_top",
+          "uv": [
+            0,
+            13.5,
+            2.5,
+            16.0
+          ]
         }
       }
     },
