@@ -825,17 +825,31 @@ upp hornkronan). I Hunting-fliken: Elkwight under Predators.
 
 Plan och beslut: [ritual-circles-plan.md](../ritual-circles-plan.md). Sällsynta cirklar av svart sten och blodsten (ungefär
 en per 40x40 chunks) med ett altare i mitten. Biomen ger gruppen (Cold, Sand, Forest, Swamp, Mountain, Plains/Downs),
-avståndet från 0,0 ger nivån: I under 800 block, II 800–1600, III 1600–2600, IV 2600–4000, V bortom 4000. Nivå I–II
-går att klara redan i stenåldern; IV–V är tänkta för järn- och stålåldern. Op-kommandot `/ritual place <nivå> <grupp>`
-bygger en cirkel där du står.
+avståndet ger nivån, räknat utåt från Old Ward-muren (från 0,0 i världar utan mur): I under 800 block, II 800–1600,
+III 1600–2600, IV 2600–4000, V bortom 4000. Aldrig inne i Old Ward, Capital, städernas land eller vid World Spawn. Nivå I–II
+går att klara redan i stenåldern; IV–V är tänkta för järn- och stålåldern. Op-kommandon: `/ritual place <nivå> <grupp>`
+bygger en cirkel där du står, `/ritual generate [radie]` bygger en i närheten efter världsgenereringens regler (nivå och
+grupp från platsen), `/ritual find` visar närmaste genererade cirkel (med nivå, grupp och block när den är laddad).
+Varje grupp blandar två egna golvstenar i den svarta stenen (en femtedel och en tiondel) och kanten får landets egen mark
+(snö, sand, rotjord, lera, grus, kalcit).
 
 - **Start**: högerklicka **Ritual Altar** och tryck Start. Alla inom den inre ringen (radie 6,5) är med, 3 s nedräkning,
   sedan stänger en osynlig vägg arenan. Inga pärlor, teleporter eller ridjur ut; inga block bryts eller sätts inne.
 - **Vågor**: 3/4/5/6/8 för nivå I–V, monstren kommer ut vid de fyra obeliskerna med en glödvarning. Elitmonster på IV–V.
   Vågornas monster tappar inget. Sista vågen är bossen: liv 120/180/260/360/500, +60 % per extra deltagare.
-- **Bossar**: **The Hoarwight** (Cold) och **The Barrow King** (Plains/Downs) är byggda, samma gestalt på alla nivåer men
-  med fler drag för varje nivå (fas 2 på III, uppvaknad på IV, sann form med ett samarbetsdrag på V). Rootmother,
-  Sun-Scoured King, Drowned Mother och Stonehewn kommer; tills dess står en namngiven vanilla-boss i deras ställe.
+- **Bossar**: alla sex är byggda, samma gestalt på alla nivåer men större och med fler drag för varje nivå (fas 2 på III,
+  uppvaknad på IV, sann form med ett samarbetsdrag på V; ensam räcker en spelare men fönstret är kortare). Varje drag har
+  en varning och går att gå undan. Bossen tappar inget själv, allt ligger i Ritual Cache.
+
+| Boss (grupp) | I | II | III (fas 2 vid halva livet) | IV (uppvaknad) | V (sann form, samarbete) |
+|---|---|---|---|---|---|
+| **The Hoarwight** (Cold) | Ice Spikes, kedjad | + Frost Breath, Frost Draugr | halt isgolv, Ice Walls | kedjorna brister: Shatter Leap | Whiteout (stå nära en annan spelare eller en lysande runa) |
+| **The Sun-Scoured King** (Sand) | Sand Burst, i sarkofagen | + Glass Shards, skarabéer | sandvirvlar, sega dyner | går: Burial (en annan slår loss den begravde), Mummy-eliter | Sunfall vid 1/3 (en andra spelare tar halva strålen) |
+| **The Rootmother** (Forest) | Root Lash, rotbunden | + Root Traps, Thorn Spirits | rotväggar (Blighted Root Wall), Blight Spores | uppryckt: Bramble Slam, Thornwarden-eliter | Bloom vid 1/3 (två Root-Hearts slås inom 1 s); eld biter dubbelt |
+| **The Drowned Mother** (Swamp) | Poison Pools, Claw Swipe, på tronen | + Mire Pull, iglar | ankeldjup dy, irrbloss | reser sig: Drowning Grasp, Drowned Thralls | Tide of Mire vid 1/3 (två lyktor tänds inom 2,5 s) |
+| **The Stonehewn** (Mountain) | Stomp, nedgrävd | går: Boulder Throw, Stone Imps | kastar rustningen, fallande stenar | vingar: Dive Slam, Gargoyle-eliter | Heartstone under 40 % (två pelare fälls på den inom 6 s); hackor +50 % |
+| **The Barrow King** (Plains/Downs) | Raise Dead, på gravtronen | + Chalk Dust, kall dimma | drar svärdet: Bursting Graves | skeletthäst: Charge, Barrow Knights | Call of the Mound vid 1/3 (två gravhällar samtidigt) |
+
 - **Vinst**: varje överlevare får sin egen del i en **Ritual Cache** två block norr om altaret (bara ägaren öppnar den)
   och cirkeln är förbrukad för honom. Alla döda: inget förlorat, cirkeln kan göras om.
 - **Belöning per vinnare**: Scroll of Experience (Greater på III–IV, Superior på V), 2–4 gems (råa på I–III, Flawless
@@ -855,11 +869,15 @@ De unika minns ritualnivån (I–V): effekter x0,6–1,5, skada och rustning x0,
 har en gem-plats. Allt lagas med bossens två material. Effekterna står i planen och i registry.html.
 
 Block: Ritual Stone, Ritual Bloodstone, Ritual Fissure (lyser), Ritual Rune Stone, Ritual Ash, Ritual Obelisk, Ritual
-Brazier, Ritual Altar, Ritual Cache. Inga recept: cirklarna finns bara i världen.
+Brazier, Ritual Altar, Ritual Cache, och gruppernas golvstenar: Cold **Rimed Ritual Stone** / **Ice-Cracked Ritual Stone**,
+Sand **Sand-Drifted Ritual Stone** / **Glassy Ritual Fissure** (lyser), Forest **Mossy Ritual Stone** / **Fungal Ritual Stone**,
+Swamp **Mud-Stained Ritual Stone** / **Puddled Ritual Stone**, Mountain **Ritual Slate** / **Mossy Ritual Slate**,
+Plains/Downs **Chalk-Dusted Ritual Stone** / **Bone-Strewn Ritual Stone** (tappar inget). **Blighted Root Wall** är Rootmotherns
+labyrintvägg och vissnar efter 12 s. Inga recept: cirklarna finns bara i världen.
 
 **Advancements (Folklore-fliken):** **The Circle Wakes** (starta en ritual) → **Rite Complete** (vinn en) → **True Form**
 (vinn på nivå V), **Bound to None** (vinn en ritual du startade ensam), en per boss (**Thaw the Frozen King**, **Back Into
-the Mound**; de fyra andra kommer med sina bossar) och en per signaturföremål efter True Form: **Winter Carried Close**,
+the Mound**, **Dust to Dust**, **Felled**, **Back to the Deep**, **Broken Stone**) och en per signaturföremål efter True Form: **Winter Carried Close**,
 **Sealed by the Scarab**, **Heart of the Wood**, **A Light Below**, **Unmoved**, **Crown Under Earth**.
 
 ## Järnålderns kök (flora och mat, fas 5, byggt)

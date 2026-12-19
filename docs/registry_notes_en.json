@@ -12256,131 +12256,131 @@
     "category": "materials"
   },
   "glasswind_blade": {
-    "text": "Unique from the Ritual Cache after winning a ritual against **The Sun-Scoured King** (the deserts), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Fast sword, 5.5 damage (speed 2.0). Hits cause bleeding (3 s). Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[fused_glass_shard]] or [[sun_dried_linen]]. One gem slot (Gem Bench).",
+    "text": "Unique from the Ritual Cache after winning a ritual against [[entity:sun_scoured_king]] (the deserts), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Fast sword, 5.5 damage (speed 2.0). Hits cause bleeding (3 s). Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[fused_glass_shard]] or [[sun_dried_linen]]. One gem slot (Gem Bench).",
     "category": "tools"
   },
   "mirage_cloak": {
-    "text": "Unique from the Ritual Cache after winning a ritual against **The Sun-Scoured King** (the deserts), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Cloak, 4 armour, 10 % chance to dodge a hit completely, heat protection in the desert. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[fused_glass_shard]] or [[sun_dried_linen]].",
+    "text": "Unique from the Ritual Cache after winning a ritual against [[entity:sun_scoured_king]] (the deserts), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Cloak, 4 armour, 10 % chance to dodge a hit completely, heat protection in the desert. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[fused_glass_shard]] or [[sun_dried_linen]].",
     "category": "tools"
   },
   "scarab_signet": {
-    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against **The Sun-Scoured King** (the deserts), the rarest of the boss's three. Ring: a scarab shell absorbs the next hit and is renewed every 40 s. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[fused_glass_shard]] or [[sun_dried_linen]].",
+    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against [[entity:sun_scoured_king]] (the deserts), the rarest of the boss's three. Ring: a scarab shell absorbs the next hit and is renewed every 40 s. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[fused_glass_shard]] or [[sun_dried_linen]].",
     "category": "tools"
   },
   "fused_glass_shard": {
-    "text": "Boss material from **The Sun-Scoured King**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "text": "Boss material from [[entity:sun_scoured_king]]: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
     "category": "materials"
   },
   "sun_dried_linen": {
-    "text": "Boss material from **The Sun-Scoured King**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "text": "Boss material from [[entity:sun_scoured_king]]: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
     "category": "materials"
   },
   "scarab_husk": {
-    "text": "Curio from **The Sun-Scoured King**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "text": "Curio from [[entity:sun_scoured_king]]: 25-35 % chance per winner in the Ritual Cache. No use yet.",
     "category": "materials"
   },
   "salt_crown_fragment": {
-    "text": "Curio from **The Sun-Scoured King**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "text": "Curio from [[entity:sun_scoured_king]]: 25-35 % chance per winner in the Ritual Cache. No use yet.",
     "category": "materials"
   },
   "sun_scoured_death_mask": {
-    "text": "Trophy from **The Sun-Scoured King** (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
+    "text": "Trophy from [[entity:sun_scoured_king]] (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
     "category": "materials"
   },
   "rootbite_axe": {
-    "text": "Unique from the Ritual Cache after winning a ritual against **The Rootmother** (the forests), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Axe, 8 damage (speed 1.0), +50 % tree felling. Every 10th hit roots the target for 1 s. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[blighted_sap]] or [[heartwood_splinter]]. One gem slot (Gem Bench).",
+    "text": "Unique from the Ritual Cache after winning a ritual against [[entity:rootmother]] (the forests), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Axe, 8 damage (speed 1.0), +50 % tree felling. Every 10th hit roots the target for 1 s. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[blighted_sap]] or [[heartwood_splinter]]. One gem slot (Gem Bench).",
     "category": "tools"
   },
   "sapling_cloak": {
-    "text": "Unique from the Ritual Cache after winning a ritual against **The Rootmother** (the forests), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Cloak, 4 armour, slow regeneration while standing on grass or in a forest. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[blighted_sap]] or [[heartwood_splinter]].",
+    "text": "Unique from the Ritual Cache after winning a ritual against [[entity:rootmother]] (the forests), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Cloak, 4 armour, slow regeneration while standing on grass or in a forest. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[blighted_sap]] or [[heartwood_splinter]].",
     "category": "tools"
   },
   "heartwood_charm": {
-    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against **The Rootmother** (the forests), the rarest of the boss's three. Charm: every 30 s it heals you and friends within 8 blocks for 4 hearts. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[blighted_sap]] or [[heartwood_splinter]].",
+    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against [[entity:rootmother]] (the forests), the rarest of the boss's three. Charm: every 30 s it heals you and friends within 8 blocks for 4 hearts. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[blighted_sap]] or [[heartwood_splinter]].",
     "category": "tools"
   },
   "blighted_sap": {
-    "text": "Boss material from **The Rootmother**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "text": "Boss material from [[entity:rootmother]]: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
     "category": "materials"
   },
   "heartwood_splinter": {
-    "text": "Boss material from **The Rootmother**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "text": "Boss material from [[entity:rootmother]]: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
     "category": "materials"
   },
   "thorn_bundle": {
-    "text": "Curio from **The Rootmother**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "text": "Curio from [[entity:rootmother]]: 25-35 % chance per winner in the Ritual Cache. No use yet.",
     "category": "materials"
   },
   "rotleaf_wreath": {
-    "text": "Curio from **The Rootmother**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "text": "Curio from [[entity:rootmother]]: 25-35 % chance per winner in the Ritual Cache. No use yet.",
     "category": "materials"
   },
   "rootmothers_heartknot": {
-    "text": "Trophy from **The Rootmother** (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
+    "text": "Trophy from [[entity:rootmother]] (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
     "category": "materials"
   },
   "bogbound_dagger": {
-    "text": "Unique from the Ritual Cache after winning a ritual against **The Drowned Mother** (the swamps), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Fast dagger, 4 damage (speed 2.4). Stacking poison, more damage against the poisoned. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[bog_pearl]] or [[mire_moss]]. One gem slot (Gem Bench).",
+    "text": "Unique from the Ritual Cache after winning a ritual against [[entity:drowned_mother]] (the swamps), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Fast dagger, 4 damage (speed 2.4). Stacking poison, more damage against the poisoned. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[bog_pearl]] or [[mire_moss]]. One gem slot (Gem Bench).",
     "category": "tools"
   },
   "mire_cloak": {
-    "text": "Unique from the Ritual Cache after winning a ritual against **The Drowned Mother** (the swamps), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Cloak, 4 armour, immune to poison, no slowdown in water or mud. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[bog_pearl]] or [[mire_moss]].",
+    "text": "Unique from the Ritual Cache after winning a ritual against [[entity:drowned_mother]] (the swamps), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Cloak, 4 armour, immune to poison, no slowdown in water or mud. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[bog_pearl]] or [[mire_moss]].",
     "category": "tools"
   },
   "lantern_of_the_drowned": {
-    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against **The Drowned Mother** (the swamps), the rarest of the boss's three. Charm: double breath, clear sight under water and a will-o-wisp that lights the way (light 12). Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[bog_pearl]] or [[mire_moss]].",
+    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against [[entity:drowned_mother]] (the swamps), the rarest of the boss's three. Charm: double breath, clear sight under water and a will-o-wisp that lights the way (light 12). Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[bog_pearl]] or [[mire_moss]].",
     "category": "tools"
   },
   "bog_pearl": {
-    "text": "Boss material from **The Drowned Mother**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "text": "Boss material from [[entity:drowned_mother]]: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
     "category": "materials"
   },
   "mire_moss": {
-    "text": "Boss material from **The Drowned Mother**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "text": "Boss material from [[entity:drowned_mother]]: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
     "category": "materials"
   },
   "leech_heart": {
-    "text": "Curio from **The Drowned Mother**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "text": "Curio from [[entity:drowned_mother]]: 25-35 % chance per winner in the Ritual Cache. No use yet.",
     "category": "materials"
   },
   "drowned_coin": {
-    "text": "Curio from **The Drowned Mother**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "text": "Curio from [[entity:drowned_mother]]: 25-35 % chance per winner in the Ritual Cache. No use yet.",
     "category": "materials"
   },
   "drowned_mothers_veil": {
-    "text": "Trophy from **The Drowned Mother** (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
+    "text": "Trophy from [[entity:drowned_mother]] (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
     "category": "materials"
   },
   "colossus_maul": {
-    "text": "Unique from the Ritual Cache after winning a ritual against **The Stonehewn** (the mountains), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Two-handed hammer, 12 damage, slow (speed 0.6). A critical hit stuns and knocks enemies back. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[rubble_core]] or [[chiselled_rune_stone]]. One gem slot (Gem Bench).",
+    "text": "Unique from the Ritual Cache after winning a ritual against [[entity:stonehewn]] (the mountains), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Two-handed hammer, 12 damage, slow (speed 0.6). A critical hit stuns and knocks enemies back. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[rubble_core]] or [[chiselled_rune_stone]]. One gem slot (Gem Bench).",
     "category": "tools"
   },
   "miners_oath": {
-    "text": "Unique from the Ritual Cache after winning a ritual against **The Stonehewn** (the mountains), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Charm: +15 % mining speed, immune to cave cold, ore shimmers nearby. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[rubble_core]] or [[chiselled_rune_stone]].",
+    "text": "Unique from the Ritual Cache after winning a ritual against [[entity:stonehewn]] (the mountains), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Charm: +15 % mining speed, immune to cave cold, ore shimmers nearby. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[rubble_core]] or [[chiselled_rune_stone]].",
     "category": "tools"
   },
   "heartstone_amulet": {
-    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against **The Stonehewn** (the mountains), the rarest of the boss's three. Neck: no knockback and 10 % less damage while standing still. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[rubble_core]] or [[chiselled_rune_stone]].",
+    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against [[entity:stonehewn]] (the mountains), the rarest of the boss's three. Neck: no knockback and 10 % less damage while standing still. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[rubble_core]] or [[chiselled_rune_stone]].",
     "category": "tools"
   },
   "rubble_core": {
-    "text": "Boss material from **The Stonehewn**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "text": "Boss material from [[entity:stonehewn]]: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
     "category": "materials"
   },
   "chiselled_rune_stone": {
-    "text": "Boss material from **The Stonehewn**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "text": "Boss material from [[entity:stonehewn]]: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
     "category": "materials"
   },
   "gargoyle_wing_scrap": {
-    "text": "Curio from **The Stonehewn**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "text": "Curio from [[entity:stonehewn]]: 25-35 % chance per winner in the Ritual Cache. No use yet.",
     "category": "materials"
   },
   "old_quarry_chisel": {
-    "text": "Curio from **The Stonehewn**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "text": "Curio from [[entity:stonehewn]]: 25-35 % chance per winner in the Ritual Cache. No use yet.",
     "category": "materials"
   },
   "stonehewns_face": {
-    "text": "Trophy from **The Stonehewn** (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
+    "text": "Trophy from [[entity:stonehewn]] (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
     "category": "materials"
   },
   "barrowblade": {
@@ -12458,5 +12458,129 @@
   "ritual_cache": {
     "text": "Set two blocks north of the [[ritual_altar]] when a ritual is won. One share per winner (27 slots) that only its owner opens: Scroll of Experience (Greater on III-IV, Superior on V), gems (rough on I-III, Flawless on IV-V), metals, the biome's materials, the boss's materials, curios, sometimes a unique or a trophy. Emptied shares go, the cache with the last.",
     "category": "blocks"
+  },
+  "ritual_rimed_stone": {
+    "text": "Rime-frosted stone. Floor stone of the Ritual Circles in cold lands (worldgen and `/ritual place`), mixed into the black stone (about a fifth). Drops nothing when broken.",
+    "category": "blocks"
+  },
+  "ritual_ice_cracked_stone": {
+    "text": "Stone with ice-filled cracks. Floor stone of the Ritual Circles in cold lands (worldgen and `/ritual place`), mixed into the black stone (about a tenth). Drops nothing when broken.",
+    "category": "blocks"
+  },
+  "ritual_sanded_stone": {
+    "text": "Sand-scoured stone. Floor stone of the Ritual Circles in deserts (worldgen and `/ritual place`), mixed into the black stone (about a fifth). Drops nothing when broken.",
+    "category": "blocks"
+  },
+  "ritual_glass_fissure": {
+    "text": "An ember fissure fused to glass; glows (light 6). Floor stone of the Ritual Circles in deserts (worldgen and `/ritual place`), mixed into the black stone (about a tenth). Drops nothing when broken.",
+    "category": "blocks"
+  },
+  "ritual_mossy_stone": {
+    "text": "Mossy stone. Floor stone of the Ritual Circles in forests (worldgen and `/ritual place`), mixed into the black stone (about a fifth). Drops nothing when broken.",
+    "category": "blocks"
+  },
+  "ritual_fungal_stone": {
+    "text": "Stone with fungus and rot. Floor stone of the Ritual Circles in forests (worldgen and `/ritual place`), mixed into the black stone (about a tenth). Drops nothing when broken.",
+    "category": "blocks"
+  },
+  "ritual_mud_stained_stone": {
+    "text": "Mud-stained stone. Floor stone of the Ritual Circles in swamps (worldgen and `/ritual place`), mixed into the black stone (about a fifth). Drops nothing when broken.",
+    "category": "blocks"
+  },
+  "ritual_puddled_stone": {
+    "text": "Stone with puddles. Floor stone of the Ritual Circles in swamps (worldgen and `/ritual place`), mixed into the black stone (about a tenth). Drops nothing when broken.",
+    "category": "blocks"
+  },
+  "ritual_slate": {
+    "text": "Slate. Floor stone of the Ritual Circles in mountains (worldgen and `/ritual place`), mixed into the black stone (about a fifth). Drops nothing when broken.",
+    "category": "blocks"
+  },
+  "ritual_mossy_slate": {
+    "text": "Mossy slate. Floor stone of the Ritual Circles in mountains (worldgen and `/ritual place`), mixed into the black stone (about a tenth). Drops nothing when broken.",
+    "category": "blocks"
+  },
+  "ritual_chalked_stone": {
+    "text": "Chalked stone. Floor stone of the Ritual Circles in plains and downs (worldgen and `/ritual place`), mixed into the black stone (about a fifth). Drops nothing when broken.",
+    "category": "blocks"
+  },
+  "ritual_bone_strewn_stone": {
+    "text": "Stone strewn with bones. Floor stone of the Ritual Circles in plains and downs (worldgen and `/ritual place`), mixed into the black stone (about a tenth). Drops nothing when broken.",
+    "category": "blocks"
+  },
+  "blighted_root_wall": {
+    "text": "The maze walls of the [[entity:rootmother]] (Level III+, phase 2): they rise in arcs (dust shows where first) and wither by themselves after 12 s. Nothing to collect.",
+    "category": "blocks"
+  },
+  "entity:sun_scoured_king": {
+    "text": "The Sun-Scoured King, the boss of **Sand** rituals: a mummified desert king in sun-bleached linen with a gold-and-lapis death mask (scale 1.3 to 2.5). I sealed in his sarcophagus: **Sand Burst** (sand is sucked in towards him, a dust ring shows the reach, then everyone in the ring is thrown back); II turns to face you, + **Glass Shards** (his right hand glows, then two fans of glass shards) and a scarab swarm; III phase 2 at half health: sand whirls roam the arena (pull, slow) and the floor drifts into slowing dunes; IV awakens and walks: **Burial** (a circle at a player's feet; still in it when it closes, they are buried to the waist, rooted and choking until another player strikes the mound, alone 4 s) and Mummy elites; V true form, golden-white: at a third of his health **Sunfall**, a beam locks on one player and burns; a marked spot in front of them halves it (a second player takes half, alone you may stand in it yourself, shorter lock). Drops nothing itself: the reward is in the Ritual Cache. Health 120/180/260/360/500 for Levels I-V, +60 % per extra participant.",
+    "category": "wildlife"
+  },
+  "entity:rootmother": {
+    "text": "The Rootmother, the boss of **Forest** rituals: a blighted tree-mother (scale 1.4 to 2.6). I root-bound, never moves: **Root Lash** (roots twitch at the target's feet for 1 s, then a root spears up, 5+level damage); II + **Root Traps** (a snare glows 1.5 s and holds whoever stands in it 2 s) and Thorn Spirits; III phase 2 at half health: root walls ([[blighted_root_wall]], 12 s) and **Blight Spores** (draws breath 1.5 s, then a poison cloud where the target stood); IV uprooted, walks on root legs: **Bramble Slam** (arms up 1 s, then a ring of thorns runs out along the ground: jump it or keep away) and Thornwarden elites; V huge, amber-glowing heartwood: at a third of her health **Bloom**, her spores heal her 2 % a second until two Root-Hearts on opposite sides are struck within a second by two players (alone: one heart open only 1 s at a time); then she stands stunned until she blooms again. Fire bites twice as hard. Drops nothing itself, her brood goes with her. Health 120/180/260/360/500 for Levels I-V, +60 % per extra participant.",
+    "category": "wildlife"
+  },
+  "entity:drowned_mother": {
+    "text": "The Drowned Mother, the boss of **Swamp** rituals: a bloated bog-mother with leeches (scale 1.3 to 2.5). I bound to a sunken throne: **Poison Pools** (bubbles 1.2 s, then a poison pool for 8 s) and **Claw Swipe** at whoever comes close; II + **Mire Pull** (her tendril arm rises, mud boils at the target's feet 1 s, still there and you are dragged to her) and leeches; III phase 2 at half health: the arena floods ankle-deep (slows) and will-o'-wisps drift in; IV rises off the throne and walks: **Drowning Grasp** (a water column at a player's feet 1.2 s, then they are held in a water orb, drowning, until another player hits her, alone 4 s) and Drowned Thralls (armoured Drowned); V true form, swollen and glowing green, phase 2 at 2/3 and phase 3 at 1/3: **Tide of Mire**, every 12 s the tide surges; light both lanterns (opposite sides) within 2.5 s of each other during the surge and it falls back and she reels, otherwise it climbs a step and the deep mire hurts. Alone: one lantern and half the window. Drops nothing itself: the reward is in the Ritual Cache. Health 120/180/260/360/500 for Levels I-V, +60 % per extra participant.",
+    "category": "wildlife"
+  },
+  "entity:stonehewn": {
+    "text": "The Stonehewn, the boss of **Mountain** rituals: a living statue, lord of the gargoyles (scale 1.5 to 2.8). I buried to the waist, never moves: **Stomp** (raises a foot or its fists 1 s, then a shockwave along the ground: step out of the ring or jump); II tears free and walks: **Boulder Throw** (lifts a boulder overhead 1.2 s and throws it where the target stood when the aim locked) and Stone Imps; III at half health sheds its armour (faster but takes more damage), rocks fall on marked circles after 1.2 s; IV stone wings: **Dive Slam** (crouches 1 s, leaps and slams down on the marked spot) and Gargoyle elites among the imps; V true form: below 40 % health the **Heartstone** hardens (it takes a tenth of the damage) and pillars rise at opposite sides; three blows topple a pillar towards it, two on it within 6 s (alone: one) stun it and expose the core for double damage. Pickaxes deal 50 % more. Drops nothing itself: the reward is in the Ritual Cache. Health 120/180/260/360/500 for Levels I-V, +60 % per extra participant.",
+    "category": "wildlife"
+  },
+  "entity:sun_king_scarab": {
+    "text": "A scarab of the [[entity:sun_scoured_king]]'s swarm (Level II+): a silverfish body under a beetle shell, small, quick and weak. Never hides in stone, only runs at the nearest player.",
+    "category": "wildlife"
+  },
+  "entity:sun_king_mummy": {
+    "text": "A Mummy, the [[entity:sun_scoured_king]]'s elite from Level IV: a husk wound in old linen, tougher and harder-hitting.",
+    "category": "wildlife"
+  },
+  "entity:sun_king_shard": {
+    "text": "A shard of sun-fused glass the [[entity:sun_scoured_king]] flings in fans (Glass Shards, Level II+): flies almost straight, shatters on what it hits.",
+    "category": "wildlife"
+  },
+  "entity:sun_king_hazard": {
+    "text": "The [[entity:sun_scoured_king]]'s unseen floor hazards: sand whirl (Level III+, pulls in and slows), dune (slow sand) and burial mound (Burial, Level IV+). Never saved, gone with him.",
+    "category": "wildlife"
+  },
+  "entity:thorn_spirit": {
+    "text": "A Thorn Spirit, the [[entity:rootmother]]'s brood from Level II: a vex in all but look, a burning seed in a husk of bark and thorns. Hangs about her and charges (its thorns flare first). Weak, withers after half a minute.",
+    "category": "wildlife"
+  },
+  "entity:thornwarden": {
+    "text": "A Thornwarden, the [[entity:rootmother]]'s elite from Level IV: a knight of bark plate with a thorned club for a right hand. Slow, heavy and armoured; does not burn in the sun, fire bites it hard.",
+    "category": "wildlife"
+  },
+  "entity:rootmother_root": {
+    "text": "The [[entity:rootmother]]'s roots in the floor: Root Lash (twitches 1 s, then a root spears up) and Root Traps (a ring glows 1.5 s, then five root claws hold whoever stands in it 2 s). Cannot be hit.",
+    "category": "wildlife"
+  },
+  "entity:rootmother_heart": {
+    "text": "A Root-Heart of the [[entity:rootmother]]'s Bloom (Level V), at the arena's edge. Opens and closes; with two players two hearts struck within a second of each other, alone one heart open only a short while.",
+    "category": "wildlife"
+  },
+  "entity:drowned_mother_leech": {
+    "text": "A leech of the [[entity:drowned_mother]] (Level II+): crawls out of the mire and clings at the chest, drinking 1 health a second and giving it to her until struck off or it has drunk 8 s.",
+    "category": "wildlife"
+  },
+  "entity:drowned_mother_wisp": {
+    "text": "A will-o'-wisp of the [[entity:drowned_mother]]'s mire (Level III+, phase 2): a pale-green light that lures a player on, then flares a second and bursts (a weak blast). One hit puts it out.",
+    "category": "wildlife"
+  },
+  "entity:drowned_mother_lantern": {
+    "text": "A lantern of the [[entity:drowned_mother]]'s Tide of Mire (Level V, phase 3): a drowned post with an iron cage. While the tide surges it gutters; strike or use it to light it. Both lit together push the tide back.",
+    "category": "wildlife"
+  },
+  "entity:stonehewn_imp": {
+    "text": "A Stone Imp, the [[entity:stonehewn]]'s brood (Level II+): a squat stone thing that crawls out of the ground and bites. From Level IV some are Gargoyles, the elites: half again as big, winged, much tougher, and they leap at you.",
+    "category": "wildlife"
+  },
+  "entity:stonehewn_boulder": {
+    "text": "A boulder of the [[entity:stonehewn]]: thrown in an arc at the locked spot (Boulder Throw) or dropped on marked circles (Level III+). Bursts and strikes what is near.",
+    "category": "wildlife"
+  },
+  "entity:stonehewn_pillar": {
+    "text": "A Heartstone pillar ([[entity:stonehewn]], Level V): a tall rune-carved column at the arena's side. Three blows at its base and it topples towards the Stonehewn; landing on it counts.",
+    "category": "wildlife"
   }
 }
