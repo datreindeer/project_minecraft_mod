@@ -12,6 +12,7 @@
     {"id": "mechanical:lindworm", "required": false},
     {"id": "mechanical:mother_phantom", "required": false},
     {"id": "mechanical:hoarwight", "required": false},
+    {"id": "mechanical:barrow_king", "required": false},
     "minecraft:ender_dragon",
     "minecraft:wither"
   ]

@@ -281,6 +281,7 @@ public class RitualAltarBlockEntity extends BlockEntity {
         float hp = Ritual.bossHealth(ritualLevel, participants.size());
         b.getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);
         b.setHealth(hp);
+        b.getPersistentData().putFloat(RitualWiring.DAMAGE_TAKEN, Ritual.bossDamageTaken(ritualLevel, participants.size()));
         if (b instanceof Mob m) m.setTarget(nearest(m));
         bar = new ServerBossEvent(UUID.randomUUID(), b.getName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
         for (ServerPlayer p : participants.values()) bar.addPlayer(p);

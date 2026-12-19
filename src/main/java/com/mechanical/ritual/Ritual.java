@@ -91,8 +91,18 @@ public final class Ritual {
         return WAVES[Math.clamp(level, 1, LEVELS) - 1];
     }
 
+    /** Max health is capped at 1024 by vanilla; past that the boss takes less damage instead (see {@link #bossDamageTaken}). */
     public static float bossHealth(int level, int participants) {
+        return Math.min(1024F, rawBossHealth(level, participants));
+    }
+
+    static float rawBossHealth(int level, int participants) {
         return BOSS_HEALTH[Math.clamp(level, 1, LEVELS) - 1] * (1 + 0.6F * Math.max(0, participants - 1));
+    }
+
+    /** Share of incoming damage a boss takes, so a capped boss lasts as long as its uncapped health would. */
+    public static float bossDamageTaken(int level, int participants) {
+        return bossHealth(level, participants) / rawBossHealth(level, participants);
     }
 
     public static void init() {

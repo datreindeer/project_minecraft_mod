@@ -1,11 +1,14 @@
 package com.mechanical.ritual;
 
+import com.mechanical.ritual.boss.BarrowKing;
 import com.mechanical.ritual.boss.Hoarwight;
 import com.mechanical.ritual.items.RitualItems;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.util.List;
@@ -15,9 +18,16 @@ public final class RitualWiring {
     /** Chance per survivor of one unique, Level I-V. */
     static final float[] UNIQUE_CHANCE = {0.10F, 0.15F, 0.25F, 0.35F, 0.50F};
 
+    static final String DAMAGE_TAKEN = "mechanical_ritual_damage_taken";
+
     public static void init() {
         RitualBosses.register("cold", Hoarwight::spawnForRitual);
+        RitualBosses.register("plains", BarrowKing::spawnForRitual);
         RitualRewards.extraRolls.add(RitualWiring::bossLoot);
+        NeoForge.EVENT_BUS.addListener((LivingIncomingDamageEvent e) -> {
+            float f = e.getEntity().getPersistentData().getFloatOr(DAMAGE_TAKEN, 1F);
+            if (f < 1F) e.setAmount(e.getAmount() * f);
+        });
     }
 
     /** Plan "Boss details": uniques by level (I-II first, III-IV first two, V all three), materials 40-60 %, curios 25-35 %, trophy 10 %. */

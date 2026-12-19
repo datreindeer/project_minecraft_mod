@@ -11097,5 +11097,12 @@
   "message.mechanical.hoarwight.wakes": "The Hoarwight tears at its chains: the ice answers",
   "message.mechanical.hoarwight.whiteout": "Whiteout! Stand together, or by a glowing rune",
   "message.mechanical.hoarwight.whiteout_solo": "Whiteout! Get to the glowing rune",
-  "message.mechanical.hoarwight.spawned": "The Hoarwight, level %s"
+  "message.mechanical.hoarwight.spawned": "The Hoarwight, level %s",
+  "entity.mechanical.barrow_king": "The Barrow King",
+  "entity.mechanical.barrow_knight": "Barrow Knight",
+  "item.mechanical.barrow_king_spawn_egg": "Barrow King Spawn Egg",
+  "message.mechanical.barrow_king.rises": "The Barrow King rises from his throne and draws his sword",
+  "message.mechanical.barrow_king.call": "Call of the Mound! Two of you: stand on both glowing grave slabs at once",
+  "message.mechanical.barrow_king.call_solo": "Call of the Mound! Stand on the glowing grave slab, quickly",
+  "message.mechanical.barrow_king.sealed": "The mound is sealed. The King staggers"
 }
