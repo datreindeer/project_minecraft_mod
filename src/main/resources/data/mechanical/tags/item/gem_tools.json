@@ -57,6 +57,7 @@
     "mechanical:umbrite_hoe",
     "mechanical:umbrite_knife",
     "mechanical:umbrite_sword",
-    "mechanical:umbrite_spear"
+    "mechanical:umbrite_spear",
+    "#mechanical:ritual_uniques/weapon"
   ]
 }
