@@ -476,6 +476,7 @@ public class Mechanical {
         com.mechanical.ritual.Ritual.init(); com.mechanical.ritual.RitualTest.init(modEventBus);
         com.mechanical.ritual.items.RitualItems.init(modEventBus);
         com.mechanical.ritual.boss.HoarwightBoss.init(modEventBus);
+        com.mechanical.ritual.RitualWiring.init();
         com.mechanical.rift.RiftQuests.init();
         com.mechanical.rift.RiftVictory.init();
         com.mechanical.rift.RiftLift.init();
