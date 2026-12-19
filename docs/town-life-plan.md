@@ -1,6 +1,6 @@
 # Livet i staden: varför man går dit (TODO, plan 2026-12-19)
 
-Status: **plan, inget byggt.** Allt märkt *(förslag)* är Claudes val och inte bekräftat.
+Status: **faserna 1–9 byggda**, resten plan. Allt märkt *(förslag)* är Claudes val och inte bekräftat.
 
 Bakgrund: efter första provspelet av stadsländerna (`town-lands-plan.md`) frågade användaren:
 1. Varför ska man gå dit? Finns det saker som bara säljs där?
@@ -154,11 +154,15 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Gametester: `town_board_daily` (nya lappar i gryningen, samma för alla spelare), `town_board_deliver` (lagret fylls, lön betalas), `town_board_cull`.
 - Advancements: `town_notice` "Posted on the Square", `town_notices_10` "Odd Jobs" (10 lappar).
 
+- **Byggt (v0.490.1):** tavlan är Capitals **Street Notice Board** (två poster, ett litet tak, lappar redan målade på den), inte ett nytt block. Den står på torget vid norra bänkens östra ände (`TownBuildings.dress`) i alla tre stilarna och kommer med i `/town rebuild`. Högerklick på den inne i ett stadsland öppnar en rad med dagens lappar (`village/TownNotices.java`); ett klick tar en **Posted Notice**. Tavlan görs vid första titten efter gryningen ur stadens seed och dag och sparas för dagen (SavedData `town_notices`), samma för alla. 3–4 lappar, 4–5 i en stad med minst 200 invånare. Leveranser väljs bland de varor lagret har minst av (vete, malm, kol, stockar, plank, ull, hudar, fisk, ägg, honung, järn), och den som skrev lappen är den invånare som behöver varan (mjölnaren vete, smeden malm och kol …). Varorna går in i lagret. Jakten sätter ut 3–4 **Grey Wolves** 24–32 block från herdens post när lappen tas; bara de vargarna räknas, vem som än dödar dem. Lappen lämnas med knappen **Hand in the notice** hos den som skrev den. Lön i mynt och +2 rykte med staden. Uppdragsslaget återanvänder `OakQuests.Task` (BRING, HUNT, nya ESCORT, FIND). Högst 2 lappar åt gången; slänger man lappen är uppdraget släppt. Samma lapp kan inte tas igen samma dag när den är klar. Inte byggt: lapparna på tavlan ändras inte med hur många som finns kvar (modellen har alltid sina papper).
+
 ### Fas 9: Anslagstavlan, eskort och försvunnen (3a del 2)
 - Eskort: en kärra med dragdjur går längs vägen till närmaste fattiga by. Varg eller monster angriper på vägen. Lönen betalas när kärran är framme.
 - Försvunnen: en invånare spawnas vilse inom ca 300 block, i en grotta, en ruin eller skogen. Man hittar hen, och hen följer en hem.
 - Gametester: `town_board_escort`, `town_board_missing`.
 - Advancements: `town_escort` "Safe Arrival", `town_missing` "Found and Brought Home".
+
+- **Byggt (v0.490.1):** `village/TownEscorts.java`. **Eskort:** finns en fattig by inom 900 block kommer en eskortlapp varannan dag ungefär (förvaltaren, stallmästaren eller förrådsmannen skriver den). När den tas sätts en liten karavan med kärra och 2–3 vakter (sorten `foraging`) ner utanför muren på byns sida, och den går mot byn 20 block i taget (`Caravans.escort`, `onTo`). Halvvägs anfaller 3 Grey Wolves om dagen eller 3 zombier om natten, framför kärran. Lön (60 Copper + 1 per 5 block) när kärran är inom 16 block från byns mitt. Lappen misslyckas om ledaren dör, om kärran varit utom räckhåll i en minut (spelaren gick ifrån den) eller efter 2 dagar, och karavanen går då sin väg. **Försvunnen:** ungefär var tredje dag. Personen står 120–300 block ut, och lappen säger åt vilket håll och hur långt ("Last seen to the north-east, some 200 blocks out"). Hen sätts ut först när spelaren är inom 96 block, väntar tills spelaren pratar med hen och följer sedan efter (teleporterar om hen kommer mer än 24 block efter). Lön (90 Copper + 1 per 4 block) när hen är inne i stadens land, och hen går då in. Misslyckas om hen dör eller efter 2 dagar. Inte byggt: personen ställs inte i en grotta eller ruin, bara på marken där platsen hamnar; kärran följer inte vägnätet utan går rakt mot byn i korta etapper.
 
 ### Fas 10: Folkets egna önskemål (3b)
 - Önskemål ur lagrets brist och yrket. En knapp i samtalet: "Can I help?".

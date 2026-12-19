@@ -44,6 +44,9 @@ public final class TribeDialog {
     public static final int CHOOSE_MEND = 30, CHOOSE_REINFORCE = 31, CHOOSE_HIRE_HORSE = 32, CHOOSE_RENT_BED = 33, CHOOSE_VAULT = 34, CHOOSE_EXCHANGE = 35,
             CHOOSE_RUMOUR = 36;
     public static final int CHOOSE_TRIAL = 40, CHOOSE_TRAIN = 41;
+    /** The towns' own tasks (village/TownNotices, TownRequests, TownDefence; docs/town-life-plan.md phases 8-11): hand in a notice, help a resident, the watch's pay. */
+    public static final int NOTICE = 1 << 17, REQUEST = 1 << 18, WATCH_PAY = 1 << 19;
+    public static final int CHOOSE_NOTICE = 37, CHOOSE_REQUEST = 38, CHOOSE_WATCH_PAY = 39;
     static final double REACH = 10;
 
     /** Someone whose talk screen has buttons: what a click on one does (only offered ones get here). */
@@ -147,6 +150,9 @@ public final class TribeDialog {
             case CHOOSE_MEND, CHOOSE_REINFORCE, CHOOSE_HIRE_HORSE, CHOOSE_RENT_BED, CHOOSE_VAULT, CHOOSE_EXCHANGE, CHOOSE_RUMOUR ->
                 (o.buttons() & 1 << choice - CHOOSE_MEND + 20) != 0;
             case CHOOSE_TRIAL -> (o.buttons() & TRIAL) != 0;
+            case CHOOSE_NOTICE -> (o.buttons() & NOTICE) != 0;
+            case CHOOSE_REQUEST -> (o.buttons() & REQUEST) != 0;
+            case CHOOSE_WATCH_PAY -> (o.buttons() & WATCH_PAY) != 0;
             case CHOOSE_TRAIN -> (o.buttons() & TRAIN) != 0;
             default -> false;
         };

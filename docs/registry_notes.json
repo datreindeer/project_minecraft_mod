@@ -12204,5 +12204,9 @@
   },
   "guild_longbow": {
     "text": "Gillets egen långbåge av mörk idegran, lindad i grönt med mässing vid nockarna. Säljs av **Guild of the Bow** till den som är **Adept** (4 Gold), från **bronsåldern**. Skjuter snabbare (1,45x) och rakare (mindre spridning) än Yew Longbow, och håller 640 skott."
+  },
+  "posted_notice": {
+    "text": "En lapp från anslagstavlan på torget i ett stadsland. Varje gryning sätts 3–5 nya upp: varor lagret saknar, en vargflock vid fållan, en kärra till en fattig by, någon som gått vilse. Högerklicka tavlan och klicka på en lapp för att ta den (högst 2 åt gången). Lämna den till den som skrev den (knappen **Hand in the notice**); kärran och den vilsna betalas där jobbet slutar. Lön i mynt och rykte med staden. Går inte att tillverka.",
+    "category": "misc"
   }
 }

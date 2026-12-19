@@ -1052,3 +1052,20 @@ ger nästa grad (Journeyman ger Badge, Master ger Cloak). Lön: 5 Silver (Appren
 Uppdragen följer spelaren till alla städer med samma sorts gille. Advancement *For the Guild* (efter *Taken On*).
 Kod: `village/GuildQuests.java`, `people/OakQuests.java` (Task `HUNT`, `CONTEST`). Gametester `town_guild_quest_hunt`,
 `town_guild_quest_contest`, `town_guild_quest_rank`.
+
+### Anslagstavlan (byggt, v0.490.1, town-life-plan fas 8–9)
+
+På torget i varje stadsland står en **Notice Board** (Capitals gatutavla) vid norra bänken. Högerklicka den för dagens lappar:
+3–4 (4–5 i en stor stad), nya varje gryning, samma för alla. Klicka på en lapp för att ta en **Posted Notice** (högst 2 åt gången).
+
+| Sort | Vad | Lämnas | Lön |
+|---|---|---|---|
+| Leverans | det lagret har minst av: 16 Wheat, 8 Raw Iron, 16 Charcoal, 16 Oak Log, 32 Oak Planks, 12 White Wool, 8 Leather, 10 Cod, 12 Egg, 4 Honey Bottle, 6 Iron Ingot | hos den som behöver varan (mjölnaren, smeden …), varan går in i lagret | 10–40 Copper |
+| Vargar vid fållan | 3–4 Grey Wolves som sätts ut 24–32 block från herden; bara de räknas | hos herden | 85–100 Copper |
+| Eskort | stadens kärra till närmaste fattiga by (inom 900 block), anfall halvvägs | betalas när kärran är framme | 60 Copper + 1 per 5 block |
+| Försvunnen | någon 120–300 block ut, lappen säger åt vilket håll; prata med hen så följer hen med | betalas när hen är hemma | 90 Copper + 1 per 4 block |
+
+Varje lapp ger också +2 rykte med staden. Lappen kan inte tillverkas. Advancements (vildmarksfliken, efter *Neighbours*):
+*Posted on the Square* (ta en lapp), *Odd Jobs* (lämna in 10), *Safe Arrival* (eskort), *Found and Brought Home* (den försvunna).
+Kod: `village/TownNotices.java`, `TownEscorts.java`. Gametester `town_board_daily`, `town_board_deliver`, `town_board_cull`,
+`town_board_escort`, `town_board_missing`.

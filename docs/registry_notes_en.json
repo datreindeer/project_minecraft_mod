@@ -12210,5 +12210,9 @@
   },
   "guild_longbow": {
     "text": "The guild's own longbow of dark yew, wrapped green with brass at the nocks. Sold by the **Guild of the Bow** to an **Adept** (4 Gold), from the **Bronze Age**. Shoots faster (1.45x) and truer (less spread) than the Yew Longbow, and lasts 640 shots."
+  },
+  "posted_notice": {
+    "text": "A notice from the board on a town land's square. Each dawn 3-5 new ones go up: goods the store is short of, a wolf pack at the fold, a cart to a poor village, someone lost. Right-click the board and click a notice to take it (at most 2 at a time). Hand it to whoever wrote it (the **Hand in the notice** button); the cart and the lost one are paid for where the job ends. Pays coins and standing with the town. Cannot be crafted.",
+    "category": "misc"
   }
 }

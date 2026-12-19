@@ -152,6 +152,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
 
     @Override
     protected void act(ServerLevel level) {
+        if (person == null && TownEscorts.lostStep(level, this)) return; // phase 9 of town-life-plan: someone lost out on the land
         if (person == null || town == null) {
             super.act(level);
             return;
@@ -451,6 +452,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (player instanceof ServerPlayer sp && person == null && hand == InteractionHand.MAIN_HAND && TownEscorts.lost(this)) return TownEscorts.found(sp, this);
         if (player instanceof ServerPlayer sp && person != null) {
             if (isSleeping()) {
                 sp.sendOverlayMessage(Component.translatable("entity.mechanical.town_resident.asleep"));
@@ -468,7 +470,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
             if (trades && !atWork()) line = com.mechanical.people.NpcTalk.join(line, Component.translatable("entity.mechanical.town_resident.come_by"));
             Component fair = TownFair.news(sp.level(), this);
             if (fair != null) line = com.mechanical.people.NpcTalk.join(line, fair);
-            com.mechanical.people.TribeDialog.open(sp, this, line, (trades && atWork() ? com.mechanical.people.TribeDialog.TRADE : 0) | TownServices.buttons(this, sp));
+            com.mechanical.people.TribeDialog.open(sp, this, line, (trades && atWork() ? com.mechanical.people.TribeDialog.TRADE : 0) | TownServices.buttons(this, sp) | TownNotices.buttons(this, sp));
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
@@ -485,6 +487,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
     public void answer(ServerPlayer player, int choice) {
         if (choice == com.mechanical.people.TribeDialog.CHOOSE_TRADE) openTrade(player);
         else if (TownServices.answer(this, player, choice)) return;
+        else if (TownNotices.answer(this, player, choice)) return;
         else if (!rules()) return;
         else if (choice == com.mechanical.people.TribeDialog.CHOOSE_QUEST) MayorQuests.open(player, this);
         else if (choice == com.mechanical.people.TribeDialog.CHOOSE_CAPITAL) MayorQuests.capital(player, this);

@@ -113,6 +113,7 @@ public final class TownGoods {
         TownServices.init();
         TownLifeTest.init(bus);
         TownServicesTest.init(bus);
+        TownQuestsTest.init(bus); // phases 8-12 of town-life-plan
     }
 
     // ---- which town sells what ----
