@@ -77,6 +77,7 @@ public final class StonehewnClient {
         private final ModelPart body, core, plate, head, jaw, rubble;
         private final ModelPart[] arm = new ModelPart[2], fore = new ModelPart[2], pauldron = new ModelPart[2], leg = new ModelPart[2],
                 wing = new ModelPart[2], tip = new ModelPart[2];
+        private final ModelPart[][] finger = new ModelPart[2][3];
 
         Model(ModelPart root) {
             super(root, RenderTypes::entityCutout);
@@ -94,6 +95,7 @@ public final class StonehewnClient {
                 leg[i] = root.getChild(side + "_leg");
                 wing[i] = body.getChild(side + "_wing");
                 tip[i] = wing[i].getChild(side + "_wing_tip");
+                for (int f = 0; f < 3; f++) finger[i][f] = tip[i].getChild(side + "_finger_" + f);
             }
         }
 
@@ -226,6 +228,7 @@ public final class StonehewnClient {
                 wing[i].zRot += (0.55F + Mth.sin(beat * 0.3F) * 0.15F) * w * sg;
                 wing[i].yRot += 0.3F * w * sg;
                 tip[i].zRot += 0.35F * w * sg;
+                for (int f = 1; f < 3; f++) finger[i][f].zRot += 0.12F * f * w * sg; // the fingers fan wider as it opens
             }
         }
 

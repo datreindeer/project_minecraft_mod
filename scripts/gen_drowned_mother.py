@@ -34,13 +34,15 @@ M = "mechanical:"
 SIZE, K = (128, 128), 2          # declared texture size; painted K texels a pixel (she is drawn up to 2.5 times as big)
 SMALL, LSIZE = (32, 32), (64, 64)   # the wisp's and the lantern's sheets (K too)
 
-SKIN = ["161c18", "1f2822", "29342c", "344238", "405044", "4e6050", "60725f", "788a72", "98a88e", "bfcbb0"]
-HAIR = ["050706", "0a0e0c", "101713", "17211a", "1f2c22", "2b3b2e"]
-VEIL = ["3e4a40", "56625a", "6f7c70", "8b9789", "a6b0a0", "c2cab8"]
+SKIN = ["0f1411", "161d18", "1d2620", "253029", "2e3b32", "38473c", "435347", "506053", "5f6f60", "71806f", "889582", "a4ae9a"]
+BLOAT = ["1a251b", "263526", "334733", "425b40", "52704f", "63845e", "76986f", "8aab81", "9fbd94", "b5cfa9", "cbdfc0"]
+PALE = ["1c221e", "28302a", "353f37", "445046", "546155", "65725f", "77846f", "8a967f", "9ea98f", "b3bca2", "c8cfb6", "dde2cb"]
+HAIR = ["030504", "070a08", "0c110e", "121a15", "19241c", "223026", "2e3f31"]
+VEIL = ["3e4a40", "56625a", "6f7c70", "8b9789", "a6b0a0", "c2cab8", "d6dccc"]
 BONE = ["2a2620", "4a4536", "6f6a52", "948c70", "b8b092", "d8d1b2", "eee8cc"]
-OAK = ["0c0907", "15100c", "1f1711", "2a1f16", "36281c", "463424", "56412d"]
-MOSS = ["17210f", "222f15", "2f3f1b", "3f5222", "526a2a", "6a8434"]
-LEECH = ["0a0807", "130f0d", "1d1714", "2a211b", "3a2e24", "4e3e30"]
+OAK = ["0d0806", "170d09", "22130d", "2e1a11", "3b2215", "4a2b1a", "5a3520", "6c4128"]
+MOSS = ["141d0e", "1d2a13", "283a18", "344b1e", "425e25", "54752e", "6c9038"]
+LEECH = ["0a0807", "130f0d", "1d1714", "2a211b", "3a2e24", "4e3e30", "66523f"]
 IRON = ["141615", "202322", "2e3230", "3f4441", "555b57", "717872"]
 # the one glowing hue: exact colours, so the glow layers can pick them out of the skin
 EYE = ["8cff6a", "c6ff9e", "f0ffe0"]
@@ -70,7 +72,7 @@ def noise(*v):
     return (n & 1023) / 1023
 
 
-def smooth(x, y, z, s):
+def smooth(x, y, z, s, salt=0):
     """Value noise, smooth over s pixels."""
     x, y, z = x / s, y / s, z / s
     ix, iy, iz = math.floor(x), math.floor(y), math.floor(z)
@@ -81,16 +83,41 @@ def smooth(x, y, z, s):
         for dy in (0, 1):
             for dz in (0, 1):
                 w = (fx if dx else 1 - fx) * (fy if dy else 1 - fy) * (fz if dz else 1 - fz)
-                out += w * noise(ix + dx, iy + dy, iz + dz, s)
+                out += w * noise(ix + dx, iy + dy, iz + dz, s, salt)
     return out
 
 
 def ramp(r, t):
-    return rgb(r[max(0, min(len(r) - 1, int(t * len(r))))])
+    """A smooth ramp: painted, not posterised (glow colours never come out of it)."""
+    t = max(0.0, min(1.0, t)) * (len(r) - 1)
+    i = min(len(r) - 2, int(t))
+    f = t - i
+    a, b = rgb(r[i]), rgb(r[i + 1])
+    out = tuple(round(a[c] + (b[c] - a[c]) * f) for c in range(3))
+    return out if out not in GLOW_RGB and out not in VEIN_RGB else (out[0], out[1] - 1, out[2])
 
 
 def light(q, top=.14, bottom=-.18, front=.03):
-    return {"top": top, "bottom": bottom, "front": front}.get(q.face, 0)
+    return {"top": top, "bottom": bottom}.get(q.face, 0)
+
+
+def form(q, top=.12, bottom=-.22, grad=.16, bevel=.09):
+    """Painted shading of one box face: light from above, each side face lighter at its top edge and darker at its foot,
+    a pale bevel along the top edge, a dark seam at the bottom: the boxes read carved and rounded, not flat."""
+    if q.face == "top":
+        edge = q.i in (0, q.fw - 1) or q.j in (0, q.fh - 1)
+        return top + (bevel * .6 if edge else 0)
+    if q.face == "bottom":
+        return bottom
+    u = q.j / max(1, q.fh - 1)
+    t = grad * (.5 - u)
+    if q.j == 0:
+        t += bevel
+    elif q.j == q.fh - 1:
+        t -= bevel * .8
+    if q.i in (0, q.fw - 1):
+        t -= .05
+    return t
 
 
 def fine(q, salt=0):
@@ -106,103 +133,169 @@ def vein(q):
         return False
     u = q.X * .9 + math.sin(q.Y * .7 + q.Z * .4) * 1.6
     w = q.Y * .5 + math.sin(q.X * .6) * 1.2
-    return abs((u + w * .3) % 4.2 - 2.1) < .28 and smooth(q.X, q.Y, q.Z, 3) > .42
+    return abs((u + w * .3) % 4.6 - 2.3) < .2 and smooth(q.X, q.Y, q.Z, 3) > .5
+
+
+def wet(q):
+    """Runnels down her sides: a pale wet streak with a dark trail beside it."""
+    if q.face in ("top", "bottom"):
+        return 0
+    col = math.floor((q.x + q.z) * 2)
+    n = noise(col, q.key, 7)
+    if n > .86:
+        return .14 * (1 - q.j / max(1, q.fh))
+    if n < .1:
+        return -.08
+    return 0
 
 
 # ---------------------------------------------------------------- materials (q: box_paint's texel)
-def skin(q, base=.46, veins=True):
-    t = base + light(q) + (smooth(q.X, q.Y, q.Z, 4) - .5) * .24 + (fine(q) - .5) * .04
-    if q.face in ("left", "right", "front", "back") and noise(math.floor(q.X * 2), math.floor(q.Z * 2), 7) > .82:
-        t -= .08                                                  # dark wet runnels down her
-    if fine(q, 3) > .985:
-        t += .3                                                   # pale glints of wet skin
+def skin(q, base=.46, veins=True, pal=SKIN):
+    t = base + form(q) + (smooth(q.X, q.Y, q.Z, 3.5) - .5) * .2 + wet(q) + (fine(q) - .5) * .03
+    if fine(q, 3) > .992:
+        t += .25                                                  # pale glints of wet skin
     if veins and vein(q):
         return rgb(VEIN[1] if fine(q, 5) > .5 else VEIN[0])
-    return ramp(SKIN, t)
+    if q.face in ("top", "front", "left", "right") and smooth(q.X, q.Y, q.Z, 2.5, 40) > .7 and q.face != "bottom":
+        return ramp(MOSS, .25 + smooth(q.X, q.Y, q.Z, 1, 41) * .5 + form(q))      # algae caked on her
+    return ramp(pal, t)
 
 
 def chest(q):
-    if q.face in ("front", "left", "right") and q.Y > -2:
-        rib = (q.y - q.box[1]) % 2
-        if rib < .5 and abs(q.X) > 1:
-            return ramp(SKIN, .66 + light(q))                     # ribs under the skin
-        if rib < 1:
-            return ramp(SKIN, .3)
-    if q.face == "back" and abs(q.X) < 1 and int(math.floor(q.Y)) % 2 == 0:
-        return ramp(SKIN, .7)                                     # spine knobs
-    return skin(q, .48)
+    if q.face in ("front", "left", "right") and q.key == "chest":
+        rib = (q.y - q.box[1] - 2) % 2.5
+        if q.y - q.box[1] > 2 and abs(q.X) > 1:
+            if rib < .5:
+                return ramp(SKIN, .7 + form(q))                   # ribs under the skin
+            if rib < 1:
+                return ramp(SKIN, .22)
+    if q.face == "back" and abs(q.X) < .75 and int(math.floor(q.Y * 1.5)) % 2 == 0:
+        return ramp(SKIN, .72)                                    # spine knobs
+    return skin(q, .44)
+
+
+def hump(q):
+    if q.face == "back" and abs(q.X) < .75:
+        return ramp(SKIN, .75 + form(q))
+    return skin(q, .42)
 
 
 def belly(q):
-    """Pale and stretched; split by glowing cracks; dark veins."""
-    t = .56 + light(q, .1, -.22) + (smooth(q.X, q.Y, q.Z, 2) - .5) * .18
+    """Pale, drum-tight and swollen: a sheen on top, split by glowing cracks with dark lips, dark veins, leech scars."""
+    t = .5 + form(q, .14, -.3, .1) + (smooth(q.X, q.Y, q.Z, 2.5) - .5) * .18
+    if q.face in ("front", "left", "right"):
+        cx = (q.x - q.box[0]) / q.box[3] - .5                    # a round highlight: the belly reads swollen
+        t += .16 * max(0, 1 - (cx * 2.2) ** 2 - ((q.j / q.fh - .35) * 2.4) ** 2)
     if q.face != "top":
-        wave = q.Y * 2 + 2.6 * math.sin(q.X * 1.1 + q.Z * .7)
-        if abs(wave % 5 - 2.5) < .5 and smooth(q.X, q.Y + 9, q.Z, 2.2) > .38:
-            return rgb(GLOW[3] if abs(wave % 5 - 2.5) < .2 else GLOW[2])
-        if abs(wave % 5 - 2.5) < 1:
-            return ramp(SKIN, .24)                                # the crack's dark lips
+        wave = q.Y * 1.6 + 2.6 * math.sin(q.X * 1.1 + q.Z * .7)
+        m = abs(wave % 6 - 3)
+        if m < .28 and smooth(q.X, q.Y + 9, q.Z, 2.2) > .42:
+            return rgb(GLOW[3] if m < .12 else GLOW[2])
+        if m < .7 and smooth(q.X, q.Y + 9, q.Z, 2.2) > .38:
+            return ramp(BLOAT, .16)                               # the crack's dark lips
     if vein(q):
         return rgb(VEIN[0])
-    if fine(q, 9) > .9:
-        return ramp(SKIN, .3)
-    return ramp(SKIN, t)
+    if smooth(q.X, q.Y, q.Z, 1.5, 50) > .8:
+        return ramp(BLOAT, t - .22)                               # bruised, mottled
+    return ramp(BLOAT, t)
 
 
 def pelvis(q):
-    return skin(q, .38)
+    return skin(q, .36)
 
 
 def skull(q):
+    """Pale drowned flesh tight on the bone. Front: slanted glowing slits in deep sockets, a nose of two black slits,
+    hollow cheeks. Underneath: down her throat, green light."""
     x, yy, z = abs(q.x), q.y - q.box[1], q.z - q.box[2]          # yy down from the crown, z back from the face
+    sh = smooth(q.X, q.Y, q.Z, 2) - .5
     if q.face == "front":
-        top = 3.5 + max(0, 2.4 - x) * .45                         # slanted down to the middle: a glare
-        if top <= yy < 5 and 1 <= x < 4.2:
-            return rgb(EYE[2] if top + .5 <= yy < 4.5 and 1.5 <= x < 3.5 else EYE[1] if yy < 4.5 else EYE[0])
-        if 2.5 <= yy < 6 and x < 4.7:
-            return rgb("050705")                                  # deep sockets
-        if yy >= 8:
-            return ramp(SKIN, .16)                                # the upper lip, drawn back
-        if yy >= 6:
-            return ramp(SKIN, .3 if int(x * 2) % 3 else .14)      # a sunken, creased face, no nose
-        if yy < 2.5:
-            return ramp(SKIN, .4 + (fine(q) - .5) * .1 - (.12 if int(yy * 2) % 2 else 0))   # a furrowed brow
-        return skin(q, .38, False)
+        top = 2.7 + (3.0 - x) * .45                               # slanted down to the middle: a glare
+        if top <= yy < 4.5 and .6 <= x < 3.0:
+            core = top + .4 <= yy < 4.1 and .9 <= x < 2.6
+            return rgb(EYE[2] if core else EYE[1] if yy < 4.1 else EYE[0])
+        if 2.4 <= yy < 5.1 and .35 <= x < 3.3:
+            return rgb("040604") if yy > 2.8 else ramp(PALE, .12)  # deep sockets
+        if 5.3 <= yy < 6.6 and .15 < x < .6:
+            return rgb("050705")                                  # nose: two black slits
+        if yy >= 7.3:
+            return ramp(PALE, .22 - .1 * (yy - 7.3))              # the upper lip, drawn back from the teeth
+        if 5.1 <= yy < 7.3 and 1.1 < x < 3.1:
+            return ramp(PALE, .3 + (yy - 5.1) * .05)              # hollow cheeks sucked in under the sockets
+        if yy < 2.4:
+            return ramp(PALE, .66 + sh * .12 - (.08 if int(yy * 2) % 2 else 0))   # a furrowed brow
+        return ramp(PALE, .58 + sh * .12 + form(q) * .5)
     if q.face == "bottom":
-        if z < 5:
-            return rgb(GLOW[1] if z > 2.5 else GLOW[0])           # down her throat: green light
-        return ramp(SKIN, .2)
-    if q.face in ("left", "right") and 2.5 <= yy < 5 and z < 2:
-        return ramp(SKIN, .25)                                    # sunken temples
-    return skin(q, .44, False)
+        if z < 4.5 and x < 2:
+            return rgb(GLOW[1] if z > 3 and x < 1.6 else GLOW[0]) if z > 2 else ramp(PALE, .06)
+        return ramp(PALE, .1)
+    if q.face in ("left", "right") and 2 <= yy < 6 and z < 2.5:
+        return ramp(PALE, .38 + sh * .1)                          # sunken temples
+    return ramp(PALE, .56 + form(q) + sh * .14 + wet(q))
 
 
 def brow(q):
-    return ramp(SKIN, {"top": .45, "bottom": .06}.get(q.face, .26) + (fine(q) - .5) * .1)
+    x = abs(q.x)
+    return ramp(PALE, {"top": .8, "bottom": .05}.get(q.face, .5 - (.12 if x < 1 else 0)) + (fine(q) - .5) * .05)
+
+
+def hood(q):
+    """The torn bridal veil over her crown: grey-white, sodden, weed and mire stains, frayed at the brim."""
+    t = .4 + form(q, .1, -.25, .12, .06) + (smooth(q.X * 2, q.Y, q.Z * 2, 2, 70) - .5) * .3
+    if q.face not in ("top", "bottom") and q.j == q.fh - 1 and noise(q.i, 71) > .5:
+        return ramp(VEIL, .2)
+    if smooth(q.X, q.Y, q.Z, 1.5, 72) > .72:
+        return ramp(MOSS, .3 + fine(q) * .3)
+    return ramp(VEIL, t)
+
+
+def neck(q):
+    if q.face in ("left", "right", "bottom") and int(math.floor(q.z * 2)) % 3 == 0:
+        return ramp(SKIN, .28)                                    # sinews in a starved neck
+    return skin(q, .44, pal=PALE)
+
+
+def scalp(q):
+    """The bald wet crown: pale, a sheen, black weed roots combed back in streaks."""
+    if q.face == "top" and noise(math.floor(q.x * 2), 61) > .72 and q.z - q.box[2] > 2.5 + noise(math.floor(q.x * 2), 62) * 4:
+        return ramp(HAIR, .3 + noise(math.floor(q.x * 2), 63) * .3)
+    return ramp(PALE, .6 + form(q) + (smooth(q.X, q.Y, q.Z, 2) - .5) * .16)
+
+
+def cheek(q):
+    return ramp(PALE, .62 + form(q) * 1.2)
 
 
 def jaw(q):
     z = q.z - q.box[2]
-    if q.face == "top":
-        return rgb(GLOW[2] if z < 3 else GLOW[1] if z < 5 else GLOW[0])
+    if q.face == "top":                                           # inside the mouth: dark, green light far back
+        if z > 4.5 and abs(q.x) < 2.5:
+            return rgb(GLOW[1] if z > 5.5 else GLOW[0])
+        return ramp(PALE, .04 + .04 * z / 7)
     if q.face == "front":
-        return ramp(SKIN, .4 - .06 * (q.y - q.box[1]))
-    return skin(q, .4, False)
+        return ramp(PALE, .5 - .08 * (q.y - q.box[1]) + (fine(q) - .5) * .04)
+    if q.face == "bottom":
+        return ramp(PALE, .2)
+    return ramp(PALE, .46 + form(q) + (smooth(q.X, q.Y, q.Z, 2) - .5) * .1)
+
+
+def chin(q):
+    return ramp(PALE, .42 + form(q))
 
 
 def teeth(q):
-    """A row of jagged points: hanging (upper) or standing (lower); some long, some broken."""
+    """A row of jagged needle teeth: hanging (upper) or standing (lower); long and short, some broken; gaps between."""
     i = math.floor((q.x - q.box[0]) * 2)
     down = q.j if q.key == "upper_teeth" else q.fh - 1 - q.j
-    long = (1.5 + noise(i, 3) * 2.5) if i % 2 == 0 and noise(i, 6) > .15 else 0
+    long = (1.5 + noise(i, 3, q.key) * 2.6) if i % 2 == 0 and noise(i, 6, q.key) > .12 else 0
     if down >= long:
         return None
-    return ramp(BONE, .72 - .12 * down - .12 * noise(i, 5))
+    return ramp(BONE, .82 - .16 * down - .14 * noise(i, 5))
 
 
 def fang(q):
     u = (q.y - q.box[1]) / q.box[4]
-    return ramp(BONE, .5 + .45 * (u if q.key.startswith("up") else 1 - u))
+    return ramp(BONE, .45 + .5 * (1 - u) + (.06 if q.face == "front" else 0))
 
 
 def drool(q):
@@ -214,19 +307,22 @@ def drool(q):
 
 
 def hair(q):
-    t = .45 + light(q, .15, -.2) + (noise(math.floor(q.x * 2), math.floor(q.z * 2), q.key) - .5) * .4
-    if fine(q, 11) > .93:
-        t += .35                                                  # wet sheen
+    t = .42 + form(q, .16, -.2, .1, .05) + (noise(math.floor(q.x * 2), math.floor(q.z * 2), q.key) - .5) * .35
+    if fine(q, 11) > .9:
+        t += .3                                                   # wet sheen
     return ramp(HAIR, t)
 
 
 def strand(q):
-    """A strand of weed hair: ragged, thinner at the end (no alpha: a whole strand reads as hair at a distance)."""
-    t = .4 + light(q) + (noise(q.j // 2, q.key, q.face) - .5) * .4
-    if q.j >= q.fh - 2 and noise(q.i, q.key) > .5:
+    """A strand of weed hair: wet black, a green-black sheen down one edge, ragged and thinning at the end."""
+    left = q.fh - q.j
+    if left <= 3 and noise(q.i, q.key) > (left - 1) / 3:
         return None
-    if noise(q.j, q.i, q.key, 2) > .97:
-        return ramp(MOSS, .4)                                     # a bit of weed caught in it
+    if q.face in ("front", "back", "left", "right") and q.i == 0:
+        return ramp(HAIR, .9)                                     # the wet sheen catching the light
+    t = .35 + form(q, .1, -.1, .12, 0) + (noise(q.j // 3, q.key, q.face) - .5) * .3
+    if noise(q.j // 2, q.i, q.key, 2) > .95:
+        return ramp(MOSS, .45)                                    # a bit of weed caught in it
     return ramp(HAIR, t)
 
 
@@ -234,56 +330,84 @@ def veil(q):
     """The pale torn veil down her back: folds, stains, a ragged hem and moth holes."""
     col = math.floor((q.x - q.box[0]) * 2 + (q.z - q.box[2]) * 2)
     hem = q.fh - 1 - q.j
-    if hem < 2 + noise(col, q.key) * 7 or noise(col // 2, q.j // 3, q.key) > .94:
+    if hem < 2 + noise(col, q.key) * 8 or noise(col // 2, q.j // 3, q.key) > .94:
         return None
-    t = .55 + (.15 if col % 3 == 0 else -.08 if col % 3 == 2 else 0) - .35 * (q.j / q.fh) * (noise(col, 9) * .6 + .4)
+    t = .62 + (.14 if col % 3 == 0 else -.1 if col % 3 == 2 else 0) - .38 * (q.j / q.fh) * (noise(col, 9) * .6 + .4)
     if noise(col // 2, q.j // 4, 4) > .85:
         t -= .25                                                  # mire stains
     return ramp(VEIL, t)
 
 
+def shroud(q):
+    """Rotten grave-cloth hanging off her hips: dark, torn into tongues."""
+    col = math.floor((q.x - q.box[0]) * 2 + (q.z - q.box[2]) * 2)
+    hem = q.fh - 1 - q.j
+    if hem < 1 + noise(col, q.key) * 9 or (col % 4 == 3 and hem < q.fh * .5):
+        return None
+    t = .36 + (.1 if col % 3 == 0 else -.06) - .2 * q.j / q.fh
+    if noise(col // 2, q.j // 3, 8) > .8:
+        return ramp(MOSS, .3)
+    return ramp(VEIL, t - .15)
+
+
 def arm(q):
-    t = .36 + light(q) + (smooth(q.X, q.Y, q.Z, 2) - .5) * .2
-    if int(math.floor(q.y - q.box[1])) in (0, q.box[4] - 1) and q.face != "top":
-        t -= .1                                                   # joints
+    t = .4 + form(q, .12, -.2, .2, .1) + (smooth(q.X, q.Y, q.Z, 2) - .5) * .16 + wet(q)
     if vein(q):
         return rgb(VEIN[0])
     return ramp(SKIN, t)
 
 
+def knob(q):
+    return ramp(SKIN, .55 + form(q) * 1.2 + (fine(q) - .5) * .05)  # knuckles and elbows: bone under thin skin
+
+
 def hand(q):
-    return ramp(SKIN, .26 + light(q) + (fine(q) - .5) * .1)
+    return ramp(SKIN, .38 + form(q, .15, -.2, .16, .1) + (fine(q) - .5) * .06)
+
+
+def finger(q):
+    u = (q.y - q.box[1]) / q.box[4]
+    return ramp(SKIN, .42 + form(q, .1, -.2, .1, .06) - .1 * u) if u < .8 else ramp(BONE, .35 + form(q))
 
 
 def claw(q):
     u = (q.y - q.box[1]) / q.box[4]
-    return ramp(BONE, .25 + .65 * u + (.08 if q.face == "front" else 0))
+    return ramp(BONE, .28 + .62 * u + (.08 if q.face == "front" else 0) + form(q, .1, -.2, 0, 0))
 
 
 def tendril(q):
     """Dark back, a pale underside with sucker rings; the tip's suckers glow."""
-    t = .28 + light(q) + (smooth(q.X, q.Y, q.Z, 2) - .5) * .2
-    tip = q.key in ("tendril_5", "tendril_6")
+    t = .3 + form(q, .12, -.2, .1, .06) + (smooth(q.X, q.Y, q.Z, 2) - .5) * .2
+    tip = q.key in ("tendril_4", "tendril_5", "tendril_6")
     if q.face in ("front", "bottom"):
         a, b = (q.x - q.box[0]) % 1.5, (q.y - q.box[1]) % 1.5
         if .25 <= a < 1.25 and .25 <= b < 1.25:
             if .5 <= a < 1 and .5 <= b < 1:
-                return rgb(GLOW[2]) if tip else ramp(SKIN, .12)
-            return ramp(SKIN, .78)
+                return rgb(GLOW[2]) if tip else ramp(SKIN, .1)
+            return ramp(PALE, .42)
         t += .2
     if vein(q):
         return rgb(VEIN[1])
     return ramp(SKIN, t)
 
 
+def ring(q):
+    return ramp(SKIN, .2 + form(q, .2, -.1, .1, .12))             # the ridge between two segments
+
+
+def hook(q):
+    u = (q.y - q.box[1]) / q.box[4]
+    return ramp(BONE, .3 + .6 * u)
+
+
 def leg(q):
-    return skin(q, .32)
+    return skin(q, .34)
 
 
 def foot(q):
     if q.face == "front" and int(math.floor((q.x - q.box[0]) * 2)) % 2 == 1:
-        return ramp(BONE, .3)                                     # toe claws
-    return ramp(SKIN, .2 + light(q))
+        return ramp(BONE, .35)                                    # toe claws
+    return ramp(SKIN, .22 + form(q))
 
 
 def leech(q):
@@ -297,12 +421,13 @@ def leech(q):
 
 def oak(q, base=.45, along="y"):
     a = {"y": q.x + q.z, "x": q.y + q.z, "z": q.x + q.y}[along]
-    t = base + light(q, .12, -.25) + (noise(math.floor(a * 2), 21) - .5) * .25 + (smooth(q.X, q.Y, q.Z, 1.5) - .5) * .15
-    if noise(math.floor(a * 2), 22) > .9:
+    t = base + form(q, .12, -.25, .14, .1) + (noise(math.floor(a * 2), 21) - .5) * .22 + (smooth(q.X, q.Y, q.Z, 1.5) - .5) * .12
+    if noise(math.floor(a * 2), 22) > .88:
         t -= .25                                                  # cracks in the grain
-    if q.face == "top" and smooth(q.X, q.Y, q.Z, 2) > .45 or q.Y > 21 and smooth(q.X, q.Y, q.Z, 1.5) > .5:
-        return ramp(MOSS, .3 + fine(q) * .5)                      # moss on tops and low down
-    if fine(q, 23) > .997:
+    if (q.face == "top" and smooth(q.X, q.Y, q.Z, 2) > .42) or (q.Y > 20 and smooth(q.X, q.Y, q.Z, 1.5) > .48) or \
+            (q.face != "bottom" and q.j <= 1 and smooth(q.X, q.Y, q.Z, 1.5, 3) > .55):
+        return ramp(MOSS, .25 + fine(q) * .3 + smooth(q.X, q.Y, q.Z, 1, 5) * .3)   # moss on tops, edges and low down
+    if fine(q, 23) > .9995:
         return rgb(GLOW[3])                                       # a fleck of glowing fungus
     return ramp(OAK, t)
 
@@ -312,16 +437,31 @@ def seat(q):
 
 
 def board(q):
-    """A broken board of the throne's back: a jagged point at the top."""
-    i = q.x - q.box[0] + q.z - q.box[2]
-    from_top = q.j if q.face not in ("top", "bottom") else 9
-    if q.face not in ("top", "bottom") and from_top < 1.5 * K * abs(i - q.box[3] * .5) + noise(q.key, q.face) * 2:
+    return oak(q, .42)
+
+
+def spike(q):
+    """A board's broken top: splintered to a point."""
+    w = q.fw
+    c = abs(q.i - (w - 1) / 2) / max(1, w / 2)
+    if q.face not in ("top", "bottom") and q.j < q.fh * c * (.8 + .4 * noise(q.key, q.face)):
         return None
-    return oak(q, .4)
+    return oak(q, .38)
 
 
 def root(q):
     return oak(q, .35, "x")
+
+
+def drape(q):
+    """Pale rags of veil and weed hung over the throne's back."""
+    col = math.floor((q.x - q.box[0]) * 2)
+    hem = q.fh - 1 - q.j
+    if hem < 2 + noise(col, q.key) * 10:
+        return None
+    if q.j < 3 + noise(col // 2, 31, q.key) * 4:
+        return ramp(MOSS, .2 + .35 * noise(col, q.j, 32))                  # weed tangled where it hangs over
+    return ramp(VEIL, .5 - .3 * q.j / q.fh + (smooth(q.x * 2, q.y, 0, 2, 33) - .5) * .2)
 
 
 # ---------------------------------------------------------------- the model (pixels, y down, facing -z)
@@ -332,57 +472,86 @@ def part(name, parent, pivot, rot, *cubes):
 def model():
     P = [
         part("throne", None, (0, 24, 2), (0, 0, 0),
-             ("seat", (-7, -10, -3, 14, 3, 9), seat, False), ("trunk", (-6, -7, -2, 12, 7, 7), root, False),
-             ("back", (-8, -34, 5, 16, 24, 3), oak, False)),
+             ("seat", (-7.5, -10, -3.5, 15, 3, 10), seat, False), ("trunk", (-6.5, -7, -2.5, 13, 7, 8), root, False),
+             ("back", (-7, -29, 5, 14, 19, 3), oak, False)),
         part("hips", None, (0, 6, 1), (0, 0, 0), ("pelvis", (-4, -3, -3, 8, 4, 6), pelvis, False)),
-        part("belly", "hips", (0, -2, -2), (.12, 0, 0), ("belly", (-4.5, -5, -5, 9, 8, 7), belly, False),
-             ("leech", (1, -2, -5.5, 2, 3, 1), leech, False), ("leech", (-3.5, 0, -5.5, 2, 3, 1), leech, False)),
-        part("torso", "hips", (0, -2.5, .5), (.55, 0, 0), ("chest", (-5, -10, -3, 10, 10, 7), chest, False),
-             ("shoulders", (-6, -10.5, -2.5, 12, 3, 5), chest, False), ("leech", (-4, -7, -3.5, 2, 3, 1), leech, False)),
-        part("head", "torso", (0, -10, -1.5), (-.5, 0, 0), ("skull", (-5, -9, -7.5, 10, 9, 9), skull, False),
-             ("brow", (-5, -6.5, -8, 10, 1.5, 1.5), brow, False), ("cap", (-5.5, -9.5, -8, 11, 1.5, 10), hair, False),
-             ("upper_teeth", (-4, 0, -7, 8, 2, 0), teeth, False)),
-        part("jaw", "head", (0, 0, -.5), (.75, 0, 0), ("jaw", (-4.5, 0, -7, 9, 3.5, 8), jaw, False),
-             ("lower_teeth", (-4, -2, -6.5, 8, 2, 0), teeth, False)),
+        # the swollen belly, hanging forward and low: it must read from the front, under her head
+        part("belly", "hips", (0, -2, -2), (.12, 0, 0), ("belly", (-6.5, -7, -6.5, 13, 10, 9), belly, False),
+             ("sag", (-5.5, 3, -6, 11, 2.5, 7.5), belly, False),
+             ("leech", (1.5, -3, -7, 2, 3, 1), leech, False), ("leech", (-4, 0, -7, 2, 3, 1), leech, False)),
+        # hunched: a narrow ribcage pitched far forward, a hump of shoulders over it
+        part("torso", "hips", (0, -2.5, .5), (.55, 0, 0), ("chest", (-5.5, -10, -3, 11, 10, 7), chest, False),
+             ("shoulders", (-7, -11, -2.5, 14, 3.5, 6), hump, False), ("hump", (-5, -14.5, -1, 10, 5, 5.5), hump, False),
+             ("leech", (-4, -7, -3.5, 2, 3, 1), leech, False)),
+        # a narrow, long, sunken skull pushed far forward on a starved neck, under a torn veil
+        part("head", "torso", (0, -8.5, -5.5), (-.35, 0, 0), ("skull", (-3.5, -8, -6, 7, 8, 7), skull, False),
+             ("neck", (-2, -5.5, -.5, 4, 4.5, 6), neck, False),
+             ("hood", (-4, -8.75, -6.5, 8, 1.5, 8.5), hood, False), ("hood_back", (-4, -7.5, 1.5, 8, 5, 1), hood, False),
+             ("brow", (-3.5, -6, -6.5, 7, 1, 1), brow, False),
+             ("cheek", (-4, -3.5, -5, 1, 2, 3), cheek, False), ("cheek", (3, -3.5, -5, 1, 2, 3), cheek, True),
+             ("upper_teeth", (-3, 0, -5.75, 6, 2, 0), teeth, False),
+             ("fang", (-2.75, -.5, -5.75, .5, 3, .5), fang, False), ("fang", (2.25, -.5, -5.75, .5, 3, .5), fang, True)),
+        part("jaw", "head", (0, 0, -.5), (.6, 0, 0), ("jaw", (-3, 0, -5.5, 6, 3, 6), jaw, False),
+             ("chin", (-2, 3, -5.5, 4, 1, 3), chin, False), ("lower_teeth", (-2.5, -2, -5.25, 5, 2, 0), teeth, False)),
     ]
-    for i, (x, ln) in enumerate(((-2, 4.5), (.5, 7), (2.5, 3.5))):
-        P.append(part(f"drool_{i}", "jaw", (x, 3.5, -6.5), (-.35, 0, 0), (f"drool{i}", (-.25, 0, 0, .5, ln, 0), drool, False)))
-    # weed hair: strands framing the face, down the sides and the back
-    hair_at = [(-5.2, -7.4, 18), (5.2, -7.4, 16), (-4.5, -7.9, 11), (4.5, -7.9, 13), (-5.6, -4, 15), (5.6, -3.5, 17), (-5.6, -.5, 12),
-               (5.6, 0, 13), (-2.5, 2, 11), (2, 2, 12)]
+    for i, (x, ln) in enumerate(((-1.5, 4.5), (.5, 7), (1.75, 3.5))):
+        P.append(part(f"drool_{i}", "jaw", (x, 3.5, -5.3), (-.35, 0, 0), (f"drool{i}", (-.25, 0, 0, .5, ln, 0), drool, False)))
+    # weed hair: strands framing the face (over the outer corners of the eyes), down the sides and the back
+    # weed hair: long uneven strands from under the veil, framing the face and falling past her shoulders
+    hair_at = [(-4.0, -5.6, 24), (4.0, -5.6, 19), (-4.4, -4.6, 15), (4.4, -4.4, 26), (-4.5, -2.5, 21), (4.5, -2, 17),
+               (-4.3, -.5, 25), (4.3, 0, 22), (-2.2, 2.2, 18), (2.2, 2.2, 23)]
     for i, (x, z, ln) in enumerate(hair_at):
-        P.append(part(f"hair_{i}", "head", (x, -8.8, z), (.05 if z < -6 else .12, 0, .05 * (1 if x > 0 else -1)),
-                      (f"strand{i}", (-.5, 0, -.5, 1, ln, 1), strand, False)))
-    for i, (x, ln) in enumerate(((-3.5, 18), (-1, 23), (1.5, 21), (3.8, 17))):
-        P.append(part(f"veil_{i}", "head", (x, -8.5, 1.8), (.22, 0, 0), (f"veil{i}", (-1.5, 0, 0, 3, ln, 0), veil, False)))
+        P.append(part(f"hair_{i}", "head", (x, -8.2, z), (.06 if z < -5 else .16, 0, .07 * (1 if x > 0 else -1)),
+                      (f"strand{i}", (-.5, 0, -.25, 1, ln, .5), strand, False)))
+    for i, (x, ln) in enumerate(((-3, 20), (-1, 25), (1.2, 22), (3.2, 18))):
+        P.append(part(f"veil_{i}", "head", (x, -8.5, 2.6), (.25, 0, 0), (f"veil{i}", (-1.5, 0, 0, 3, ln, 0), veil, False)))
+    # grave-cloth tongues off her hips, round the sides and back
+    for i, (x, z, ry, ln) in enumerate(((-4.2, -1, -1.57, 11), (4.2, 0, 1.57, 12), (-2.5, 3.1, 0, 13), (1.5, 3.1, 0, 10))):
+        P.append(part(f"shroud_{i}", "hips", (x, -1, z), (.12 if ry == 0 else 0, ry, .12 if ry else 0),
+                      (f"shroud{i}", (-2, 0, 0, 4, ln, 0), shroud, False)))
     for s, n in ((-1, "right"), (1, "left")):
         m = s > 0
 
         def bx(x, y, z, w, h, d, s=s):
             return (x if s < 0 else -x - w, y, z, w, h, d)
         P += [
-            part(f"{n}_arm", "torso", (s * 6, -9, 0), (-.75, 0, s * -.12), ("upper_arm", bx(-1, -1, -1, 2, 11, 2), arm, m)),
-            part(f"{n}_forearm", f"{n}_arm", (0, 10, 0), (-.35, 0, 0), ("forearm", bx(-1, 0, -1, 2, 11, 2), arm, m)),
-            part(f"{n}_hand", f"{n}_forearm", (0, 10.5, 0), (0, 0, 0), ("hand", bx(-1.5, 0, -1.5, 3, 2, 3), hand, m)),
-            part(f"{n}_thigh", "hips", (s * 2.5, 1, 0), (0, 0, 0), ("thigh", bx(-1.5, 0, -1.5, 3, 9, 3), leg, m)),
-            part(f"{n}_shin", f"{n}_thigh", (0, 9, 0), (0, 0, 0), ("shin", bx(-1.25, 0, -1.25, 2.5, 7, 2.5), leg, m),
-                 ("foot", bx(-1.5, 7, -3, 3, 1, 4), foot, m)),
+            part(f"{n}_arm", "torso", (s * 7, -9.5, 0), (-.75, 0, s * -.12), ("upper_arm", bx(-1.25, -1, -1.25, 2.5, 10, 2.5), arm, m),
+                 ("elbow", bx(-1.5, 8.5, -1, 3, 2.5, 3), knob, m)),
+            part(f"{n}_forearm", f"{n}_arm", (0, 10, 0), (-.35, 0, 0), ("forearm", bx(-1, 0, -1, 2, 10.5, 2), arm, m),
+                 ("wrist", bx(-.75, 10, -.75, 1.5, 1.5, 1.5), knob, m)),
+            part(f"{n}_hand", f"{n}_forearm", (0, 11, 0), (0, 0, 0), ("hand", bx(-1.5, 0, -1.25, 3, 2, 2.5), hand, m),
+                 ("knuckles", bx(-1.75, 1.5, -1.5, 3.5, 1, 2), knob, m)),
+            part(f"{n}_thigh", "hips", (s * 2.5, 1, 0), (0, 0, 0), ("thigh", bx(-1.5, 0, -1.75, 3, 8, 3.5), leg, m),
+                 ("knee", bx(-1.25, 7.5, -2, 2.5, 2, 3), knob, m)),
+            part(f"{n}_shin", f"{n}_thigh", (0, 9, 0), (0, 0, 0), ("shin", bx(-1, 0, -1, 2, 7, 2), leg, m),
+                 ("foot", bx(-1.5, 7, -3.5, 3, 1, 5), foot, m)),
         ]
-        for c, cx in enumerate((-1, 0, 1)):
-            P.append(part(f"{n}_claw_{c}", f"{n}_hand", (s * -cx * 1.1, 1.5, -1), (-.45, 0, s * cx * .22), ("claw", (-.25, 0, -.25, .5, 8, .5), claw, m)))
-    # from Level II the right arm is a tendril (the renderer shows one or the other)
-    sizes = [(3, 6), (3, 6), (2.5, 6), (2, 5), (2, 5), (1.5, 4), (1, 4)]
+        for c, cx in enumerate((-1.3, -.45, .45, 1.3)):
+            P.append(part(f"{n}_claw_{c}", f"{n}_hand", (s * -cx, 2.2, -.5), (-.5, 0, s * cx * .2), ("finger", (-.5, 0, -.5, 1, 4.5, 1), finger, m)))
+            P.append(part(f"{n}_claw_{c}_tip", f"{n}_claw_{c}", (0, 4.3, 0), (-.45, 0, 0), ("claw", (-.25, 0, -.25, .5, 5.5, .5), claw, m)))
+    # from Level II the right arm is a tendril (the renderer shows one or the other): ringed segments, a hook at the end
+    sizes = [(3.5, 6), (3, 6), (3, 6), (2.5, 5.5), (2, 5), (1.5, 4.5), (1, 4)]
     parent = "torso"
     for i, (w, ln) in enumerate(sizes):
-        P.append(part(f"tendril_{i}", parent, (-6, -9, 0) if i == 0 else (0, sizes[i - 1][1] - .5, 0), (-.75 if i == 0 else .22, 0, .12 if i == 0 else 0),
-                      (f"tendril_{i}", (-w / 2, 0, -w / 2, w, ln, w), tendril, False)))
+        cubes = [(f"tendril_{i}", (-w / 2, 0, -w / 2, w, ln, w), tendril, False)]
+        if i:
+            cubes.append((f"ring_{i}", (-w / 2 - .5, -.5, -w / 2 - .5, w + 1, 1, w + 1), ring, False))
+        if i == len(sizes) - 1:
+            cubes.append(("hook", (-.25, ln - .5, -1.75, .5, 2.5, .5), hook, False))
+        P.append(part(f"tendril_{i}", parent, (-7, -9.5, 0) if i == 0 else (0, sizes[i - 1][1] - .5, 0),
+                      (-.75 if i == 0 else .22, 0, .12 if i == 0 else 0), *cubes))
         parent = f"tendril_{i}"
-    for i, (x, h, rz) in enumerate(((-7, 12, -.14), (-4.5, 9, .08), (-1.5, 12, -.05), (1.5, 9, .1), (4.5, 12, -.08), (7, 7, .16))):
-        P.append(part(f"board_{i}", "throne", (x, -33, 6.5), (0, 0, rz), (f"board{h}", (-1, -h, -1, 2, h, 2), board, False)))
+    # the throne's back: broken bog-oak boards fanned out like a crown of stakes, splintered to points
+    for i, (x, h, rz) in enumerate(((-7.5, 13, -.32), (-5, 16, -.2), (-2.5, 18, -.09), (0, 21, 0), (2.5, 17, .1), (5, 15, .21), (7.5, 12, .33))):
+        P.append(part(f"board_{i}", "throne", (x * .8, -27, 6.5), (-.08, 0, rz), (f"board{h}", (-1.25, -h, -1, 2.5, h, 2), board, False)))
+        P.append(part(f"board_{i}_tip", f"board_{i}", (0, -h, 0), (0, 0, rz * .4), (f"spike{i % 3}", (-1.25, -4, -1, 2.5, 4, 2), spike, False)))
+    for i, (x, ln) in enumerate(((-4.5, 14), (1, 18), (5, 11))):
+        P.append(part(f"drape_{i}", "throne", (x, -27, 4.8), (0, 0, 0), (f"drape{i}", (-1.5, 0, 0, 3, ln, 0), drape, False)))
     for s, n in ((-1, "right"), (1, "left")):
-        P.append(part(f"{n}_rest", "throne", (s * 8, -14, 0), (0, 0, 0), ("rest", (-1, 0, -3, 2, 2, 9), seat, s > 0),
-                      ("rest_post", (-1, 2, -3, 2, 4, 2), root, s > 0)))
-        P.append(part(f"{n}_root", "throne", (s * 6, -1, -3), (0, s * .5, s * -.3), ("root", (-1.5, -1.5, -5, 3, 3, 6), root, s > 0)))
+        P.append(part(f"{n}_rest", "throne", (s * 8, -14, 0), (0, 0, 0), ("rest", (-1.25, 0, -3.5, 2.5, 2, 9.5), seat, s > 0),
+                      ("rest_post", (-1, 2, -3.5, 2, 4, 2), root, s > 0), ("rest_knob", (-1.5, -1, -4.5, 3, 2, 2.5), root, s > 0)))
+        P.append(part(f"{n}_root", "throne", (s * 6, -1, -3), (0, s * .5, s * -.3), ("root", (-1.5, -1.5, -6, 3, 3, 7), root, s > 0),
+                      ("root_tip", (-1, -1, -9, 2, 2, 3), root, s > 0)))
     return P
 
 
