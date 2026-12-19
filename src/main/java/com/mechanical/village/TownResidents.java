@@ -83,6 +83,8 @@ public final class TownResidents {
     private TownResidents() {}
 
     public static void init() {
+        GuildRanks.init();
+        GuildGoods.init();
         TownResident.init();
     }
 

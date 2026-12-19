@@ -37,7 +37,8 @@ VANES = {"feather": None, "eagle_feather": hexes("1c1008", "43281a", "6e4a30", "
 # the vanes drawn into the old Eagle-Fletched and Silent Arrow sprites are replaced by these once they get other parts
 TIPS = {"flint": None, "bone": hexes("5c5848", "a9a89a", "e8e5d2", "f4f1e2"), "barbed": hexes("211a12", "6e5c44", "c9bb98", "efe6cf"),
         "fire": None, "bronze": hexes("4e3212", "8a5e22", "c69440", "eccb7a"), "bronze_bolt": hexes("4e3212", "8a5e22", "c69440", "eccb7a"),
-        "iron_bolt": hexes("323439", "70757c", "aaafb6", "dee2e6"), "steel_bolt": hexes("171c24", "475466", "8393aa", "d2dcea")}
+        "iron_bolt": hexes("323439", "70757c", "aaafb6", "dee2e6"), "steel_bolt": hexes("171c24", "475466", "8393aa", "d2dcea"),
+        "bodkin": hexes("2c2a28", "464a54", "969ca6", "dfe3ea")}  # the town guild's (gen_town_guild.py)
 EMBER = hexes("4e3810", "9a7422", "e07018", "ffc040")
 SHAFT_COLOURS = set(hexes("896727", "281e0b", "493615", "4c3112", "684e1e"))
 
@@ -98,7 +99,8 @@ def entity_textures():
 # ---------------------------------------------------------------- item icons
 
 ICONS = [("minecraft", "arrow"), ("mechanical", "bone_arrow"), ("mechanical", "barbed_arrow"), ("mechanical", "fire_arrow"),
-         ("mechanical", "bronze_arrow"), ("mechanical", "bronze_bolt"), ("mechanical", "iron_bolt"), ("mechanical", "steel_bolt")]
+         ("mechanical", "bronze_arrow"), ("mechanical", "bronze_bolt"), ("mechanical", "iron_bolt"), ("mechanical", "steel_bolt"),
+         ("mechanical", "bodkin_arrow")]
 LEGACY = {"eagle_fletched_arrow": "eagle_feather", "silent_arrow": "owl_feather"}  # flint tips with their own sprites
 
 
@@ -148,7 +150,7 @@ def icons():
 # ---------------------------------------------------------------- on the bow
 
 BOWS = [("minecraft", "bow"), ("mechanical", "crude_bow"), ("mechanical", "sinew_bow"), ("mechanical", "horn_bow"),
-        ("mechanical", "yew_longbow"), ("minecraft", "crossbow"), ("mechanical", "steel_crossbow")]
+        ("mechanical", "yew_longbow"), ("mechanical", "guild_longbow"), ("minecraft", "crossbow"), ("mechanical", "steel_crossbow")]
 
 
 def bow_mask(frame):

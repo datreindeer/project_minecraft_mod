@@ -5,6 +5,9 @@
     "mechanical:glider_cloak",
     "mechanical:elkwight_cloak",
     "mechanical:town_tabard",
-    "mechanical:fine_wool_cloak"
+    "mechanical:fine_wool_cloak",
+    "mechanical:guild_cloak_magic",
+    "mechanical:guild_cloak_archery",
+    "mechanical:guild_cloak_melee"
   ]
 }

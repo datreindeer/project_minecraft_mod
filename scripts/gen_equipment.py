@@ -36,14 +36,16 @@ def tag_add(path, *values):
 SLOTS = {
     "cloak": [M + "otter_fur_cape", M + "ermine_mantle", M + "glider_cloak", M + "elkwight_cloak",  # Elkwight Cloak: gen_elkwight.py
               M + "town_tabard",  # the mayor's reward (gen_town_rewards.py)
-              M + "fine_wool_cloak"],  # a temperate town weaver's (gen_town_goods.py)
+              M + "fine_wool_cloak",  # a temperate town weaver's (gen_town_goods.py)
+              M + "guild_cloak_magic", M + "guild_cloak_archery", M + "guild_cloak_melee"],  # a town guild's Master (gen_town_guild.py)
     "neck": [M + "gold_necklace", M + "silver_necklace", M + "electrum_necklace",  # Jewelry (gen_p8smith.py)
              M + "waystone_amulet",  # trial 5 of the Watchers (gen_stone_watchers.py)
              M + "beaded_necklace"],  # a savanna town's (gen_town_goods.py)
     "back": [M + "leather_satchel", M + "steel_frame_pack"],
     "ring": [M + "gold_ring", M + "silver_ring", M + "electrum_ring", M + "town_signet"],  # Town Signet: gen_town_rewards.py
     "hip": [M + "quiver", M + "leather_pouch", M + "rune_pouch"],
-    "charm": [M + "bone_charm", M + "fern_flower_charm", M + "atlas_charm", M + "sprite_glass", M + "snuffed_wardens_lantern", M + "wardens_lantern"],  # Sprite Glass: gen_oak_gifts.py; the Elkwight's Bone Charm (gen_elkwight.py), the Fern Flower Charm (gen_flora.py), the Atlas Charm (gen_magic_goods.py), the Warden's Lantern (gen_ward_curse.py)
+    "charm": [M + "bone_charm", M + "fern_flower_charm", M + "atlas_charm", M + "sprite_glass", M + "snuffed_wardens_lantern", M + "wardens_lantern",
+              M + "guild_badge_magic", M + "guild_badge_archery", M + "guild_badge_melee"],  # a town guild's Journeyman (gen_town_guild.py)  # Sprite Glass: gen_oak_gifts.py; the Elkwight's Bone Charm (gen_elkwight.py), the Fern Flower Charm (gen_flora.py), the Atlas Charm (gen_magic_goods.py), the Warden's Lantern (gen_ward_curse.py)
 }
 for slot, items in SLOTS.items():
     w(D / f"mechanical/tags/item/equipment/{slot}.json", {"values": items})

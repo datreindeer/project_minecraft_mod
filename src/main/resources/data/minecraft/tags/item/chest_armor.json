@@ -18,6 +18,9 @@
     "mechanical:town_tabard",
     "mechanical:sunless_cuirass",
     "mechanical:umbrite_chestplate",
-    "mechanical:fine_wool_cloak"
+    "mechanical:fine_wool_cloak",
+    "mechanical:guild_cloak_magic",
+    "mechanical:guild_cloak_archery",
+    "mechanical:guild_cloak_melee"
   ]
 }

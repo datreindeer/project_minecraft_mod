@@ -989,3 +989,65 @@ Var 4:e dag (förskjutet efter stadens seed) ställer en stor karavan upp sig p�
 | Jewelry & Gemstones | alla utom öken | som karavanen |
 
 Värdshusvärden, tapparna och månglarna säger när nästa marknad är. Advancement: **The Fair Comes to Town** (handla med marknadens karavan). Test: `town_fair_day`, `town_fair_goods`.
+### Stadens gillen: grader (byggt, v0.480.0)
+
+Varje stadsland har ett gille av en sort: magi (**Guild of the Circle**), båge (**Guild of the Bow**) eller närstrid
+(**Guild of the Blade**). Gillesmästaren tar in den som har **nivå 10** i gillets skill (Magic, Archery, Melee) och klarar
+ett **prov** (knappen *Take the trial*):
+
+| Gille | Prov | Tid |
+|---|---|---|
+| Magi | träffa gårdens mål (Arcane Target, övningsdocka) med 6 besvärjelser | 60 s |
+| Båge | 10 pilar mot drivorna, minst 60 poäng: målets mitt 10, ringarna 8, 6, 4; halmbal och clout butt 2 | 120 s |
+| Närstrid | sparra mot en av gillet tills en av er är nere på halv hälsa (ingen dör, man måste ha minst 3/4 hälsa när det börjar) | 90 s |
+
+Graderna är **Apprentice, Journeyman, Adept, Master**, en per gillessort, och gäller i alla städer med samma sorts gille.
+Man kan vara med i alla tre. Journeyman ger gillets **Badge** (Charm-platsen: Badge of the Circle / Bow / Blade, raden visar
+graden), Master gillets **Cloak** (Cloak-platsen: Cloak of the Circle / Bow / Blade, **+2 i gillets skill** när den bärs,
+lagas med ull). Advancements i Wilderness-fliken efter *Guild Hall*: *Taken On*, *Journeyman*, *Adept*, *Master of the Guild*.
+Kod: `village/GuildRanks.java`, `GuildYard.java`, `TownGuild.java`. Gametester `town_guild_trial_melee`, `_archery`,
+`_magic`, `town_guild_rank`.
+
+### Stadens gillen: träning och gillesvaror (byggt, v0.480.1)
+
+**Träning:** knappen *Train an hour* hos gillesmästaren. En timme (3000 ticks) kostar **5 Copper**, en mindre för varje grad
+över Apprentice och en mindre med gillets Badge på (aldrig under 1). Under timmen ger varje träff vid gårdens mål nära mästaren
+XP i gillets skill: ett slag med vapen mot halmdocka eller pell **4**, en besvärjelse på ett mål **6**, en pil sina poäng
+(mitten 10). Högst **300 XP per dag** och skill, och ingenting över **nivå 30** (då tar mästaren inte betalt).
+
+**Gillesvaror** (knappen *Shop*, bara medlemmar, upp till ens grad och ålder):
+
+| Gille | Grad | Vara | Pris | Ålder |
+|---|---|---|---|---|
+| Magi | Apprentice | Rune of Flame, Rune of Frost | 4 Gold | |
+| Magi | Journeyman | Rune of Light, Rune of Ward; novisstav (ek + granat, björk + kalcedon) | 4 / 3 Gold | |
+| Magi | Adept | Rune of Storm, Gale, Stone, Growth; novisstav (idegran + bergkristall) | 6 / 5 Gold | |
+| Magi | Master | Rune of Shade, Rune of Mind | 6 Gold | |
+| Båge | Apprentice / Journeyman / Master | **Bodkin Arrow** x4 / x8 / x16 | 8 C / 15 C / 2 S | järn |
+| Båge | Adept | **Guild Longbow** (se bronsåldern) | 4 Gold | brons |
+| Närstrid | Apprentice / Journeyman / Adept | Bronze / Iron / Steel Sword Blade | 6 S / 12 S / 3 G | brons / järn / järn |
+
+Gillets Badge på ger en tiondel av alla priser.
+
+**Bodkin Arrow:** en pil med lång, smal fyrkantig järnspets, bara från gillet. Skada 2,5 (vanlig pil 2) och spetsen går igenom
+**hälften av rustningen** den träffar. Ritas av `scripts/gen_town_guild.py`, spetsen på strängen av `gen_arrow_parts.py`.
+
+Advancements: *Practice Makes Perfect* (träna en timme, efter *Guild Hall*), *Members Only* (köp av gillet, efter *Taken On*).
+Kod: `village/GuildTraining.java`, `GuildGoods.java`. Gametester `town_guild_training`, `town_guild_training_cap`, `town_guild_goods`.
+
+### Stadens gillen: gillesuppdrag (byggt, v0.480.2)
+
+Medlemmar får knappen *Quest* hos gillesmästaren: nio uppdrag per gillessort, tre per grad (Apprentice, Journeyman, Adept),
+i samma skärm som borgmästarens. Varje grads tre: något att lämna (BRING), ett monster att jaga (**HUNT**: bara den sorten räknas,
+var som helst) och en **tävling** (**CONTEST**: *Hand in* startar den i gården, ett svårare prov). Det tredje uppdraget i en grad
+ger nästa grad (Journeyman ger Badge, Master ger Cloak). Lön: 5 Silver (Apprentice), 1 Gold (Journeyman), 2 Gold (Adept).
+
+| Gille | Apprentice | Journeyman | Adept |
+|---|---|---|---|
+| Magi | 8 Arcane Dust; 10 Draugr; 10 träffar på 60 s | 4 Moonwood Rough Log; 3 Mara; 14 träffar | 1 Flawless Amethyst; 1 Necromancer; 18 träffar |
+| Båge | 32 Feather; 10 Draugr; 68 poäng | 8 Eagle Feather; 3 Gast; 76 poäng | 4 Yew Stave; Mother Phantom; 84 poäng |
+| Närstrid | 16 Leather; 15 Draugr; sparring (hårdare slag) | 3 Runic Draugr; 3 Mara; sparring | 1 Necromancer; Mother Phantom; sparring |
+
+Uppdragen följer spelaren till alla städer med samma sorts gille. Advancement *For the Guild* (efter *Taken On*).
+Kod: `village/GuildQuests.java`, `people/OakQuests.java` (Task `HUNT`, `CONTEST`). Gametester `town_guild_quest_hunt`,
+`town_guild_quest_contest`, `town_guild_quest_rank`.

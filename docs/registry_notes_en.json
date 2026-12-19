@@ -12186,5 +12186,29 @@
   "saddlebags": {
     "text": "Sold by the saddler in a town's stable (1 Silver 5 Copper). Right-click a tamed, saddled horse to strap them on; sneak and right-click with an empty hand to open their nine slots. They fall off with everything in them if the horse dies.",
     "category": "tools"
+  },
+  "guild_badge_magic": {
+    "text": "Badge of the **Guild of the Circle**, a town's magic guild. Given on becoming **Journeyman** (after the guild's three Apprentice tasks). Worn in the **Charm** slot; its line shows your rank and changes as you rise. Good in every town with a magic guild."
+  },
+  "guild_badge_archery": {
+    "text": "Badge of the **Guild of the Bow**, a town's archers' guild. Given at **Journeyman**. Worn in the **Charm** slot, shows your rank. Good in every town with an archers' guild."
+  },
+  "guild_badge_melee": {
+    "text": "Badge of the **Guild of the Blade**, a town's guild of the sword. Given at **Journeyman**. Worn in the **Charm** slot, shows your rank. Good in every town with a guild of the blade."
+  },
+  "guild_cloak_magic": {
+    "text": "The master's mantle of the **Guild of the Circle**: deep violet with a silver edge and the guild's star on the back. Given on becoming **Master**. Worn in the **Cloak** slot, it adds **Magic +2** while worn. Repaired with wool."
+  },
+  "guild_cloak_archery": {
+    "text": "The master's mantle of the **Guild of the Bow**: forest green with a gold edge and an arrow on the back. Given at **Master**. **Cloak** slot, **Archery +2**. Repaired with wool."
+  },
+  "guild_cloak_melee": {
+    "text": "The master's mantle of the **Guild of the Blade**: dark red with a steel edge and a sword on the back. Given at **Master**. **Cloak** slot, **Melee +2**. Repaired with wool."
+  },
+  "bodkin_arrow": {
+    "text": "An arrow with a long, narrow, square iron point. Sold only by the **Guild of the Bow** to its members (Apprentice: 4, Journeyman: 8, Master: 16), and only once you have reached the **Iron Age**. Hits a little harder than a common arrow (2.5 against 2), and its point goes through **half the armour** it strikes."
+  },
+  "guild_longbow": {
+    "text": "The guild's own longbow of dark yew, wrapped green with brass at the nocks. Sold by the **Guild of the Bow** to an **Adept** (4 Gold), from the **Bronze Age**. Shoots faster (1.45x) and truer (less spread) than the Yew Longbow, and lasts 640 shots."
   }
 }

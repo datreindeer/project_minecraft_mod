@@ -72,7 +72,7 @@ public final class Skills {
             if (Jewelry.skillOf(piece) == s) sum += Jewelry.skillLevels(piece);
         }
         if (s == Skill.TRADING && Equipment.get(p, Accessory.NECK).is(com.mechanical.village.TownGoods.BEADED_NECKLACE.get())) sum++; // a savanna town's beads
-        return sum;
+        return sum + com.mechanical.village.GuildRanks.cloakBonus(p, s);
     }
 
     public static int effectiveLevel(Player p, Skill s) {
