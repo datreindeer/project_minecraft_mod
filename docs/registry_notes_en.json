@@ -12210,5 +12210,17 @@
   },
   "guild_longbow": {
     "text": "The guild's own longbow of dark yew, wrapped green with brass at the nocks. Sold by the **Guild of the Bow** to an **Adept** (4 Gold), from the **Bronze Age**. Shoots faster (1.45x) and truer (less spread) than the Yew Longbow, and lasts 640 shots."
+  },
+  "posted_notice": {
+    "text": "A notice from the board on a town land's square. Each dawn 3-5 new ones go up: goods the store is short of, a wolf pack at the fold, a cart to a poor village, someone lost. Right-click the board and click a notice to take it (at most 2 at a time). Hand it to whoever wrote it (the **Hand in the notice** button); the cart and the lost one are paid for where the job ends. Pays coins and standing with the town. Cannot be crafted.",
+    "category": "misc"
+  },
+  "watch_badge": {
+    "text": "Neck slot. A cast brass badge with a bell on it, on a red cord. Given by a town's watch after three nights defending the town (at least three monsters a night during an alarm or a Blood Moon). The guards help its wearer as with the Town Tabard, and the wearer hears when a town within 400 blocks raises the alarm.",
+    "category": "tools"
+  },
+  "letters_patent": {
+    "text": "Given by a town's lord or lady for the oath of fealty, the last step of the lord's chain. It makes you Baron or Baroness of the town (one to a town) and gives you a house by the square. Right-click to switch between Baron and Baroness and to go by this town's title.",
+    "category": "misc"
   }
 }

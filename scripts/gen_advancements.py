@@ -1462,6 +1462,31 @@ TABS["wilderness"][1].extend([
      "Buy a map from an innkeeper to another town, a tribe village or an old ruin", by_code()),
     ("town_rumour", "town_inn_room", "minecraft:writable_book", T, "Word on the Street",
      "Hear a rumour from an innkeeper or a resident at rest. The place it tells of goes on your map", by_code()),
+    # the notice board (village/TownNotices, docs/town-life-plan.md phase 8)
+    ("town_notice", "town_neighbour", "posted_notice", T, "Posted on the Square",
+     "Take a notice from the board on a town's square: goods the store is short of, wolves at the fold, a cart to see safe, someone lost", by_code()),
+    ("town_notices_10", "town_notice", "minecraft:writable_book", G, "Odd Jobs",
+     "Hand in ten notices from the towns' boards to the ones who wrote them", by_code()),
+    # phase 9 (TownEscorts)
+    ("town_escort", "town_notice", "minecraft:saddle", T, "Safe Arrival",
+     "See a town's cart safe along the road to a poor village, wolves or the dead in its way", by_code()),
+    ("town_missing", "town_notice", "minecraft:lantern", T, "Found and Brought Home",
+     "Find someone lost out on the land around a town and bring them back inside its walls", by_code()),
+    # the residents' own requests (village/TownRequests, docs/town-life-plan.md phase 10)
+    ("town_request", "town_neighbour", "minecraft:bundle", T, "A Neighbour's Favour",
+     "Ask a resident \"Can I help?\" when the store is short of what they work with, and bring it. Their prices are kinder to you after", by_code()),
+    ("town_harvest", "town_request", "minecraft:wheat", T, "Many Hands",
+     "Help a town's farmer bring in the harvest: cut and sow sixteen ripe crops on the fields", by_code()),
+    # the town's defence (village/TownDefence, docs/town-life-plan.md phase 11)
+    ("town_defender", "town_alarm", "minecraft:iron_sword", T, "Held the Line",
+     "Cut down monsters on a town's land while its bell rings or the Blood Moon is up, and take the watch's pay at dawn", by_code()),
+    ("town_watch_badge", "town_defender", "watch_badge", G, "One of the Watch",
+     "Stand with a town through three nights of attack and be given the Watch Badge", by_code()),
+    # the lord's chain (village/MayorQuests, TownTitles, docs/town-life-plan.md phase 12)
+    ("town_baron", "town_lord", "letters_patent", C, "Baron of the Town",
+     "Finish a town lord's chain: the barrow's master, a Blood Moon, the tithe and the oath of fealty. Rise its Baron or Baroness", by_code()),
+    ("town_house", "town_baron", "minecraft:oak_door", G, "A House of One's Own",
+     "Build something in the house a town gave you with its title", by_code()),
     ("tribe_guests", "tribe_visit", "minecraft:campfire", T, "A Night by the Fire",
      "When the leader asks at dusk, let the band stay the night. At dawn they leave you a gift", by_code()),
     ("tribe_neighbours", "tribe_guests", "hide_tent_slope", G, "Neighbours",

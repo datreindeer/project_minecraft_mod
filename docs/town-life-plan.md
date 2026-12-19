@@ -1,6 +1,6 @@
 # Livet i staden: varför man går dit (TODO, plan 2026-12-19)
 
-Status: **plan, inget byggt.** Allt märkt *(förslag)* är Claudes val och inte bekräftat.
+Status: **faserna 1–12 byggda**, resten plan. Allt märkt *(förslag)* är Claudes val och inte bekräftat.
 
 Bakgrund: efter första provspelet av stadsländerna (`town-lands-plan.md`) frågade användaren:
 1. Varför ska man gå dit? Finns det saker som bara säljs där?
@@ -154,11 +154,15 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Gametester: `town_board_daily` (nya lappar i gryningen, samma för alla spelare), `town_board_deliver` (lagret fylls, lön betalas), `town_board_cull`.
 - Advancements: `town_notice` "Posted on the Square", `town_notices_10` "Odd Jobs" (10 lappar).
 
+- **Byggt (v0.490.1):** tavlan är Capitals **Street Notice Board** (två poster, ett litet tak, lappar redan målade på den), inte ett nytt block. Den står på torget vid norra bänkens östra ände (`TownBuildings.dress`) i alla tre stilarna och kommer med i `/town rebuild`. Högerklick på den inne i ett stadsland öppnar en rad med dagens lappar (`village/TownNotices.java`); ett klick tar en **Posted Notice**. Tavlan görs vid första titten efter gryningen ur stadens seed och dag och sparas för dagen (SavedData `town_notices`), samma för alla. 3–4 lappar, 4–5 i en stad med minst 200 invånare. Leveranser väljs bland de varor lagret har minst av (vete, malm, kol, stockar, plank, ull, hudar, fisk, ägg, honung, järn), och den som skrev lappen är den invånare som behöver varan (mjölnaren vete, smeden malm och kol …). Varorna går in i lagret. Jakten sätter ut 3–4 **Grey Wolves** 24–32 block från herdens post när lappen tas; bara de vargarna räknas, vem som än dödar dem. Lappen lämnas med knappen **Hand in the notice** hos den som skrev den. Lön i mynt och +2 rykte med staden. Uppdragsslaget återanvänder `OakQuests.Task` (BRING, HUNT, nya ESCORT, FIND). Högst 2 lappar åt gången; slänger man lappen är uppdraget släppt. Samma lapp kan inte tas igen samma dag när den är klar. Inte byggt: lapparna på tavlan ändras inte med hur många som finns kvar (modellen har alltid sina papper).
+
 ### Fas 9: Anslagstavlan, eskort och försvunnen (3a del 2)
 - Eskort: en kärra med dragdjur går längs vägen till närmaste fattiga by. Varg eller monster angriper på vägen. Lönen betalas när kärran är framme.
 - Försvunnen: en invånare spawnas vilse inom ca 300 block, i en grotta, en ruin eller skogen. Man hittar hen, och hen följer en hem.
 - Gametester: `town_board_escort`, `town_board_missing`.
 - Advancements: `town_escort` "Safe Arrival", `town_missing` "Found and Brought Home".
+
+- **Byggt (v0.490.1):** `village/TownEscorts.java`. **Eskort:** finns en fattig by inom 900 block kommer en eskortlapp varannan dag ungefär (förvaltaren, stallmästaren eller förrådsmannen skriver den). När den tas sätts en liten karavan med kärra och 2–3 vakter (sorten `foraging`) ner utanför muren på byns sida, och den går mot byn 20 block i taget (`Caravans.escort`, `onTo`). Halvvägs anfaller 3 Grey Wolves om dagen eller 3 zombier om natten, framför kärran. Lön (60 Copper + 1 per 5 block) när kärran är inom 16 block från byns mitt. Lappen misslyckas om ledaren dör, om kärran varit utom räckhåll i en minut (spelaren gick ifrån den) eller efter 2 dagar, och karavanen går då sin väg. **Försvunnen:** ungefär var tredje dag. Personen står 120–300 block ut, och lappen säger åt vilket håll och hur långt ("Last seen to the north-east, some 200 blocks out"). Hen sätts ut först när spelaren är inom 96 block, väntar tills spelaren pratar med hen och följer sedan efter (teleporterar om hen kommer mer än 24 block efter). Lön (90 Copper + 1 per 4 block) när hen är inne i stadens land, och hen går då in. Misslyckas om hen dör eller efter 2 dagar. Inte byggt: personen ställs inte i en grotta eller ruin, bara på marken där platsen hamnar; kärran följer inte vägnätet utan går rakt mot byn i korta etapper.
 
 ### Fas 10: Folkets egna önskemål (3b)
 - Önskemål ur lagrets brist och yrket. En knapp i samtalet: "Can I help?".
@@ -167,11 +171,15 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Gametester: `town_request_baker` (bagaren ber om vete bara när lagret saknar det), `town_request_favour` (rabatten), `town_request_harvest` (man får skörda, men inte bryta något annat).
 - Advancements: `town_request` "A Neighbour's Favour", `town_harvest` "Many Hands".
 
+- **Byggt (v0.490.2):** `village/TownRequests.java`. Knappen **Can I help?** syns hos den vars vara lagret har under 8 av (`TownWork.SHORT`): mjölnaren 16 Wheat (vete), bagaren 12 Wheat (mjöl), smeden 6 Raw Iron (järn), smältaren 12 Charcoal, väveren 8 White Wool, garvaren 6 Leather (hudar), sågaren 12 Oak Log, snickaren 24 Oak Planks. Har man varan lämnas den direkt och går in i lagret, annars säger personen vad hen behöver. Varje gång ger +1 rykte och 1 **gunst** hos just den personen (SavedData `town_favour`, per spelare och säng): 5 % rabatt per poäng i hens handel, högst 5 poäng (−25 %). **Skördehjälp:** bonden frågar alltid. Efter ja får spelaren i 5 minuter bryta grödor och så frön på åkermark inom 48 block från bondens post (undantag i `Towns.onBreak`, `onPlace` och `onRightClick`; allt annat är skyddat som förut). Efter 16 mogna grödor tackar bonden: gunst, +2 rykte och advancementet. Inte byggt: gunsten följer inte med till den som flyttar in efter, och bonden har ingen egen gunstrabatt att visa (bönder handlar inte).
+
 ### Fas 11: Stadens försvar (3c)
 - Räkna monster man dödar på stadens mark under Blood Moon eller larm. En sergeant vid baracken betalar i gryningen.
 - Watch Badge efter 3 nätter. Bäraren larmas som en vakt.
 - Gametester: `town_defence_reward`, `town_watch_badge`.
 - Advancements: `town_defender` "Held the Line", `town_watch_badge` "One of the Watch".
+
+- **Byggt (v0.490.3):** `village/TownDefence.java`. Ett monster (Enemy eller `TownAlarm.isFoe`) som en spelare dödar på en stads mark medan larmet går (`TownAlarm.alarmed`) eller under Blood Moon räknas per spelare och stad och dygn (SavedData `town_defence`). Från gryningen dagen efter betalar **vilken vakt som helst** i staden (ingen egen sergeant): 4 copper per monster, 30 copper till för en Blood Moon-natt, och rykte (1 + kills/3, högst 5). Pratar man med en vakt utan något att få gör han som förut. En natt med minst 3 dödade räknas som försvarad, även om man aldrig hämtar lönen (då försvinner lönen men natten räknas). Efter 3 försvarade nätter i samma stad ger vakten **Watch Badge** (Neck-plats). Med den gör vakterna som för Town Tabard (sätter på det som slår bäraren och det bäraren slåss mot), och bäraren hör klockan: inom 400 block från en stad som larmar kommer ett rött meddelande och klockljud. Antalet Blood Moon-nätter sparas för lordens kedja (fas 12). Inte byggt: lönen gäller bara stadsländer (inte gamla städer eller byar), och badgen ger ingen egen stat.
 
 ### Fas 12: Lordens kedja (3d)
 - 4 nya steg efter `signet`, bara när `Ruler.who()` är lorden eller damen *(förslag)*:
@@ -182,6 +190,8 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Huset: ett hem nära torget tas ur rullan (ingen invånare bor där längre). Tomten blir spelarens: bygga och bryta får man där, dörren är låst för andra spelare. `/town rebuild` rör inte spelarens hus.
 - Gametester: `town_lord_chain` (stegen i ordning, bara i stadsländer), `town_lord_title` (titeln i namnet), `town_lord_house` (bygga inne på tomten men inte utanför, ingen invånare flyttar in).
 - Advancements: `town_baron` "Baron of the Town", `town_house` "A House of One's Own".
+
+- **Byggt (v0.490.4):** `village/MayorQuests.java` och `village/TownTitles.java`. Fyra steg efter `signet` i samma rad och samma skärm, men bara i ett stadsland (`TownTitles.lordly`: stammens stad är ett stadsland). En gammal stads borgmästare slutar efter 8 steg som förut (`FRIEND_QUEST` är nu fast 7). 1. `barrow` (BOSS): döda en Necromancer eller Runic Draugr inom 600 block från staden, 5 Gold. 2. `bloodmoon` (DEFEND): klaras när stadens vakt betalar ut en Blood Moon-natt med minst 3 dödade (fas 11) medan man står på steget, 4 Gold. 3. `tithe` (FEE): 10 Gold betalas med växel (`Coins.pay`), stapeln visar hur mycket guld man bär; belöningen är stadens egen banderoll (`Heraldry.banner`). 4. `fealty`: stapeln är ryktet upp till 80 (bästa vän). Eden ger **Letters Patent** och titeln. **Titeln:** en per stad (SavedData `town_titles`), ”Namn, Baron of Stad” på namnskylten, i chatten och i Tab-listan (`PlayerEvent.NameFormat` på servern, klienten får titlarna i paketet `town_titles` och gör om namnen). Har någon annan titeln vägrar eden och man står kvar på steget. Letters Patent: högerklick växlar Baron/Baroness och gör den staden till den man kallas efter (man kan vara baron i flera städer). **Huset:** det bebodda `home`-huset närmast torget, tomten plus ett block. De som bor där försvinner, och ingen ny flyttar in (`TownResidents.tick` hoppar över sängar i huset). Ägaren får bygga och bryta inom tomten (alla höjder), dörrar, grindar och luckor där är stängda för andra spelare, och `/town rebuild` hoppar över husets kolumner (`TownLandFeature.build` med `keep`). Inte byggt: dörren låser inte för monster eller invånare, huset följer titeln och inte klanen, och en gammal stads skärm visar 12 steg fast raden slutar vid 8.
 
 ### Fas 13: Putsning och prov
 - En klientkörning (tyst) med bilder av tavlan, de nya sakerna i handen och på kroppen, gillets prov och marknaden.

@@ -989,6 +989,7 @@ Var 4:e dag (förskjutet efter stadens seed) ställer en stor karavan upp sig p�
 | Jewelry & Gemstones | alla utom öken | som karavanen |
 
 Värdshusvärden, tapparna och månglarna säger när nästa marknad är. Advancement: **The Fair Comes to Town** (handla med marknadens karavan). Test: `town_fair_day`, `town_fair_goods`.
+
 ### Stadens gillen: grader (byggt, v0.480.0)
 
 Varje stadsland har ett gille av en sort: magi (**Guild of the Circle**), båge (**Guild of the Bow**) eller närstrid
@@ -1051,3 +1052,47 @@ ger nästa grad (Journeyman ger Badge, Master ger Cloak). Lön: 5 Silver (Appren
 Uppdragen följer spelaren till alla städer med samma sorts gille. Advancement *For the Guild* (efter *Taken On*).
 Kod: `village/GuildQuests.java`, `people/OakQuests.java` (Task `HUNT`, `CONTEST`). Gametester `town_guild_quest_hunt`,
 `town_guild_quest_contest`, `town_guild_quest_rank`.
+
+### Anslagstavlan (byggt, v0.490.1, town-life-plan fas 8–9)
+
+På torget i varje stadsland står en **Notice Board** (Capitals gatutavla) vid norra bänken. Högerklicka den för dagens lappar:
+3–4 (4–5 i en stor stad), nya varje gryning, samma för alla. Klicka på en lapp för att ta en **Posted Notice** (högst 2 åt gången).
+
+| Sort | Vad | Lämnas | Lön |
+|---|---|---|---|
+| Leverans | det lagret har minst av: 16 Wheat, 8 Raw Iron, 16 Charcoal, 16 Oak Log, 32 Oak Planks, 12 White Wool, 8 Leather, 10 Cod, 12 Egg, 4 Honey Bottle, 6 Iron Ingot | hos den som behöver varan (mjölnaren, smeden …), varan går in i lagret | 10–40 Copper |
+| Vargar vid fållan | 3–4 Grey Wolves som sätts ut 24–32 block från herden; bara de räknas | hos herden | 85–100 Copper |
+| Eskort | stadens kärra till närmaste fattiga by (inom 900 block), anfall halvvägs | betalas när kärran är framme | 60 Copper + 1 per 5 block |
+| Försvunnen | någon 120–300 block ut, lappen säger åt vilket håll; prata med hen så följer hen med | betalas när hen är hemma | 90 Copper + 1 per 4 block |
+
+Varje lapp ger också +2 rykte med staden. Lappen kan inte tillverkas. Advancements (vildmarksfliken, efter *Neighbours*):
+*Posted on the Square* (ta en lapp), *Odd Jobs* (lämna in 10), *Safe Arrival* (eskort), *Found and Brought Home* (den försvunna).
+Kod: `village/TownNotices.java`, `TownEscorts.java`. Gametester `town_board_daily`, `town_board_deliver`, `town_board_cull`,
+`town_board_escort`, `town_board_missing`.
+
+### Folkets egna önskemål (byggt, v0.490.2, town-life-plan fas 10)
+
+När lagret har under 8 av det en invånare arbetar med får hen knappen **Can I help?**: mjölnaren vill ha 16 Wheat, bagaren 12 Wheat,
+smeden 6 Raw Iron, smältaren 12 Charcoal, väveren 8 White Wool, garvaren 6 Leather, sågaren 12 Oak Log och snickaren 24 Oak Planks.
+Det man lämnar går in i lagret och ger +1 rykte och **gunst** hos personen: 5 % lägre priser hos just hen per gång, högst 25 %.
+Bonden ber om hjälp med skörden: i 5 minuter får man skörda och så på åkrarna runt hen, och efter 16 mogna grödor tackar hen.
+Advancements: *A Neighbour's Favour*, *Many Hands*. Kod: `village/TownRequests.java`. Gametester `town_request_baker`,
+`town_request_favour`, `town_request_harvest`.
+
+### Stadens försvar (byggt, v0.490.3, town-life-plan fas 11)
+
+Monster man dödar på en stads mark medan klockan larmar eller under Blood Moon räknas. Från gryningen betalar stadens vakter:
+4 copper per monster och 30 copper till för en Blood Moon-natt. Efter tre nätter med minst tre dödade monster ger vakten
+**Watch Badge** (Neck-plats, inget recept): vakterna hjälper bäraren som med Town Tabard, och bäraren hör när en stad inom
+400 block larmar. Advancements: *Held the Line*, *One of the Watch*. Kod: `village/TownDefence.java`. Gametester
+`town_defence_reward`, `town_watch_badge`.
+
+### Lordens kedja (byggt, v0.490.4, town-life-plan fas 12)
+
+Efter Town Signet har en stads lord eller lady fyra steg till: döda en Necromancer eller Runic Draugr inom 600 block (5 Gold),
+försvara staden en Blood Moon-natt (4 Gold), betala 10 Gold i tionde (stadens banderoll tillbaka) och svära trohet som stadens
+bästa vän (rykte 80). Eden ger **Letters Patent** (inget recept) och titeln *Baron/Baroness of <stad>* i namnet, en titel per
+stad. Letters Patent växlar Baron och Baroness och vilken stad man kallas efter. Med titeln kommer ett hus vid torget: ägaren
+får bygga och bryta där, andra spelare kommer inte in genom dörrarna, och ingen invånare flyttar in. Advancements:
+*Baron of the Town*, *A House of One's Own*. Kod: `village/MayorQuests.java`, `village/TownTitles.java`. Gametester
+`town_lord_chain`, `town_lord_title`, `town_lord_house`.
