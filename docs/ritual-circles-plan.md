@@ -47,6 +47,16 @@ floor stones of phase 8 are no longer placed. The obelisk's sides read one 16 x 
 channel with a burning rune line rising into the eye); the dais has seamless courses. Ritual Ash frays over the ground it
 lies on (edge blending). Art: scripts/gen_ritual_blocks.py floor_pictures(), obelisk_tall(), dais_look(), glow_looks().
 
+**Eye and floor per group (v0.493.1):** the open Eye is drawn on the shut one's outline (64 x 32, two blocks wide like
+the shut and spent): the lid pulled back into a thick fold, a wet veined ball, the caruncle in the low inner corner, a big
+striated iris in the group's colour with a dark limbal ring, a slit pupil the beam rises out of, a highlight, a soft rim
+light on the lid margins (ritual_eye_open solid + ritual_eye_open_glow per look). Each group's floor is its own carving on
+the same layout: cold frost-fern cracks round a double hexagon, hexagonal crystal glyphs, rime; sand a sun disc with
+straight rays and a sawtooth cut, sun/scarab/pyramid glyphs, sand-filled cuts; forest forking roots with moss along them,
+leaf/knot/tree-rune glyphs; swamp waving cracks and broken ripple rings, carved drip ripples, drowned-lantern and wave
+glyphs, black water and algae in the joints; mountain hard angular faults with spurs, chisel tooling, claw/hammer/chisel
+glyphs; plains burial-spiral and barrow-mound glyphs, chalk spirals in the outer course, chalk-white joints.
+
 ## Materials per level (agreed 2026-12-19; amounts are starting guesses, tune in play)
 Per surviving player. Rift materials and Umbrite are NOT used here.
 

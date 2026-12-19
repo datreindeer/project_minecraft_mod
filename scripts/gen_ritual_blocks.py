@@ -236,36 +236,8 @@ def cache():
 
 
 def eyes():
-    """The great Eye over the altar, 32x16: shut (a seam of light), open (burning, slit pupil), cracked (dark, broken)."""
-    W, H, cx, cy = 32, 16, 15.5, 7.5
-
-    def almond(half_h):
-        out = []
-        for x in range(2, 30):
-            t = (x - 1.5) / 28
-            out.append((x, half_h * math.sin(math.pi * t) ** 0.8))
-        return out
-
-    # open
-    img = blank(W, H)
-    for x, hh in almond(5.8):
-        for y in range(H):
-            dy = abs(y - cy)
-            if dy <= hh:
-                r = math.hypot((x - cx) / 14, (y - cy) / 6.5)
-                col = (255, 242, 176) if r < 0.3 else (255, 154, 42) if r < 0.65 else (176, 34, 8)
-                if dy > hh - 1:
-                    col = (255, 210, 122)
-                img.putpixel((x, y), col + (255,))
-            elif dy <= hh + 2 and (x + y) % 3 == 0:  # flame-like rim spikes
-                img.putpixel((x, y), (255, 138, 42, 200))
-    for y in range(2, 14):
-        w = 1 if abs(y - cy) > 3.5 else 2
-        for x in range(16 - w, 16 + w - 1 + 1):
-            if img.getpixel((x, y))[3]:
-                img.putpixel((x, y), (5, 2, 2, 255))
-    save(img, ENT / "ritual_eye_open.png")
-
+    """The great Eye over the altar, 64x32 (drawn 2 x 1 blocks): shut (a seam of light), open (a burning iris, slit
+    pupil), cracked (dark, broken). Shut and open share one outline, so the open Eye reads as the shut one opened."""
     # shut: the same giant eye, closed, seen from the front, 64x32 (drawn 2 x 1 blocks). ritual_eye_shut is the flesh
     # (drawn solid): an almond, a heavy domed upper lid drooping over a thin lower lid, a crease above the seam, a few
     # thin veins, lashes hanging down and outward off the seam; ritual_eye_shut_glow the light leaking out (drawn
@@ -378,6 +350,7 @@ def eyes():
                 glow.putpixel((x, sy + k), heat(0.4, (90 if k == 2 else 45) * hot))
     save(lid, ENT / "ritual_eye_shut.png")
     save(glow, ENT / "ritual_eye_shut_glow.png")
+    open_eye(span, mid, top, flesh, heat, cx)
 
     # spent: the same eye gone grey and dead, the seam dark, a crack across it top to bottom (the renderer droops it)
     img = blank(W2, H2)
@@ -413,6 +386,182 @@ def eyes():
     for x, y in ((38, math.floor(seam(38.5))), (39, math.floor(seam(39.5)))):
         img.putpixel((x, y), (110, 30, 16, 255))  # the last dull ember in the seam
     save(img, ENT / "ritual_eye_cracked.png")
+
+
+def open_eye(span, mid, top, flesh, heat, cx):
+    """The Eye open, on the shut one's outline and corners. ritual_eye_open (drawn solid): the upper lid pulled back under
+    the brow into a thick fold, the lower lid with its wet rim, the caruncle in the low inner corner, a wet veined ball,
+    the iris dark and striated with a black limbal ring, a slit pupil, lashes. ritual_eye_open_glow (drawn translucent,
+    full bright, regraded per group): the iris burning, hottest round the pupil, its fibres; a soft light on the lid
+    margins and the ball round the iris; the highlight."""
+    W2, H2 = 64, 32
+    ro = random.Random(67)
+
+    def fold(x):  # the upper lid's margin
+        return top(x) + 1.6 + 4.6 * span(x) ** 0.7
+
+    def crease(x):  # where the lid folds back on itself
+        return top(x) + 0.42 * (fold(x) - top(x))
+
+    def low(x):  # the lower lid's margin
+        return mid(x) + 1.0 + 8.4 * span(x, 1.15) ** 0.85
+
+    def bottom(x):
+        return low(x) + 0.6 + 3.2 * span(x, 1.15) ** 0.8
+
+    icx, icy, R = cx + 0.5, 15.4, 8.4  # the iris, looking straight out
+    img, glow = blank(W2, H2), blank(W2, H2)
+    part = {}  # (x, y) -> "u" upper lid, "l" lower lid, "b" the ball, "c" caruncle
+    fibres = [ro.random() for _ in range(56)]
+    for y in range(H2):
+        for x in range(W2):
+            px, py = x + 0.5, y + 0.5
+            s = span(px)
+            if s <= 0.02 or not top(px) <= py < bottom(px):
+                continue
+            if py < fold(px):
+                part[x, y] = "u"
+                if py >= fold(px) - 1.0:
+                    k = 0.04  # the lash line
+                elif py < crease(px):
+                    t = (py - top(px)) / max(0.5, crease(px) - top(px))
+                    k = 0.26 + 0.36 * math.sin(math.pi * (0.3 + 0.6 * t)) * (0.5 + 0.5 * s)
+                elif py < crease(px) + 1.0 and s > 0.3:
+                    k = 0.07  # the crease
+                else:  # the fold: lit along its top, rolling down into shadow at the margin
+                    t = (py - crease(px)) / max(0.5, fold(px) - crease(px))
+                    k = (0.72 - 0.44 * t) * (0.55 + 0.45 * s)
+                img.putpixel((x, y), flesh(k + ro.uniform(-0.02, 0.02)) + (255,))
+            elif py >= low(px):
+                part[x, y] = "l"
+                if py < low(px) + 1.0:  # the wet rim
+                    c = tuple(round(v * (0.65 + 0.35 * s)) for v in (170, 108, 110))
+                    img.putpixel((x, y), c + (255,))
+                else:
+                    d = (py - low(px)) / max(0.5, bottom(px) - low(px))
+                    k = 0.4 * math.sin(math.pi * min(1.0, 0.2 + d * 0.9)) * (0.4 + 0.6 * s) + ro.uniform(-0.02, 0.02)
+                    img.putpixel((x, y), flesh(k) + (255,))
+            elif px < 9.5:
+                part[x, y] = "c"  # the caruncle: raw and wet
+                c = (120, 54, 62) if py < fold(px) + 1 or py >= low(px) - 1 else (182, 92, 100)
+                img.putpixel((x, y), c + (255,))
+            else:
+                part[x, y] = "b"
+                nx, ny = (px - icx) / 30, (py - icy) / 13
+                z = math.sqrt(max(0.0, 1 - nx * nx - ny * ny))
+                k = 0.48 + 0.5 * z
+                k *= 0.5 + 0.45 * min(1.0, (py - fold(px)) / 3.0)  # the upper lid's shadow
+                k *= 0.82 + 0.18 * min(1.0, (low(px) - py) / 1.5)
+                pink = max(0.0, min(1.0, 1.25 - s * 1.7))  # flushed toward the corners
+                col = [v * (1 - pink) + w * pink for v, w in zip((216, 198, 170), (172, 104, 100))]  # old ivory, not white
+                img.putpixel((x, y), tuple(round(v * k + ro.uniform(-3, 3)) for v in col) + (255,))
+    ball = lambda x, y: part.get((x, y)) == "b"
+    for x in (8, 9):  # the plica: a pink fold between caruncle and ball
+        for yy in range(H2):
+            if ball(x + 1, yy) and part.get((x, yy)) == "c":
+                img.putpixel((x + 1, yy), (196, 136, 134, 255))
+    car = [p for p, v in part.items() if v == "c"]
+    if car:
+        hx, hy = min(car, key=lambda p: (abs(p[0] - 6) + abs(p[1] - (mid(6.5) + 0.6))))
+        img.putpixel((hx, hy), (232, 172, 170, 255))  # its wet glint
+    # veins: thin and red, in from the corners and up from the lower lid, toward the iris, never on it
+    veined = set()
+    for _ in range(8):
+        side = ro.choice((-1, 1, 0))
+        if side:
+            x = icx + side * ro.uniform(14, 23)
+            y = ro.uniform(fold(x) + 1.5, low(x) - 1.0)
+        else:
+            x = icx + ro.choice((-1, 1)) * ro.uniform(8, 16)
+            y = low(x) - 0.6
+        n_ = ro.randint(5, 9)
+        for i in range(n_):  # a wandering thread, one pixel wide, fading as it thins toward the iris
+            tx, ty = icx - x, icy - y
+            n = math.hypot(tx, ty) or 1
+            nx_, ny_ = x + tx / n * 1.5 + ro.uniform(-0.6, 0.6), y + ty / n * 0.6 + ro.uniform(-0.9, 0.9)
+            if math.hypot(nx_ - icx, ny_ - icy) < R + 1.5:
+                break
+            f = 0.6 - 0.35 * i / n_
+            for q in range(1, 4):  # every pixel on the way, so the thread never breaks into specks
+                lx, ly = math.floor(x + (nx_ - x) * q / 3), math.floor(y + (ny_ - y) * q / 3)
+                if ball(lx, ly) and (lx, ly) not in veined:
+                    veined.add((lx, ly))
+                    r, g, b, _ = img.getpixel((lx, ly))
+                    img.putpixel((lx, ly), (round(r * (1 - f) + 150 * f), round(g * (1 - f) + 30 * f), round(b * (1 - f) + 36 * f), 255))
+            x, y = nx_, ny_
+    # the iris and the pupil, on the ball
+    for (x, y), p in part.items():
+        if p != "b":
+            continue
+        px, py = x + 0.5, y + 0.5
+        d = math.hypot(px - icx, py - icy) / R
+        if d >= 1:
+            if d < 1.3:  # the iris's light on the wet ball round it
+                glow.putpixel((x, y), heat(0.5, 46 * (1.3 - d) / 0.3))
+            continue
+        dy = abs(py - icy) / (R * 0.8)
+        pw = 1.9 * max(0.0, 1 - dy * dy) ** 0.6  # a lens: four wide in the middle, two at the tips
+        if abs(px - icx) < pw:
+            img.putpixel((x, y), (4, 2, 3, 255))
+            continue
+        ang = math.atan2(py - icy, px - icx)
+        stri = 0.5 + 0.5 * math.sin(ang * 19 + 2.2 * math.sin(ang * 5 + 1))
+        fib = fibres[int((ang + math.pi) / (2 * math.pi) * 56) % 56]
+        streak = 0.6 * stri + 0.4 * fib
+        if d > 0.86:
+            img.putpixel((x, y), (18, 10, 12, 255))  # the limbal ring
+            glow.putpixel((x, y), heat(0.3, 70 * (1 - d) / 0.14))
+            continue
+        v = 30 + 26 * streak
+        img.putpixel((x, y), (round(v), round(v * 0.82), round(v * 0.78), 255))
+        h = 0.96 - 0.5 * d
+        if 0.3 < d < 0.42 + 0.05 * math.sin(ang * 9):
+            h += 0.05  # the collarette
+        h *= 0.8 + 0.2 * streak
+        a = 255 * (0.97 - 0.18 * (1 - streak)) * min(1.0, (0.86 - d) / 0.12 + 0.35)
+        a *= 0.6 + 0.4 * min(1.0, (py - fold(px)) / 2.5)  # the upper lid shades its top
+        glow.putpixel((x, y), heat(min(1.0, h), a))
+    for (x, y), a in (((28, 11), 255), ((29, 11), 230), ((28, 12), 220), ((29, 12), 150), ((35, 19), 170)):
+        img.putpixel((x, y), (250, 246, 236, 255))  # the highlight, on the iris and the pupil's edge alike
+        glow.putpixel((x, y), heat(1.0, a))
+    glow.putpixel((13, math.floor(fold(13.5)) + 1), heat(1.0, 90))  # a wet glint on the ball
+    img.putpixel((13, math.floor(fold(13.5)) + 1), (236, 228, 214, 255))
+    # the rim light: the iris's light catching the lid margins, soft
+    for x in range(4, 60):
+        s = span(x + 0.5)
+        if s < 0.12:
+            continue
+        uy, ly = math.floor(fold(x + 0.5)) - 1, math.floor(low(x + 0.5))
+        for yy, a in ((uy, 60), (uy - 1, 22), (ly, 80), (ly + 1, 26)):
+            if (x, yy) in part and not glow.getpixel((x, yy))[3]:
+                glow.putpixel((x, yy), heat(0.5, a * s ** 1.4))
+    for (x, y), p in part.items():  # the outline: dark where it meets the air
+        if any((x + dx, y + dy) not in part for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            img.putpixel((x, y), (14, 8, 12, 255))
+            glow.putpixel((x, y), (0, 0, 0, 0))
+    lash = (8, 3, 5, 255)
+    for x in range(9, 57, 2):  # the upper fringe: short, dark, over the top of the ball
+        s = span(x + 0.5)
+        if s < 0.3:
+            continue
+        lean = max(-0.8, min(0.8, (x + 0.5 - cx) / 24))
+        fy = math.floor(fold(x + 0.5))
+        for k in range(1 if s < 0.7 or x % 4 else 2):
+            lx = math.floor(x + 0.5 + lean * (k + 0.5))
+            img.putpixel((lx, fy + k), lash)
+            glow.putpixel((lx, fy + k), (0, 0, 0, 0))
+    for x in range(10, 55, 4):  # the lower lashes, hanging down off the lid as the shut Eye's do
+        s = span(x + 0.5)
+        lean = max(-0.9, min(0.9, (x + 0.5 - cx) / 22))
+        px_, py_ = x + 0.5, bottom(x + 0.5) - 0.2
+        for k in range(2 + round(2 * s)):
+            px_ += lean * (0.5 + 0.3 * k)
+            py_ += 1.0 - 0.08 * k * abs(lean)
+            lx, ly = math.floor(px_), math.floor(py_)
+            if 0 <= lx < W2 and ly < H2 and (lx, ly) not in part:
+                img.putpixel((lx, ly), lash)
+    save(img, ENT / "ritual_eye_open.png")
+    save(glow, ENT / "ritual_eye_open_glow.png")
 
 
 def barrier():
@@ -1285,14 +1434,20 @@ def floor_pictures():
     base[is_ash] = ash[jj % 16, ii % 16][is_ash]
     base[crumb] = base[crumb] * 0.5
 
-    # ---- the glow: heat and alpha, painted once, coloured per look
-    H, Al, core = np.zeros((N, N)), np.zeros((N, N)), np.zeros((N, N), bool)
+    # ---- each look its own carving, on the same layout (dais, cracks out to the seam, glyph band, bloodstone ring):
+    # the glow (heat, alpha) with the dark cut under it, and unlit cuts filled with the land (sand, chalk...)
+    stone_ok = ~is_ash & ~seam
+    joint = ((dj < 1.3) & stone_ok & ~band).astype(float)  # filled evenly along the joint (a dotted fill read as noise)
+    patch = (np.sin(X * 1.7 + 0.5) + np.sin(Z * 2.1 - 1.2) + np.sin((X + Z) * 3.1) + 0.6 * np.sin(X * 7 - Z * 5)) / 3.6
+    stains = rnd.getstate()
+    H = Al = cut = None
+    core = None
 
     def px(x, z):
         return (x + 7.5) * 16, (z + 7.5) * 16
 
-    def stroke(pts, heat, width=1):
-        """A polyline in block coordinates, drawn 1 (or 2) px wide into the core."""
+    def stroke(pts, heat, width=1, into=None):
+        """A polyline in block coordinates, drawn 1 (or 2) px wide into the glow core, or (into) as an unlit cut."""
         for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
             (a0, b0), (a1, b1) = px(x0, z0), px(x1, z1)
             n = int(max(abs(a1 - a0), abs(b1 - b0)) * 3) + 1
@@ -1300,71 +1455,288 @@ def floor_pictures():
                 u, v = int(a0 + (a1 - a0) * t), int(b0 + (b1 - b0) * t)
                 for du in range(width):
                     if 0 <= u + du < N and 0 <= v < N:
+                        if into is not None:
+                            into[v, u + du] = max(into[v, u + du], heat)
+                            continue
+                        if R[v, u + du] > 7.0:  # nothing burns past the seam
+                            continue
                         H[v, u + du] = max(H[v, u + du], heat)
                         Al[v, u + du] = 1
                         core[v, u + du] = True
 
-    glyphs = [[(8, 2, 8, 13), (8, 7, 12, 7)], [(8, 2, 8, 13), (4, 5, 12, 10)], [(4, 3, 12, 12), (4, 12, 12, 3), (8, 2, 8, 13)],
-              [(8, 2, 12, 7), (12, 7, 8, 13), (8, 13, 4, 7), (4, 7, 8, 2)]]
-    centres = []
-    for i in range(20):  # each glyph in its panel, standing on the ring (upright toward the altar)
-        th = (i + 0.5) / 20 * 2 * math.pi
-        cx, cz = math.cos(th) * 4.9, math.sin(th) * 4.9
-        centres.append((cx, cz))
-        tx_, tz_, rx, rz = -math.sin(th), math.cos(th), math.cos(th), math.sin(th)
-        for x0, y0, x1, y1 in glyphs[(i * 7) % 4]:
-            p = lambda x, y: (cx + tx_ * (x - 8) / 16 * 0.8 - rx * (y - 7.5) / 16 * 0.8, cz + tz_ * (x - 8) / 16 * 0.8 - rz * (y - 7.5) / 16 * 0.8)
-            stroke([p(x0, y0), p(x1, y1)], 0.9)
-        # a small diamond on the ring between this panel and the next
-        th2 = (i + 1) / 20 * 2 * math.pi
-        dx_, dz_ = math.cos(th2) * 4.9, math.sin(th2) * 4.9
-        stroke([(dx_ - 0.09, dz_), (dx_, dz_ - 0.09), (dx_ + 0.09, dz_), (dx_, dz_ + 0.09), (dx_ - 0.09, dz_)], 0.7)
-    # the cracks: nine, crooked, from under the dais out to the seam, a branch or two each; they skirt the glyphs
-    for c in range(9):
-        a = c / 9 * 2 * math.pi + rnd.uniform(-0.2, 0.2)
-        r, pts, side = 2.3, [], rnd.choice((-1, 1))  # the side it skirts a glyph on
-        while r < 6.9:
-            pts.append((math.cos(a) * r, math.sin(a) * r))
-            if any(math.hypot(pts[-1][0] - gx, pts[-1][1] - gz) < 0.42 for gx, gz in centres):
-                a += 0.05 * side
-            a += rnd.uniform(-0.07, 0.07)
-            r += 0.22
-            if rnd.random() < 0.07 and 3 < r < 6.3:  # a branch
-                b, rb, bp = a + rnd.choice((-1, 1)) * rnd.uniform(0.25, 0.45), r, []
-                for _ in range(rnd.randint(4, 8)):
-                    bp.append((math.cos(b) * rb, math.sin(b) * rb))
-                    b += rnd.uniform(-0.1, 0.1)
-                    rb += 0.2
-                stroke(bp, 0.6)
-        pts.append((math.cos(a) * 6.94, math.sin(a) * 6.94))
-        stroke(pts[:6], 0.95, 2)
-        stroke(pts[5:], 0.82)
-    ring = lambda r0, w: np.abs(R - r0) * 16 < w
-    sm = ring(6.94, 1.0)
-    H[sm], Al[sm], core[sm] = np.maximum(H[sm], 0.97), 1, True
-    for r0 in (4.36, 5.44):  # the glyph band's edges, dim
-        m = ring(r0, 0.5) & ~core
-        H[m], Al[m] = 0.5, 0.6
-    # halos round the core, two rings, fading
-    grow = core.copy()
-    for heat, alpha in ((0.42, 0.5), (0.32, 0.2)):
-        g = grow.copy()
-        g[1:] |= grow[:-1]
-        g[:-1] |= grow[1:]
-        g[:, 1:] |= grow[:, :-1]
-        g[:, :-1] |= grow[:, 1:]
-        new = g & ~grow & (Al < alpha)
-        H[new], Al[new] = heat, alpha
-        grow = g
-    # the cut under the glow, dark in the stone
-    base *= (1 - 0.8 * np.clip(Al, 0, 1))[..., None]
+    def polar(a, r):
+        return math.cos(a) * r, math.sin(a) * r
 
-    # ---- each look: its land's touch on the stone (not on the ash), its glow
-    stone_ok = ~is_ash & ~seam
-    joint = ((dj < 1.3) & stone_ok & ~band).astype(float)  # filled evenly along the joint (a dotted fill read as noise)
-    patch = (np.sin(X * 1.7 + 0.5) + np.sin(Z * 2.1 - 1.2) + np.sin((X + Z) * 3.1) + 0.6 * np.sin(X * 7 - Z * 5)) / 3.6
-    rr = np.random.default_rng(7)
-    speck = rr.random((N, N))
+    def arc(cx, cy, r, a0=0.0, a1=2 * math.pi, n=14, ry=None):
+        ry = r if ry is None else ry
+        return [(cx + r * math.cos(a0 + (a1 - a0) * k / n), cy + ry * math.sin(a0 + (a1 - a0) * k / n)) for k in range(n + 1)]
+
+    def turn(poly, deg):
+        c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+        return [(8 + (x - 8) * c - (y - 7.5) * s, 7.5 + (x - 8) * s + (y - 7.5) * c) for x, y in poly]
+
+    def spiral(sign=1):
+        return [(8 + sign * (0.4 + t * 0.42) * math.cos(sign * t), 7.5 + (0.4 + t * 0.42) * math.sin(sign * t))
+                for t in np.linspace(0, 4.3 * math.pi, 44)]
+
+    # the glyphs, in a 16 x 16 panel (y 0 outward, toward the band's outer edge), by look
+    rift = [[[(8, 2), (8, 13)], [(8, 7), (12, 7)]], [[(8, 2), (8, 13)], [(4, 5), (12, 10)]],
+            [[(4, 3), (12, 12)], [(4, 12), (12, 3)], [(8, 2), (8, 13)]], [[(8, 2), (12, 7), (8, 13), (4, 7), (8, 2)]]]
+    ray = lambda th, r0, r1: [(8 + r0 * math.cos(th), 7.5 + r0 * math.sin(th)), (8 + r1 * math.cos(th), 7.5 + r1 * math.sin(th))]
+    hexa = arc(8, 7.5, 5.6, math.pi / 6, math.pi / 6 + 2 * math.pi, 6)
+    flake = []
+    for k in range(6):
+        th = k * math.pi / 3 - math.pi / 2
+        tip, mid_ = (8 + 6.2 * math.cos(th), 7.5 + 6.2 * math.sin(th)), (8 + 3.6 * math.cos(th), 7.5 + 3.6 * math.sin(th))
+        flake.append([(8, 7.5), tip])
+        flake.append([(mid_[0] + 2 * math.cos(th - 0.75), mid_[1] + 2 * math.sin(th - 0.75)), mid_,
+                      (mid_[0] + 2 * math.cos(th + 0.75), mid_[1] + 2 * math.sin(th + 0.75))])
+    lantern = [arc(8, 2.7, 1.4, math.pi, 2 * math.pi, 6), [(5, 4.2), (11, 4.2)], [(5.8, 4.2), (5.2, 11.6), (10.8, 11.6), (10.2, 4.2)],
+               [(8, 6.3), (9.2, 8), (8, 9.7), (6.8, 8), (8, 6.3)], [(4.6, 13), (11.4, 13)]]
+    GLYPHS = {
+        0: rift,
+        1: [[hexa, [(8, 7.5), (8, 1.9)], [(8, 7.5), (3.2, 10.3)], [(8, 7.5), (12.8, 10.3)]], flake,
+            [[(8, 1.2), (11.2, 4), (11.2, 11), (8, 13.8), (4.8, 11), (4.8, 4), (8, 1.2)], [(8, 1.2), (8, 13.8)], [(4.8, 4), (8, 6.2), (11.2, 4)]]],
+        2: [[arc(8, 7.5, 2.8, n=12)] + [ray(k * math.pi / 4, 4.3, 6.8) for k in range(8)],
+            [arc(8, 9.2, 3.1, n=14, ry=4.2), arc(8, 3.6, 1.5, n=8), [(8, 5.2), (8, 13.3)], [(5, 7.2), (2.4, 5.4)], [(11, 7.2), (13.6, 5.4)],
+             [(5.3, 12), (3, 14.2)], [(10.7, 12), (13, 14.2)]],
+            [[(1.8, 13.6), (14.2, 13.6)], [(3.4, 13.6), (3.4, 10.6), (5.8, 10.6), (5.8, 7.6), (10.2, 7.6), (10.2, 10.6), (12.6, 10.6), (12.6, 13.6)],
+             arc(8, 3.2, 1.7, n=8)]],
+        3: [[[(8, 1.5), (5.2, 4.6), (4.4, 8.6), (8, 13.6)], [(8, 1.5), (10.8, 4.6), (11.6, 8.6), (8, 13.6)], [(8, 3.2), (8, 15)],
+             [(8, 6.5), (10.3, 5.2)], [(8, 9.5), (5.6, 8)]],
+            [arc(8 + 2.4 * math.cos(th), 7.5 + 2.4 * math.sin(th), 2.6, n=12) for th in (-math.pi / 2, math.pi / 6, 5 * math.pi / 6)],
+            [[(8, 14), (8, 1.8)], [(8, 6.5), (4.2, 3.2)], [(8, 6.5), (11.8, 3.2)], [(8, 10.2), (5, 8)], [(8, 10.2), (11, 8)], [(8, 14), (5.5, 15.5)],
+             [(8, 14), (10.5, 15.5)]]],
+        4: [lantern, [turn(p, 24) for p in lantern],
+            [[(1.5 + k, y0 + 1.1 * math.sin(k * 0.95 + y0)) for k in range(14)] for y0 in (3.5, 7.5, 11.5)]],
+        5: [[[(9.6 + k * 2.7, 1.8), (8.2 + k * 2.7, 6.2), (6.6 + k * 2.7, 10), (4.4 + k * 2.7, 13.6)] for k in (-1, 0, 1)],
+            [[(8, 5), (8, 14.2)], [(3.8, 2.2), (12.2, 2.2), (12.2, 5), (3.8, 5), (3.8, 2.2)]],
+            [[(6.4 + k * 2.7, 1.8), (7.8 + k * 2.7, 6.2), (9.4 + k * 2.7, 10), (11.6 + k * 2.7, 13.6)] for k in (-1, 0, 1)],
+            [[(8, 1.6), (10.4, 4.6), (10.4, 14), (5.6, 14), (5.6, 4.6), (8, 1.6)], [(5.6, 8.5), (10.4, 8.5)]]],
+        6: [[spiral(1)], [arc(8, 12.6, 5.8, math.pi, 2 * math.pi, 14), [(1.4, 12.6), (14.6, 12.6)], [(6.8, 12.6), (6.8, 9.8), (9.2, 9.8), (9.2, 12.6)]],
+            [spiral(-1)]],
+    }
+    BEAD = {0: 4, 1: 6, 2: 0, 3: 4, 4: 8, 5: 4, 6: 8}  # the mark between panels: a diamond, a hexagon, a ring; sand has a ray there
+
+    def glyph_band(look):
+        centres = []
+        forms = GLYPHS[look]
+        for i in range(20):  # each glyph in its panel, standing on the ring (upright toward the altar)
+            th = (i + 0.5) / 20 * 2 * math.pi
+            cx, cz = polar(th, 4.9)
+            centres.append((cx, cz))
+            tx_, tz_, rx, rz = -math.sin(th), math.cos(th), math.cos(th), math.sin(th)
+            p = lambda x, y: (cx + tx_ * (x - 8) / 16 * 0.8 - rx * (y - 7.5) / 16 * 0.8, cz + tz_ * (x - 8) / 16 * 0.8 - rz * (y - 7.5) / 16 * 0.8)
+            for poly in forms[(i * 7) % len(forms)]:
+                stroke([p(x, y) for x, y in poly], 0.9)
+            if BEAD[look]:
+                th2 = (i + 1) / 20 * 2 * math.pi
+                bx, bz = polar(th2, 4.9)
+                n = BEAD[look]
+                stroke([(bx + 0.1 * math.cos(k / n * 2 * math.pi), bz + 0.1 * math.sin(k / n * 2 * math.pi)) for k in range(n + 1)], 0.7)
+        return centres
+
+    def near(pt, centres, d):
+        return any(math.hypot(pt[0] - gx, pt[1] - gz) < d for gx, gz in centres)
+
+    def to_seam(pts):
+        """Ends a crack exactly in the seam ring."""
+        a = math.atan2(pts[-1][1], pts[-1][0])
+        if math.hypot(*pts[-1]) > 6.94:
+            pts[-1] = polar(a, 6.94)
+        else:
+            pts.append(polar(a, 6.94))
+        return pts
+
+    def cracks_rift(centres, count=9):
+        """Crooked, from under the dais out to the seam, a branch or two each; they skirt the glyphs."""
+        for c in range(count):
+            a = c / count * 2 * math.pi + rnd.uniform(-0.2, 0.2)
+            r, pts, side = 2.3, [], rnd.choice((-1, 1))
+            while r < 6.9:
+                pts.append(polar(a, r))
+                if near(pts[-1], centres, 0.42):
+                    a += 0.05 * side
+                a += rnd.uniform(-0.07, 0.07)
+                r += 0.22
+                if rnd.random() < 0.07 and 3 < r < 6.3:  # a branch
+                    b, rb, bp = a + rnd.choice((-1, 1)) * rnd.uniform(0.25, 0.45), r, []
+                    for _ in range(rnd.randint(4, 8)):
+                        bp.append(polar(b, rb))
+                        b += rnd.uniform(-0.1, 0.1)
+                        rb += 0.2
+                    stroke(bp, 0.6)
+            pts.append(polar(a, 6.94))
+            stroke(pts[:6], 0.95, 2)
+            stroke(pts[5:], 0.82)
+
+    def cracks_frost(centres):
+        """Frost ferns: near-straight stems, feathered with barbs at sixty degrees, alternating, longest mid-way."""
+        for c in range(9):
+            a = c / 9 * 2 * math.pi + rnd.uniform(-0.12, 0.12)
+            r, pts, side, k = 2.3, [], rnd.choice((-1, 1)), 0
+            while r < 6.9:
+                pts.append(polar(a, r))
+                if near(pts[-1], centres, 0.42):
+                    a += 0.05 * side
+                a += rnd.uniform(-0.025, 0.025)
+                r += 0.2
+                k += 1
+                if k % 2 == 0 and 2.7 < r < 6.6:
+                    sd = 1 if (k // 2) % 2 else -1
+                    ln = 0.18 + 0.34 * math.sin(math.pi * (r - 2.3) / 4.6)
+                    p0 = pts[-1]
+                    bd = a + sd * 1.0
+                    q = (p0[0] + ln * math.cos(bd), p0[1] + ln * math.sin(bd))
+                    if not near(q, centres, 0.5) and not (4.3 < math.hypot(*q) < 5.5 and near(q, centres, 0.6)):
+                        stroke([p0, q], 0.62)
+                        if ln > 0.36:  # a little feather on the barb, pointing on outward
+                            m = (p0[0] + 0.55 * ln * math.cos(bd), p0[1] + 0.55 * ln * math.sin(bd))
+                            stroke([m, (m[0] + 0.16 * math.cos(bd - sd * 1.0), m[1] + 0.16 * math.sin(bd - sd * 1.0))], 0.5)
+            to_seam(pts)
+            stroke(pts[:6], 0.95, 2)
+            stroke(pts[5:], 0.84)
+        hexes = [[polar(k / 6 * 2 * math.pi + off, rr) for k in range(7)] for off, rr in ((0, 3.15), (math.pi / 6, 2.95))]
+        for hx in hexes:  # the crystal round the dais: two hexagons, one turned
+            stroke(hx, 0.72)
+
+    def cracks_sun(centres):
+        """The sun disc: a ring round the dais, straight rays cut out from it: long ones between the panels out to the
+        seam, short ones under each glyph."""
+        stroke([polar(k / 96 * 2 * math.pi, 3.0) for k in range(97)], 0.86)
+        for i in range(20):
+            th = i / 20 * 2 * math.pi
+            if i % 2 == 0:
+                stroke([polar(th, 3.0), polar(th, 3.9)], 0.95, 2)
+                stroke([polar(th, 3.9), polar(th, 6.94)], 0.84)
+            else:
+                stroke([polar(th, 3.0), polar(th, 4.25)], 0.78)
+        for i in range(20):
+            th = (i + 0.5) / 20 * 2 * math.pi
+            stroke([polar(th, 3.0), polar(th, 3.55)], 0.66)
+
+    def cracks_roots(centres):
+        """Roots: thick where they leave the dais, wandering, forking and thinning, hair-roots off them."""
+        def root(p, d, heat, depth, steps):
+            pts, curl, fanned = [p], 0.0, False
+            for i in range(steps):
+                curl = curl * 0.8 + rnd.uniform(-0.16, 0.16)
+                out = math.atan2(p[1], p[0])
+                d += curl + 0.08 * math.atan2(math.sin(out - d), math.cos(out - d))
+                rp = math.hypot(*p)
+                if 3.9 < rp < 5.9:  # through the glyph band only between two panels
+                    if depth:
+                        break
+                    gap = round(out / (2 * math.pi) * 20) / 20 * 2 * math.pi
+                    tgt = polar(gap, rp + 0.45)
+                    d = math.atan2(tgt[1] - p[1], tgt[0] - p[0])
+                p = (p[0] + 0.2 * math.cos(d), p[1] + 0.2 * math.sin(d))
+                pts.append(p)
+                if math.hypot(*p) > 6.9:
+                    break
+                if depth == 0 and not fanned and math.hypot(*p) > 5.95:  # out of the band the root fans out again
+                    fanned = True
+                    for sd in (-1, 1):
+                        root(p, d + sd * rnd.uniform(0.5, 0.8), heat - 0.14, 1, rnd.randint(3, 5))
+                if depth < 2 and i > 1 and not 3.7 < math.hypot(*p) < 5.9 and math.hypot(*p) < 6.4 and rnd.random() < (0.45 if depth == 0 else 0.3):
+                    root(p, d + rnd.choice((-1, 1)) * rnd.uniform(0.45, 0.8), heat - 0.12, depth + 1,
+                         rnd.randint(5, 10) if depth == 0 else rnd.randint(2, 4))
+            if depth == 0:
+                to_seam(pts)
+                stroke(pts[:10], heat, 2)
+                stroke(pts[9:], heat - 0.1)
+            else:
+                stroke(pts, heat)
+        for c in range(7):
+            a = c / 7 * 2 * math.pi + rnd.uniform(-0.2, 0.2)
+            root(polar(a, 2.3), a, 0.95, 0, 40)
+
+    def cracks_ripples(centres):
+        """Water: cracks that wave like weed in a current; ripple rings round the dais and in the outer course, broken."""
+        for c in range(7):
+            a0 = c / 7 * 2 * math.pi + rnd.uniform(-0.15, 0.15)
+            ph = rnd.uniform(0, 2 * math.pi)
+            pts, r = [], 2.3
+            while r < 6.9:
+                a = a0 + 0.3 / r * math.sin(r * 2.7 + ph)
+                pts.append(polar(a, r))
+                if near(pts[-1], centres, 0.45):
+                    a0 += 0.06
+                r += 0.15
+            to_seam(pts)
+            stroke(pts[:8], 0.95, 2)
+            stroke(pts[7:], 0.82)
+        for r0, heat, ph in ((3.0, 0.62, 0.4), (3.34, 0.42, 0.9), (6.1, 0.54, 2.1), (6.46, 0.4, 2.6)):
+            seg = []  # rings in sets, as a ripple runs out, broken where the same gaps run through the set
+            for k in range(361):
+                th = k / 360 * 2 * math.pi
+                if math.sin(4 * th + ph) > -0.7:
+                    seg.append(polar(th, r0 + 0.05 * math.sin(11 * th + ph)))
+                elif seg:
+                    stroke(seg, heat)
+                    seg = []
+            if seg:
+                stroke(seg, heat)
+
+    def cracks_faults(centres):
+        """Faults: hard straight runs breaking at sharp angles, a spur or two, as split rock."""
+        for c in range(9):
+            a = c / 9 * 2 * math.pi + rnd.uniform(-0.2, 0.2)
+            p, sign, pts = polar(a, 2.3), rnd.choice((-1, 1)), []
+            pts.append(p)
+            while math.hypot(*p) < 6.9:
+                out = math.atan2(p[1], p[0])
+                for _ in range(6):
+                    d = out + sign * rnd.uniform(0.5, 0.85)
+                    ln = rnd.uniform(0.7, 1.4)
+                    q = (p[0] + ln * math.cos(d), p[1] + ln * math.sin(d))
+                    if not near(q, centres, 0.5) and not near(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), centres, 0.45):
+                        break
+                    sign = -sign
+                sign = -sign
+                if 3.2 < math.hypot(*q) < 6.3 and rnd.random() < 0.3:  # a spur, straight off the corner
+                    sd = d + rnd.choice((-1, 1)) * rnd.uniform(0.9, 1.3)
+                    stroke([q, (q[0] + 0.45 * math.cos(sd), q[1] + 0.45 * math.sin(sd))], 0.6)
+                pts.append(q)
+                p = q
+            to_seam(pts)
+            stroke(pts[:2], 0.95, 2)
+            stroke(pts[1:], 0.83)
+
+    CRACKS = {0: cracks_rift, 1: cracks_frost, 2: cracks_sun, 3: cracks_roots, 4: cracks_ripples, 5: cracks_faults,
+              6: lambda cs: cracks_rift(cs, 7)}
+
+    def unlit(look):
+        """Cuts with no light in them, filled with the land: sand's zigzag band, the water's ripples, the mason's tooling, chalk spirals."""
+        if look == 2:  # a sawtooth cut round the outer course
+            stroke([polar(k / 80 * 2 * math.pi, 5.8 if k % 2 else 6.55) for k in range(81)], 1.0, into=cut)
+            stroke([polar(k / 96 * 2 * math.pi, 2.35) for k in range(97)], 1.0, into=cut)
+        elif look == 4:  # drops falling on still water: ripple rings
+            for _ in range(11):
+                a, r = rnd.uniform(0, 2 * math.pi), rnd.choice((rnd.uniform(3.25, 3.5), rnd.uniform(5.7, 6.15)))
+                c = polar(a, r)
+                for rr, w in ((0.1, 1.0), (0.24, 0.8), (0.38, 0.55)):
+                    stroke([(c[0] + rr * math.cos(t), c[1] + rr * 0.92 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 25)], w, into=cut)
+        elif look == 5:  # the mason's tooling: rows of chisel strokes on the slabs
+            for _ in range(90):
+                a, r = rnd.uniform(0, 2 * math.pi), rnd.choice((rnd.uniform(1.7, 4.1), rnd.uniform(5.7, 6.7)))
+                c, d = polar(a, r), rnd.uniform(0, math.pi)
+                u, v = px(*c)
+                if H[int(v) - 6:int(v) + 7, int(u) - 6:int(u) + 7].any() or dj[int(v), int(u)] < 3:
+                    continue
+                for k in range(-1, 2 + rnd.randint(0, 1)):
+                    o = (c[0] + k * 0.12 * math.cos(d + math.pi / 2), c[1] + k * 0.12 * math.sin(d + math.pi / 2))
+                    stroke([(o[0] - 0.1 * math.cos(d), o[1] - 0.1 * math.sin(d)), (o[0] + 0.1 * math.cos(d), o[1] + 0.1 * math.sin(d))], 0.7, into=cut)
+        elif look == 6:  # burial spirals carved round the outer course, chalk in them
+            for i in range(10):
+                c = polar((i + 0.25) / 10 * 2 * math.pi, 6.15)
+                sg = 1 if i % 2 else -1
+                stroke([(c[0] + sg * (0.03 + t * 0.03) * math.cos(sg * t), c[1] + (0.03 + t * 0.03) * math.sin(sg * t))
+                        for t in np.linspace(0, 3.3 * math.pi, 40)], 1.0, into=cut)
+        cut[~stone_ok] = 0
+
+    # the land's fill in the unlit cuts (and how deep they read)
+    FILL = {2: ((206, 180, 128), 0.75), 4: ((70, 96, 86), 0.5), 5: ((92, 90, 96), 0.45), 6: ((222, 216, 198), 0.8)}
 
     def touch(img, col, where, alpha):
         w = (np.asarray(where, float) * alpha)[..., None]
@@ -1374,31 +1746,62 @@ def floor_pictures():
         """A soft patch of the land's touch where the patch field passes thr: fades in, no salt-and-pepper."""
         return stone_ok * np.clip((patch - thr) / 0.3, 0, 1)
 
+    def ring_mask(r0, w):
+        return np.abs(R - r0) * 16 < w
+
+    def grow(m):
+        g = m.copy()
+        g[1:] |= m[:-1]
+        g[:-1] |= m[1:]
+        g[:, 1:] |= m[:, :-1]
+        g[:, :-1] |= m[:, 1:]
+        return g
+
     for look in range(7):
-        b = base.copy()
-        if look == 1:  # rime in the joints and in frosted patches, sparkling
-            b = touch(b, (206, 226, 238), joint, 0.3)
+        rnd.setstate(stains)
+        H, Al, core, cut = np.zeros((N, N)), np.zeros((N, N)), np.zeros((N, N), bool), np.zeros((N, N))
+        centres = glyph_band(look)
+        CRACKS[look](centres)
+        sm = ring_mask(6.94, 1.0)
+        H[sm], Al[sm], core[sm] = np.maximum(H[sm], 0.97), 1, True
+        for r0 in (4.36, 5.44):  # the glyph band's edges, dim
+            m = ring_mask(r0, 0.5) & ~core
+            H[m], Al[m] = 0.5, 0.6
+        g0 = core.copy()  # halos round the core, two rings, fading
+        for heat, alpha in ((0.42, 0.5), (0.32, 0.2)):
+            g = grow(g0)
+            new = g & ~g0 & (Al < alpha)
+            H[new], Al[new] = heat, alpha
+            g0 = g
+        unlit(look)
+        b = base * (1 - 0.8 * np.clip(Al, 0, 1))[..., None]  # the cut under the glow, dark in the stone
+        if look in FILL:
+            col, dark = FILL[look]
+            b = b * (1 - 0.45 * dark * cut)[..., None]
+            b = touch(b, col, cut, dark)
+        # ---- its land's touch on the stone (not on the ash)
+        if look == 1:  # rime in the joints, frosted patches, rime furring the ferns' edges
+            b = touch(b, (206, 226, 238), joint, 0.32)
             b = touch(b, (214, 232, 242), drift(0.3), 0.22)
-            b = touch(b, (240, 248, 255), stone_ok & (speck < 0.0015), 0.7)
+            b = touch(b, (196, 220, 236), grow(grow(core)) & ~grow(core) & stone_ok, 0.22)
         elif look == 2:  # sand in the joints, drifted in patches
             b = touch(b, (190, 166, 120), joint, 0.45)
             b = touch(b, (204, 180, 134), drift(0.25), 0.35)
-        elif look == 3:  # moss in the joints and creeping over, a fungus speck
+        elif look == 3:  # moss in the joints, creeping over, and fed along the roots
             b = touch(b, (62, 92, 36), joint, 0.55)
             b = touch(b, (74, 104, 42), drift(0.32), 0.4)
-            b = touch(b, (186, 124, 70), stone_ok & (speck > 0.9985), 0.8)
-        elif look == 4:  # black water standing in the joints, mud stains, a wet glint
-            b = touch(b, (18, 26, 22), joint, 0.85)
+            b = touch(b, (70, 100, 38), grow(grow(grow(core))) & ~grow(core) & stone_ok, 0.3)
+        elif look == 4:  # black water standing in the joints, algae on their lips, mud stains
+            b = touch(b, (16, 24, 20), joint, 0.85)
+            b = touch(b, (44, 70, 34), ((dj >= 1.3) & (dj < 2.4) & stone_ok & ~band) * np.clip(patch + 0.6, 0, 1), 0.45)
             b = touch(b, (48, 38, 28), drift(0.2), 0.5)
-            b = touch(b, (110, 140, 150), stone_ok & (patch > 0.45) & (speck < 0.006), 0.6)
         elif look == 5:  # the stone gone to cold slate, grit in the joints
             b = b * np.array([0.86, 0.92, 1.06])
             b = touch(b, (70, 72, 78), joint, 0.4)
             b = touch(b, (96, 98, 104), drift(0.4), 0.35)
-        elif look == 6:  # chalk dust in the joints and scuffed over, a bone chip
-            b = touch(b, (150, 148, 140), joint, 0.22)
+        elif look == 6:  # chalk-white lines in the joints, chalk dust scuffed over
+            b = touch(b, (214, 210, 196), joint, 0.42)
             b = touch(b, (190, 188, 178), drift(0.35), 0.18)
-            b = touch(b, (232, 226, 204), stone_ok & (speck > 0.999), 0.7)
         Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).save(OUT / f"floor_{look}.png")
         g = np.zeros((N, N, 4))
         g[..., :3] = heat_rgb(look, H)
@@ -1432,7 +1835,7 @@ def glow_looks():
     for name in ("blood", "blood_drip"):
         save(recolour(Image.open(OUT / f"{name}.png").convert("RGBA"), hue=0.27, sat=0.55, gain=0.55), OUT / f"{name}_4.png")
     # the Eye's light: open, and the shut one's seam
-    for name in ("ritual_eye_open", "ritual_eye_shut_glow"):
+    for name in ("ritual_eye_open_glow", "ritual_eye_shut_glow"):
         src = Image.open(ENT / f"{name}.png")
         for look in range(1, 7):
             save(regrade(src, look), ENT / f"{name}_{look}.png")

@@ -33,16 +33,16 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 /**
  * Over a Ritual Circle's altar, two blocks over its bowl: the Eye, turned to whoever looks at it and drawn for him alone: shut while the circle
  * waits (a closed eye: a heavy veined upper lid shut down over the lower, lashes hanging off the seam, light leaking from it,
- * tied to the bowl under it by a haze and rising motes), open
- * (bigger, a beam of light up from it) while a ritual runs, dark, cracked through and sunk askew once he has won it,
+ * tied to the bowl under it by a haze and rising motes), open on the same outline (the lid pulled back, a wet veined ball, a
+ * burning iris with a slit pupil, a beam of light up out of the pupil) while a ritual runs, dark, cracked through and sunk askew once he has won it,
  * ash sifting off it. While the
  * ritual is sealed, the barrier: a translucent wall in the circle's glow (its boss's colour) round the circle at {@link Ritual#BARRIER}, {@link Ritual#HEIGHT}
  * high, bright at the foot and fading up, with a dashed edge along its top and a faint lid.
  */
 public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlockEntity, RitualAltarRenderer.State> {
-    private static final Identifier SHUT = art("ritual_eye_shut"), CRACKED = art("ritual_eye_cracked"), WALL = art("ritual_barrier");
-    /** By the circle's glow (RitualProps.GLOW: 0 the Rift's ember, then Ritual.Group order): the open Eye and the shut one's leaking light. */
-    private static final Identifier[] OPEN = new Identifier[7], SHUT_GLOW = new Identifier[7];
+    private static final Identifier SHUT = art("ritual_eye_shut"), OPEN = art("ritual_eye_open"), CRACKED = art("ritual_eye_cracked"), WALL = art("ritual_barrier");
+    /** By the circle's glow (RitualProps.GLOW: 0 the Rift's ember, then Ritual.Group order): the open Eye's burning iris and the shut one's leaking light. */
+    private static final Identifier[] OPEN_GLOW = new Identifier[7], SHUT_GLOW = new Identifier[7];
     /**
      * The glow's deep and light colour (RGB), each group its boss's: ember; Hoarwight's ice blue; the Sun-Scoured King's
      * amber; the Rootmother's sickly yellow-green; the Drowned Mother's drowned green; the Stonehewn's forge orange; the
@@ -53,7 +53,7 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
 
     static {
         for (int i = 0; i < 7; i++) {
-            OPEN[i] = art(i == 0 ? "ritual_eye_open" : "ritual_eye_open_" + i);
+            OPEN_GLOW[i] = art(i == 0 ? "ritual_eye_open_glow" : "ritual_eye_open_glow_" + i);
             SHUT_GLOW[i] = art(i == 0 ? "ritual_eye_shut_glow" : "ritual_eye_shut_glow_" + i);
         }
     }
@@ -63,8 +63,8 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
         return ARGB.color(a, GLOW[look][k]);
     }
     private static final int FULL = 15728880, SIDES = 72;
-    /** The Eye's height over the altar block, and the blood's in its bowl. */
-    private static final float EYE_Y = 3.9F, BOWL_Y = 1.93F;
+    /** The Eye's height over the altar block, and the blood's in its bowl; the pupil's height in the open Eye's quad (its texture's row 15.4 of 32). */
+    private static final float EYE_Y = 3.9F, BOWL_Y = 1.93F, PUPIL = 0.5F - 15.4F / 32;
 
     private static Identifier art(String name) {
         return Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/" + name + ".png");
@@ -105,20 +105,19 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
         pose.translate(0.5F, y, 0.5F);
         pose.rotate(new Quaternionf(camera.orientation));
         if (state.eye == 2) pose.rotate(new Quaternionf().rotationZ(0.24F));
-        float w = state.eye == 1 ? 1.5F : 1.0F, h = w / 2; // shut and spent: about two blocks wide
-        if (state.eye == 1) {
-            int glow = (int) (200 + 55 * Mth.sin(t * 0.25F));
-            quad(pose, collector, RenderTypes.eyes(OPEN[state.look]), w, h, 0, ARGB.color(255, glow, glow, glow));
-        } else if (state.eye == 0) {
-            // the shut lid, solid; then the light leaking out of its seam, pulsing slowly (a hair in front, either side)
-            quad(pose, collector, RenderTypes.entityCutout(SHUT), w, h, 0, -1);
-            int glow = (int) (170 + 85 * Mth.sin(t * 0.06F));
-            for (float z : new float[] {0.015F, -0.015F}) quad(pose, collector, RenderTypes.eyes(SHUT_GLOW[state.look]), w, h, z, ARGB.color(255, glow, glow, glow));
+        float w = 1.0F, h = 0.5F; // shut, open and spent alike: two blocks wide, one outline
+        if (state.eye != 2) {
+            // the flesh, solid; then its light (shut: leaking out of the seam, pulsing slowly; open: the iris burning), a hair in front, either side
+            boolean open = state.eye == 1;
+            quad(pose, collector, RenderTypes.entityCutout(open ? OPEN : SHUT), w, h, 0, -1);
+            int glow = open ? (int) (215 + 40 * Mth.sin(t * 0.25F)) : (int) (170 + 85 * Mth.sin(t * 0.06F));
+            for (float z : new float[] {0.015F, -0.015F})
+                quad(pose, collector, RenderTypes.eyes((open ? OPEN_GLOW : SHUT_GLOW)[state.look]), w, h, z, ARGB.color(255, glow, glow, glow));
         } else quad(pose, collector, RenderTypes.entityCutout(CRACKED), w, h, 0, ARGB.color(255, 170, 165, 160));
         pose.popPose();
         if (state.eye == 0) tether(pose, collector, camera, t, y, state.look);
         if (state.eye == 2) ash(pose, collector, camera, t, y);
-        if (state.eye == 1) beam(pose, collector, t, state.look);
+        if (state.eye == 1) beam(pose, collector, t, y + PUPIL, state.look);
         if (state.sealed) wall(pose, collector, t, state.look);
     }
 
@@ -192,20 +191,20 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
         buffer.addVertex(last, x, y, z).setColor(colour).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL).setNormal(last, 0, 0, 1);
     }
 
-    /** A wide soft beam from the open Eye up into the sky. */
-    private static void beam(PoseStack pose, SubmitNodeCollector collector, float t, int look) {
+    /** A soft beam out of the open Eye's pupil up into the sky, slit-thin at the pupil, widening as it climbs. */
+    private static void beam(PoseStack pose, SubmitNodeCollector collector, float t, float from, int look) {
         pose.pushPose();
-        pose.translate(0.5F, EYE_Y + 0.4F, 0.5F);
+        pose.translate(0.5F, from, 0.5F);
         pose.rotate(new Quaternionf().rotationY(t * 0.02F));
         collector.submitCustomGeometry(pose, RenderTypes.beaconBeam(WALL, true), (last, buffer) -> {
             int foot = glow(look, 1, 110), top = glow(look, 0, 0);
             for (int i = 0; i < 6; i++) {
                 double a = i / 6.0 * Math.PI * 2, b = (i + 1) / 6.0 * Math.PI * 2;
-                float x0 = (float) Math.cos(a) * 0.35F, z0 = (float) Math.sin(a) * 0.35F, x1 = (float) Math.cos(b) * 0.35F, z1 = (float) Math.sin(b) * 0.35F;
-                wallVertex(last, buffer, x0, 0, z0, 0, 0, foot);
-                wallVertex(last, buffer, x1, 0, z1, 1, 0, foot);
-                wallVertex(last, buffer, x1 * 4, 40, z1 * 4, 1, 4, top);
-                wallVertex(last, buffer, x0 * 4, 40, z0 * 4, 0, 4, top);
+                float x0 = (float) Math.cos(a), z0 = (float) Math.sin(a), x1 = (float) Math.cos(b), z1 = (float) Math.sin(b);
+                wallVertex(last, buffer, x0 * 0.08F, 0, z0 * 0.08F, 0, 0, foot);
+                wallVertex(last, buffer, x1 * 0.08F, 0, z1 * 0.08F, 1, 0, foot);
+                wallVertex(last, buffer, x1 * 1.4F, 40, z1 * 1.4F, 1, 4, top);
+                wallVertex(last, buffer, x0 * 1.4F, 40, z0 * 1.4F, 0, 4, top);
             }
         });
         pose.popPose();
