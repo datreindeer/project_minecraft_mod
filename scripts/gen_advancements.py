@@ -3103,6 +3103,42 @@ TABS["folklore"][1].extend([
 ])
 
 
+# Ritual Circles (ritual/, docs/ritual-circles-plan.md); start, win, Level V and solo are granted from RitualAltarBlockEntity.
+# Boss rows only for bosses registered in this build (Rootmother, Sun-Scoured King, Drowned Mother, Stonehewn join on merge).
+TABS["folklore"][1].extend([
+    ("ritual_start", "root", "ritual_altar", T, "The Circle Wakes",
+     "Start a ritual: stand in the ring of a Ritual Circle, right-click its altar and press Start. The wall rises and nobody leaves until it is done",
+     by_code()),
+    ("ritual_win", "ritual_start", "ritual_cache", G, "Rite Complete",
+     "Win a ritual: live through every wave and kill its boss. Your share waits in the Ritual Cache by the altar", by_code()),
+    ("ritual_true_form", "ritual_win", "ritual_obelisk", C, "True Form",
+     "Win a Level V ritual, far out beyond 4000 blocks from where the world began, against the boss in its true form", by_code()),
+    ("ritual_solo", "ritual_win", "ritual_rune_stone", C, "Bound to None",
+     "Win a ritual you started alone", by_code()),
+    ("hoarwight", "ritual_win", "hoarwight_spawn_egg", C, "Thaw the Frozen King",
+     "Kill the Hoarwight, the frozen king in chains who rises at the end of a ritual in the cold lands",
+     killed({"minecraft:entity_type": "mechanical:hoarwight"})),
+    ("barrow_king", "ritual_win", "barrow_king_spawn_egg", C, "Back Into the Mound",
+     "Kill the Barrow King, lord of the Draugr, who rises at the end of a ritual on the plains and downs",
+     killed({"minecraft:entity_type": "mechanical:barrow_king"})),
+    # the six signature uniques: Level V rituals only, the rarest of each boss's three
+    ("heart_of_winter", "ritual_true_form", "heart_of_winter", C, "Winter Carried Close",
+     "Win the Heart of Winter from the Hoarwight in a Level V ritual: enemies near you slow, and you never freeze", has("heart_of_winter")),
+    ("scarab_signet", "ritual_true_form", "scarab_signet", C, "Sealed by the Scarab",
+     "Win the Scarab Signet from the Sun-Scoured King in a Level V ritual: a shell takes the next hit, again and again", has("scarab_signet")),
+    ("heartwood_charm", "ritual_true_form", "heartwood_charm", C, "Heart of the Wood",
+     "Win the Heartwood Charm from the Rootmother in a Level V ritual: it heals you and your friends around you", has("heartwood_charm")),
+    ("lantern_of_the_drowned", "ritual_true_form", "lantern_of_the_drowned", C, "A Light Below",
+     "Win the Lantern of the Drowned from the Drowned Mother in a Level V ritual: long breath, clear sight under water, a light that follows",
+     has("lantern_of_the_drowned")),
+    ("heartstone_amulet", "ritual_true_form", "heartstone_amulet", C, "Unmoved",
+     "Win the Heartstone Amulet from the Stonehewn in a Level V ritual: nothing knocks you back", has("heartstone_amulet")),
+    ("crown_of_the_mound", "ritual_true_form", "crown_of_the_mound", C, "Crown Under Earth",
+     "Win the Crown of the Mound from the Barrow King in a Level V ritual: near death, two skeleton guards rise to help you",
+     has("crown_of_the_mound")),
+])
+
+
 # the magic flowers (Flora.java): only picked in bloom do they give themselves
 TABS["folklore"][1].extend([
     ("fern_flower", "root", "fern_flower", C, "Midsummer Night",

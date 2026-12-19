@@ -12222,5 +12222,241 @@
   "letters_patent": {
     "text": "Given by a town's lord or lady for the oath of fealty, the last step of the lord's chain. It makes you Baron or Baroness of the town (one to a town) and gives you a house by the square. Right-click to switch between Baron and Baroness and to go by this town's title.",
     "category": "misc"
+  },
+  "rime_edge": {
+    "text": "Unique from the Ritual Cache after winning a ritual against [[entity:hoarwight]] (the cold lands), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Sword, 6.5 damage. 25 % chance to slow the target (Slowness II, 3 s). Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[hoar_shard]] or [[rimed_bone]]. One gem slot (Gem Bench).",
+    "category": "tools"
+  },
+  "hoarfrost_mantle": {
+    "text": "Unique from the Ritual Cache after winning a ritual against [[entity:hoarwight]] (the cold lands), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Cloak, 5 armour and 2 toughness, halves the cold from the temperature system. Whoever hits you is slowed 1 s. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[hoar_shard]] or [[rimed_bone]].",
+    "category": "tools"
+  },
+  "heart_of_winter": {
+    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against [[entity:hoarwight]] (the cold lands), the rarest of the boss's three. Charm: enemies within 5 blocks move 15 % slower and you never freeze. Drawback: slightly colder everywhere. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[hoar_shard]] or [[rimed_bone]].",
+    "category": "tools"
+  },
+  "hoar_shard": {
+    "text": "Boss material from [[entity:hoarwight]]: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "category": "materials"
+  },
+  "rimed_bone": {
+    "text": "Boss material from [[entity:hoarwight]]: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "category": "materials"
+  },
+  "frozen_tear": {
+    "text": "Curio from [[entity:hoarwight]]: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "category": "materials"
+  },
+  "wolf_fang_of_the_north": {
+    "text": "Curio from [[entity:hoarwight]]: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "category": "materials"
+  },
+  "hoarwights_crown": {
+    "text": "Trophy from [[entity:hoarwight]] (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
+    "category": "materials"
+  },
+  "glasswind_blade": {
+    "text": "Unique from the Ritual Cache after winning a ritual against **The Sun-Scoured King** (the deserts), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Fast sword, 5.5 damage (speed 2.0). Hits cause bleeding (3 s). Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[fused_glass_shard]] or [[sun_dried_linen]]. One gem slot (Gem Bench).",
+    "category": "tools"
+  },
+  "mirage_cloak": {
+    "text": "Unique from the Ritual Cache after winning a ritual against **The Sun-Scoured King** (the deserts), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Cloak, 4 armour, 10 % chance to dodge a hit completely, heat protection in the desert. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[fused_glass_shard]] or [[sun_dried_linen]].",
+    "category": "tools"
+  },
+  "scarab_signet": {
+    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against **The Sun-Scoured King** (the deserts), the rarest of the boss's three. Ring: a scarab shell absorbs the next hit and is renewed every 40 s. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[fused_glass_shard]] or [[sun_dried_linen]].",
+    "category": "tools"
+  },
+  "fused_glass_shard": {
+    "text": "Boss material from **The Sun-Scoured King**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "category": "materials"
+  },
+  "sun_dried_linen": {
+    "text": "Boss material from **The Sun-Scoured King**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "category": "materials"
+  },
+  "scarab_husk": {
+    "text": "Curio from **The Sun-Scoured King**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "category": "materials"
+  },
+  "salt_crown_fragment": {
+    "text": "Curio from **The Sun-Scoured King**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "category": "materials"
+  },
+  "sun_scoured_death_mask": {
+    "text": "Trophy from **The Sun-Scoured King** (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
+    "category": "materials"
+  },
+  "rootbite_axe": {
+    "text": "Unique from the Ritual Cache after winning a ritual against **The Rootmother** (the forests), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Axe, 8 damage (speed 1.0), +50 % tree felling. Every 10th hit roots the target for 1 s. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[blighted_sap]] or [[heartwood_splinter]]. One gem slot (Gem Bench).",
+    "category": "tools"
+  },
+  "sapling_cloak": {
+    "text": "Unique from the Ritual Cache after winning a ritual against **The Rootmother** (the forests), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Cloak, 4 armour, slow regeneration while standing on grass or in a forest. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[blighted_sap]] or [[heartwood_splinter]].",
+    "category": "tools"
+  },
+  "heartwood_charm": {
+    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against **The Rootmother** (the forests), the rarest of the boss's three. Charm: every 30 s it heals you and friends within 8 blocks for 4 hearts. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[blighted_sap]] or [[heartwood_splinter]].",
+    "category": "tools"
+  },
+  "blighted_sap": {
+    "text": "Boss material from **The Rootmother**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "category": "materials"
+  },
+  "heartwood_splinter": {
+    "text": "Boss material from **The Rootmother**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "category": "materials"
+  },
+  "thorn_bundle": {
+    "text": "Curio from **The Rootmother**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "category": "materials"
+  },
+  "rotleaf_wreath": {
+    "text": "Curio from **The Rootmother**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "category": "materials"
+  },
+  "rootmothers_heartknot": {
+    "text": "Trophy from **The Rootmother** (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
+    "category": "materials"
+  },
+  "bogbound_dagger": {
+    "text": "Unique from the Ritual Cache after winning a ritual against **The Drowned Mother** (the swamps), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Fast dagger, 4 damage (speed 2.4). Stacking poison, more damage against the poisoned. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[bog_pearl]] or [[mire_moss]]. One gem slot (Gem Bench).",
+    "category": "tools"
+  },
+  "mire_cloak": {
+    "text": "Unique from the Ritual Cache after winning a ritual against **The Drowned Mother** (the swamps), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Cloak, 4 armour, immune to poison, no slowdown in water or mud. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[bog_pearl]] or [[mire_moss]].",
+    "category": "tools"
+  },
+  "lantern_of_the_drowned": {
+    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against **The Drowned Mother** (the swamps), the rarest of the boss's three. Charm: double breath, clear sight under water and a will-o-wisp that lights the way (light 12). Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[bog_pearl]] or [[mire_moss]].",
+    "category": "tools"
+  },
+  "bog_pearl": {
+    "text": "Boss material from **The Drowned Mother**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "category": "materials"
+  },
+  "mire_moss": {
+    "text": "Boss material from **The Drowned Mother**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "category": "materials"
+  },
+  "leech_heart": {
+    "text": "Curio from **The Drowned Mother**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "category": "materials"
+  },
+  "drowned_coin": {
+    "text": "Curio from **The Drowned Mother**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "category": "materials"
+  },
+  "drowned_mothers_veil": {
+    "text": "Trophy from **The Drowned Mother** (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
+    "category": "materials"
+  },
+  "colossus_maul": {
+    "text": "Unique from the Ritual Cache after winning a ritual against **The Stonehewn** (the mountains), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Two-handed hammer, 12 damage, slow (speed 0.6). A critical hit stuns and knocks enemies back. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[rubble_core]] or [[chiselled_rune_stone]]. One gem slot (Gem Bench).",
+    "category": "tools"
+  },
+  "miners_oath": {
+    "text": "Unique from the Ritual Cache after winning a ritual against **The Stonehewn** (the mountains), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Charm: +15 % mining speed, immune to cave cold, ore shimmers nearby. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[rubble_core]] or [[chiselled_rune_stone]].",
+    "category": "tools"
+  },
+  "heartstone_amulet": {
+    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against **The Stonehewn** (the mountains), the rarest of the boss's three. Neck: no knockback and 10 % less damage while standing still. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[rubble_core]] or [[chiselled_rune_stone]].",
+    "category": "tools"
+  },
+  "rubble_core": {
+    "text": "Boss material from **The Stonehewn**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "category": "materials"
+  },
+  "chiselled_rune_stone": {
+    "text": "Boss material from **The Stonehewn**: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "category": "materials"
+  },
+  "gargoyle_wing_scrap": {
+    "text": "Curio from **The Stonehewn**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "category": "materials"
+  },
+  "old_quarry_chisel": {
+    "text": "Curio from **The Stonehewn**: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "category": "materials"
+  },
+  "stonehewns_face": {
+    "text": "Trophy from **The Stonehewn** (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
+    "category": "materials"
+  },
+  "barrowblade": {
+    "text": "Unique from the Ritual Cache after winning a ritual against [[entity:barrow_king]] (the plains and downs), Levels I-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Sword, 6.5 damage, +50 % against undead. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[grave_iron]] or [[barrow_chalk]]. One gem slot (Gem Bench).",
+    "category": "tools"
+  },
+  "chalk_pale_shroud": {
+    "text": "Unique from the Ritual Cache after winning a ritual against [[entity:barrow_king]] (the plains and downs), Levels III-V. Chance per winner 10/15/25/35/50 % on Levels I-V. Cloak, 4 armour. Undead notice you from half the distance. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[grave_iron]] or [[barrow_chalk]].",
+    "category": "tools"
+  },
+  "crown_of_the_mound": {
+    "text": "Signature item: only in the Ritual Cache after a **Level V** ritual against [[entity:barrow_king]] (the plains and downs), the rarest of the boss's three. Charm: below half health, once every 3 minutes, two skeleton guards help you for 20 s. Remembers the ritual level it came from (I-V, shown in the tooltip): effects x0.6/0.8/1.0/1.2/1.5, damage and armour x0.8/0.9/1.0/1.1/1.2. Rarity RARE on Levels I-II, EPIC on III-V. Repaired with [[grave_iron]] or [[barrow_chalk]].",
+    "category": "tools"
+  },
+  "grave_iron": {
+    "text": "Boss material from [[entity:barrow_king]]: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "category": "materials"
+  },
+  "barrow_chalk": {
+    "text": "Boss material from [[entity:barrow_king]]: 40-60 % chance (more on high levels), 1 up to the level in number per winner in the Ritual Cache. Repairs the boss's uniques; recipes later.",
+    "category": "materials"
+  },
+  "burial_coin": {
+    "text": "Curio from [[entity:barrow_king]]: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "category": "materials"
+  },
+  "bone_hairpin": {
+    "text": "Curio from [[entity:barrow_king]]: 25-35 % chance per winner in the Ritual Cache. No use yet.",
+    "category": "materials"
+  },
+  "barrow_kings_skull": {
+    "text": "Trophy from [[entity:barrow_king]] (EPIC, fireproof): 10 % chance per winner in the Ritual Cache. Only for show.",
+    "category": "materials"
+  },
+  "entity:hoarwight": {
+    "text": "The Hoarwight, the boss of **Cold** rituals: a frozen dead king in chains. The same figure on every level, but it grows: I **Ice Spikes** (the floor whitens 1.2 s first), chained and still; II + **Frost Breath** (the ice heart in its chest glows) and two Frost Draugr; III phase 2 at half health: slippery ice floor and **Ice Walls**; IV the chains break, it walks and does **Shatter Leap**; V true form, larger and glowing, phase 3 **Whiteout** (a blizzard: stand within 3 blocks of another player or a glowing rune). Immune to cold, drops nothing itself: the reward is in the Ritual Cache. Health 120/180/260/360/500 for Levels I-V, +60 % per extra participant.",
+    "category": "wildlife"
+  },
+  "entity:barrow_king": {
+    "text": "The Barrow King, the boss of **Plains/Downs** rituals: the gravemound king, lord of the Draugr (scale 1.3 to 2.5). I **Raise Dead** (the ground cracks first) from his barrow throne, swats whoever comes close; II + **Chalk Dust** (a blinding cone) and cold fog; III rises at half health and draws his sword: **Bursting Graves** in pale-green rings; IV on a skeletal horse: **Charge**, Barrow Knights among the dead; V true form on foot, at a third of his health **Call of the Mound**: two players must stand on the two glowing grave slabs at once (alone: one slab, a shorter window). His dead do not burn in the sun and crumble with him. Health 120/180/260/360/500 for Levels I-V, +60 % per extra participant.",
+    "category": "wildlife"
+  },
+  "ritual_stone": {
+    "text": "Building block of the Ritual Circles (the op command `/ritual place <level> <group>` builds a circle). Black stone, the circle's floor.",
+    "category": "blocks"
+  },
+  "ritual_bloodstone": {
+    "text": "Building block of the Ritual Circles (the op command `/ritual place <level> <group>` builds a circle). Bloodstone with red veins, the circle's rings.",
+    "category": "blocks"
+  },
+  "ritual_fissure": {
+    "text": "Building block of the Ritual Circles (the op command `/ritual place <level> <group>` builds a circle). Glowing ember fissure radiating from the altar; gives light.",
+    "category": "blocks"
+  },
+  "ritual_rune_stone": {
+    "text": "Building block of the Ritual Circles (the op command `/ritual place <level> <group>` builds a circle). Stone with carved runes.",
+    "category": "blocks"
+  },
+  "ritual_ash": {
+    "text": "Building block of the Ritual Circles (the op command `/ritual place <level> <group>` builds a circle). Soot and ash on the floor.",
+    "category": "blocks"
+  },
+  "ritual_obelisk": {
+    "text": "Building block of the Ritual Circles (the op command `/ritual place <level> <group>` builds a circle). Spiked obelisk with slit eyes, standing at the circle's four diagonals; the waves' monsters come out by them.",
+    "category": "blocks"
+  },
+  "ritual_brazier": {
+    "text": "Building block of the Ritual Circles (the op command `/ritual place <level> <group>` builds a circle). Brazier burning round the altar.",
+    "category": "blocks"
+  },
+  "ritual_altar": {
+    "text": "The middle of a Ritual Circle. Right-click for the screen (level, waves, players, reward, Start/Leave). Start: everyone inside the inner ring (radius 6.5) takes part, an invisible wall seals the arena, 3/4/5/6/8 waves for Levels I-V and last the boss of the circle's biome group. Win: each survivor gets his share in the [[ritual_cache]] and the circle is used up for him. All dead: nothing lost, the circle can be tried again. Level by distance from 0,0 (I under 800 blocks, V beyond 4000). Advancements in the Folklore tab.",
+    "category": "blocks"
+  },
+  "ritual_cache": {
+    "text": "Set two blocks north of the [[ritual_altar]] when a ritual is won. One share per winner (27 slots) that only its owner opens: Scroll of Experience (Greater on III-IV, Superior on V), gems (rough on I-III, Flawless on IV-V), metals, the biome's materials, the boss's materials, curios, sometimes a unique or a trophy. Emptied shares go, the cache with the last.",
+    "category": "blocks"
   }
 }

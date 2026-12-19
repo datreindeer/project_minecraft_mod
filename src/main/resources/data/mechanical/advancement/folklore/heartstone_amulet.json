@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:folklore/ritual_true_form",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:heartstone_amulet"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:heartstone_amulet"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.heartstone_amulet.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.heartstone_amulet.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

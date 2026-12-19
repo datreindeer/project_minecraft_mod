@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:folklore/ritual_win",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:ritual_rune_stone"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.ritual_solo.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.ritual_solo.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

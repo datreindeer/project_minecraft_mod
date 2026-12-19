@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:folklore/ritual_true_form",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:lantern_of_the_drowned"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:lantern_of_the_drowned"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.lantern_of_the_drowned.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.lantern_of_the_drowned.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

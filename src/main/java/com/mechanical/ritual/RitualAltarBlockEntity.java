@@ -10,12 +10,15 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import com.mechanical.Mechanical;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -59,7 +62,7 @@ public class RitualAltarBlockEntity extends BlockEntity {
 
     // the run, server only
     final Map<UUID, ServerPlayer> participants = new LinkedHashMap<>();
-    int countdown, wave, waves, nextIn;
+    int countdown, wave, waves, nextIn, started;
     final List<Mob> mobs = new ArrayList<>();
     /** The next wave, shown by its tell until {@link #tell} runs out; {@code bossNext} if it is the boss. */
     final List<Pending> pending = new ArrayList<>();
@@ -150,7 +153,11 @@ public class RitualAltarBlockEntity extends BlockEntity {
         Vec3 c = centre();
         sl.playSound(null, worldPosition, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.5F, 0.6F);
         sl.sendParticles(ParticleTypes.FLAME, c.x, c.y + 2.4, c.z, 30, 0.6, 0.3, 0.6, 0.02);
-        for (ServerPlayer p : who) p.sendSystemMessage(Component.translatable("message.mechanical.ritual.begins"));
+        started = who.size();
+        for (ServerPlayer p : who) {
+            p.sendSystemMessage(Component.translatable("message.mechanical.ritual.begins"));
+            award(p, "ritual_start");
+        }
         sync();
         hudAll();
     }
@@ -354,8 +361,17 @@ public class RitualAltarBlockEntity extends BlockEntity {
             usedBy.add(p.getUUID());
             if (cache != null && level instanceof ServerLevel sl) cache.give(p.getUUID(), RitualRewards.roll(sl, p, ritualLevel, group, sl.getRandom()));
             p.sendSystemMessage(Component.translatable("message.mechanical.ritual.won"));
+            award(p, "ritual_win");
+            if (ritualLevel == Ritual.LEVELS) award(p, "ritual_true_form");
+            if (started == 1) award(p, "ritual_solo");
         }
         end();
+    }
+
+    /** A Folklore-tab advancement granted from here (gen_advancements.py, by_code). */
+    static void award(ServerPlayer p, String id) {
+        var holder = p.level().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath(Mechanical.MODID, "folklore/" + id));
+        if (holder != null) p.getAdvancements().award(holder, "done");
     }
 
     /** Where the cache stands: two blocks north of the altar, on the floor. */

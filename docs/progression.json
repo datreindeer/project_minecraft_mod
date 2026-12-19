@@ -1289,6 +1289,24 @@
           "sv": "[[iron_cauldron]] hänger i en [[tripod]] över en Fire Pit och kokar för hela stammen ([[cabbage_soup]]). [[iron_skillet]] steker [[sausage]], [[fermenting_barrel]] gör [[sauerkraut]], [[cheese_press]] gör [[cheese]] och pressar [[olive_oil]] av oliver och [[rapeseed_oil]] av raps (tämjd ur vild rova), [[walnut_oil]] och [[almond_oil]] av fruktträdgårdens nötter att steka [[fried_fish]] i, och en [[salt_pan]] vid havet ger salt. Öl och cider gör en **Tipsy**. Byns bonde säljer [[apple_scion]] att ympa på en vildapelplanta (kniv i andra handen): ett äppelträd med riktiga äpplen.",
           "en": "The [[iron_cauldron]] hangs in a [[tripod]] over a Fire Pit and cooks for the whole tribe ([[cabbage_soup]]). The [[iron_skillet]] fries [[sausage]], the [[fermenting_barrel]] makes [[sauerkraut]], the [[cheese_press]] makes [[cheese]] and presses [[olive_oil]] from olives and [[rapeseed_oil]] from rapeseed (tamed from the wild turnip), [[walnut_oil]] and [[almond_oil]] from the orchard's nuts to fry [[fried_fish]] in, and a [[salt_pan]] by the sea gives salt. Ale and cider make you **Tipsy**. The village farmer sells [[apple_scion]]s to graft onto a wild apple sapling (a knife in the other hand): an apple tree with real apples."
         }
+      },
+      {
+        "title": {
+          "sv": "Ritual Circles",
+          "en": "Ritual Circles"
+        },
+        "items": [
+          "ritual_altar",
+          "ritual_cache",
+          "heart_of_winter",
+          "crown_of_the_mound",
+          "hoarwights_crown",
+          "barrow_kings_skull"
+        ],
+        "text": {
+          "sv": "Sällsynta cirklar av svart sten och blodsten med ett [[ritual_altar]] i mitten. Biomen bestämmer bossen, avståndet från 0,0 nivån (I under 800 block, V bortom 4000), så nivå I–II går redan i stenåldern men IV–V kräver järn och stål.\n\nHögerklicka altaret och tryck Start: alla i den inre ringen är med och en vägg stänger arenan tills bossen eller ni är döda. Vågor av monster kommer vid obeliskerna, sist bossen: [[entity:hoarwight]] i kalla länder, [[entity:barrow_king]] på slätterna (fler bossar kommer).\n\nVinner ni får varje överlevare sin egen del i [[ritual_cache]]: Scroll of Experience, gems, metaller, bossens material, ibland ett unikt föremål som minns ritualens nivå. Signaturföremålen, som [[heart_of_winter]] och [[crown_of_the_mound]], finns bara på nivå V. Dör alla förlorar ni inget och kan försöka igen.",
+          "en": "Rare circles of black stone and bloodstone with a [[ritual_altar]] in the middle. The biome picks the boss, the distance from 0,0 the level (I under 800 blocks, V beyond 4000), so Levels I-II can be done in the Stone Age but IV-V need iron and steel.\n\nRight-click the altar and press Start: everyone in the inner ring takes part and a wall seals the arena until the boss or you are dead. Waves of monsters come at the obelisks, the boss last: the [[entity:hoarwight]] in the cold lands, the [[entity:barrow_king]] on the plains (more bosses to come).\n\nWin, and each survivor gets his own share in the [[ritual_cache]]: a Scroll of Experience, gems, metals, the boss's materials, sometimes a unique item that remembers the ritual's level. The signature items, like the [[heart_of_winter]] and the [[crown_of_the_mound]], only come on Level V. If everyone dies you lose nothing and can try again."
+        }
       }
     ]
   },

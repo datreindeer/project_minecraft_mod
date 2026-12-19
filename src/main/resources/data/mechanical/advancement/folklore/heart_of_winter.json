@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:folklore/ritual_true_form",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:heart_of_winter"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:heart_of_winter"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.heart_of_winter.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.heart_of_winter.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

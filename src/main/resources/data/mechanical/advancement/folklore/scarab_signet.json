@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:folklore/ritual_true_form",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:scarab_signet"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:scarab_signet"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.scarab_signet.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.scarab_signet.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}
