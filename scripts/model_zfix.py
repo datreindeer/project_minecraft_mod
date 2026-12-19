@@ -13,6 +13,8 @@ from check_zfight import NORMALS, face_quad, overlap, rot_point
 
 STEP = 0.02
 EPS = 0.001
+# what Minecraft allows a model's element to reach: one more fails the whole model (missing texture)
+LO, HI = -16, 32
 FACE_AXIS = {"down": (1, False), "up": (1, True), "north": (2, False), "south": (2, True), "west": (0, False), "east": (0, True)}
 # auto uv per face: (axis, flipped) for u and for v
 AUTO_UV = {"down": ((0, False), (2, True)), "up": ((0, False), (2, False)),
@@ -112,11 +114,21 @@ def defight(els):
                     if not any(_fights(els[i], b, face, key[i] == key[j]) for i in range(j)):
                         break
                     ax, hi = FACE_AXIS[face]
-                    _pin_uvs(b)
-                    if hi:
-                        b["to"][ax] = round(b["to"][ax] + STEP, 4)
+                    if b["to"][ax] + STEP > HI if hi else b["from"][ax] - STEP < LO:
+                        # at the model's bounds (-16..32) it cannot grow: the earlier boxes it fights give way inward instead
+                        for i in range(j):
+                            if _fights(els[i], b, face, key[i] == key[j]):
+                                _pin_uvs(els[i])
+                                if hi:
+                                    els[i]["to"][ax] = round(els[i]["to"][ax] - STEP, 4)
+                                else:
+                                    els[i]["from"][ax] = round(els[i]["from"][ax] + STEP, 4)
                     else:
-                        b["from"][ax] = round(b["from"][ax] - STEP, 4)
+                        _pin_uvs(b)
+                        if hi:
+                            b["to"][ax] = round(b["to"][ax] + STEP, 4)
+                        else:
+                            b["from"][ax] = round(b["from"][ax] - STEP, 4)
                     changed = True
         if not changed:
             break
@@ -152,4 +164,8 @@ if __name__ == "__main__":
     tip["rotation"]["origin"] = [8, 4, 8]   # the same turn about another point of its axis: the very same plane
     out = defight([flame, tip])
     assert out[1]["from"][2] == 7.98, out[1]
+    wide = {"from": [-16, 0, 0], "to": [32, 4, 16], "faces": {f: {"texture": "#a"} for f in FACE_AXIS}}
+    edge = {"from": [-16, 2, 0], "to": [0, 4, 2], "faces": {f: {"texture": "#b"} for f in FACE_AXIS}}
+    out = defight([wide, edge])
+    assert out[1]["from"][0] == -16 and out[0]["from"][0] == -15.98, out  # at the bound the earlier box gives way
     print("ok")
