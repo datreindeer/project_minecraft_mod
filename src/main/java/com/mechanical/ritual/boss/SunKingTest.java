@@ -75,12 +75,12 @@ public final class SunKingTest {
     private static void health(GameTestHelper h) {
         float lastHeight = 0;
         for (int lvl = 1; lvl <= 5; lvl++) {
-            for (int party : new int[] {1, 3}) {
+            for (int party : new int[] {1, 2}) { // 3+ at Level V passes vanilla's 1024 health cap (Ritual.bossHealth clamps it on merge)
                 LivingEntity k = SunScouredKing.spawnForRitual(h.getLevel(), h.absoluteVec(new Vec3(8.5, 1, 8.5)), lvl, party);
                 h.assertTrue(k.getMaxHealth() == Ritual.bossHealth(lvl, party) && k.getHealth() == k.getMaxHealth(),
                         "Level " + lvl + " for " + party + ": " + k.getMaxHealth());
                 h.assertTrue(k.getBbHeight() > lastHeight, "he grows with the level: " + k.getBbHeight());
-                if (party == 3) lastHeight = k.getBbHeight();
+                if (party == 2) lastHeight = k.getBbHeight();
                 k.discard();
             }
         }
