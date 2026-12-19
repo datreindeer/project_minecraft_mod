@@ -11090,5 +11090,12 @@
   "tag.item.mechanical.ritual_uniques.cloak": "Ritual Unique (Cloak)",
   "tag.item.mechanical.ritual_uniques.charm": "Ritual Unique (Charm)",
   "tag.item.mechanical.ritual_uniques.ring": "Ritual Unique (Ring)",
-  "tag.item.mechanical.ritual_uniques.neck": "Ritual Unique (Neck)"
+  "tag.item.mechanical.ritual_uniques.neck": "Ritual Unique (Neck)",
+  "entity.mechanical.hoarwight": "The Hoarwight",
+  "item.mechanical.hoarwight_spawn_egg": "Hoarwight Spawn Egg",
+  "entity.mechanical.frost_draugr": "Frost Draugr",
+  "message.mechanical.hoarwight.wakes": "The Hoarwight tears at its chains: the ice answers",
+  "message.mechanical.hoarwight.whiteout": "Whiteout! Stand together, or by a glowing rune",
+  "message.mechanical.hoarwight.whiteout_solo": "Whiteout! Get to the glowing rune",
+  "message.mechanical.hoarwight.spawned": "The Hoarwight, level %s"
 }
