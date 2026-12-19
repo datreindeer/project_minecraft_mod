@@ -10987,5 +10987,12 @@
   "message.mechanical.ritual.sealed": "The ring is sealed.",
   "message.mechanical.ritual.won": "The boss is dead. The Eye cracks, and the ring falls.",
   "message.mechanical.ritual.failed": "The ritual is lost. The circle falls asleep again.",
-  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you."
+  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you.",
+  "entity.mechanical.barrow_king": "The Barrow King",
+  "entity.mechanical.barrow_knight": "Barrow Knight",
+  "item.mechanical.barrow_king_spawn_egg": "Barrow King Spawn Egg",
+  "message.mechanical.barrow_king.rises": "The Barrow King rises from his throne and draws his sword",
+  "message.mechanical.barrow_king.call": "Call of the Mound! Two of you: stand on both glowing grave slabs at once",
+  "message.mechanical.barrow_king.call_solo": "Call of the Mound! Stand on the glowing grave slab, quickly",
+  "message.mechanical.barrow_king.sealed": "The mound is sealed. The King staggers"
 }

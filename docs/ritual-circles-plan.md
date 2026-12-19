@@ -128,6 +128,8 @@ Uniques: Colossus Maul / Miner's Oath / **Heartstone Amulet**. Materials: Rubble
 | V | True form: crown flares. 3rd phase **Call of the Mound** (a ring of dead; two players must stand on two grave slabs on opposite sides to seal the mounds). |
 Uniques: Barrowblade / Chalk-Pale Shroud / **Crown of the Mound**. Materials: Grave Iron, Barrow Chalk. Misc: Burial Coin, Bone Hairpin. Trophy: The Barrow King's Skull.
 
+**Built (7b, feat/ritual-barrow):** `ritual.boss.BarrowKing` (+ `BarrowKingMobs`, `BarrowKingTest`), client `client.ritual.boss.BarrowKingClient`, art `scripts/gen_barrow_king.py`. Scale 1.3/1.6/1.9/2.2/2.5. Throne, sword and horse are model parts shown by level (no blocks placed). Tells: Raise Dead 1.5 s (ground cracks, arms up), swat 0.7 s (arm up), Chalk Dust inhale 1.3 s then a 32-degree cone (Blindness 4 s), Bursting Graves 1.2 s rings, Charge rear 1 s then a straight line (on foot at V). III rises from the throne at half health. Call of the Mound at V below a third: slabs 4.5 from his start, hold 1 s together (solo: one slab, 8 s window instead of 15 s); an unsealed window surges and moves the slabs; sealing fells the ring, costs him 8 % health and stuns him 5 s. His dead never burn in the sun and crumble with him. In a ritual the altar's boss bar is used (his own only outside one).
+
 ## Unique items: effects (decided 2026-12-19, user handed the decisions to Claude)
 Values are Level III (x1.0), starting guesses to tune in play. A unique remembers its ritual level: values x0.6 / 0.8 / 1.0 / 1.2 / 1.5 for Level I-V (cooldowns shortened the same way). Tooltip shows the level (Roman numeral). Rarity: Level I-II RARE, III-V EPIC (gold frame, see rarity-tooltip-frames). **Bold** = signature (Level V only).
 
