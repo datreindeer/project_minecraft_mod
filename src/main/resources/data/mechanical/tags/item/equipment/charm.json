@@ -8,6 +8,7 @@
     "mechanical:wardens_lantern",
     "mechanical:guild_badge_magic",
     "mechanical:guild_badge_archery",
-    "mechanical:guild_badge_melee"
+    "mechanical:guild_badge_melee",
+    "#mechanical:ritual_uniques/charm"
   ]
 }

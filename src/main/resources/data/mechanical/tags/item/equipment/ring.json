@@ -3,6 +3,7 @@
     "mechanical:gold_ring",
     "mechanical:silver_ring",
     "mechanical:electrum_ring",
-    "mechanical:town_signet"
+    "mechanical:town_signet",
+    "#mechanical:ritual_uniques/ring"
   ]
 }

@@ -136,7 +136,7 @@ patch_tag(D / "minecraft/tags/block/mineable/axe.json", [M + "gem_bench"])
 w(D / "mechanical/recipe/gem_bench.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["BCB", "PPP"],
     "key": {"B": M + "bronze_plate", "C": M + "bronze_chisel", "P": "#minecraft:planks"}, "result": {"id": M + "gem_bench"}})
 
-flawless = sorted(q.stem for q in (TEX / "item").glob("flawless_*.png"))
+w(D / "mechanical/tags/item/gem_tools.json", {"values": [f"{ns}:{n}" for ns, n, *_ in TOOLS] + ["#mechanical:ritual_uniques/weapon"]})  # the ritual weapons take one gem too (gen_ritual_items.py)
 w(D / "mechanical/tags/item/gem_tools.json", {"values": [f"{ns}:{n}" for ns, n, *_ in TOOLS]})
 w(D / "mechanical/tags/item/flawless_gems.json", {"values": [M + n for n in flawless]})
 # magic gems fit the gem pocket but need a chisel that can work magic (none yet): the Rift's four, the Wizards' stones and the Phantom Eye

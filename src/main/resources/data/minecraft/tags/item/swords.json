@@ -13,6 +13,11 @@
     "mechanical:steel_knife",
     "mechanical:thirsting_blade",
     "mechanical:umbrite_sword",
-    "mechanical:umbrite_knife"
+    "mechanical:umbrite_knife",
+    "mechanical:rime_edge",
+    "mechanical:glasswind_blade",
+    "mechanical:bogbound_dagger",
+    "mechanical:colossus_maul",
+    "mechanical:barrowblade"
   ]
 }

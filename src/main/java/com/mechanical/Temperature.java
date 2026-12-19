@@ -84,6 +84,8 @@ public final class Temperature {
         if (item.is(com.mechanical.wildlife.coast.CoastFauna.SEALSKIN_PARKA.get()) || item.is(com.mechanical.wildlife.coast.CoastFauna.SEALSKIN_BOOTS.get()))
             return com.mechanical.wildlife.coast.CoastFauna.SEALSKIN_PER_PIECE;
         if (item.is(com.mechanical.wildlife.river.RiverFauna.WATERPROOF_FUR)) return com.mechanical.wildlife.river.RiverFauna.FUR_INSULATION;
+        float ritual = com.mechanical.ritual.items.RitualEffects.insulation(item); // the Hoarfrost Mantle
+        if (ritual > 0) return ritual;
         return Jewelry.warmth(item); // a ring or necklace set with a warm gem
     }
 
@@ -242,6 +244,7 @@ public final class Temperature {
             t = COMFORT - (COMFORT - t) * (1 - insulation);
         }
         if (player.hasEffect(com.mechanical.village.TownGoods.COOLED)) t = Math.min(t, COOLED_MAX); // a Cooling Draught: the heat does not reach you
+        t = com.mechanical.ritual.items.RitualEffects.temperature(player, t, air); // Heart of Winter, Mirage Cloak, Miner's Oath
         return Math.clamp(heatCap(t, air, player.isInWaterOrRain()), 0, MAX);
     }
 
