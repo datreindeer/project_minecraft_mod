@@ -14,6 +14,7 @@ Run: python scripts/gen_waterpower.py"""
 import json
 from pathlib import Path
 from orchard_table import WOOD_TAIL
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent / "src/main/resources"
 A, D = ROOT / "assets/mechanical", ROOT / "data"
@@ -22,6 +23,7 @@ B = "mechanical:block/"
 
 
 def w(path, obj):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 

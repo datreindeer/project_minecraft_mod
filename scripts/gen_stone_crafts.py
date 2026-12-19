@@ -17,6 +17,7 @@ import zipfile
 from pathlib import Path
 
 from PIL import Image
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
@@ -34,6 +35,7 @@ PUMICE = [(150, 148, 140), (172, 170, 162), (192, 190, 182), (210, 208, 200), (2
 
 
 def w(path, obj):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 

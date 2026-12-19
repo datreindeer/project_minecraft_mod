@@ -54,6 +54,8 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
     /** Within this of a player it walks every step. */
     static final double NEAR = 64;
     private static final double SPEED = 0.9;
+    /** Running home from a foe: faster than its walk. */
+    private boolean running;
 
     enum Place { BED, HOME, WORK, BREAK, CARRY }
 
@@ -78,6 +80,8 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
     static int trips;
     private net.minecraft.world.entity.player.@Nullable Player trader;
     private net.minecraft.world.item.trading.@Nullable MerchantOffers offers;
+    /** What the trading player is shown: the offers, less the town-forged parts beyond their age (TownGoods.forPlayer). */
+    private net.minecraft.world.item.trading.@Nullable MerchantOffers shown;
 
     public TownResident(EntityType<? extends TownResident> type, Level level) {
         super(type, level);
@@ -148,6 +152,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
 
     @Override
     protected void act(ServerLevel level) {
+        if (person == null && TownEscorts.lostStep(level, this)) return; // phase 9 of town-life-plan: someone lost out on the land
         if (person == null || town == null) {
             super.act(level);
             return;
@@ -160,8 +165,10 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
         if (tickCount % 20 == 0) near = watched || level.hasNearbyAlivePlayer(getX(), getY(), getZ(), NEAR);
         if (TownNight.fight(this, level)) return; // a village's folk take on a foe themselves
         boolean flee = TownNight.flees(this, level);
-        Place due = flee ? Place.HOME : TownResidents.due(town.clock().applyAsLong(level), person);
-        if (flee && going != null && going != Place.HOME) start(level, due); // turns for home where it stands
+        Place due = TownResidents.due(town.clock().applyAsLong(level), person);
+        if (flee && due != Place.BED) due = Place.HOME; // abed it is home already: nobody is got out of bed
+        running = flee;
+        if (flee && going != null && going != due) start(level, due); // turns for home where it stands
         if (isSleeping()) {
             if (due == Place.BED) return;
             stopSleeping();
@@ -255,7 +262,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
 
     private void hop() {
         BlockPos t = way.get(next);
-        getNavigation().moveTo(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, SPEED);
+        getNavigation().moveTo(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, running ? SPEED * 1.4 : SPEED);
     }
 
     private void walk(ServerLevel level) {
@@ -445,6 +452,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (player instanceof ServerPlayer sp && person == null && hand == InteractionHand.MAIN_HAND && TownEscorts.lost(this)) return TownEscorts.found(sp, this);
         if (player instanceof ServerPlayer sp && person != null) {
             if (isSleeping()) {
                 sp.sendOverlayMessage(Component.translatable("entity.mechanical.town_resident.asleep"));
@@ -460,7 +468,9 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
             Component line = Component.translatable("entity.mechanical.town_resident." + TownResidents.lines(person.job()) + ".line." + (random.nextBoolean() ? "b" : "a"));
             boolean trades = !TownWork.trades(person.job(), person.slot()).isEmpty();
             if (trades && !atWork()) line = com.mechanical.people.NpcTalk.join(line, Component.translatable("entity.mechanical.town_resident.come_by"));
-            com.mechanical.people.TribeDialog.open(sp, this, line, trades && atWork() ? com.mechanical.people.TribeDialog.TRADE : 0);
+            Component fair = TownFair.news(sp.level(), this);
+            if (fair != null) line = com.mechanical.people.NpcTalk.join(line, fair);
+            com.mechanical.people.TribeDialog.open(sp, this, line, (trades && atWork() ? com.mechanical.people.TribeDialog.TRADE : 0) | TownServices.buttons(this, sp) | TownNotices.buttons(this, sp) | TownRequests.buttons(this, sp));
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
@@ -476,6 +486,9 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
     @Override
     public void answer(ServerPlayer player, int choice) {
         if (choice == com.mechanical.people.TribeDialog.CHOOSE_TRADE) openTrade(player);
+        else if (TownServices.answer(this, player, choice)) return;
+        else if (TownNotices.answer(this, player, choice)) return;
+        else if (TownRequests.answer(this, player, choice)) return;
         else if (!rules()) return;
         else if (choice == com.mechanical.people.TribeDialog.CHOOSE_QUEST) MayorQuests.open(player, this);
         else if (choice == com.mechanical.people.TribeDialog.CHOOSE_CAPITAL) MayorQuests.capital(player, this);
@@ -492,12 +505,14 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
         double stock = good == null ? TownWork.SHORT : TownWork.stock(level, town.key()).get(good);
         for (net.minecraft.world.item.trading.MerchantOffer o : offers) {
             o.setSpecialPriceDiff(0);
-            if (!TownWork.coin(o.getBaseCostA())) continue; // what it buys from the player
+            if (!TownWork.coin(o.getBaseCostA()) || person.job().equals("steward")) continue; // what it buys from the player; the steward's exchange is fixed
             int n = o.getBaseCostA().getCount();
             if (side != null) o.addToSpecialPriceDiff(side.priceDiff(player, n));
+            o.addToSpecialPriceDiff(-TownRequests.discount(player, this, n)); // phase 10 of town-life-plan: their favour
             if (stock < TownWork.SHORT) o.addToSpecialPriceDiff((n + 1) / 2); // little in store: dearer
             if (stock < 1 && o.getUses() < o.getMaxUses()) o.setToOutOfStock(); // nothing in store: sold out
         }
+        shown = TownGoods.forPlayer(player, offers);
         trader = player;
         getNavigation().stop();
         hold = 200;
@@ -517,7 +532,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
 
     @Override
     public net.minecraft.world.item.trading.MerchantOffers getOffers() {
-        return offers != null ? offers : new net.minecraft.world.item.trading.MerchantOffers();
+        return shown != null ? shown : offers != null ? offers : new net.minecraft.world.item.trading.MerchantOffers();
     }
 
     @Override
@@ -532,7 +547,12 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
         String good = TownWork.product(person.job(), person.slot());
         if (good != null) TownWork.stock(level, town.key()).add(good, TownWork.coin(offer.getBaseCostA()) ? -1 : 1);
         TownWork.Store.get(level).setDirty();
-        if (trader instanceof ServerPlayer sp) Towns.award(sp, "town_market");
+        if (trader instanceof ServerPlayer sp) {
+            Towns.award(sp, "town_market");
+            if (TownWork.coin(offer.getBaseCostA()) && TownGoods.ware(offer.getResult())) Towns.award(sp, "town_wares");
+            if (person.job().equals("steward")) Towns.award(sp, "town_exchange");
+            if (offer.getResult().is(net.minecraft.world.item.Items.FILLED_MAP)) Towns.award(sp, "town_map");
+        }
     }
 
     @Override

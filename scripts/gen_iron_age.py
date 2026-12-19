@@ -16,6 +16,7 @@ from io import BytesIO
 from pathlib import Path
 
 from PIL import Image
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
@@ -27,6 +28,7 @@ lang = {}
 
 
 def w(path, obj):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

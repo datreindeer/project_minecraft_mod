@@ -1902,6 +1902,17 @@ public final class Medieval {
         seat(W, 0, 1, "wheelbarrow", N);
         seat(1, 0, 1, "mounting_block", E);
         hang(1, 0, 1, 1, "saddle_rack", E);
+        // town-life-plan phase 2: the stablemaster by the door hires out horses, the saddler works by the sacks
+        for (int x = 2; x <= 4; x++)
+            if (open(x, 0, 2)) {
+                post(fx(x), fy(0), 2, "stablemaster", S);
+                break;
+            }
+        for (int z = 3; z <= D - 3; z++)
+            if (open(W - 1, 0, z)) {
+                post(fx(W - 1), fy(0), z, "saddler", fd(E));
+                break;
+            }
         for (int f = 1; f <= ups(); f++) store(f, seed, "hay", "hay", "sacks", "street_sacks", "hay");
         return this;
     }

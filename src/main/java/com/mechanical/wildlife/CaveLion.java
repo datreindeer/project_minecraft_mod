@@ -76,7 +76,7 @@ public class CaveLion extends Predator {
     protected boolean isPrey(LivingEntity e) {
         return !e.isBaby() && (e instanceof RoeDeer || e instanceof RedDeer || e instanceof Reindeer || e instanceof WildHorse
                 || e instanceof Aurochs && !((Aurochs) e).showsHorns() || e instanceof Mouflon || e instanceof WildBoar
-                || e instanceof com.mechanical.people.Tribesperson);
+                || com.mechanical.people.MonstersHuntPeople.person(e));
     }
 
     /** Day rest: under a tree's crown (the leopard goes up the tree instead). Called from registerGoals. */

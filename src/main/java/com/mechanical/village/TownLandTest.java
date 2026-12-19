@@ -99,6 +99,7 @@ public final class TownLandTest {
                 for (TownLand.Building b : t.buildings) got.merge(b.name, 1, Integer::sum);
                 String at = " (" + t.layoutName() + ", turn " + turn + ": " + got + ")";
                 for (String name : TownBuildings.landmarks(site.size())) check(h, got.containsKey(name), "no " + name + at);
+                for (TownLand.Building b : t.buildings) check(h, t.wallClash(b).isEmpty(), b.name + " stands into the wall's clearance at " + t.wallClash(b) + at); // no roof over the walk or on a gatehouse
                 int homes = got.getOrDefault("home", 0), r = t.inner() + 20, gates = t.gates().length;
                 switch (site.size()) {
                     case TownSites.LARGE -> {

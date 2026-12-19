@@ -30,6 +30,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from model_zfix import defight
+
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
 A = RES / "assets/mechanical"
@@ -314,7 +316,7 @@ def generate(F):
             if lit:  # only what burns shines: the flames and glowing panes (drawn unshaded) at full light, the rest
                 els = [dict(e, light_emission=15) if e.get("shade") is False else e for e in els]   # shaded by what stands round it
             write(A / f"models/{model}.json", {"parent": "minecraft:block/block", "ambientocclusion": lit, "render_type": "minecraft:cutout",
-                                                "textures": tex, "elements": els})
+                                                "textures": tex, "elements": defight(els)})
             models.append(S + model)
         variants = {}
         for way, y in TURN_Y.items():

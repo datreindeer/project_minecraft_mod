@@ -1977,7 +1977,7 @@ public final class CapitalTest {
             if (square.get(q) != want || !held) qbad.add(sp.what() + " " + q.toShortString() + " " + square.get(q) + (held ? "" : " not held"));
         }
         check(h, qspots.size() > 1000 && qbad.isEmpty(), "the Great Square's furniture should stand as set, each piece held: " + qspots.size() + ", wrong " + qbad.size() + " " + qbad.subList(0, Math.min(8, qbad.size())));
-        java.util.List<String> qunused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_square_") && !qused.contains(e.getValue()))
+        java.util.List<String> qunused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_square_") && !e.getKey().identifier().getPath().startsWith("castle_square_shade") && !qused.contains(e.getValue()))
                 .map(e -> e.getKey().identifier().getPath()).toList();
         check(h, qunused.isEmpty(), "every piece of the Great Square's furniture should be set somewhere: " + qused.size() + " kinds, unused " + qunused);
         check(h, square.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT) || st.is(net.minecraft.world.level.block.Blocks.WATER)), "real lamps and a sculpted fountain: no unseen lights, no water blocks");

@@ -164,6 +164,7 @@ public final class ArrowParts {
         if (item == Mechanical.BARBED_ARROW.get()) return "barbed";
         if (item == Mechanical.FIRE_ARROW.get()) return "fire";
         if (item == Bronze.BRONZE_ARROW.get()) return "bronze";
+        if (item == com.mechanical.village.GuildGoods.BODKIN_ARROW.get()) return "bodkin";
         if (item == Smithing.BRONZE_BOLT.get()) return "bronze_bolt";
         if (item == Smithing.IRON_BOLT.get()) return "iron_bolt";
         if (item == Smithing.STEEL_BOLT.get()) return "steel_bolt";
@@ -217,6 +218,7 @@ public final class ArrowParts {
             case "bone" -> 3;
             case "fire" -> 4.5F;
             case "bronze", "bronze_bolt" -> 6;
+            case "bodkin" -> 5; // a narrow point: less iron than a bolt's head
             case "iron_bolt" -> 6.5F;
             case "steel_bolt" -> 7;
             default -> 4;

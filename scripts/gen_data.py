@@ -8,7 +8,11 @@ R = Path(sys.argv[1])
 A, D = R / "assets/mechanical", R / "data"
 
 WRITTEN = set()  # files this run wrote, so later passes can build on them instead of the vanilla original
+from model_zfix import defight_model  # noqa: E402
+
+
 def w(path, obj):
+    obj = defight_model(obj)
     WRITTEN.add(Path(path).resolve())
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n")
@@ -459,8 +463,9 @@ for key, clay_tex in KILN_CLAY_BY.items():
 # Bronze Fire Grate in the firebox (KilnBlock.GRATE, lower half only): a frame and four bars over the coals, seen through the opening
 grate_box = lambda frm, to: {"from": frm, "to": to, "faces": {f: {"texture": "#grate"} for f in ("north", "south", "east", "west", "up", "down")}}
 w(A / "models/block/kiln_grate.json", {"textures": {"particle": "mechanical:block/bronze_fire_grate", "grate": "mechanical:block/bronze_fire_grate"},
-    "elements": [grate_box([3.5, 2, 3.5], [12.5, 3, 4.5]), grate_box([3.5, 2, 11.5], [12.5, 3, 12.5])]
-                + [grate_box([x, 2.2, 4.5], [x + 1, 2.8, 11.5]) for x in (4.5, 6.5, 8.5, 10.5)]})
+    # the frame 0.05 short of the chamber walls, where the fuel logs (another part) end: no shared face planes
+    "elements": [grate_box([3.55, 2, 3.55], [12.45, 3, 4.5]), grate_box([3.55, 2, 11.5], [12.45, 3, 12.45])]
+                + [grate_box([x + 0.05, 2.2, 4.5], [x + 0.95, 2.8, 11.5]) for x in (4.5, 6.5, 8.5, 10.5)]})  # bars clear of the log ends
 rot = {"north": 0, "east": 90, "south": 180, "west": 270}
 # multipart (not variants): the grate is an extra part, and the clay key only needs firing when uncracked
 parts = []

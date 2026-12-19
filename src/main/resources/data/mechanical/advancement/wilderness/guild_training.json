@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/town_guild",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:hay_block"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.guild_training.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.guild_training.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

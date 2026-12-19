@@ -127,6 +127,58 @@ public final class Caravans {
         return leader;
     }
 
+    /** The leader's tag: a town's fair (trading with it earns town_fair). */
+    public static final String FAIR = "mechanical_fair";
+
+    /**
+     * A town's fair (village/TownFair): a big caravan of {@code kind} set up at {@code stop}, the team facing {@code yaw},
+     * staying until game time {@code leaveAt}. Returns the leader (null if it could not be made).
+     */
+    public static Tribesperson fair(ServerLevel level, BlockPos stop, Identifier kind, float yaw, long leaveAt) {
+        Tribesperson leader = spawn(level, stop, kind, true, yaw);
+        if (leader == null) return null;
+        for (Tribesperson t : leader.groupNearby(16)) t.leaveAt = leaveAt;
+        leader.leaveAt = leaveAt;
+        leader.addTag(FAIR);
+        return leader;
+    }
+
+    /**
+     * A town's cart on a notice (village/TownEscorts, docs/town-life-plan.md phase 9): a small caravan of {@code kind} set down at
+     * {@code at}, the team facing {@code yaw}, standing until it is sent on ({@link #onTo}). Returns the leader (null if none).
+     */
+    public static Tribesperson escort(ServerLevel level, BlockPos at, Identifier kind, float yaw) {
+        return spawn(level, at, kind, false, yaw);
+    }
+
+    /** The caravan with {@code leader} walks on to {@code to}, and none of it leaves before game time {@code stay}. */
+    public static void onTo(Tribesperson leader, BlockPos to, long stay) {
+        phase(leader, ARRIVING, to);
+        for (Tribesperson t : leader.groupNearby(48)) t.leaveAt = Math.max(t.leaveAt, stay);
+        leader.leaveAt = Math.max(leader.leaveAt, stay);
+    }
+
+    /** Whether the caravan with {@code leader} has come to where it was sent (or as near as its way let it). */
+    public static boolean standing(Tribesperson leader) {
+        return leader.caravanPhase == STOPPED;
+    }
+
+    /** Its handler, who walks the team: where the caravan is. */
+    public static Tribesperson handler(Tribesperson leader) {
+        for (Tribesperson t : leader.groupNearby(48)) if (t.role() == TribeRole.HANDLER) return t;
+        return leader;
+    }
+
+    /** The game time {@code t}'s caravan sets off at (-1: it is not a caravan's). */
+    public static long leavesAt(Tribesperson t) {
+        return t.leaveAt;
+    }
+
+    /** The whole caravan with {@code leader} goes now (the tests). */
+    public static void leaveAllNow(Tribesperson leader) {
+        leaveAll(leader);
+    }
+
     /** Path ground under {@code surface}: a trodden trail, a dirt path, gravel, packed mud or coarse dirt. */
     static boolean onPath(ServerLevel level, BlockPos surface) {
         return pathGround(level.getBlockState(surface.below()));

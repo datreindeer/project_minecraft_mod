@@ -3,6 +3,7 @@
 # usage: python scripts/gen_farming.py   (after gen_bronze_ores.py, before gen_block_items.py)
 import json, zipfile
 from pathlib import Path
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 R = ROOT / "src/main/resources"
@@ -14,6 +15,7 @@ M = "mechanical:"
 
 
 def w(path, obj):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n")
 

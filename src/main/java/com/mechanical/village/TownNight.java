@@ -160,18 +160,21 @@ public final class TownNight {
                 .stream().min(java.util.Comparator.comparingDouble(r::distanceToSqr)).orElse(null);
     }
 
-    /** Whether a resident of a town with a watch runs home from a foe near by (for 20 s after it saw the last). */
+    /**
+     * Whether a resident runs home from a foe: one it sees near by, or one of its town's alarm ({@link TownAlarm#threatens});
+     * for 20 s after the last. A village's fighters stand instead.
+     */
     static boolean flees(TownResident r, ServerLevel level) {
         if (r.town == null || !hasWatch(r.town) && armed(r)) return false;
         long now = level.getGameTime();
-        if ((r.tickCount + r.getId()) % 10 == 0 && foe(r, level) != null) FLEES.put(r, now + 400);
+        if ((r.tickCount + r.getId()) % 10 == 0 && (TownAlarm.threatens(r) || foe(r, level) != null)) FLEES.put(r, now + 400);
         Long until = FLEES.get(r);
         return until != null && now < until;
     }
 
-    /** Two of three of a village's folk stand and fight; the rest run home. */
+    /** Two of three of a village's grown folk stand and fight; the rest, and the children, run home. */
     private static boolean armed(TownResident r) {
-        return r.person != null && r.person.slot() % 3 != 0;
+        return r.person != null && r.person.slot() % 3 != 0 && !r.person.job().equals("child") && !r.isBaby();
     }
 
     /** A village's resident with a foe near: goes for it with its tools; true while it fights. */

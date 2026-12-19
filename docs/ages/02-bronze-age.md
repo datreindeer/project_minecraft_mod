@@ -2040,3 +2040,13 @@ En staff kastar **grundspellen för gemens element**. Manan tas från orben (se 
 - **Magic-XP:** manan som går åt / 5 (Blood Lance: HP × 3 räknas som mana) när spellen träffar något levande (en cast mot luften ger 0). Döda något med en spell (sista träffen): maxhälsa / 2, ×2 för magiska varelser (taggen `mechanical:magical_creatures`: endermen, folklore-väsen, allt från Riften). Monster Hunting får sin XP som vanligt, Melee inte.
 - Advancements (Bronze Age, efter A Staff of Your Own): **First Spell** (kasta en spell) → **Channeler** (håll en channel i 5 s).
 - Kod: `magic/Spell.java`, `magic/Spells.java` (kärnan), `magic/BaseSpells.java` (de nitton spellsen), `magic/SpellBolt.java` (projektilen), `magic/SpellFx.java` (formen på de direkta spellsen till klienten), `client/SpikeChip.java` (Stone Spikes stenbitar), `magic/SpellParticles.java`, `client/SpellParticle.java`, `client/SpellVisuals.java` (strålarna, bandet, spikarna, vinden, bågarna, piskan, dazens stjärnor, Dawnlights pelare, Ember Streams eldkon och Starfalls ring); data: `scripts/gen_spells.py`. Gametest: `spells` (`magic/SpellsTest.java`).
+
+## Guild Longbow (byggd, v0.480.1)
+
+Stadens bågskyttegille (**Guild of the Bow**) säljer sin egen långbåge till den som är **Adept** i gillet, för **4 Gold**
+(en tiondel mindre med gillets Badge på). Kräver att man själv nått **bronsåldern**. Inget recept: den finns bara hos gillet.
+- Mörk idegran, grönt grepp, mässing vid nockarna. Ritas av `scripts/gen_town_guild.py` ur Yew Longbows bilder; pilarna på
+  strängen av `gen_arrow_parts.py` (körs efter).
+- **Skott:** 1,45x Yew Longbows fart (ToolStats räknar den som en Yew Longbow), spridning 0,7 i stället för 1. **640** skott.
+  Förtrollas som en båge.
+- Kod: `village/GuildGoods.java` (`GuildLongbowItem`). Gametest: `town_guild_goods`.

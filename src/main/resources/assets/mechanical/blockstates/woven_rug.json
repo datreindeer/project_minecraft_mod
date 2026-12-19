@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,foot=true,pattern=0": {
+      "model": "mechanical:block/woven_rug_0_foot"
+    },
+    "facing=east,foot=true,pattern=0": {
+      "model": "mechanical:block/woven_rug_0_foot",
+      "y": 90
+    },
+    "facing=south,foot=true,pattern=0": {
+      "model": "mechanical:block/woven_rug_0_foot",
+      "y": 180
+    },
+    "facing=west,foot=true,pattern=0": {
+      "model": "mechanical:block/woven_rug_0_foot",
+      "y": 270
+    },
+    "facing=north,foot=false,pattern=0": {
+      "model": "mechanical:block/woven_rug_0_head"
+    },
+    "facing=east,foot=false,pattern=0": {
+      "model": "mechanical:block/woven_rug_0_head",
+      "y": 90
+    },
+    "facing=south,foot=false,pattern=0": {
+      "model": "mechanical:block/woven_rug_0_head",
+      "y": 180
+    },
+    "facing=west,foot=false,pattern=0": {
+      "model": "mechanical:block/woven_rug_0_head",
+      "y": 270
+    },
+    "facing=north,foot=true,pattern=1": {
+      "model": "mechanical:block/woven_rug_1_foot"
+    },
+    "facing=east,foot=true,pattern=1": {
+      "model": "mechanical:block/woven_rug_1_foot",
+      "y": 90
+    },
+    "facing=south,foot=true,pattern=1": {
+      "model": "mechanical:block/woven_rug_1_foot",
+      "y": 180
+    },
+    "facing=west,foot=true,pattern=1": {
+      "model": "mechanical:block/woven_rug_1_foot",
+      "y": 270
+    },
+    "facing=north,foot=false,pattern=1": {
+      "model": "mechanical:block/woven_rug_1_head"
+    },
+    "facing=east,foot=false,pattern=1": {
+      "model": "mechanical:block/woven_rug_1_head",
+      "y": 90
+    },
+    "facing=south,foot=false,pattern=1": {
+      "model": "mechanical:block/woven_rug_1_head",
+      "y": 180
+    },
+    "facing=west,foot=false,pattern=1": {
+      "model": "mechanical:block/woven_rug_1_head",
+      "y": 270
+    },
+    "facing=north,foot=true,pattern=2": {
+      "model": "mechanical:block/woven_rug_2_foot"
+    },
+    "facing=east,foot=true,pattern=2": {
+      "model": "mechanical:block/woven_rug_2_foot",
+      "y": 90
+    },
+    "facing=south,foot=true,pattern=2": {
+      "model": "mechanical:block/woven_rug_2_foot",
+      "y": 180
+    },
+    "facing=west,foot=true,pattern=2": {
+      "model": "mechanical:block/woven_rug_2_foot",
+      "y": 270
+    },
+    "facing=north,foot=false,pattern=2": {
+      "model": "mechanical:block/woven_rug_2_head"
+    },
+    "facing=east,foot=false,pattern=2": {
+      "model": "mechanical:block/woven_rug_2_head",
+      "y": 90
+    },
+    "facing=south,foot=false,pattern=2": {
+      "model": "mechanical:block/woven_rug_2_head",
+      "y": 180
+    },
+    "facing=west,foot=false,pattern=2": {
+      "model": "mechanical:block/woven_rug_2_head",
+      "y": 270
+    }
+  }
+}

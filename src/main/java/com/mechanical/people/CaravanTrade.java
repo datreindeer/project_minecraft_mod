@@ -218,6 +218,7 @@ public final class CaravanTrade {
             if (Caravans.isGem(d.goods()) && player instanceof ServerPlayer sp) TribeVisits.award(sp, "caravan_gem");
         }
         if (!com.mechanical.skills.SkillPerks.TRADE_STOCK.roll(player)) stock.deals.set(index, d.used());
+        if (leader.entityTags().contains(Caravans.FAIR) && player instanceof ServerPlayer sp) com.mechanical.village.Towns.award(sp, "town_fair");
         traded(player, leader.tribe());
         leader.playSound(TribeSounds.TRADE, 1.0F, leader.getVoicePitch());
         return true;

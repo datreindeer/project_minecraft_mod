@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "mechanical:copper_coin",
+    "count": 6
+  },
+  "gives": {
+    "id": "mechanical:journey_bread",
+    "count": 4
+  },
+  "max_uses": 12,
+  "xp": 5,
+  "reputation_discount": 0.05
+}

@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "mechanical:silver_coin",
+    "count": 4
+  },
+  "gives": {
+    "id": "mechanical:fine_wool_cloak"
+  },
+  "max_uses": 2,
+  "xp": 5,
+  "reputation_discount": 0.05
+}

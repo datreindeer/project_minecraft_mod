@@ -222,6 +222,9 @@ final class TownBuildings {
             BlockPos p = new BlockPos(s[0], 0, s[1]).rotate(r);
             t.set(sx + p.getX(), sz + p.getZ(), r, 4, m -> m.run(0, 0, 0, 3, "street_bench", s[1] < 0 ? N : Direction.SOUTH));
         }
+        // the notice board (TownNotices) by the east end of the north bench, its face out the same way: two posts, a little roof
+        BlockPos nb = new BlockPos(3, 0, -6).rotate(r);
+        t.set(sx + nb.getX(), sz + nb.getZ(), r, 2, m -> m.part(0, 0, 0, "street_notice_board", N, 0).part(0, 1, 0, "street_notice_board", N, 1));
         for (int i = 0; i < 12; i++) {
             double a = i * Math.PI / 6 + 0.26;
             int x = sx + (int) Math.round(Math.cos(a) * ((t.site.turn() & 1) == 0 ? 30 : 19)), z = sz + (int) Math.round(Math.sin(a) * ((t.site.turn() & 1) == 0 ? 19 : 30)), n = i;

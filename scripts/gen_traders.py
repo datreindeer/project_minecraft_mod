@@ -145,6 +145,55 @@ KINDS = {
     },
 }
 
+# the towns' fair (village/TownFair, docs/town-life-plan.md phase 4): kinds that come only to a town's square on its fair day
+# (weight 0: never as a wandering caravan), each to the towns of another climate; jewelry comes to the fair too
+KINDS.update({
+    "northern_seeds": {
+        "name": "Seeds & Saplings of the North", "animal": "horse", "weight": 0,
+        "dialog": "Good day to you! We have come a long way south with what grows in the green north: apple and pear, cherry and plum, "
+                  "walnut and chestnut, wheat and flax to sow. Plant them where the rain falls. We buy the fruits of your sun.",
+        "cargo": [V + "barrel", M + "bark_basket", V + "barrel", M + "apple_sapling", M + "pear_sapling", V + "wheat_seeds",
+                  M + "sweet_cherry_sapling", M + "walnuts", M + "bark_basket", M + "chestnuts", M + "rowan_berries", M + "linden_sapling"],
+        "purse": [200, 340],
+        "sells": [g(M + "apple_sapling", 1, 1 * S, 3), g(M + "pear_sapling", 1, 1 * S, 3), g(M + "plum_sapling", 1, 1 * S, 2),
+                  g(M + "sweet_cherry_sapling", 1, 1 * S, 2), g(M + "sour_cherry_sapling", 1, 8, 2), g(M + "walnut_sapling", 1, 2 * S, 2),
+                  g(M + "chestnut_sapling", 1, 2 * S, 2), g(M + "quince_sapling", 1, 1 * S, 2), g(M + "rowan_sapling", 1, 6, 2),
+                  g(M + "beech_sapling", 2, 6), g(M + "linden_sapling", 2, 6), g(V + "wheat_seeds", 8, 4), g(V + "beetroot_seeds", 8, 4),
+                  g(V + "potato", 4, 6, 3), g(V + "carrot", 4, 6, 3), g(M + "flax_seeds", 4, 8, 3, 1), g(M + "mustard_seeds", 4, 6, 3),
+                  g(M + "dill_seeds", 4, 6, 3), g(M + "medlar_sapling", 1, 3 * S, 1, 0, True), g(M + "mulberry_sapling", 1, 3 * S, 1, 0, True)],
+        "buys": [g(M + "dates", 4, 4, 6), g(M + "dried_dates", 4, 5, 6), g(M + "figs", 4, 4, 4), g(M + "olives", 6, 4, 4),
+                 g(M + "pomegranates", 2, 4, 4), g(M + "lemons", 2, 4, 4)],
+    },
+    "southern_seeds": {
+        "name": "Seeds & Saplings of the South", "animal": "camel", "weight": 0,
+        "dialog": "Peace to your house! We bring the south in our baskets: date palms and olives, figs and almonds, peach and apricot, "
+                  "sesame and saffron. Some want the sun of our lands to take, some grow anywhere. We buy your northern fruit and nuts.",
+        "cargo": [V + "decorated_pot", V + "decorated_pot", M + "date_palm_sapling", M + "dates", V + "decorated_pot", M + "olive_sapling",
+                  M + "figs", M + "almonds", V + "barrel", M + "saffron", M + "fig_sapling", M + "pistachios"],
+        "purse": [220, 380],
+        "sells": [g(M + "almond_sapling", 1, 2 * S, 2), g(M + "peach_sapling", 1, 2 * S, 2), g(M + "apricot_sapling", 1, 2 * S, 2),
+                  g(M + "date_palm_sapling", 1, 3 * S, 2), g(M + "olive_sapling", 1, 3 * S, 2), g(M + "fig_sapling", 1, 3 * S, 2),
+                  g(M + "carob_sapling", 1, 3 * S, 1), g(M + "pistachio_sapling", 1, 3 * S, 1), g(M + "persimmon_sapling", 1, 3 * S, 1),
+                  g(M + "sesame_seeds", 4, 4, 4), g(M + "saffron_corm", 2, 2 * S, 2, 1), g(M + "dates", 4, 5, 4), g(M + "olives", 6, 5, 3),
+                  g(M + "mango_sapling", 1, 5 * S, 1, 0, True), g(M + "avocado_sapling", 1, 5 * S, 1, 0, True), g(M + "lime_sapling", 1, 4 * S, 1, 0, True)],
+        "buys": [g(M + "walnuts", 6, 4, 4), g(M + "chestnuts", 6, 4, 4), g(M + "pears", 4, 4, 4), g(V + "apple", 4, 4, 6),
+                 g(M + "rowan_berries", 8, 3, 4), g(M + "quinces", 2, 4, 4)],
+    },
+    "maps": {
+        "name": "Maps & Charts", "animal": "horse", "weight": 0,
+        "dialog": "Ah, a traveller! You have the look of one who wants to know what lies past the next hill. Maps, compasses, good paper "
+                  "and a swan's quill to draw your own. Bring me leather and feathers, I always run short.",
+        "cargo": [V + "barrel", V + "chest", V + "map", V + "paper", V + "compass", V + "book", M + "swan_quill", V + "paper",
+                  V + "chest", V + "filled_map", M + "soot_ink", V + "writable_book"],
+        "purse": [200, 360],
+        "sells": [g(V + "map", 1, 6, 6), g(V + "compass", 1, 2 * S, 2, 1), g(V + "paper", 8, 4, 6), g(V + "book", 1, 6, 4),
+                  g(V + "writable_book", 1, 1 * S, 3), g(M + "swan_quill", 1, 1 * S, 2), g(M + "soot_ink", 4, 5, 4),
+                  g(V + "clock", 1, 3 * S, 1, 1), g(V + "spyglass", 1, 4 * S, 1, 2), g(V + "item_frame", 2, 6, 3),
+                  g(V + "recovery_compass", 1, 2 * G, 1, 2, True), g(V + "lodestone", 1, 1 * G, 1, 2, True)],
+        "buys": [g(V + "leather", 2, 4, 6), g(V + "feather", 8, 3, 6), g(V + "ink_sac", 4, 4, 4), g(V + "sugar_cane", 16, 3, 4)],
+    },
+})
+
 LANG = {
     "item.mechanical.coin_purse": "Coin Purse",
     "entity.mechanical.tribesperson.role.handler": "Caravan Handler",

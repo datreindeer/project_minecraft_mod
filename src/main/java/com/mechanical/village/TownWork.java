@@ -148,7 +148,7 @@ public final class TownWork {
             case "beekeeper" -> SoundEvents.BEEHIVE_WORK;
             case "fisher", "fisherman" -> SoundEvents.FISHING_BOBBER_SPLASH;
             case "weaver", "clothier" -> SoundEvents.UI_LOOM_TAKE_RESULT;
-            case "tanner", "leatherworker" -> SoundEvents.VILLAGER_WORK_LEATHERWORKER;
+            case "tanner", "leatherworker", "saddler" -> SoundEvents.VILLAGER_WORK_LEATHERWORKER;
             case "potter" -> SoundEvents.MUD_BRICKS_PLACE;
             case "innkeeper", "tapster", "alewife" -> SoundEvents.BOTTLE_FILL;
             case "attendant" -> SoundEvents.BUCKET_EMPTY;
@@ -184,6 +184,7 @@ public final class TownWork {
             case "clothier" -> List.of(vanilla("shepherd"));
             case "baker", "innkeeper", "herbalist", "beekeeper", "moneychanger", "goldsmith", "minstrel" -> List.of(mod(job));
             case "alewife", "tapster" -> List.of(mod("innkeeper"));
+            case "saddler" -> List.of(mod("saddler")); // town-life-plan phase 2: saddle, Saddlebags, leather barding
             default -> List.of();
         };
     }
@@ -204,7 +205,7 @@ public final class TownWork {
             case "baker" -> "bread";
             case "miller", "farmhand" -> "flour";
             case "smith", "smith_help", "toolsmith", "armorer", "weaponsmith" -> "tools";
-            case "tanner", "leatherworker" -> "leather";
+            case "tanner", "leatherworker", "saddler" -> "leather";
             case "weaver", "clothier" -> "cloth";
             case "potter", "mason" -> "pots";
             case "carpenter", "fletcher" -> "furniture";
@@ -228,25 +229,34 @@ public final class TownWork {
 
     /** What a resident of this job sells and buys: a few trades from each level 1-3 of its trade sets (as a villager of those levels would have). */
     static MerchantOffers offers(ServerLevel level, TownResident r, String job, int slot) {
+        if (job.equals("steward")) return TownVault.exchange(); // phase 3 of town-life-plan: the steward changes coins
         MerchantOffers out = new MerchantOffers();
         for (Identifier set : trades(job, slot))
-            for (int lv = 1; lv <= 3; lv++) {
-                ResourceKey<TradeSet> key = ResourceKey.create(Registries.TRADE_SET, Identifier.fromNamespaceAndPath(set.getNamespace(), set.getPath() + "/level_" + lv));
-                TradeSet ts = level.registryAccess().lookupOrThrow(Registries.TRADE_SET).getValue(key);
-                if (ts == null) continue;
-                LootContext ctx = new LootContext.Builder(new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, r.position())
-                        .withParameter(LootContextParams.THIS_ENTITY, r).withParameter(LootContextParams.ADDITIONAL_COST_COMPONENT_ALLOWED, Unit.INSTANCE)
-                        .create(LootContextParamSets.VILLAGER_TRADE)).create(ts.randomSequence());
-                List<Holder<VillagerTrade>> left = new ArrayList<>(ts.trades().stream().toList());
-                for (int n = ts.calculateNumberOfTrades(ctx); n > 0 && !left.isEmpty();) {
-                    MerchantOffer o = left.remove(ctx.getRandom().nextInt(left.size())).value().getOffer(ctx);
-                    if (o != null) {
-                        out.add(o);
-                        n--;
-                    }
-                }
-            }
+            for (int lv = 1; lv <= 3; lv++) add(level, r, out, Identifier.fromNamespaceAndPath(set.getNamespace(), set.getPath() + "/level_" + lv));
+        if (r.town != null) for (Identifier set : TownGoods.sets(level, r.town, r.blockPosition(), job)) { // phase 1 of town-life-plan: the town's special goods
+            int from = out.size();
+            add(level, r, out, set);
+            for (int i = from; i < out.size(); i++) TownGoods.dress(level, r.blockPosition(), out.get(i));
+        }
+        if (job.equals("innkeeper")) out.addAll(TownInn.maps(level, r)); // phase 3: maps to the places round the town
         return out;
+    }
+
+    /** As many of a trade set's trades as it gives (a villager of it would have), none for a set that is not there. */
+    private static void add(ServerLevel level, TownResident r, MerchantOffers out, Identifier set) {
+        TradeSet ts = level.registryAccess().lookupOrThrow(Registries.TRADE_SET).getValue(ResourceKey.create(Registries.TRADE_SET, set));
+        if (ts == null) return;
+        LootContext ctx = new LootContext.Builder(new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, r.position())
+                .withParameter(LootContextParams.THIS_ENTITY, r).withParameter(LootContextParams.ADDITIONAL_COST_COMPONENT_ALLOWED, Unit.INSTANCE)
+                .create(LootContextParamSets.VILLAGER_TRADE)).create(ts.randomSequence());
+        List<Holder<VillagerTrade>> left = new ArrayList<>(ts.trades().stream().toList());
+        for (int n = ts.calculateNumberOfTrades(ctx); n > 0 && !left.isEmpty();) {
+            MerchantOffer o = left.remove(ctx.getRandom().nextInt(left.size())).value().getOffer(ctx);
+            if (o != null) {
+                out.add(o);
+                n--;
+            }
+        }
     }
 
     static boolean coin(ItemStack s) {
@@ -362,6 +372,9 @@ public final class TownWork {
         Map<String, List<BlockPos>> out = new HashMap<>();
         for (TownLand.Building b : t.buildings)
             if (!b.name.equals("home")) out.computeIfAbsent(b.name, k -> new ArrayList<>()).add(b.name.equals("castle") ? castleGate(t) : TownResidents.doorOf(t, b));
+        BlockPos fair = TownFair.stop(t);
+        double[] sq = t.square();
+        if (fair != null) out.put(TownFair.STOP, List.of(fair, new BlockPos(t.cx + (int) sq[0], t.ground((int) sq[0], (int) sq[1]), t.cz + (int) sq[1])));
         PLACES.put(town, out);
     }
 
@@ -385,6 +398,12 @@ public final class TownWork {
             return best;
         }
         return null;
+    }
+
+    /** All of the town's places called {@code name}, in the order they were found (empty if none). */
+    static List<BlockPos> all(long town, String name) {
+        Map<String, List<BlockPos>> p = PLACES.get(town);
+        return p == null ? List.of() : p.getOrDefault(name, List.of());
     }
 
     /** The tests: a building's door in a made-up town. */

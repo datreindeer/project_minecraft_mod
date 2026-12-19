@@ -12,6 +12,7 @@ Run: python scripts/gen_waystone.py
 """
 import json
 from pathlib import Path
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent / "src/main/resources"
 A, D = ROOT / "assets/mechanical", ROOT / "data"
@@ -20,6 +21,7 @@ LOOKS = ["mossy", "sand", "frost", "red", "dark", "chalk", "grey"]
 
 
 def w(path, obj, ascii=False):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=ascii) + "\n", encoding="utf-8")
 

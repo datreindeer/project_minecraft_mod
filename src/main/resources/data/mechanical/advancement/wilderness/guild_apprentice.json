@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/town_guild",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:guild_badge_archery"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.guild_apprentice.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.guild_apprentice.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

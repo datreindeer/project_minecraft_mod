@@ -61,6 +61,7 @@ public final class TownLands {
     /** Builds a town's land again over what stands, as {@code later} work a chunk at a time; returns how many chunks. Its folk stay. */
     public static int rebuild(ServerLevel level, TownSites.Site site, java.util.function.Consumer<java.util.function.BooleanSupplier> later) {
         TownLand land = plan(level, site);
+        java.util.function.BiPredicate<Integer, Integer> keep = TownTitles.keep(level, site.seed()); // a lord's own house stays as he made it
         int n = 0;
         int r = site.reach();
         for (int x = site.x() - r >> 4; x <= site.x() + r >> 4; x++)
@@ -69,7 +70,7 @@ public final class TownLands {
                 if (site.distance(c.getMiddleBlockX(), c.getMiddleBlockZ()) > r + 12) continue;
                 n++;
                 later.accept(() -> {
-                    TownLandFeature.build(level, land, c);
+                    TownLandFeature.build(level, land, c, keep);
                     return true;
                 });
             }

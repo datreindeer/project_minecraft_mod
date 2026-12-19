@@ -56,7 +56,7 @@ public class Gloson extends Predator {
 
     @Override
     protected boolean isPrey(LivingEntity e) {
-        return e instanceof com.mechanical.people.Tribesperson; // only people
+        return com.mechanical.people.MonstersHuntPeople.person(e); // only people
     }
 
     @Override

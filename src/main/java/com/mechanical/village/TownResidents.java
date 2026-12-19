@@ -83,6 +83,8 @@ public final class TownResidents {
     private TownResidents() {}
 
     public static void init() {
+        GuildRanks.init();
+        GuildGoods.init();
         TownResident.init();
     }
 
@@ -145,6 +147,7 @@ public final class TownResidents {
             Map.entry("cartographer", w(WorkerJob.SCRIBE)), Map.entry("librarian", c(CitizenRole.BOOKSELLER)), Map.entry("cleric", w(WorkerJob.APOTHECARY)),
             Map.entry("herbalist", w(WorkerJob.APOTHECARY)), Map.entry("fletcher", c(CitizenRole.COOPER)), Map.entry("leatherworker", c(CitizenRole.COBBLER)),
             Map.entry("mason", w(WorkerJob.STONEMASON)), Map.entry("clothier", w(WorkerJob.TAILOR)), Map.entry("alewife", c(CitizenRole.CHEESEWINE)),
+            Map.entry("saddler", c(CitizenRole.COBBLER)), Map.entry("stablemaster", w(WorkerJob.STABLEHAND)), // town-life-plan phase 2
             Map.entry("moneychanger", c(CitizenRole.JEWELLER)), Map.entry("goldsmith", c(CitizenRole.JEWELLER)), Map.entry("minstrel", w(WorkerJob.CRIER)));
 
     /** The trade a town house's work block stands for (by block id), as a job above; a composter's holder works the fields. */
@@ -584,7 +587,7 @@ public final class TownResidents {
     }
 
     /** Whom the roster has living in each bed, by town: the entity standing for them while it is loaded. */
-    private static final Map<Long, Map<Integer, UUID>> LIVE = new ConcurrentHashMap<>();
+    static final Map<Long, Map<Integer, UUID>> LIVE = new ConcurrentHashMap<>();
     private static final Map<Long, CompletableFuture<Town>> TOWNS = new ConcurrentHashMap<>();
 
     static void died(ServerLevel level, Town town, int slot) {
@@ -609,6 +612,7 @@ public final class TownResidents {
         Map<Integer, UUID> live = LIVE.computeIfAbsent(town.key(), k -> new ConcurrentHashMap<>());
         int made = 0;
         for (Person p : town.people()) {
+            if (TownTitles.housed(level, town.key(), p.bed())) continue; // the house is a lord's now (TownTitles)
             long st = r.get(town.key(), p.slot());
             if (deadSince(st) >= 0) {
                 if (day - deadSince(st) < REPLACE_DAYS) continue;
@@ -680,6 +684,7 @@ public final class TownResidents {
             if (town == null) continue;
             TownWork.advance(level, town);
             tick(level, town, ALWAYS.containsKey(s.seed()));
+            TownFair.tick(level, town);
         }
     }
 

@@ -40,7 +40,7 @@ public record SortChest(int containerId, boolean byName) implements CustomPacket
     }
 
     static void sort(Player player, SortChest packet) {
-        if (player.isSpectator() || !(player.containerMenu instanceof ChestMenu menu) || menu.containerId != packet.containerId
+        if (player.isSpectator() || !(player.containerMenu instanceof ChestMenu menu) || menu instanceof com.mechanical.village.TownNotices.BoardMenu || menu.containerId != packet.containerId
                 || !menu.stillValid(player)) return;
         int size = menu.getRowCount() * 9;
         List<ItemStack> merged = new ArrayList<>();

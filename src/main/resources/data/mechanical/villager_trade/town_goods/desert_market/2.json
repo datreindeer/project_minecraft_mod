@@ -1,0 +1,11 @@
+{
+  "wants": {
+    "id": "mechanical:silver_coin"
+  },
+  "gives": {
+    "id": "mechanical:golden_spice"
+  },
+  "max_uses": 6,
+  "xp": 5,
+  "reputation_discount": 0.05
+}

@@ -13,6 +13,7 @@ from PIL import Image
 
 import draw_rift_blocks as concept
 from rift_mock import TURNED
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
@@ -90,6 +91,7 @@ MODEL_BY_NAME = {name: world.models[i] for name, i in world.ids.items()}
 
 
 def write(path, obj):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 

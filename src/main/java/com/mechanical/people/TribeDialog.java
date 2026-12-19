@@ -34,9 +34,19 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public final class TribeDialog {
     /** Button bits. Farewell is always there. */
     public static final int TRADE = 1, YES_NO = 2, ROAD = 4, UPGRADE = 8, QUEST = 16, HIRE = 32, PAY = 64, HOME = 128, TELEPORT = 256, GUILD = 512, JOIN = 1024, BUY = 2048, CAPITAL = 4096, JOIN_GUILD = 8192, SHOP = 16384, AUDIENCE = 32768;
+    /** The town guilds' (village.TownGuild): take the trial, train an hour in the yard. Bits 27-28, clear of the services. */
+    public static final int TRIAL = 1 << 27, TRAIN = 1 << 28;
     /** Answers. */
     public static final int CHOOSE_TRADE = 0, CHOOSE_YES = 1, CHOOSE_NO = 2, CHOOSE_ROAD = 3, CHOOSE_UPGRADE = 4,
             CHOOSE_QUEST = 5, CHOOSE_HIRE = 6, CHOOSE_PAY = 7, CHOOSE_HOME = 8, CHOOSE_TELEPORT = 9, CHOOSE_GUILD = 10, CHOOSE_JOIN = 11, CHOOSE_BUY = 12, CHOOSE_CAPITAL = 13, CHOOSE_JOIN_GUILD = 14, CHOOSE_SHOP = 15, CHOOSE_AUDIENCE = 16;
+    /** The towns' services (village/TownServices, docs/town-life-plan.md phases 2-3), high bits clear of the others. */
+    public static final int MEND = 1 << 20, REINFORCE = 1 << 21, HIRE_HORSE = 1 << 22, RENT_BED = 1 << 23, VAULT = 1 << 24, EXCHANGE = 1 << 25, RUMOUR = 1 << 26;
+    public static final int CHOOSE_MEND = 30, CHOOSE_REINFORCE = 31, CHOOSE_HIRE_HORSE = 32, CHOOSE_RENT_BED = 33, CHOOSE_VAULT = 34, CHOOSE_EXCHANGE = 35,
+            CHOOSE_RUMOUR = 36;
+    public static final int CHOOSE_TRIAL = 40, CHOOSE_TRAIN = 41;
+    /** The towns' own tasks (village/TownNotices, TownRequests, TownDefence; docs/town-life-plan.md phases 8-11): hand in a notice, help a resident, the watch's pay. */
+    public static final int NOTICE = 1 << 17, REQUEST = 1 << 18, WATCH_PAY = 1 << 19;
+    public static final int CHOOSE_NOTICE = 37, CHOOSE_REQUEST = 38, CHOOSE_WATCH_PAY = 39;
     static final double REACH = 10;
 
     /** Someone whose talk screen has buttons: what a click on one does (only offered ones get here). */
@@ -137,6 +147,13 @@ public final class TribeDialog {
             case CHOOSE_JOIN_GUILD -> (o.buttons() & JOIN_GUILD) != 0;
             case CHOOSE_SHOP -> (o.buttons() & SHOP) != 0;
             case CHOOSE_AUDIENCE -> (o.buttons() & AUDIENCE) != 0;
+            case CHOOSE_MEND, CHOOSE_REINFORCE, CHOOSE_HIRE_HORSE, CHOOSE_RENT_BED, CHOOSE_VAULT, CHOOSE_EXCHANGE, CHOOSE_RUMOUR ->
+                (o.buttons() & 1 << choice - CHOOSE_MEND + 20) != 0;
+            case CHOOSE_TRIAL -> (o.buttons() & TRIAL) != 0;
+            case CHOOSE_NOTICE -> (o.buttons() & NOTICE) != 0;
+            case CHOOSE_REQUEST -> (o.buttons() & REQUEST) != 0;
+            case CHOOSE_WATCH_PAY -> (o.buttons() & WATCH_PAY) != 0;
+            case CHOOSE_TRAIN -> (o.buttons() & TRAIN) != 0;
             default -> false;
         };
     }
@@ -148,7 +165,8 @@ public final class TribeDialog {
         if (speaker == null || !speaker.isAlive() || speaker.distanceToSqr(player) > REACH * REACH
                 || !wasOffered(player, answer.entity(), answer.choice())) return;
         OFFERED.remove(player); // one answer per opened dialog
-        if (speaker instanceof Talker talker) talker.answer(player, answer.choice());
+        if (speaker.entityTags().contains(com.mechanical.village.TownGuild.TAG)) com.mechanical.village.TownGuild.answer(player, speaker, answer.choice());
+        else if (speaker instanceof Talker talker) talker.answer(player, answer.choice());
         else if (speaker instanceof Villager villager && answer.choice() == CHOOSE_TRADE) villager.mobInteract(player, InteractionHand.MAIN_HAND);
     }
 

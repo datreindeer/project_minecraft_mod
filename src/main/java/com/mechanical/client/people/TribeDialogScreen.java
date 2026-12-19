@@ -105,7 +105,19 @@ public class TribeDialogScreen extends Screen {
         if (has(TribeDialog.CAPITAL)) add("gui.mechanical.tribe_dialog.capital", Items.COMPASS, TribeDialog.CHOOSE_CAPITAL);
         if (has(TribeDialog.JOIN_GUILD)) add("gui.mechanical.tribe_dialog.join_guild", Items.BOW, TribeDialog.CHOOSE_JOIN_GUILD);
         if (has(TribeDialog.SHOP)) add("gui.mechanical.tribe_dialog.shop", Coins.SILVER_COIN.get(), TribeDialog.CHOOSE_SHOP);
+        if (has(TribeDialog.TRIAL)) add("gui.mechanical.tribe_dialog.trial", Items.TARGET, TribeDialog.CHOOSE_TRIAL);
+        if (has(TribeDialog.TRAIN)) add("gui.mechanical.tribe_dialog.train", Items.HAY_BLOCK, TribeDialog.CHOOSE_TRAIN);
         if (has(TribeDialog.AUDIENCE)) add("gui.mechanical.tribe_dialog.audience", Items.GOLDEN_HELMET, TribeDialog.CHOOSE_AUDIENCE);
+        if (has(TribeDialog.MEND)) add("gui.mechanical.tribe_dialog.mend", Items.ANVIL, TribeDialog.CHOOSE_MEND);
+        if (has(TribeDialog.REINFORCE)) add("gui.mechanical.tribe_dialog.reinforce", Items.IRON_INGOT, TribeDialog.CHOOSE_REINFORCE);
+        if (has(TribeDialog.HIRE_HORSE)) add("gui.mechanical.tribe_dialog.hire_horse", Items.SADDLE, TribeDialog.CHOOSE_HIRE_HORSE);
+        if (has(TribeDialog.RENT_BED)) add("gui.mechanical.tribe_dialog.rent_bed", Items.BED.white(), TribeDialog.CHOOSE_RENT_BED);
+        if (has(TribeDialog.VAULT)) add("gui.mechanical.tribe_dialog.vault", Items.CHEST, TribeDialog.CHOOSE_VAULT);
+        if (has(TribeDialog.EXCHANGE)) add("gui.mechanical.tribe_dialog.exchange", Coins.GOLD_COIN.get(), TribeDialog.CHOOSE_EXCHANGE);
+        if (has(TribeDialog.RUMOUR)) add("gui.mechanical.tribe_dialog.rumour", Items.WRITABLE_BOOK, TribeDialog.CHOOSE_RUMOUR);
+        if (has(TribeDialog.NOTICE)) add("gui.mechanical.tribe_dialog.notice", com.mechanical.village.TownNotices.POSTED_NOTICE.get(), TribeDialog.CHOOSE_NOTICE);
+        if (has(TribeDialog.REQUEST)) add("gui.mechanical.tribe_dialog.request", Items.BUNDLE, TribeDialog.CHOOSE_REQUEST);
+        if (has(TribeDialog.WATCH_PAY)) add("gui.mechanical.tribe_dialog.watch_pay", Coins.SILVER_COIN.get(), TribeDialog.CHOOSE_WATCH_PAY);
         add("gui.mechanical.tribe_dialog.farewell", Items.OAK_DOOR, -1);
 
         // a long list goes in two columns; words that still don't fit are paged

@@ -160,6 +160,13 @@
                       "type": "minecraft:model",
                       "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_crude_bow_pulling_0_fixed_tip_steel_bolt"
                     }
+                  },
+                  {
+                    "when": "bodkin",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_crude_bow_pulling_0_fixed_tip_bodkin"
+                    }
                   }
                 ],
                 "fallback": {
@@ -411,6 +418,13 @@
                           "type": "minecraft:model",
                           "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_crude_bow_pulling_1_fixed_tip_steel_bolt"
                         }
+                      },
+                      {
+                        "when": "bodkin",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_crude_bow_pulling_1_fixed_tip_bodkin"
+                        }
                       }
                     ],
                     "fallback": {
@@ -661,6 +675,13 @@
                         "model": {
                           "type": "minecraft:model",
                           "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_crude_bow_pulling_2_fixed_tip_steel_bolt"
+                        }
+                      },
+                      {
+                        "when": "bodkin",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_crude_bow_pulling_2_fixed_tip_bodkin"
                         }
                       }
                     ],

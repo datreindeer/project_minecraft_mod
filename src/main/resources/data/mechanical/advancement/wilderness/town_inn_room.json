@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/town_neighbour",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:white_bed"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.town_inn_room.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.town_inn_room.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

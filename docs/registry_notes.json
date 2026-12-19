@@ -12152,5 +12152,69 @@
   },
   "entity:zombie": {
     "text": "Draugr: nordiska gengångare i stället för zombies, åtta kroppar. De gräver sig upp ur jord, sand och snö, vädrar spelare genom väggar och **kastar sig fram** (ta ett steg åt sidan när de kurar ihop sig). Barn finns inte. **Brute:** slår näven i marken, alla inom 3,4 block skadas och kastas undan: hoppa eller backa. **Gaunt:** springer på alla fyra och hoppar längre. **Warrior:** skölden tar allt framifrån; gå runt, vänta på hugget eller slå med en yxa (bryts direkt) eller fyra gånger. **Crawler:** en Draugr på halva livet kan tappa benen och fortsätter krypande. En tredjedel färre vanliga nätter, oförändrat under Blood Moon."
+  },
+  "fine_wool_cloak": {
+    "text": "Cloak-plats. Säljs bara av väveren i en tempererad stad, färgad i stadens fältfärg. Värmer som päls mot kylan.",
+    "category": "tools"
+  },
+  "woven_rug": {
+    "text": "Platt vävd matta, två block lång som en säng, i tre mönster (romber, ränder, kors). Säljs bara av väveren i en ökenstad.",
+    "category": "blocks"
+  },
+  "beaded_necklace": {
+    "text": "Neck-plats: **+1 Trading**. Pärlor av glas och lera på en senetråd. Säljs bara av månglarna i en savannstad.",
+    "category": "tools"
+  },
+  "journey_bread": {
+    "text": "Bagarens resbröd i städerna: mättar som ett mål mat (8), stackas till 64 och äts på mindre än en sekund.",
+    "category": "food"
+  },
+  "warming_draught": {
+    "text": "Örtkvinnans dryck i tempererade städer: i 10 minuter når kylan dig inte.",
+    "category": "food"
+  },
+  "cooling_draught": {
+    "text": "Örtkvinnans dryck i öken- och savannstäder: i 10 minuter når hettan dig inte (kroppen hålls strax över behaglig, också vid Magma Vents).",
+    "category": "food"
+  },
+  "saddlebags": {
+    "text": "Säljs av sadelmakaren i stadens stall (4 Silver). Högerklicka på en tämjd, sadlad häst för att spänna på dem; smyg och högerklicka med tom hand för att öppna de nio facken. Faller av med innehållet om hästen dör.",
+    "category": "tools"
+  },
+  "guild_badge_magic": {
+    "text": "Gillesmärke för **Guild of the Circle**, stadens magigille. Fås när man blir **Journeyman** (efter gillets tre Apprentice-uppdrag). Bärs på **Charm**-platsen. Raden visar ens grad, och den byts när man stiger. Gäller i alla städer med ett magigille."
+  },
+  "guild_badge_archery": {
+    "text": "Gillesmärke för **Guild of the Bow**, stadens bågskyttegille. Fås vid **Journeyman**. Bärs på **Charm**-platsen och visar graden. Gäller i alla städer med ett bågskyttegille."
+  },
+  "guild_badge_melee": {
+    "text": "Gillesmärke för **Guild of the Blade**, stadens närstridsgille. Fås vid **Journeyman**. Bärs på **Charm**-platsen och visar graden. Gäller i alla städer med ett närstridsgille."
+  },
+  "guild_cloak_magic": {
+    "text": "Mästarens mantel i **Guild of the Circle**: djupt violett med silverkant och gillets stjärna på ryggen. Fås när man blir **Master**. Bärs på **Cloak**-platsen och ger **Magic +2** så länge den sitter på. Lagas med ull."
+  },
+  "guild_cloak_archery": {
+    "text": "Mästarens mantel i **Guild of the Bow**: skogsgrön med guldkant och en pil på ryggen. Fås vid **Master**. **Cloak**-platsen, ger **Archery +2**. Lagas med ull."
+  },
+  "guild_cloak_melee": {
+    "text": "Mästarens mantel i **Guild of the Blade**: mörkröd med stålkant och ett svärd på ryggen. Fås vid **Master**. **Cloak**-platsen, ger **Melee +2**. Lagas med ull."
+  },
+  "bodkin_arrow": {
+    "text": "Pil med en lång, smal fyrkantig järnspets. Säljs bara av **Guild of the Bow** till medlemmar (Apprentice: 4 st, Journeyman: 8 st, Master: 16 st), och först när man nått **järnåldern**. Slår lite hårdare än en vanlig pil (2,5 mot 2), och spetsen går igenom **hälften av rustningen** den träffar."
+  },
+  "guild_longbow": {
+    "text": "Gillets egen långbåge av mörk idegran, lindad i grönt med mässing vid nockarna. Säljs av **Guild of the Bow** till den som är **Adept** (4 Gold), från **bronsåldern**. Skjuter snabbare (1,45x) och rakare (mindre spridning) än Yew Longbow, och håller 640 skott."
+  },
+  "posted_notice": {
+    "text": "En lapp från anslagstavlan på torget i ett stadsland. Varje gryning sätts 3–5 nya upp: varor lagret saknar, en vargflock vid fållan, en kärra till en fattig by, någon som gått vilse. Högerklicka tavlan och klicka på en lapp för att ta den (högst 2 åt gången). Lämna den till den som skrev den (knappen **Hand in the notice**); kärran och den vilsna betalas där jobbet slutar. Lön i mynt och rykte med staden. Går inte att tillverka.",
+    "category": "misc"
+  },
+  "watch_badge": {
+    "text": "Neck-plats. Ett gjutet mässingsmärke med en klocka på, i ett rött snöre. Ges av en stads vakt efter tre nätter då man försvarat staden (minst tre monster per natt under larm eller Blood Moon). Vakterna hjälper bäraren som med Town Tabard, och bäraren hör när en stad inom 400 block larmar.",
+    "category": "tools"
+  },
+  "letters_patent": {
+    "text": "Ges av en stads lord eller lady när man svurit trohet, sista steget i lordens kedja. Med den blir man Baron eller Baroness av staden (en per stad) och får ett hus vid torget. Högerklick växlar mellan Baron och Baroness och gör den här staden till den man kallas efter.",
+    "category": "misc"
   }
 }

@@ -54,6 +54,7 @@ public final class TownResidentTest {
     public static void init(IEventBus modEventBus) {
         TEST_FUNCTIONS.register(modEventBus);
         TownLordTest.init(modEventBus);
+        TownGuildTest.init(modEventBus);
     }
 
     @SubscribeEvent

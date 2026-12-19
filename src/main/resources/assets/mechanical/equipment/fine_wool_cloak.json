@@ -1,0 +1,15 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mechanical:fine_wool_cloak",
+        "dyeable": {
+          "color_when_undyed": -7455948
+        }
+      },
+      {
+        "texture": "mechanical:fine_wool_cloak_overlay"
+      }
+    ]
+  }
+}

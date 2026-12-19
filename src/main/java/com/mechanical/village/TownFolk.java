@@ -77,7 +77,7 @@ public final class TownFolk {
         if (!(event.getEntity().level() instanceof ServerLevel level)) return;
         net.minecraft.world.entity.LivingEntity foe = null, friend = null;
         if (event.getEntity() instanceof net.minecraft.world.entity.player.Player p && event.getSource().getEntity() instanceof net.minecraft.world.entity.Mob m
-                && !(m instanceof TownGuard)) {
+                && !(m instanceof TownGuard) && !(m instanceof com.mechanical.capital.CapitalFighter f && f.sparring == p)) { // a trial bout is no fight
             friend = p;
             foe = m;
         } else if (event.getSource().getEntity() instanceof net.minecraft.world.entity.player.Player p && event.getEntity() instanceof net.minecraft.world.entity.monster.Enemy
@@ -85,7 +85,8 @@ public final class TownFolk {
             friend = p;
             foe = event.getEntity();
         }
-        if (friend == null || !wears((net.minecraft.world.entity.player.Player) friend, MayorQuests.TOWN_TABARD.get(), com.mechanical.equipment.Accessory.CLOAK)) return;
+        if (friend == null || !wears((net.minecraft.world.entity.player.Player) friend, MayorQuests.TOWN_TABARD.get(), com.mechanical.equipment.Accessory.CLOAK)
+                && !TownDefence.ofTheWatch((net.minecraft.world.entity.player.Player) friend)) return; // the tabard, or the Watch Badge
         net.minecraft.world.entity.LivingEntity target = foe;
         for (TownGuard g : level.getEntitiesOfClass(TownGuard.class, friend.getBoundingBox().inflate(24)))
             if (g.getTarget() == null || !g.getTarget().isAlive()) g.setTarget(target);

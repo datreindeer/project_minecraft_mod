@@ -66,7 +66,7 @@ public class Leopard extends CaveLion {
     protected boolean isPrey(LivingEntity e) {
         return !e.isBaby() && (e instanceof Tapir || e instanceof Onager || e instanceof JungleFowl || e instanceof Peafowl || e instanceof RoeDeer
                 || e instanceof Mouflon || e instanceof WildBoar || e instanceof DesertLizard
-                || e instanceof com.mechanical.people.Tribesperson) || e instanceof WaterBuffalo && e.isBaby();
+                || com.mechanical.people.MonstersHuntPeople.person(e)) || e instanceof WaterBuffalo && e.isBaby();
     }
 
     @Override

@@ -466,9 +466,13 @@ final class TownCastle {
         }
         air(-3, WALK, 42, 3, 14, 43);
         box(-3, WALK - 1, 42, 3, WALK - 1, 43, PLANKS);
-        roof(List.of(new Gable(false, -5, 5, 40, 54, 15)));
+        // a low roof, its ridge under the merlons' tops: from outside no gable stands up over the battlements between the cones
+        roof(List.of(new Gable(false, -5, 5, 40, 54, 15, 1)));
         for (int x = -4; x <= 4; x++)
-            for (int y = 16; y < 15 + (5 - Math.abs(x)) * 3 / 2; y++) for (int z : new int[] {41, 54}) frame(x, y, z, x + 4, 15 - y, Direction.Axis.X, 0);
+            for (int y = 16; y < 15 + (5 - Math.abs(x)) / 2; y++) {
+                frame(x, y, 41, x + 4, 15 - y, Direction.Axis.X, 0);
+                ashlar(x, y, 54); // the outer end in stone, part of the front
+            }
     }
 
     /** One block of lime plaster in its timber frame (bays four broad and high), in limewash tint. */
@@ -719,7 +723,7 @@ final class TownCastle {
     private void oriel(int c) {
         int z = WZ;
         for (int k = -3; k <= 3; k++) {
-            int d = Math.abs(k) == 3 ? 1 : 2;
+            int d = 2; // square-cornered: a chamfered corner left the side light's cell open to the air beside its pane
             for (int i = 1; i <= d; i++) {
                 put(c + k, FIRST - 1, z + i, TRIM);
                 put(c + k, ATTIC - 1, z + i, TRIM);
@@ -736,7 +740,9 @@ final class TownCastle {
             put(c + k, FIRST - 1, z, PLANKS);
             put(c + k, ATTIC - 1, z, TRIM);
         }
-        for (int k : new int[] {-3, 3}) for (int y = FIRST + 1; y < ATTIC - 2; y++) put(c + k, y, z + 1, "mechanical:royal_leaded_pane[north=true,south=true]");
+        // a light in the bay's inner side only: its outer side stands against the corner turret, a pane there looked into its wall
+        int k = c < 0 ? 3 : -3;
+        for (int y = FIRST + 1; y < ATTIC - 2; y++) put(c + k, y, z + 1, "mechanical:royal_leaded_pane[north=true,south=true]");
     }
 
     /** A round turret at a corner of the house: a bay of the rooms inside, floored with them, under a slate cone. */
@@ -790,7 +796,9 @@ final class TownCastle {
             }
         for (int x = -1; x <= 1; x++) {
             for (int z : new int[] {HZ1, z1}) {
-                for (int y = GROUND; y <= 4; y++) put(x, y, z, z == HZ1 && x == 0 ? TRIM : y == 4 && x != 0 ? stair(TRIM, x < 0 ? W : E, true) : "air");
+                // the hall's doors stand two high under their arches, no slot left open over them
+                int arch = z == HZ1 ? 3 : 4;
+                for (int y = GROUND; y <= 4; y++) put(x, y, z, z == HZ1 && x == 0 || y > arch ? TRIM : y == arch && x != 0 ? stair(TRIM, x < 0 ? W : E, true) : "air");
                 put(x, 5, z, TRIM);
                 put(x, 0, z, TRIM);
             }
@@ -810,6 +818,7 @@ final class TownCastle {
         }
         for (int x = -1; x <= 1; x++) m.flag(x, 7, z1 + 1, "_wall_banner[facing=south]");
         put(0, 5, HZ1 + 3, "lantern[hanging=true]");
+        for (int s = -1; s <= 1; s += 2) put(2 * s, 3, HZ1 + 1, facing("mechanical:capital_sconce", S)); // a light either side of the doors
     }
 
     static final int KX = -14, KZ = -37, DECK = 31;

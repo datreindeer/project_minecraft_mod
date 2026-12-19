@@ -319,6 +319,51 @@ EMBLEMS = {
         "..aa..abba..aa..",
         ".......aa.......",
     ],
+    "northern_seeds": [  # an apple tree on its roots, red fruit in the crown
+        "......aaaa......",
+        "....aaabaaaa....",
+        "...aacaaaabaa...",
+        "..aaaaabaacaaa..",
+        "..abaaaaaaaaba..",
+        "..aaacaabaaaaa..",
+        "...aaaaaaacaa...",
+        "....aabaaaaa....",
+        "......bbbb......",
+        ".......bb.......",
+        ".......bb.......",
+        ".....bbbbbb.....",
+        "....b..bb..b....",
+    ],
+    "southern_seeds": [  # a date palm: fronds over a ringed trunk, a bunch of dates
+        ".....aa..aa.....",
+        "...aa..aa..aa...",
+        ".aa...aaaa...aa.",
+        "a...aa.aa.aa...a",
+        "...a..cbbc..a...",
+        "..a...cbbc...a..",
+        "......cbbc......",
+        ".......bb.......",
+        "......bbb.......",
+        ".......bb.......",
+        ".......bbb......",
+        ".......bb.......",
+        ".....bbbbbb.....",
+    ],
+    "maps": [  # a compass rose
+        ".......a........",
+        ".......a........",
+        "......aba.......",
+        "..c...aba...c...",
+        "...c..aba..c....",
+        "....aaabaaa.....",
+        "aaaaabbcbbaaaaa.",
+        "....aaabaaa.....",
+        "...c..aba..c....",
+        "..c...aba...c...",
+        "......aba.......",
+        ".......a........",
+        ".......a........",
+    ],
     "oak": [  # the Ancient Oak: a round crown of leaves, a broad trunk and spreading roots
         ".....ab.ab......",
         "...abaabaaab....",
@@ -545,6 +590,9 @@ TRADERS = {
     "herbs": dict(base=H("55753a"), thread=H("e0cc7a"), band=H("38461e"), gem=H("b080d0"), second=H("a8842e")),
     "foraging": dict(base=H("8a6a46"), thread=H("dcc694"), band=H("4a3622"), gem=H("a82a40"), second=H("6a7036")),
     "eastern": dict(base=H("9c1c2e"), thread=H("eeac28"), band=H("22285e"), gem=H("1e9a6a"), second=H("22285e")),
+    "northern_seeds": dict(base=H("4a6232"), thread=H("e0cc8a"), band=H("3a2c1a"), gem=H("b8322a"), second=H("6a5a3a")),
+    "southern_seeds": dict(base=H("d8c49a"), thread=H("c88a22"), band=H("5a3a1a"), gem=H("1e7a4c"), second=H("b08a4a")),
+    "maps": dict(base=H("2e3e5e"), thread=H("e8dcc0"), band=H("1a2234"), gem=H("c89a36"), second=H("3a4a6a")),
 }
 
 
@@ -589,9 +637,10 @@ def trader(kind):
             s.put(x, HGT - 12, thread, 0.95 if x % 4 else 1.1)
     light = T.mix(thread, H("fff6d8"), 0.55)
     accent = {"plain": H("e2b440"), "woodsman": H("9a6a3a"), "mining": H("b0764a"), "jewelry": H("e0284a"),
-              "hunting": H("c86a34"), "herbs": H("c8a0e0"), "foraging": H("c83250"), "eastern": H("eeac28")}[kind]
+              "hunting": H("c86a34"), "herbs": H("c8a0e0"), "foraging": H("c83250"), "eastern": H("eeac28"),
+              "northern_seeds": H("b8322a"), "southern_seeds": H("1e7a4c"), "maps": H("c89a36")}[kind]
     main = {"woodsman": H("a8c878"), "mining": H("c4c8cc"), "eastern": H("eeac28"), "herbs": H("b8d878"),
-            "foraging": H("d8b878")}.get(kind, thread)
+            "foraging": H("d8b878"), "northern_seeds": H("a8c878"), "southern_seeds": H("6a8a3a")}.get(kind, thread)
     emblem(s, kind, {"a": main, "b": light, "c": accent}, ring=thread)
     if kind == "hunting":
         s.tile(PAD, fur(T.FUR_RED, 17))

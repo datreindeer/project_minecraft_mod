@@ -100,7 +100,8 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
         ItemStack main = watchman.getMainHandItem();
         if (main.is(net.minecraft.tags.ItemTags.SPEARS) && !watchman.isAggressive() && watchman.getCurrentSwing() == null) { // at rest: stood upright, not slanted through him
             state.spearArm = watchman.getMainArm();
-            itemModelResolver.updateForLiving(state.spear, main, net.minecraft.world.item.ItemDisplayContext.GROUND, watchman);
+            // the long in-hand sprite (the context matches none of the item's icon cases), placed by the Spear layer, not by its slant
+            itemModelResolver.updateForLiving(state.spear, main, net.minecraft.world.item.ItemDisplayContext.NONE, watchman);
             if (state.spearArm == HumanoidArm.RIGHT) {
                 state.rightHandItemState.clear();
                 state.rightArmPose = HumanoidModel.ArmPose.ITEM;
@@ -164,8 +165,14 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
         }
     }
 
-    /** The spear at rest: upright in the fist whatever the arm does, its butt by his foot, its head over his helmet. */
+    /**
+     * The spear at rest: grounded beside him, upright under the fist of the arm hanging at his side, its butt on the ground by his
+     * foot and its head a little over his helmet; the long in-hand sprite turned edge-on to his front, so from before him it reads as
+     * a shaft beside his body, never a broad blade in front of his face.
+     */
     private static final class Spear extends RenderLayer<TownWatchModel.State, TownWatchModel> {
+        private static final float SCALE = 1.7F, HALF = 0.665F; // the sprite's diagonal half-length (its corner pixel), unscaled
+
         Spear(RenderLayerParent<TownWatchModel.State, TownWatchModel> parent) {
             super(parent);
         }
@@ -177,13 +184,14 @@ public class TownWatchRenderer extends MobRenderer<TownWatch, TownWatchModel.Sta
             poseStack.pushPose();
             getParentModel().translateToHand(state, state.spearArm, poseStack);
             poseStack.translate(0.0F, 10.0F / 16.0F, 0.0F); // the middle of the fist
-            Vector3f at = poseStack.last().pose().getTranslation(new Vector3f());
-            poseStack.last().set(body); // the body's frame again (y down), kept at the fist
-            poseStack.last().pose().setTranslation(at);
+            Vector3f fist = new org.joml.Matrix4f(body.pose()).invert().transformPosition(poseStack.last().pose().getTranslation(new Vector3f()));
+            poseStack.last().set(body); // the body's frame (y down, the feet at 1.5): on the ground straight under the fist
+            poseStack.translate(fist.x, 1.5F, fist.z);
             poseStack.rotateDegrees(Axis.XP, 180.0F); // y up
-            poseStack.translate(0.0F, 0.25F, 0.0F); // the grip below the shaft's middle: the butt comes down to the ground
-            poseStack.rotateDegrees(Axis.ZP, 45.0F); // the sprite's slant (butt low left, head high right) stood upright
-            poseStack.scale(3.0F, 3.0F, 3.0F); // the ground view draws it at half size: about two blocks long
+            poseStack.translate(0.0F, HALF * SCALE, 0.0F); // the butt down on the ground
+            poseStack.rotateDegrees(Axis.YP, 90.0F); // its flat side to his side: edge-on from before him
+            poseStack.rotateDegrees(Axis.ZP, -45.0F); // the sprite's slant (head top left, butt bottom right) stood upright
+            poseStack.scale(SCALE, SCALE, SCALE * 0.5F); // about 2.3 blocks, a hand over his helmet; no thicker than vanilla's
             state.spear.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
