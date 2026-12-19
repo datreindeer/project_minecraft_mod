@@ -10987,5 +10987,11 @@
   "message.mechanical.ritual.sealed": "The ring is sealed.",
   "message.mechanical.ritual.won": "The boss is dead. The Eye cracks, and the ring falls.",
   "message.mechanical.ritual.failed": "The ritual is lost. The circle falls asleep again.",
-  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you."
+  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you.",
+  "entity.mechanical.sun_scoured_king": "The Sun-Scoured King",
+  "entity.mechanical.sun_king_scarab": "Scarab",
+  "entity.mechanical.sun_king_mummy": "Mummy",
+  "entity.mechanical.sun_king_shard": "Glass Shard",
+  "entity.mechanical.sun_king_hazard": "Drifting Sand",
+  "item.mechanical.sun_scoured_king_spawn_egg": "Sun-Scoured King Spawn Egg"
 }
