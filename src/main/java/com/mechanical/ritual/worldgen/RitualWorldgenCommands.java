@@ -53,7 +53,7 @@ final class RitualWorldgenCommands {
                 BlockPos feet = spot(level, x, z);
                 if (feet == null) continue;
                 Ritual.Group group = RitualCircleStructure.group(level.getBiome(feet));
-                int lvl = RitualCircleStructure.levelAt(x, z);
+                int lvl = RitualCircleStructure.levelAt(x, z, com.mechanical.worldgen.WardLine.of(level));
                 BlockPos altar = RitualCircleStructure.draw(level, feet, lvl, group, null);
                 source.sendSuccess(() -> Component.literal("Generated a level " + lvl + " " + group.key() + " Ritual Circle, altar at "
                         + altar.getX() + " " + altar.getY() + " " + altar.getZ()), true);
@@ -100,7 +100,7 @@ final class RitualWorldgenCommands {
         BlockPos p = found.getFirst().offset(8, 0, 8); // the start chunk's corner: the circle stands in its middle
         int dist = (int) Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ());
         String built = level.hasChunkAt(p) ? built(level, p) : "";
-        source.sendSuccess(() -> Component.literal("Ritual Circle (level " + RitualCircleStructure.levelAt(p.getX(), p.getZ()) + ") at "
+        source.sendSuccess(() -> Component.literal("Ritual Circle (level " + RitualCircleStructure.levelAt(p.getX(), p.getZ(), com.mechanical.worldgen.WardLine.of(source.getLevel())) + ") at "
                 + p.getX() + " ~ " + p.getZ() + ", " + dist + " blocks away" + built), false);
         return dist;
     }

@@ -87,7 +87,15 @@ public final class RitualCircleStructure extends Structure {
 
     /** The circle's level by its distance from 0,0: I under 800, II to 1600, III to 2600, IV to 4000, V beyond. */
     public static int levelAt(double x, double z) {
-        double d = Math.hypot(x, z);
+        return levelFor(Math.hypot(x, z));
+    }
+
+    /** As {@link #levelAt(double, double)}, but counted from the Old Ward's wall when the world has one, so Level I lies just outside it. */
+    public static int levelAt(double x, double z, @org.jspecify.annotations.Nullable WardLine ward) {
+        return ward == null ? levelAt(x, z) : levelFor(Math.max(0, ward.distance(x, z)));
+    }
+
+    static int levelFor(double d) {
         int level = 1;
         for (int from : LEVEL_FROM) if (d >= from) level++;
         return level;
@@ -138,7 +146,7 @@ public final class RitualCircleStructure extends Structure {
         WardLine ward = WardLine.of(context.seed(), gen, context.randomState());
         if (ward != null && ward.distance(x, z) < 24) return Optional.empty(); // the Old Ward, and its wall's band
         BlockPos feet = new BlockPos(x, g, z);
-        int level = levelAt(x, z);
+        int level = levelAt(x, z, ward);
         return Optional.of(new GenerationStub(feet, builder -> builder.addPiece(new Piece(feet, level, group))));
     }
 

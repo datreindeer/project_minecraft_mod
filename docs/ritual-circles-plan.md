@@ -174,7 +174,7 @@ Cold, Sand/Desert, Forest, Swamp, Mountain/Stone, Plains/Downs (Scorched Barrens
 - **Peaceful:** circles stay asleep (screen shows "The circle sleeps").
 - **Group size:** no cap. Each circle runs one ritual at a time; others see "A ritual is under way".
 - **Used up** is stored per player UUID in the altar's block entity and synced to clients so each player sees their own look (eye shut / cracked).
-- **Distance to level:** Level I under 800 blocks from 0,0, II 800-1600, III 1600-2600, IV 2600-4000, V beyond 4000. Never inside the Old Ward, Capital, towns or World Spawn.
+- **Distance to level:** counted outward from the Old Ward wall (from 0,0 in worlds without one): Level I under 800 blocks, II 800-1600, III 1600-2600, IV 2600-4000, V beyond 4000. Never inside the Old Ward, Capital, towns or World Spawn. (Changed at merge 2026-12-19: from 0,0 most of Levels I-III lay inside the Ward.)
 - **Frequency:** about one circle per 40x40 chunks (rare, a landmark), placed on flat-ish ground, biome group from the biome tag `mechanical:ritual_<group>`.
 - **Advancements** go in the Folklore tab: "The Circle Wakes" (first start), one per boss kill, "True Form" (any Level V win), "Bound to None" (all six bosses), one per signature item.
 
