@@ -21,6 +21,8 @@ public final class SortChestButton {
     @SubscribeEvent
     static void onInit(ScreenEvent.Init.Post event) {
         if (!(event.getScreen() instanceof ContainerScreen screen)) return;
+        // a town's notice board is no chest: nothing to sort, and its title runs under the button
+        if (screen.getTitle().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("container.mechanical.notice_board")) return;
         boolean[] byName = {false}; // what the next press does; a newly opened chest starts with amount
         Button button = Button.builder(Component.translatable("gui.mechanical.sort"), b -> {
             ClientPacketDistributor.sendToServer(new SortChest(screen.getMenu().containerId, byName[0]));

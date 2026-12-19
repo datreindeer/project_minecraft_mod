@@ -476,7 +476,7 @@ public final class TownNotices {
     }
 
     /** The board's screen: a chest row of papers; a click takes a copy of one (TownNotices#take), nothing is put in. */
-    static final class BoardMenu extends ChestMenu {
+    public static final class BoardMenu extends ChestMenu {
         private final TownResidents.Town town;
         private final Container board;
 
