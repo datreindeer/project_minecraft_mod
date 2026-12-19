@@ -31,8 +31,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
- * Over a Ritual Circle's altar: the Eye, turned to whoever looks at it and drawn for him alone: shut while the circle
- * waits (a heavy veined lid, light leaking from its seam, tied to the bowl under it by a haze and rising embers), open
+ * Over a Ritual Circle's altar, two blocks over its bowl: the Eye, turned to whoever looks at it and drawn for him alone: shut while the circle
+ * waits (a closed eye: a heavy veined upper lid shut down over the lower, lashes hanging off the seam, light leaking from it,
+ * tied to the bowl under it by a haze and rising motes), open
  * (bigger, a beam of light up from it) while a ritual runs, dark, cracked through and sunk askew once he has won it,
  * ash sifting off it. While the
  * ritual is sealed, the barrier: a translucent wall in the circle's glow (its boss's colour) round the circle at {@link Ritual#BARRIER}, {@link Ritual#HEIGHT}
@@ -63,7 +64,7 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
     }
     private static final int FULL = 15728880, SIDES = 72;
     /** The Eye's height over the altar block, and the blood's in its bowl. */
-    private static final float EYE_Y = 3.4F, BOWL_Y = 1.93F;
+    private static final float EYE_Y = 3.9F, BOWL_Y = 1.93F;
 
     private static Identifier art(String name) {
         return Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/" + name + ".png");
@@ -104,7 +105,7 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
         pose.translate(0.5F, y, 0.5F);
         pose.rotate(new Quaternionf(camera.orientation));
         if (state.eye == 2) pose.rotate(new Quaternionf().rotationZ(0.24F));
-        float w = state.eye == 1 ? 1.5F : 1.3F, h = w / 2;
+        float w = state.eye == 1 ? 1.5F : 1.0F, h = w / 2; // shut and spent: about two blocks wide
         if (state.eye == 1) {
             int glow = (int) (200 + 55 * Mth.sin(t * 0.25F));
             quad(pose, collector, RenderTypes.eyes(OPEN[state.look]), w, h, 0, ARGB.color(255, glow, glow, glow));

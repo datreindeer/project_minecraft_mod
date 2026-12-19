@@ -102,6 +102,13 @@ public final class Landmarks extends SavedData {
         add(level, kind, x, z);
     }
 
+    /** A Ritual Circle built by hand (/ritual place, /ritual generate): its named mark, as a generated one gets, replacing an older one there. */
+    public static void ritualCircle(ServerLevel level, int x, int z, int ritualLevel, String group) {
+        Landmarks data = get(level);
+        Mark mark = new Mark("ritual_circle", x, z, ritualName(ritualLevel, group));
+        if (data.marks.removeIf(m -> m.kind.equals("ritual_circle") && m.x == x && m.z == z && !m.equals(mark)) | data.marks.add(mark)) data.setDirty();
+    }
+
     /** Records a place found off the server thread (worldgen), on the next overworld tick. */
     public static void found(String kind, int x, int z) {
         FOUND.add(new Mark(kind, x, z));

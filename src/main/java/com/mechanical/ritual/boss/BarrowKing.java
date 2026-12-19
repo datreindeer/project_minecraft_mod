@@ -247,10 +247,9 @@ public class BarrowKing extends Monster {
         dead.addAll(level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(24), m -> m.isAlive() && m.entityTags().contains(DEAD_TAG)));
     }
 
-    /** No sun burns them (the mound keeps its own); they go for his prey. */
+    /** They go for his prey (no sun burns them: {@link Ritual#MOB_TAG}, see MobSunBurnMixin). */
     private void keepTheDead(ServerLevel level) {
         for (Mob m : dead()) {
-            if (m.getRemainingFireTicks() > 0 && !m.isInLava()) m.clearFire(); // shortcut: also puts out a fire-aspect blade's fire
             if (tickCount % 20 == 0 && getTarget() != null && (m.getTarget() == null || !m.getTarget().isAlive())) m.setTarget(getTarget());
         }
     }

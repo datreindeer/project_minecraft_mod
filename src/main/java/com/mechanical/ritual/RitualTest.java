@@ -48,6 +48,7 @@ public final class RitualTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
     private static final String[] TESTS = {"ritual_place", "ritual_start", "ritual_barrier", "ritual_win", "ritual_fail", "ritual_waves",
             "ritual_bosses", "ritual_rewards"};
+    private static final String SUN_TEST = "ritual_sun";
 
     static {
         TEST_FUNCTIONS.register("ritual_place", () -> RitualTest::place);
@@ -58,6 +59,7 @@ public final class RitualTest {
         TEST_FUNCTIONS.register("ritual_waves", () -> RitualTest::waves);
         TEST_FUNCTIONS.register("ritual_bosses", () -> RitualTest::bosses);
         TEST_FUNCTIONS.register("ritual_rewards", () -> RitualTest::rewards);
+        TEST_FUNCTIONS.register(SUN_TEST, () -> RitualTest::sun);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -70,6 +72,41 @@ public final class RitualTest {
         for (String t : TESTS)
             event.registerTest(Identifier.fromNamespaceAndPath(MODID, t), new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, t)), TestArea.of(env, 40, true)));
+        // own batch: it sets the clock to noon, and rain would keep the control zombie from burning
+        var clear = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "ritual_sun"),
+                new TestEnvironmentDefinition.Weather(TestEnvironmentDefinition.Weather.Type.CLEAR));
+        event.registerTest(Identifier.fromNamespaceAndPath(MODID, SUN_TEST), new FunctionGameTestInstance(
+                ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, SUN_TEST)), TestArea.of(clear, 400, true)));
+    }
+
+    /** At noon on open sky an untagged zombie catches fire; one of a ritual (Ritual.MOB_TAG) never does. */
+    private static void sun(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var server = level.getServer();
+        long saved = level.getOverworldClockTime();
+        Mob[] z = new Mob[2];
+        for (int i = 0; i < 2; i++) {
+            BlockPos at = new BlockPos(4 + 6 * i, 2, 8);
+            h.setBlock(at.below(), net.minecraft.world.level.block.Blocks.STONE);
+            z[i] = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, at);
+            z[i].setNoAi(true);
+            z[i].setPersistenceRequired();
+        }
+        z[1].addTag(Ritual.MOB_TAG);
+        h.startSequence()
+                .thenExecute(() -> com.mechanical.Calendar.overworldClock(server).ifPresent(c ->
+                        server.clockManager().setTotalTicks(c, Math.floorDiv(saved, 24000L) * 24000L + 6000L)))
+                .thenWaitUntil(() -> {
+                    h.assertTrue(level.canSeeSky(z[0].blockPosition().above()), "open sky over them");
+                    h.assertFalse(z[1].isOnFire(), "the ritual's zombie does not burn");
+                    h.assertTrue(z[0].isOnFire(), "the plain zombie burns at noon");
+                })
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    h.assertFalse(z[1].isOnFire(), "the ritual's zombie still does not burn");
+                    com.mechanical.Calendar.overworldClock(server).ifPresent(c -> server.clockManager().setTotalTicks(c, saved));
+                })
+                .thenSucceed();
     }
 
     /** A survival player outside the player list whose packets go nowhere (as GraveTest's), standing at x, y, z. */

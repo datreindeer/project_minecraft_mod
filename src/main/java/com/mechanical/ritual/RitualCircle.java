@@ -72,6 +72,7 @@ public final class RitualCircle {
                 }
                 fray(w, group, f, dx, dz, d);
             }
+        fillPits(w);
         // the old ring of standing stones round it, broken (two gone): the land's own stone, a few gone black with the Rift
         int n = 13, gap = rnd.nextInt(n);
         for (int i = 0; i < n; i++) {
@@ -117,6 +118,9 @@ public final class RitualCircle {
             }
         set(w, altar, RitualBlocks.ALTAR.get().defaultBlockState().setValue(RitualProps.GLOW, look));
         if ((clip == null || clip.isInside(altar)) && level.getBlockEntity(altar) instanceof RitualAltarBlockEntity a) a.setup(ritualLevel, group);
+        // by hand (a command): its map mark now; worldgen's slices are marked as their chunk loads (Landmarks)
+        if (clip == null && level instanceof ServerLevel server && server.dimension() == net.minecraft.world.level.Level.OVERWORLD)
+            com.mechanical.dashboard.Landmarks.ritualCircle(server, feet.getX(), feet.getZ(), ritualLevel, group.key());
         return altar;
     }
 
@@ -198,21 +202,22 @@ public final class RitualCircle {
                     relic(w, x, z, 8, toward(-x, -z));
                 }
             }
-            case PLAINS -> { // two barrows by the ring, their doors to the circle; grave slabs
+            case PLAINS -> { // two barrows by the ring, their doors to the circle, on the ground in a notch of the mound; grave slabs
                 for (double a : new double[] {a0, a0 + Math.PI * 0.9}) {
                     double cx = Math.cos(a) * 10.4, cz = Math.sin(a) * 10.4;
-                    for (int ox = -2; ox <= 2; ox++)
-                        for (int oz = -2; oz <= 2; oz++) {
+                    int doorX = (int) Math.round(Math.cos(a) * 8.3), doorZ = (int) Math.round(Math.sin(a) * 8.3);
+                    for (int ox = -3; ox <= 3; ox++)
+                        for (int oz = -3; oz <= 3; oz++) {
                             int x = (int) Math.round(cx) + ox, z = (int) Math.round(cz) + oz;
-                            double d = Math.hypot(x, z);
-                            int h = (int) Math.round(2.2 - Math.hypot(ox, oz) * 0.8);
-                            if (d > R || d < 8.6 || h < 1 || !w.inside(x, z)) continue;
+                            double d = Math.hypot(x, z), r = Math.hypot(ox, oz);
+                            int h = r <= 1.5 ? 2 : r <= 2.6 ? 1 : 0; // a low dome: a 3x3 crown on a ring, never a lone column
+                            if (d > R || d < 8.6 || h < 1 || x == doorX && z == doorZ || !w.inside(x, z)) continue;
                             int y0 = w.top(x, z);
                             if (y0 == NONE) continue;
                             for (int y = 0; y < h; y++)
                                 set(w, w.at(x, y0 + y, z), (y == h - 1 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState());
                         }
-                    relic(w, (int) Math.round(Math.cos(a) * 8.3), (int) Math.round(Math.sin(a) * 8.3), 15, toward(-Math.cos(a), -Math.sin(a)));
+                    relic(w, doorX, doorZ, 15, toward(-Math.cos(a), -Math.sin(a)));
                 }
                 scatter(w, rnd, 9, 6, 8.4, 11);
             }
@@ -229,7 +234,7 @@ public final class RitualCircle {
     private static void relic(Writer w, int x, int z, int kind, Direction facing) {
         if (Math.hypot(x, z) > 11.5 || brazier(x, z) || !w.inside(x, z) || w.top(x, z) == NONE) return;
         BlockPos at = w.at(x, w.top(x, z), z);
-        if (taken(w.level.getBlockState(at))) return;
+        if (taken(w.level.getBlockState(at)) || onAPillar(w, x, z, at.getY())) return;
         set(w, at, RitualBlocks.RELIC.get().defaultBlockState().setValue(RitualProps.Relic.KIND, kind)
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
     }
@@ -240,6 +245,42 @@ public final class RitualCircle {
         if (taken(w.level.getBlockState(at))) return;
         set(w, at, RitualBlocks.RUIN.get().defaultBlockState().setValue(RitualProps.Ruin.SHAPE, shape).setValue(RitualProps.Ruin.LOOK, look)
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
+    }
+
+    /** Ground at y in column (x, z) standing up over three or more of its neighbours: a relic there would sit on a post. */
+    private static boolean onAPillar(Writer w, int x, int z, int y) {
+        int lower = 0;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            int t = w.top(x + d.getStepX(), z + d.getStepZ());
+            if (t != NONE && t < y) lower++;
+        }
+        return lower >= 3;
+    }
+
+    /**
+     * Past the band: a column whose ground lies lower than all four of its neighbours' (a one-block pit left in the ash
+     * edge or the eased ground round it) is filled to their level with the lowest neighbour's top block.
+     */
+    private static void fillPits(Writer w) {
+        for (int dx = -R; dx <= R; dx++)
+            for (int dz = -R; dz <= R; dz++) {
+                double d = Math.hypot(dx, dz);
+                if (d <= BAND || d > R || !w.inside(dx, dz)) continue;
+                int top = w.top(dx, dz), low = Integer.MAX_VALUE;
+                Direction lowest = null;
+                for (Direction dir : Direction.Plane.HORIZONTAL) {
+                    int t = w.top(dx + dir.getStepX(), dz + dir.getStepZ());
+                    // shortcut: a pit on a chunk seam is left (the next slice may not be drawn yet), fill it there too if seen
+                    if (t == NONE || !w.inside(dx + dir.getStepX(), dz + dir.getStepZ())) low = Integer.MIN_VALUE;
+                    else if (t < low) {
+                        low = t;
+                        lowest = dir;
+                    }
+                }
+                if (top == NONE || lowest == null || low <= top) continue;
+                BlockState ground = w.level.getBlockState(w.at(dx + lowest.getStepX(), low - 1, dz + lowest.getStepZ()));
+                for (int y = top; y < low; y++) set(w, w.at(dx, y, dz), y == low - 1 ? ground : RitualBlocks.STONE.get().defaultBlockState());
+            }
     }
 
     private static boolean taken(BlockState s) {

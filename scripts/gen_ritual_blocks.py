@@ -266,84 +266,142 @@ def eyes():
                 img.putpixel((x, y), (5, 2, 2, 255))
     save(img, ENT / "ritual_eye_open.png")
 
-    # shut: a closed giant eye, 64x32 for the finer lid. ritual_eye_shut is the lid (drawn solid): heavy and round,
-    # veined, lashes along the seam; ritual_eye_shut_glow the light leaking out (drawn additive): the seam, ember
-    # lashes on the rim, the veins faintly lit
-    W2, H2, c2 = 64, 32, 15.5
-    shape = {x: 11.5 * math.sin(math.pi * (x - 3.5) / 57) ** 0.75 for x in range(4, 61)}
-    lid, glow = blank(W2, H2), blank(W2, H2)
+    # shut: the same giant eye, closed, seen from the front, 64x32 (drawn 2 x 1 blocks). ritual_eye_shut is the flesh
+    # (drawn solid): an almond, a heavy domed upper lid drooping over a thin lower lid, a crease above the seam, a few
+    # thin veins, lashes hanging down and outward off the seam; ritual_eye_shut_glow the light leaking out (drawn
+    # translucent): the seam bright in the middle, a faint wash on the lid margins and the lash roots. No runes.
+    W2, H2 = 64, 32
+    cx, cy = 31.5, 12.5
     rv = random.Random(61)
-    for x, hh in shape.items():
-        for y in range(H2):
-            dy = y + 0.5 - (c2 + 0.5)
-            if abs(dy) <= hh:
-                k = math.sqrt(max(0.0, 1 - (dy / hh) ** 2)) * (0.55 + 0.45 * math.sin(math.pi * (x - 3.5) / 57))  # a round lid
-                col = (int(20 + 54 * k), int(6 + 13 * k), int(7 + 11 * k))
-                if abs(dy) > hh - 1.2:
-                    col = (14, 4, 4)
-                lid.putpixel((x, y), col + (255,))
-    for _ in range(16):  # veins: thin crooked lines from the rim in toward the seam, forking
-        x = rv.uniform(8, 56)
-        up = rv.random() < 0.55
-        y = c2 - shape[int(x)] + 1.5 if up else c2 + shape[int(x)] - 1.5
-        for _ in range(rv.randint(4, 9)):
-            nx, ny = x + rv.uniform(-1.8, 1.8), y + (1.2 if up else -1.2)
-            if abs(ny - c2) < 2:
+
+    def span(x, skew=1.0):
+        """0..1 along the eye, 0 at the corners; skew < 1 pushes the peak toward the outer (right) corner."""
+        u = (x - 1.5) / 61
+        return max(0.0, math.sin(math.pi * u ** skew)) if 0 < u < 1 else 0.0
+
+    def mid(x):  # the inner (left) corner sits lower than the outer, as a real eye's
+        return cy + 3.5 - 3.0 * (x - 1.5) / 61
+
+    def top(x):  # the upper lid's outline, highest toward the inner side
+        u = min(1.0, max(0.0, (x - 1.5) / 61)) ** 0.9
+        return mid(x) - 14.0 * 4 * u * (1 - u)  # an arc, pointed at the corners
+
+    def seam(x):  # the seam sags: the heavy upper lid shuts down over the lower
+        return mid(x) + 5.5 * span(x) ** 1.05
+
+    def bottom(x):  # the lower lid, a thin crescent under the seam, deepest toward the outer side
+        return seam(x) + 0.4 + 3.6 * span(x, 1.15) ** 0.8
+
+    def crease(x):  # the fold of the upper lid, just under the brow
+        return top(x) + 3.2 * span(x) ** 0.5
+
+    FLESH = [(14, 8, 12), (42, 27, 36), (74, 52, 62), (110, 84, 92), (146, 118, 120)]
+
+    def flesh(k):
+        k = min(0.999, max(0.0, k)) * (len(FLESH) - 1)
+        i, f = int(k), k - int(k)
+        return tuple(round(FLESH[i][c] + (FLESH[i + 1][c] - FLESH[i][c]) * f) for c in range(3))
+
+    lid, glow = blank(W2, H2), blank(W2, H2)
+    part = {}  # (x, y) -> "u" upper lid / "l" lower lid
+    for y in range(H2):
+        for x in range(W2):
+            px, py = x + 0.5, y + 0.5
+            s = span(px)
+            if s <= 0.02:
+                continue
+            if top(px) <= py < seam(px):
+                part[x, y] = "u"
+                # the lid over the eyeball: one round bulge, lit from above and a little from the inner side
+                nx, ny = (px - cx) / 31, (py - (seam(cx) - 3)) / 15
+                z = math.sqrt(max(0.0, 1 - nx * nx - ny * ny))
+                k = 0.12 + 0.58 * z ** 0.8 + 0.14 * max(0.0, -0.4 * nx - 0.8 * ny) * z
+                k -= 0.25 * max(0.0, 1 - (seam(px) - py) / 2.5)  # tucked into the seam
+                if s > 0.35 and 0 <= py - crease(px) < 1:
+                    k -= 0.16  # the fold under the brow
+                k += rv.uniform(-0.025, 0.025)
+                lid.putpixel((x, y), flesh(k) + (255,))
+            elif seam(px) <= py < bottom(px):
+                part[x, y] = "l"
+                d = (py - seam(px)) / max(0.5, bottom(px) - seam(px))
+                k = 0.38 * math.sin(math.pi * min(1.0, 0.25 + d * 0.9)) * (0.4 + 0.6 * s) + rv.uniform(-0.02, 0.02)
+                lid.putpixel((x, y), flesh(k) + (255,))
+    for (x, y), p in part.items():  # the outline: dark where it meets the air
+        if any((x + dx, y + dy) not in part for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            lid.putpixel((x, y), FLESH[0] + (255,))
+    for x in range(4, 60):  # the seam itself, a dark cut, and the upper lid's thick margin right over it
+        sy = math.floor(seam(x + 0.5))
+        lid.putpixel((x, sy), (6, 2, 3, 255))
+        if (x, sy - 1) in part and span(x + 0.5) > 0.15:
+            lid.putpixel((x, sy - 1), flesh(0.12) + (255,))
+    for _ in range(6):  # veins: thin, dull, branching in from the rim
+        x = rv.uniform(10, 54)
+        up = rv.random() < 0.7
+        y = top(x) + 1.2 if up else bottom(x) - 1.0
+        for _ in range(rv.randint(3, 7)):
+            nx, ny = x + rv.uniform(-2.2, 2.2), y + (1.3 if up else -0.8)
+            if ny >= seam(nx) - 2.5 if up else ny <= seam(nx) + 1.2:
                 break
-            line(lid, x, y, nx, ny, (140, 24, 30, 255))
-            if rv.random() < 0.35:
-                glow.putpixel((max(0, min(W2 - 1, round(nx))), round(ny)), (255, 70, 40, 60))
-            if rv.random() < 0.2:
-                line(lid, nx, ny, nx + rv.uniform(-3, 3), ny + (1.5 if up else -1.5), (110, 18, 22, 255))
+            line(lid, x, y, nx, ny, (104, 52, 62, 255))
+            if rv.random() < 0.15:
+                line(lid, nx, ny, nx + rv.uniform(-2.5, 2.5), ny + (1.0 if up else -0.6), (96, 50, 58, 255))
             x, y = nx, ny
-    for x, hh in shape.items():
-        if hh < 1.5:
+    for x in range(10, 55, 4):  # lashes: long, off the seam, hanging down and curling out toward the corners
+        s = span(x + 0.5)
+        lean = max(-0.9, min(0.9, (x + 0.5 - cx) / 22))
+        n = 4 + round(3 * s)
+        px_, py_ = x + 0.5, seam(x + 0.5) + 0.6
+        for k in range(n):
+            px_ += lean * (0.5 + 0.3 * k)
+            py_ += 1.0 - 0.08 * k * abs(lean)
+            lx, ly = math.floor(px_), math.floor(py_)
+            if 0 <= lx < W2 and ly < H2:
+                lid.putpixel((lx, ly), (8, 3, 5, 255))
+    for x, y, c in ((3, 0, (120, 56, 64)), (4, 0, (150, 72, 80)), (5, 0, (132, 60, 70)), (4, 1, (96, 40, 50)), (5, -1, (110, 50, 58))):
+        lid.putpixel((x, math.floor(mid(x + 0.5)) + y), c + (255,))  # the inner corner, wet and raw
+    # the light from the seam: hot in the middle, cooling to the corners; a wash on both margins; lash roots lit
+    def heat(t, a):
+        return tuple(int(v) for v in heat_rgb(0, np.array(t))) + (int(a),)
+
+    for x in range(3, 61):
+        s = span(x + 0.5)
+        if s < 0.06:
             continue
-        hot = max(0.0, 1 - abs(x - 31.5) / 28)
-        for y in (15, 16):
-            lid.putpixel((x, y), (6, 1, 1, 255))  # the seam
-        if x % 3 == 0 and 7 < x < 57:  # lashes hanging from the upper lid, splayed outward
-            lean = (x - 31.5) / 20
-            for k in range(2 + round(2 * hot)):
-                lid.putpixel((max(0, min(W2 - 1, round(x + lean * k))), 17 + k), (6, 1, 1, 255))
-        glow.putpixel((x, 15), (255, int(120 + 110 * hot), int(40 + 100 * hot), int(110 + 145 * hot)))
-        glow.putpixel((x, 16), (255, int(100 + 80 * hot), 42, int(80 + 120 * hot)))
-        glow.putpixel((x, 14), (255, 90, 42, int(70 * hot)))
-        glow.putpixel((x, 17), (255, 90, 42, int(50 * hot)))
-        if x % 4 == 2 and 8 < x < 56:  # flame lashes licking up off the top of the lid
-            top = round(c2 - hh)
-            for k in range(2 + round(4 * hot) + x % 3):
-                for w in ((0, 1) if k < 2 else (0,)):
-                    glow.putpixel((x + w, max(0, top - k)), (255, 150 - 12 * k, 42, max(40, 210 - 35 * k)))
+        sy = math.floor(seam(x + 0.5))
+        hot = s ** 2.5
+        glow.putpixel((x, sy), heat(0.55 + 0.45 * hot, 40 + 215 * hot))
+        glow.putpixel((x, sy - 1), heat(0.45 + 0.3 * hot, 160 * hot ** 0.7))
+        glow.putpixel((x, sy + 1), heat(0.45 + 0.3 * hot, 150 * hot ** 0.7))
+        if hot > 0.2:
+            glow.putpixel((x, sy - 2), heat(0.4, 70 * hot))
+            for k in (2, 3):  # spilling down through the lashes
+                glow.putpixel((x, sy + k), heat(0.4, (90 if k == 2 else 45) * hot))
     save(lid, ENT / "ritual_eye_shut.png")
     save(glow, ENT / "ritual_eye_shut_glow.png")
 
-    # cracked: the same lid gone grey and dead, split top to bottom by a crack you can see through
+    # spent: the same eye gone grey and dead, the seam dark, a crack across it top to bottom (the renderer droops it)
     img = blank(W2, H2)
-    for x, hh in shape.items():
-        for y in range(H2):
-            dy = y + 0.5 - (c2 + 0.5)
-            if abs(dy) <= hh:
-                k = math.sqrt(max(0.0, 1 - (dy / hh) ** 2)) * (0.55 + 0.45 * math.sin(math.pi * (x - 3.5) / 57))
-                col = (int(24 + 40 * k), int(21 + 32 * k), int(21 + 30 * k))
-                if abs(dy) > hh - 1.2:
-                    col = (12, 10, 10)
-                if rv.random() < 0.05 and dy < 0:
-                    col = (92, 86, 82)  # ash settled on it
-                img.putpixel((x, y), col + (255,))
-        if hh > 1.5:
-            img.putpixel((x, 15), (8, 6, 6, 255))
-            img.putpixel((x, 16), (8, 6, 6, 255))
-    crack = [(27, 0), (31, 6), (29, 11), (34, 16), (30, 22), (33, 27), (31, 32)]
+    for (x, y), p in part.items():
+        r, g, b, a = lid.getpixel((x, y))
+        v = (r * 0.4 + g * 0.35 + b * 0.25) * 1.05
+        col = (int(v + 6), int(v + 3), int(v + 1))
+        if p == "u" and rv.random() < 0.05 and y < crease(x + 0.5) - 1:
+            col = (96, 90, 86)  # ash settled on it
+        img.putpixel((x, y), col + (255,))
+    for y in range(H2):  # its lashes, gone grey and brittle
+        for x in range(W2):
+            if (x, y) not in part and lid.getpixel((x, y))[3]:
+                img.putpixel((x, y), (22, 20, 20, 255))
+    crack = [(28, 1), (32, 5), (29, 9), (34, 14), (31, 19), (34, 24), (32, 30)]
     solid = img.copy()
     edge, gap = blank(W2, H2), blank(W2, H2)
     for (x0, y0), (x1, y1) in zip(crack, crack[1:]):
         for o in (-2, 2):
-            line(edge, x0 + o, y0, x1 + o, y1, (104, 92, 86, 255))
+            line(edge, x0 + o, y0, x1 + o, y1, (98, 90, 84, 255))
         for o in (-1, 0, 1):
             line(gap, x0 + o, y0, x1 + o, y1, (1, 1, 1, 255))
-    for x0, y0, x1, y1 in ((31, 6, 21, 4), (34, 16, 45, 20), (29, 11, 18, 17), (30, 22, 38, 26)):  # side cracks
-        line(edge, x0, y0, x1, y1, (10, 8, 8, 255))
+    for x0, y0, x1, y1 in ((32, 5, 22, 4), (34, 14, 46, 15), (29, 9, 17, 13), (31, 19, 40, 22)):  # side cracks
+        line(edge, x0, y0, x1, y1, (12, 10, 10, 255))
     for y in range(H2):
         for x in range(W2):
             if not solid.getpixel((x, y))[3]:
@@ -352,8 +410,8 @@ def eyes():
                 img.putpixel((x, y), (0, 0, 0, 0))
             elif edge.getpixel((x, y))[3]:
                 img.putpixel((x, y), edge.getpixel((x, y)))
-    for p in ((36, 16), (36, 17)):
-        img.putpixel(p, (120, 30, 14, 255))  # the last dull ember in it
+    for x, y in ((38, math.floor(seam(38.5))), (39, math.floor(seam(39.5)))):
+        img.putpixel((x, y), (110, 30, 16, 255))  # the last dull ember in the seam
     save(img, ENT / "ritual_eye_cracked.png")
 
 
@@ -1201,9 +1259,10 @@ def floor_pictures():
     ox, oy = (fid * 7919) % 16, (fid * 104729) % 16
     k = fid % 3
     base = np.where(band[..., None], bloods[k, (jj + oy) % 16, (ii + ox) % 16], stones[k, (jj + oy) % 16, (ii + ox) % 16])
-    base = base.mean((0, 1)) + (base - base.mean((0, 1))) * 0.6  # calmer grain: big slabs, not gravel
+    dev = base - base.mean((0, 1))
+    base = base.mean((0, 1)) + np.clip(dev, -14, 14) * 0.3  # calm grain, no bright specks: big slabs, not gravel
     base[band] *= 1.3  # the bloodstone band reads as its own ring
-    tone = 0.84 + 0.4 * np.vectorize(lambda v: h(v, 3))(fid)
+    tone = 0.87 + 0.28 * np.vectorize(lambda v: h(v, 3))(fid)
     base *= tone[..., None]
     base[(flag >= 200) & (flag < 300)] *= 0.82  # the glyph band sits lower
     big = 0.92 + 0.08 * np.sin(X * 0.9 + 1.3) * np.sin(Z * 1.1 + 0.4) + 0.05 * np.sin(X * 2.3 - Z * 1.7)
@@ -1220,7 +1279,7 @@ def floor_pictures():
         a, r, s = rnd.uniform(0, 2 * math.pi), rnd.uniform(2.9, 6.4), rnd.uniform(0.35, 0.8)
         d = np.hypot(X - math.cos(a) * r, Z - math.sin(a) * r) / s + 0.25 * np.sin(ii * 0.9 + jj * 1.3)
         w = np.clip(1.2 - d, 0, 0.75)[..., None] * (~seam)[..., None]
-        base = base * (1 - w) + bloods[0, jj % 16, ii % 16] * 0.8 * w
+        base = base * (1 - w) + bloods[0].mean((0, 1)) * 0.8 * w  # an even stain, no grain of its own
     # the ash past the ragged edge, with a crumbled lip
     crumb = (R >= rout - 0.08) & (R < rout + 0.05) & (np.sin(ii * 2.1 + jj * 3.7) > -0.2)
     base[is_ash] = ash[jj % 16, ii % 16][is_ash]
@@ -1302,40 +1361,44 @@ def floor_pictures():
 
     # ---- each look: its land's touch on the stone (not on the ash), its glow
     stone_ok = ~is_ash & ~seam
-    joint = (dj < 1.3) & stone_ok & ~band & (speck_j := np.random.default_rng(3).random((N, N)) < 0.75)
+    joint = ((dj < 1.3) & stone_ok & ~band).astype(float)  # filled evenly along the joint (a dotted fill read as noise)
     patch = (np.sin(X * 1.7 + 0.5) + np.sin(Z * 2.1 - 1.2) + np.sin((X + Z) * 3.1) + 0.6 * np.sin(X * 7 - Z * 5)) / 3.6
     rr = np.random.default_rng(7)
     speck = rr.random((N, N))
 
     def touch(img, col, where, alpha):
-        w = (where * alpha)[..., None] if np.ndim(alpha) else where[..., None] * alpha
+        w = (np.asarray(where, float) * alpha)[..., None]
         return img * (1 - w) + np.array(col, float) * w
+
+    def drift(thr):
+        """A soft patch of the land's touch where the patch field passes thr: fades in, no salt-and-pepper."""
+        return stone_ok * np.clip((patch - thr) / 0.3, 0, 1)
 
     for look in range(7):
         b = base.copy()
         if look == 1:  # rime in the joints and in frosted patches, sparkling
-            b = touch(b, (206, 226, 238), joint, 0.45)
-            b = touch(b, (214, 232, 242), stone_ok & (patch > 0.3) & (speck < 0.55), 0.4)
-            b = touch(b, (240, 248, 255), stone_ok & (speck < 0.006), 0.9)
+            b = touch(b, (206, 226, 238), joint, 0.3)
+            b = touch(b, (214, 232, 242), drift(0.3), 0.22)
+            b = touch(b, (240, 248, 255), stone_ok & (speck < 0.0015), 0.7)
         elif look == 2:  # sand in the joints, drifted in patches
-            b = touch(b, (190, 166, 120), joint, 0.5)
-            b = touch(b, (204, 180, 134), stone_ok & (patch > 0.25) & (speck < 0.7), 0.45)
+            b = touch(b, (190, 166, 120), joint, 0.45)
+            b = touch(b, (204, 180, 134), drift(0.25), 0.35)
         elif look == 3:  # moss in the joints and creeping over, a fungus speck
-            b = touch(b, (62, 92, 36), joint, 0.6)
-            b = touch(b, (74, 104, 42), stone_ok & (patch > 0.32) & (speck < 0.6), 0.5)
-            b = touch(b, (186, 124, 70), stone_ok & (speck > 0.996), 1.0)
+            b = touch(b, (62, 92, 36), joint, 0.55)
+            b = touch(b, (74, 104, 42), drift(0.32), 0.4)
+            b = touch(b, (186, 124, 70), stone_ok & (speck > 0.9985), 0.8)
         elif look == 4:  # black water standing in the joints, mud stains, a wet glint
             b = touch(b, (18, 26, 22), joint, 0.85)
-            b = touch(b, (48, 38, 28), stone_ok & (patch > 0.2), 0.55)
-            b = touch(b, (110, 140, 150), stone_ok & (patch > 0.45) & (speck < 0.02), 0.8)
+            b = touch(b, (48, 38, 28), drift(0.2), 0.5)
+            b = touch(b, (110, 140, 150), stone_ok & (patch > 0.45) & (speck < 0.006), 0.6)
         elif look == 5:  # the stone gone to cold slate, grit in the joints
             b = b * np.array([0.86, 0.92, 1.06])
             b = touch(b, (70, 72, 78), joint, 0.4)
-            b = touch(b, (96, 98, 104), stone_ok & (patch > 0.4) & (speck < 0.25), 0.5)
+            b = touch(b, (96, 98, 104), drift(0.4), 0.35)
         elif look == 6:  # chalk dust in the joints and scuffed over, a bone chip
-            b = touch(b, (208, 206, 194), joint, 0.4)
-            b = touch(b, (216, 214, 202), stone_ok & (patch > 0.35) & (speck < 0.45), 0.3)
-            b = touch(b, (232, 226, 204), stone_ok & (speck > 0.995), 1.0)
+            b = touch(b, (150, 148, 140), joint, 0.22)
+            b = touch(b, (190, 188, 178), drift(0.35), 0.18)
+            b = touch(b, (232, 226, 204), stone_ok & (speck > 0.999), 0.7)
         Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).save(OUT / f"floor_{look}.png")
         g = np.zeros((N, N, 4))
         g[..., :3] = heat_rgb(look, H)

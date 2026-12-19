@@ -830,7 +830,9 @@ public final class MapScreen extends Screen {
             String kind = hoverPlace.kind();
             what = hoverPlace.name() != null ? Component.literal(hoverPlace.name())
                     : Component.translatable(kind.equals("tribe_village") ? "gui.mechanical.map.tribe_village" : "gui.mechanical.map.place." + kind);
-            note = hoverPlace.heard() ? Component.translatable("gui.mechanical.map.heard_of") : Component.translatable("gui.mechanical.map.coords", hoverPlace.x(), hoverPlace.z());
+            // a known place: its own coordinates where the cursor's would be (not both); one only heard of keeps the cursor's
+            if (hoverPlace.heard()) note = Component.translatable("gui.mechanical.map.heard_of");
+            else where = Component.translatable("gui.mechanical.map.coords", hoverPlace.x(), hoverPlace.z());
         } else if (hoverLand != null) {
             what = Component.literal(hoverLand.name());
             swatch = hoverLand.colour();

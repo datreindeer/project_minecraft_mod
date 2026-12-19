@@ -355,10 +355,6 @@ public final class RitualShots {
                 "effect give @a regeneration infinite 4 true"}) cmd(c);
         var spot = Class.forName("com.mechanical.ritual.worldgen.RitualWorldgenCommands").getDeclaredMethod("spot", ServerLevel.class, int.class, int.class);
         spot.setAccessible(true);
-        Field marks = com.mechanical.dashboard.Landmarks.class.getDeclaredField("marks");
-        marks.setAccessible(true);
-        var data = com.mechanical.dashboard.Landmarks.get(level);
-        @SuppressWarnings("unchecked") var set = (java.util.Set<com.mechanical.dashboard.Landmarks.Mark>) marks.get(data);
         Ritual.Group[] g = Ritual.Group.values();
         for (int k = 0; k < 6; k++) {
             Ritual.Group group = g[k];
@@ -383,11 +379,9 @@ public final class RitualShots {
                 result.add("no flat " + group.key() + " spot near " + from.toShortString() + (hit == null ? " (biome not found)" : "") + ": drawn as is");
             }
             cmd("forceload add " + (feet.getX() - 24) + " " + (feet.getZ() - 24) + " " + (feet.getX() + 24) + " " + (feet.getZ() + 24));
-            altars[k] = RitualCircleStructure.draw(level, feet, 3, group, null);
-            set.add(new com.mechanical.dashboard.Landmarks.Mark("ritual_circle", feet.getX(), feet.getZ(), com.mechanical.dashboard.Landmarks.ritualName(3, group.key())));
+            altars[k] = RitualCircleStructure.draw(level, feet, 3, group, null); // marks it on the map too
             result.add("circle " + group.key() + " altar at " + altars[k].toShortString() + " biome " + level.getBiome(feet).getRegisteredName());
         }
-        data.setDirty();
     }
 
     private static RitualAltarBlockEntity altar(BlockPos pos) {
