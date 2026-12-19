@@ -10987,5 +10987,16 @@
   "message.mechanical.ritual.sealed": "The ring is sealed.",
   "message.mechanical.ritual.won": "The boss is dead. The Eye cracks, and the ring falls.",
   "message.mechanical.ritual.failed": "The ritual is lost. The circle falls asleep again.",
-  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you."
+  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you.",
+  "entity.mechanical.rootmother": "The Rootmother",
+  "entity.mechanical.rootmother_root": "Lashing Root",
+  "entity.mechanical.rootmother_heart": "Root-Heart",
+  "entity.mechanical.thorn_spirit": "Thorn Spirit",
+  "entity.mechanical.thornwarden": "Thornwarden",
+  "item.mechanical.rootmother_spawn_egg": "Rootmother Spawn Egg",
+  "block.mechanical.blighted_root_wall": "Blighted Root Wall",
+  "message.mechanical.rootmother.bloom": "The Rootmother blooms: her spores heal her. Cut the Root-Hearts!",
+  "message.mechanical.rootmother.bloom_solo": "The Rootmother blooms: strike the Root-Heart while it glows!",
+  "message.mechanical.rootmother.cut": "The Root-Hearts burst: the Bloom withers.",
+  "message.mechanical.rootmother.uproots": "The Rootmother tears herself out of the ground!"
 }
