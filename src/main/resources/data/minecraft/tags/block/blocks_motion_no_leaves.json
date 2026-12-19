@@ -2427,6 +2427,14 @@
     "mechanical:stripped_pistachio_log",
     "mechanical:stripped_pistachio_wood",
     "mechanical:stripped_sour_cherry_log",
-    "mechanical:stripped_sour_cherry_wood"
+    "mechanical:stripped_sour_cherry_wood",
+    "mechanical:ritual_stone",
+    "mechanical:ritual_bloodstone",
+    "mechanical:ritual_fissure",
+    "mechanical:ritual_rune_stone",
+    "mechanical:ritual_ash",
+    "mechanical:ritual_obelisk",
+    "mechanical:ritual_brazier",
+    "mechanical:ritual_altar"
   ]
 }
