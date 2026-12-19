@@ -1184,6 +1184,20 @@ public final class TownLand {
         }
     }
 
+    /**
+     * Blocks of a building (the castle aside, which is walled itself) standing over its floor where the town wall, a tower or a
+     * gatehouse stands or keeps its clearance ({@link TownWall#near}): no roof may cross the wall or lean on a gatehouse. Empty
+     * in a village. A few, for a message.
+     */
+    List<BlockPos> wallClash(Building b) {
+        if (village || b.name.equals("castle")) return List.of();
+        TownWall wall = wall();
+        List<BlockPos> out = new ArrayList<>();
+        for (BlockPos p : drawn(b).plan.blocks.keySet())
+            if (p.getY() > b.floor && wall.near(p.getX(), p.getZ()) && out.size() < 4) out.add(p);
+        return out;
+    }
+
     /** A tree's third number for a palm set by hand on the square or by a street: it stands nearly upright. */
     static final int UPRIGHT = 3;
 

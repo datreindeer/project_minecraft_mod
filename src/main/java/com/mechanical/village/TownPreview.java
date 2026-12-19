@@ -167,6 +167,10 @@ public final class TownPreview {
         Map<String, Integer> count = new java.util.TreeMap<>();
         for (TownLand.Building b : t.buildings) count.merge(b.name, 1, Integer::sum);
         Mechanical.LOGGER.info("Town preview {}: {} centre {} {} turn {}, {} beds, {} gates, {}", kind, t.layoutName(), t.cx, t.cz, t.site.turn(), t.beds(), t.gates().length, count);
+        for (TownLand.Building b : t.buildings) {
+            var clash = t.wallClash(b);
+            if (!clash.isEmpty()) Mechanical.LOGGER.warn("Town preview {}: {} at {} {} stands into the wall's clearance: {}", kind, b.name, t.cx + b.ax, t.cz + b.az, clash);
+        }
         write(Path.of("preview_" + kind + ".json"), blocks);
     }
 
