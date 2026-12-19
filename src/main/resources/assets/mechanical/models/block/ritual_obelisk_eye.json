@@ -1,0 +1,133 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "o": "mechanical:block/ritual/obelisk",
+    "b": "mechanical:block/ritual/obelisk_base",
+    "t": "mechanical:block/ritual/obelisk_top",
+    "band": "mechanical:block/ritual/obelisk_band_glow",
+    "eye": "mechanical:block/ritual/obelisk_eye_glow",
+    "particle": "mechanical:block/ritual/o"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#t",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "north": {
+          "texture": "#o",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#o",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#o",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#o",
+          "uv": [
+            4,
+            0,
+            12,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3.98,
+        -0.02,
+        3.98
+      ],
+      "to": [
+        12.02,
+        16.02,
+        12.02
+      ],
+      "faces": {
+        "north": {
+          "texture": "#eye",
+          "uv": [
+            3.98,
+            0,
+            12.02,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#eye",
+          "uv": [
+            3.98,
+            0,
+            12.02,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#eye",
+          "uv": [
+            3.98,
+            0,
+            12.02,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#eye",
+          "uv": [
+            3.98,
+            0,
+            12.02,
+            16
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    }
+  ]
+}

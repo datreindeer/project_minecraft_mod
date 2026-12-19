@@ -69,6 +69,7 @@
     "mechanical:turf_roof",
     "mechanical:parched_earth",
     "mechanical:suspicious_coarse_dirt",
-    "mechanical:ash_layer"
+    "mechanical:ash_layer",
+    "mechanical:ritual_ash"
   ]
 }

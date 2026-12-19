@@ -110,7 +110,7 @@ public final class Graves {
         int exp = xp == null ? 0 : xp;
         if (items.isEmpty() && exp <= 0) return;
         ServerLevel level = sp.level();
-        BlockPos at = spot(level, sp.blockPosition());
+        BlockPos at = spot(level, com.mechanical.ritual.Ritual.graveSpot(sp)); // in a ritual: just outside its barrier
         bury(level, at, sp.getDirection().getOpposite(), sp, items, exp);
         event.setCanceled(true);
         FRESH.add(sp.getUUID());

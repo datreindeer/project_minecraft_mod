@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "part=base": {
+      "model": "mechanical:block/ritual_obelisk_base"
+    },
+    "part=shaft": {
+      "model": "mechanical:block/ritual_obelisk_shaft"
+    },
+    "part=eye": {
+      "model": "mechanical:block/ritual_obelisk_eye"
+    },
+    "part=spike": {
+      "model": "mechanical:block/ritual_obelisk_spike"
+    }
+  }
+}

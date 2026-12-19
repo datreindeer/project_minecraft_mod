@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical:block/ritual_brazier"
+    },
+    "facing=south": {
+      "model": "mechanical:block/ritual_brazier"
+    },
+    "facing=east": {
+      "model": "mechanical:block/ritual_brazier"
+    },
+    "facing=west": {
+      "model": "mechanical:block/ritual_brazier"
+    }
+  }
+}

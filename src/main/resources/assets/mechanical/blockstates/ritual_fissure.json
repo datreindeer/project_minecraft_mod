@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/ritual_fissure"
+      },
+      {
+        "model": "mechanical:block/ritual_fissure",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_fissure",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_fissure",
+        "y": 270
+      }
+    ]
+  }
+}
