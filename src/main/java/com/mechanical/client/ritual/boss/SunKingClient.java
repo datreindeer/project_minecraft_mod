@@ -155,7 +155,7 @@ public final class SunKingClient {
                 case SunScouredKing.SHARDS_TELL -> { // the right hand drawn back over the shoulder, glowing
                     float e = ease(p);
                     arm[0].xRot = -0.12F - 2.5F * e;
-                    arm[0].zRot = 0.1F + 0.25F * e;
+                    arm[0].zRot = 0.1F - 0.45F * e; // raised, minus is outward: past the crown, not through it
                     fore[0].xRot = -0.3F - 0.5F * e;
                     body.yRot = 0.3F * e;
                     arm[1].xRot = -0.9F * e;
@@ -164,6 +164,7 @@ public final class SunKingClient {
                     float sweep = ease(Math.min(1, (p % 0.45F) / 0.2F));
                     arm[0].xRot = -2.6F + 1.3F * sweep;
                     arm[0].yRot = 0.6F * sweep;
+                    arm[0].zRot = -0.3F * (1 - sweep);
                     fore[0].xRot = -0.2F;
                     body.yRot = 0.3F - 0.55F * sweep;
                     arm[1].xRot = -0.6F;
@@ -190,7 +191,7 @@ public final class SunKingClient {
                     for (int i = 0; i < 2; i++) {
                         float sg = i == 0 ? 1 : -1;
                         arm[i].xRot = -2.85F * e;
-                        arm[i].zRot = sg * (0.1F + (a == SunScouredKing.ROAR ? 0.7F : 0.3F) * e);
+                        arm[i].zRot = sg * (0.1F - (0.1F + (a == SunScouredKing.ROAR ? 0.7F : 0.4F)) * e); // raised, minus is outward: the hands open wide over the crown, not across the face
                         fore[i].xRot = -0.2F;
                     }
                     head.xRot -= 0.45F * e;
