@@ -1,0 +1,156 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "s": "minecraft:block/sand",
+    "b": "mechanical:block/ritual/bone",
+    "k": "mechanical:block/ritual/skull",
+    "particle": "mechanical:block/ritual/obelisk"
+  },
+  "elements": [
+    {
+      "from": [
+        2.4,
+        0,
+        9
+      ],
+      "to": [
+        3.4,
+        9,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#b",
+          "uv": [
+            2.4,
+            6,
+            3.4,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#b",
+          "uv": [
+            2.4,
+            9,
+            3.4,
+            10
+          ]
+        },
+        "north": {
+          "texture": "#b",
+          "uv": [
+            12.6,
+            7,
+            13.6,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#b",
+          "uv": [
+            2.4,
+            7,
+            3.4,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#b",
+          "uv": [
+            6,
+            7,
+            7,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#b",
+          "uv": [
+            9,
+            7,
+            10,
+            16
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          3,
+          0,
+          9
+        ],
+        "axis": "x",
+        "angle": 8
+      }
+    },
+    {
+      "from": [
+        2.2,
+        7,
+        7
+      ],
+      "to": [
+        2.8,
+        8,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#b",
+          "uv": [
+            2.2,
+            4,
+            2.8,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#b",
+          "uv": [
+            2.2,
+            7,
+            2.8,
+            12
+          ]
+        },
+        "north": {
+          "texture": "#b",
+          "uv": [
+            13.2,
+            8,
+            13.8,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#b",
+          "uv": [
+            2.2,
+            8,
+            2.8,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#b",
+          "uv": [
+            4,
+            8,
+            9,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#b",
+          "uv": [
+            7,
+            8,
+            12,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

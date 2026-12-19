@@ -2449,6 +2449,13 @@
     "mechanical:ritual_mossy_slate",
     "mechanical:ritual_chalked_stone",
     "mechanical:ritual_bone_strewn_stone",
+    "mechanical:ritual_dais_step",
+    "mechanical:ritual_dais_step_corner",
+    "mechanical:ritual_dais",
+    "mechanical:ritual_dais_corner",
+    "mechanical:ritual_drift",
+    "mechanical:ritual_ruin",
+    "mechanical:ritual_relic",
     "mechanical:blighted_root_wall"
   ]
 }

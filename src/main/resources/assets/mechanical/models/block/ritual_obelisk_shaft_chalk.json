@@ -1,0 +1,61 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "l": "mechanical:block/ritual/lichen",
+    "b": "mechanical:block/ritual/bone",
+    "k": "mechanical:block/ritual/skull",
+    "particle": "mechanical:block/ritual/obelisk"
+  },
+  "elements": [
+    {
+      "from": [
+        2.97,
+        0,
+        2.97
+      ],
+      "to": [
+        13.03,
+        16,
+        13.03
+      ],
+      "faces": {
+        "north": {
+          "texture": "#l",
+          "uv": [
+            2.97,
+            0,
+            13.03,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#l",
+          "uv": [
+            2.97,
+            0,
+            13.03,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#l",
+          "uv": [
+            2.97,
+            0,
+            13.03,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#l",
+          "uv": [
+            2.97,
+            0,
+            13.03,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

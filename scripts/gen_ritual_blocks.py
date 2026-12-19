@@ -89,7 +89,7 @@ def paint():
     for i, src in enumerate(("ashstone", "ashstone_1", "ashstone_2")):
         stone = recolour(rift(src), hue=0.98, sat=0.10, gain=0.82)
         save(stone, OUT / f"stone_{i}.png")
-        save(recolour(rift(src), hue=0.985, sat=0.62, gain=1.05, lift=10), OUT / f"bloodstone_{i}.png")
+        save(recolour(rift(src), hue=0.985, sat=0.42, gain=0.88, lift=4), OUT / f"bloodstone_{i}.png")  # old dried blood, not paint
         save(recolour(rift(src), hue=0.03, sat=0.08, gain=1.15, lift=6), OUT / f"ash_{i}.png")
     save(recolour(rift("fissure"), hue=0.98, sat=0.10, gain=0.82), OUT / "fissure.png")
     save(rift("fissure_glow"), OUT / "fissure_glow.png")
@@ -263,25 +263,94 @@ def eyes():
                 img.putpixel((x, y), (5, 2, 2, 255))
     save(img, ENT / "ritual_eye_open.png")
 
-    # shut: a lid line with a faint glow along it and a few lashes of flame
-    img = blank(W, H)
-    for x, hh in almond(1.2):
-        img.putpixel((x, 8), (255, 154, 42, 255) if 5 < x < 27 else (176, 34, 8, 255))
-        img.putpixel((x, 7), (60, 20, 14, 255))
-        if 4 < x < 28:
-            img.putpixel((x, 9), (255, 90, 42, 120))
-        if x % 4 == 0 and 4 < x < 28:
-            img.putpixel((x, 6), (255, 138, 42, 150))
-    save(img, ENT / "ritual_eye_shut.png")
+    # shut: a closed giant eye, 64x32 for the finer lid. ritual_eye_shut is the lid (drawn solid): heavy and round,
+    # veined, lashes along the seam; ritual_eye_shut_glow the light leaking out (drawn additive): the seam, ember
+    # lashes on the rim, the veins faintly lit
+    W2, H2, c2 = 64, 32, 15.5
+    shape = {x: 11.5 * math.sin(math.pi * (x - 3.5) / 57) ** 0.75 for x in range(4, 61)}
+    lid, glow = blank(W2, H2), blank(W2, H2)
+    rv = random.Random(61)
+    for x, hh in shape.items():
+        for y in range(H2):
+            dy = y + 0.5 - (c2 + 0.5)
+            if abs(dy) <= hh:
+                k = math.sqrt(max(0.0, 1 - (dy / hh) ** 2)) * (0.55 + 0.45 * math.sin(math.pi * (x - 3.5) / 57))  # a round lid
+                col = (int(20 + 54 * k), int(6 + 13 * k), int(7 + 11 * k))
+                if abs(dy) > hh - 1.2:
+                    col = (14, 4, 4)
+                lid.putpixel((x, y), col + (255,))
+    for _ in range(16):  # veins: thin crooked lines from the rim in toward the seam, forking
+        x = rv.uniform(8, 56)
+        up = rv.random() < 0.55
+        y = c2 - shape[int(x)] + 1.5 if up else c2 + shape[int(x)] - 1.5
+        for _ in range(rv.randint(4, 9)):
+            nx, ny = x + rv.uniform(-1.8, 1.8), y + (1.2 if up else -1.2)
+            if abs(ny - c2) < 2:
+                break
+            line(lid, x, y, nx, ny, (140, 24, 30, 255))
+            if rv.random() < 0.35:
+                glow.putpixel((max(0, min(W2 - 1, round(nx))), round(ny)), (255, 70, 40, 60))
+            if rv.random() < 0.2:
+                line(lid, nx, ny, nx + rv.uniform(-3, 3), ny + (1.5 if up else -1.5), (110, 18, 22, 255))
+            x, y = nx, ny
+    for x, hh in shape.items():
+        if hh < 1.5:
+            continue
+        hot = max(0.0, 1 - abs(x - 31.5) / 28)
+        for y in (15, 16):
+            lid.putpixel((x, y), (6, 1, 1, 255))  # the seam
+        if x % 3 == 0 and 7 < x < 57:  # lashes hanging from the upper lid, splayed outward
+            lean = (x - 31.5) / 20
+            for k in range(2 + round(2 * hot)):
+                lid.putpixel((max(0, min(W2 - 1, round(x + lean * k))), 17 + k), (6, 1, 1, 255))
+        glow.putpixel((x, 15), (255, int(120 + 110 * hot), int(40 + 100 * hot), int(110 + 145 * hot)))
+        glow.putpixel((x, 16), (255, int(100 + 80 * hot), 42, int(80 + 120 * hot)))
+        glow.putpixel((x, 14), (255, 90, 42, int(70 * hot)))
+        glow.putpixel((x, 17), (255, 90, 42, int(50 * hot)))
+        if x % 4 == 2 and 8 < x < 56:  # flame lashes licking up off the top of the lid
+            top = round(c2 - hh)
+            for k in range(2 + round(4 * hot) + x % 3):
+                for w in ((0, 1) if k < 2 else (0,)):
+                    glow.putpixel((x + w, max(0, top - k)), (255, 150 - 12 * k, 42, max(40, 210 - 35 * k)))
+    save(lid, ENT / "ritual_eye_shut.png")
+    save(glow, ENT / "ritual_eye_shut_glow.png")
 
-    # cracked: shut and dark, a crack through it
-    img = blank(W, H)
-    for x, hh in almond(1.4):
-        img.putpixel((x, 8), (42, 26, 24, 255))
-        img.putpixel((x, 7), (15, 11, 11, 255))
-        img.putpixel((x, 9), (15, 11, 11, 255))
-    for (x0, y0, x1, y1) in ((12, 2, 15, 8), (15, 8, 11, 14), (15, 8, 19, 11)):
-        line(img, x0, y0, x1, y1, (58, 36, 30, 255))
+    # cracked: the same lid gone grey and dead, split top to bottom by a crack you can see through
+    img = blank(W2, H2)
+    for x, hh in shape.items():
+        for y in range(H2):
+            dy = y + 0.5 - (c2 + 0.5)
+            if abs(dy) <= hh:
+                k = math.sqrt(max(0.0, 1 - (dy / hh) ** 2)) * (0.55 + 0.45 * math.sin(math.pi * (x - 3.5) / 57))
+                col = (int(24 + 40 * k), int(21 + 32 * k), int(21 + 30 * k))
+                if abs(dy) > hh - 1.2:
+                    col = (12, 10, 10)
+                if rv.random() < 0.05 and dy < 0:
+                    col = (92, 86, 82)  # ash settled on it
+                img.putpixel((x, y), col + (255,))
+        if hh > 1.5:
+            img.putpixel((x, 15), (8, 6, 6, 255))
+            img.putpixel((x, 16), (8, 6, 6, 255))
+    crack = [(27, 0), (31, 6), (29, 11), (34, 16), (30, 22), (33, 27), (31, 32)]
+    solid = img.copy()
+    edge, gap = blank(W2, H2), blank(W2, H2)
+    for (x0, y0), (x1, y1) in zip(crack, crack[1:]):
+        for o in (-2, 2):
+            line(edge, x0 + o, y0, x1 + o, y1, (104, 92, 86, 255))
+        for o in (-1, 0, 1):
+            line(gap, x0 + o, y0, x1 + o, y1, (1, 1, 1, 255))
+    for x0, y0, x1, y1 in ((31, 6, 21, 4), (34, 16, 45, 20), (29, 11, 18, 17), (30, 22, 38, 26)):  # side cracks
+        line(edge, x0, y0, x1, y1, (10, 8, 8, 255))
+    for y in range(H2):
+        for x in range(W2):
+            if not solid.getpixel((x, y))[3]:
+                continue
+            if gap.getpixel((x, y))[3]:
+                img.putpixel((x, y), (0, 0, 0, 0))
+            elif edge.getpixel((x, y))[3]:
+                img.putpixel((x, y), edge.getpixel((x, y)))
+    for p in ((36, 16), (36, 17)):
+        img.putpixel(p, (120, 30, 14, 255))  # the last dull ember in it
     save(img, ENT / "ritual_eye_cracked.png")
 
 
@@ -474,7 +543,7 @@ def models():
                                        el([7, 11, 7], [9, 16, 9], "o", "t"),
                                        # two jagged side thorns
                                        el([3, 3, 7], [5, 5, 9], "o", "t"), el([11, 1, 7], [13, 3, 9], "o", "t")], "o")
-    states["ritual_obelisk"] = {"variants": {f"part={p}": {"model": f"{S}block/ritual_obelisk_{p}"} for p in ("base", "shaft", "eye", "spike")}}
+    # its blockstate (with the groups' crusts): polish()
 
     # brazier: stone foot, iron bowl, coals and the Rift's flame
     model("ritual_brazier", {"o": "obelisk", "t": "obelisk_top", "i": "brazier_iron", "c": "coals", "f": "flame", "fg": "flame_glow"},
@@ -488,15 +557,7 @@ def models():
             "faces": {"east": {"texture": "#fg", "uv": [0, 0, 16, 16]}, "west": {"texture": "#fg", "uv": [0, 0, 16, 16]}}}], "i")
     states["ritual_brazier"] = {"variants": {f"facing={f}": {"model": S + "block/ritual_brazier"} for f in ("north", "south", "east", "west")}}
 
-    # altar: a step, a pillar with an ember slot, a bowl of blood (the Eye is drawn over it by its renderer)
-    model("ritual_altar", {"s": "altar_side", "t": "altar_top", "g": "altar_slot_glow", "b": "blood"},
-          [el([0, 0, 0], [16, 4, 16], "s", "t"), el([4, 4, 4], [12, 12, 12], "s", "t"),
-           el([4, 4, 4], [12, 12, 12], "g", faces=side4, glow=True),
-           el([1, 12, 1], [15, 14, 15], "s", "t"),
-           el([1, 14, 1], [15, 16, 3], "s", "t"), el([1, 14, 13], [15, 16, 15], "s", "t"),
-           el([1, 14, 3], [3, 16, 13], "s", "t"), el([13, 14, 3], [15, 16, 13], "s", "t"),
-           el([3, 14.5, 3], [13, 14.5, 13], None, "b", faces=("up",), glow=True, light=9)], "s")
-    states["ritual_altar"] = {"variants": {"": {"model": S + "block/ritual_altar"}}}
+    # the altar: polish() (on the dais)
 
     # the cache: a banded chest, its lock to the south (it stands north of the altar, facing it)
     model("ritual_cache", {"s": "cache_side", "f": "cache_front", "t": "cache_top", "g": "cache_lock_glow", "r": "cache_rune_glow"},
@@ -513,6 +574,481 @@ def models():
              "ritual_brazier": "ritual_brazier", "ritual_altar": "ritual_altar", "ritual_cache": "ritual_cache"}
     for block, m in items.items():
         write(A / f"items/{block}.json", {"model": {"type": "minecraft:model", "model": f"{S}block/{m}"}})
+
+
+# ---------------------------------------------------------------- the look pass: dais, bowl, ragged edge, ruins, group props
+
+def rot(e, axis, angle, origin=(8, 8, 8)):
+    e["rotation"] = {"origin": list(origin), "axis": axis, "angle": angle}
+    return e
+
+
+def box(lo, hi, side, top=None, glow=False, light=15, faces=FACES):
+    return el(list(lo), list(hi), side, top, faces=faces, glow=glow, light=light)
+
+
+def plane(lo, hi, tex, axis="z", glow=False):
+    """A two-sided flat card (moss strands, reeds, icicles): from lo to hi with zero depth on axis."""
+    f = ("north", "south") if axis == "z" else ("east", "west")
+    e = el(list(lo), list(hi), tex, faces=f)
+    for k in f:
+        e["faces"][k]["uv"] = [0, 0, 16, 16]
+    if glow:
+        e["shade"] = False
+    return e
+
+
+def paint_px(w, h, fn, seed):
+    rnd = random.Random(seed)
+    img = blank(w, h)
+    for y in range(h):
+        for x in range(w):
+            c = fn(x, y, rnd)
+            if c:
+                img.putpixel((x, y), tuple(int(max(0, min(255, v))) for v in c[:3]) + ((c[3],) if len(c) > 3 else (255,)))
+    return img
+
+
+def grain(base, var, seed, streak=None):
+    """A stone grain of base colour, +-var noise, darker pits; streak(x, y) can add a tint."""
+    def f(x, y, r):
+        j = r.randint(-var, var)
+        c = [v + j for v in base]
+        if r.random() < 0.08:
+            c = [v * 0.65 for v in c]
+        if streak:
+            c = streak(x, y, c, r)
+        return c
+    return paint_px(16, 16, f, seed)
+
+
+LOOKS = ("rift", "rime", "sandstone", "mossy", "mud", "slate", "chalk")  # RitualRuinBlock.LOOK: 0 Rift, then Ritual.Group order
+
+
+def polish():
+    rnd = random.Random(77)
+    # --- the dais: warm black cut stone, the mockup's #382a2c, a carved groove near the top of each riser
+    top = recolour(rift("ashlar"), hue=0.99, sat=0.14, gain=0.75)
+    save(top, OUT / "dais_top.png")
+    side = recolour(rift("chiseled"), hue=0.99, sat=0.14, gain=0.72)
+    for x in range(16):
+        for r in (6, 12):
+            side.putpixel((x, r), (14, 9, 10, 255))
+            side.putpixel((x, r + 1), (58, 44, 46, 255))
+    save(side, OUT / "dais_side.png")
+    groove = blank()  # an ember line in the groove, faint: the dais is part of the circle
+    for x in range(16):
+        if x % 4 != 3:
+            groove.putpixel((x, 6), EMBER + (150,))
+            groove.putpixel((x, 12), EMBER + (150,))
+    save(groove, OUT / "dais_groove_glow.png")
+
+    # --- the bowl: blood richer, a clotted rim, a hot heart; drips down the outside
+    blood = blank()
+    rb = random.Random(12)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5) + rb.uniform(-0.5, 0.5)
+            c = (236, 54, 60) if d < 2.2 else (196, 26, 40) if d < 4.2 else (140, 14, 28) if d < 6.2 else (82, 6, 16)
+            if rb.random() < 0.06 and d > 3:
+                c = (240, 90, 80)  # a glint
+            blood.putpixel((x, y), c + (255,))
+    save(blood, OUT / "blood.png")
+    drip = blank()
+    for x in (2, 3, 9, 13):
+        ln = rb.randint(5, 14)
+        for y in range(ln):
+            drip.putpixel((x, y), (120, 10, 22, 255) if y < ln - 1 else (170, 22, 34, 255))
+    save(drip, OUT / "blood_drip.png")
+
+    # --- drifts: ash and soot from the circle, and the land's own drift per group
+    save(paint_px(16, 16, lambda x, y, r: (96, 90, 86) if r.random() < 0.05 else [v + r.randint(-5, 5) for v in (54, 48, 46)], 30), OUT / "drift_ash.png")  # soft powder
+    save(recolour(rift("soot"), hue=0.98, sat=0.15, gain=0.9), OUT / "drift_soot.png")
+    save(paint_px(16, 16, lambda x, y, r: (92, 96, 70) if r.random() < 0.04 else [v + r.randint(-6, 6) for v in ((34, 27, 20) if r.random() < 0.7 else (24, 20, 16))], 31),
+         OUT / "drift_mud.png")  # black bog mud, a wet glint here and there
+    # the big relics' own: a beast's skull face, a drowned snag's bark, a barrow's dark mouth
+    sk = recolour(rift("bone"), hue=0.11, sat=0.18, gain=1.35, lift=20)
+    for (x0, y0) in ((3, 4), (10, 4)):
+        for y in range(y0, y0 + 4):
+            for x in range(x0, x0 + 3):
+                sk.putpixel((x, y), (16, 10, 8, 255))
+    for x in range(4, 12):
+        sk.putpixel((x, 12), (30, 22, 18, 255))
+        if x % 2:
+            sk.putpixel((x, 11), (226, 216, 190, 255))
+    for y in (8, 9):
+        sk.putpixel((7, y), (30, 22, 18, 255))
+        sk.putpixel((8, y), (30, 22, 18, 255))
+    save(sk, OUT / "skull_big.png")
+    save(paint_px(16, 16, lambda x, y, r: [v + r.randint(-5, 5) for v in ((40, 36, 30) if (x + (y // 5)) % 3 else (26, 23, 20))], 32), OUT / "snag.png")
+    save(paint_px(16, 16, lambda x, y, r: (52, 44, 34) if (math.hypot(x - 7.5, y - 7.5) // 2) % 2 else (40, 34, 26), 33), OUT / "snag_top.png")
+    save(paint_px(16, 16, lambda x, y, r: (6, 4, 4) if r.random() < 0.8 else (18, 10, 8), 34), OUT / "barrow_dark.png")
+
+    # --- ruin stones, one texture pair per look
+    def strata(c0, c1, seed):
+        return paint_px(16, 16, lambda x, y, r: [v + r.randint(-9, 9) for v in (c0 if (y // 3 + (x > 9)) % 2 else c1)], seed)
+    ruin = {
+        "rift": (recolour(rift("pillar"), hue=0.99, sat=0.12, gain=0.85), recolour(rift("trim"), hue=0.99, sat=0.12, gain=0.8)),
+        "rime": None, "sandstone": None, "mossy": None, "mud": None, "slate": None, "chalk": None}
+    dark = recolour(rift("cobble"), hue=0.6, sat=0.08, gain=0.8)
+    RIME = (222, 236, 244)
+    ruin["rime"] = (speckle(dark.copy(), rnd, RIME, 0.9, (120, 230), lambda x, y: y < 5 + (x * 7 % 5)),
+                    speckle(dark.copy(), rnd, RIME, 0.95, (180, 255)))
+    sand_side = grain((206, 186, 146), 10, 3, lambda x, y, c, r: [v * (0.86 if y % 5 == 0 else 1) for v in c])
+    ruin["sandstone"] = (sand_side, grain((222, 204, 166), 8, 4))
+    moss = (78, 104, 46)
+    mossy = recolour(rift("cobble"), hue=0.08, sat=0.1, gain=0.85)
+    ruin["mossy"] = (speckle(mossy.copy(), rnd, moss, 0.7, (130, 230), blob(rnd, 4, 1.5, 3.5)), speckle(mossy.copy(), rnd, moss, 0.85, (160, 240)))
+    mud = grain((46, 38, 30), 8, 5)
+    ruin["mud"] = (speckle(mud.copy(), rnd, (58, 78, 40), 0.6, (120, 220), lambda x, y: y > 9), speckle(mud.copy(), rnd, (58, 78, 40), 0.5, (100, 200)))
+    ruin["slate"] = (strata((62, 68, 78), (50, 55, 64), 6), grain((70, 76, 86), 8, 7))
+    lich = lambda x, y, c, r: [(196, 180, 70), (200, 120, 60)][r.randint(0, 1)] if r.random() < 0.05 else c
+    ruin["chalk"] = (grain((218, 214, 200), 9, 8, lich), grain((228, 224, 212), 7, 9, lich))
+    for look, (s, t) in ruin.items():
+        save(s, OUT / f"ruin_{look}.png")
+        save(t, OUT / f"ruin_{look}_top.png")
+
+    # --- relic textures
+    save(recolour(rift("bone"), hue=0.11, sat=0.18, gain=1.35, lift=20), OUT / "bone.png")
+    skull = recolour(rift("skull"), hue=0.11, sat=0.18, gain=1.3, lift=16)
+    save(skull, OUT / "skull.png")
+    ice = paint_px(16, 16, lambda x, y, r: (196, 228, 244) if (x + y) % 7 == 0 else (150, 200, 228) if r.random() < 0.5 else (120, 176, 214), 21)
+    save(ice, OUT / "ice.png")
+    save(paint_px(16, 16, lambda x, y, r: (233, 243, 250) if r.random() < 0.7 else (186, 214, 232), 22), OUT / "rime.png")
+    root = paint_px(16, 16, lambda x, y, r: [v + r.randint(-7, 7) for v in ((118, 108, 98) if (x + r.randint(0, 1)) % 4 else (58, 50, 46))], 23)  # blighted: bark gone ashen
+    save(root, OUT / "root.png")
+    save(paint_px(16, 16, lambda x, y, r: (180, 40, 120) if r.random() < 0.05 else [v + r.randint(-8, 8) for v in (176, 162, 150)], 24), OUT / "fungus_cap.png")
+    save(paint_px(16, 16, lambda x, y, r: (255, 110, 60) if x % 3 == 0 and r.random() < 0.6 else (60, 30, 30), 25), OUT / "fungus_gills.png")
+    reed = blank()
+    rr = random.Random(26)
+    for x in (2, 5, 7, 10, 13):
+        top_y = rr.randint(0, 5)
+        for y in range(top_y, 16):
+            reed.putpixel((x, y), (62, 70, 34, 255) if y > top_y + 3 else (86, 92, 40, 255))
+        if rr.random() < 0.6:  # a cattail head
+            for y in range(top_y, top_y + 3):
+                reed.putpixel((x, y), (58, 34, 22, 255))
+    save(reed, OUT / "reed.png")
+    pool = blank()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot((x - 7.5) / 7.2, (y - 7.5) / 6.6) + 0.18 * math.sin(x * 1.3 + y * 0.7)
+            if d < 0.82:
+                pool.putpixel((x, y), (10, 12, 14, 255) if (x, y) not in ((5, 5), (6, 5), (10, 8)) else (88, 104, 112, 255))
+            elif d < 1.0:
+                pool.putpixel((x, y), (40, 34, 26, 255))
+    save(pool, OUT / "pool.png")
+    hang = blank()
+    for x in range(1, 16, 2):
+        ln = rr.randint(6, 16)
+        for y in range(ln):
+            hang.putpixel((x, y), (78, 104, 46, 255) if y % 3 else (104, 128, 60, 255))
+    save(hang, OUT / "hanging_moss.png")
+    icicle = blank()
+    for x in range(1, 16, 2):
+        ln = rr.randint(3, 13)
+        for y in range(ln):
+            if y < ln * (1 - abs(x % 4 - 1.5) / 6):
+                icicle.putpixel((x, y), (210, 236, 250, 255) if y < 3 else (160, 210, 236, 255))
+    save(icicle, OUT / "icicle.png")
+    lichen = blank()
+    for _ in range(26):
+        x, y = rr.randrange(16), rr.randrange(16)
+        lichen.putpixel((x, y), ((200, 186, 80) if rr.random() < 0.6 else (226, 224, 214)) + (255,))
+    for y in range(4, 12):  # a chalk sigil: a barrow mark
+        lichen.putpixel((8, y), (236, 234, 226, 255))
+    for x in (6, 10):
+        lichen.putpixel((x, 6), (236, 234, 226, 255))
+        lichen.putpixel((x, 5), (236, 234, 226, 255))
+    save(lichen, OUT / "lichen.png")
+    garg = ruin["slate"][1].copy()
+    for x, y in ((4, 6), (5, 6), (10, 6), (11, 6)):
+        garg.putpixel((x, y), (20, 18, 22, 255))
+    for x in range(5, 11):
+        garg.putpixel((x, 11), (24, 20, 24, 255))
+    for x in (6, 9):
+        garg.putpixel((x, 12), (180, 184, 190, 255))
+    save(garg, OUT / "gargoyle_face.png")
+    grave = ruin["chalk"][0].copy()
+    for y in range(3, 13):
+        grave.putpixel((8, y), (120, 116, 104, 255))
+    for x in range(5, 12):
+        grave.putpixel((x, 6), (120, 116, 104, 255))
+    save(grave, OUT / "grave_front.png")
+    sarc = ruin["sandstone"][1].copy()
+    for y in range(2, 14):  # a carved figure, arms crossed, worn
+        for x in (5, 10):
+            sarc.putpixel((x, y), (150, 128, 92, 255))
+    for x in range(5, 11):
+        sarc.putpixel((x, 2), (150, 128, 92, 255))
+        sarc.putpixel((x, 13), (150, 128, 92, 255))
+    for x, y in ((7, 4), (8, 4), (6, 7), (9, 8), (7, 8), (8, 7)):
+        sarc.putpixel((x, y), (150, 128, 92, 255))
+    save(sarc, OUT / "sarcophagus_top.png")
+
+    states = {}
+    # --- dais: four pieces (riser edge and rounded corner, low and high), facing out
+    def dais(name, h, corner):
+        g = "g"
+        els = []
+        if not corner:
+            els = [box((0, 0, 0), (16, h, 16), "s", "t"), box((0, 0, 0), (16, h, 16), g, faces=("south",), glow=True, light=4)]
+        else:  # a quarter round, outer corner toward south-east: stepped 2 px arcs
+            for k in range(8):
+                a = (k + 0.5) / 8 * math.pi / 2
+                ext = 16 * math.cos(a)  # how far this strip reaches south from the inner (north) edge
+                zz = round(min(16, 4 + ext * 0.85), 1)
+                els.append(box((k * 2, 0, 0), (k * 2 + 2, h, zz), "s", "t"))
+                els.append(box((k * 2, 0, 0), (k * 2 + 2, h, zz), g, faces=("south",), glow=True, light=4))
+            els.append(box((0, 0, 0), (16, h, 4), "s", "t"))
+        model(name, {"s": "dais_side", "t": "dais_top", g: "dais_groove_glow"}, els, "dais_side")
+        states[name] = {"variants": {f"facing={f}": {"model": S + "block/" + name, **({"y": y} if y else {})}
+                                     for f, y in (("south", 0), ("west", 90), ("north", 180), ("east", 270))}}
+    dais("ritual_dais_step", 6, False)
+    dais("ritual_dais_step_corner", 6, True)
+    dais("ritual_dais", 12, False)
+    dais("ritual_dais_corner", 12, True)
+
+    # --- the altar: base flush with the dais, a thick pillar with its ember slot, a wide octagonal basin of blood
+    tx = {"s": "altar_side", "t": "altar_top", "g": "altar_slot_glow", "b": "blood", "d": "blood_drip", "ds": "dais_side", "dt": "dais_top"}
+    side4 = ("north", "south", "east", "west")
+    full = lambda e: ({**e, "faces": {k: {**v, "uv": [0, 0, 16, 16]} for k, v in e["faces"].items()}})
+    els = [box((0, 0, 0), (16, 12, 16), "ds", "dt"), box((0, 0, 0), (16, 12, 16), "g", faces=()),
+           box((3.5, 12, 3.5), (12.5, 26, 12.5), "s", "t"),
+           full(box((3.5, 13, 3.5), (12.5, 25, 12.5), "g", faces=side4, glow=True, light=10)),
+           box((2.5, 12, 2.5), (13.5, 13.5, 13.5), "s", "t"),  # pillar foot
+           rot(box((4, 23.5, 4), (12, 26.5, 12), "s", "t"), "y", 45)]  # the bowl's neck
+    els = [e for e in els if e["faces"]]
+    # the basin: a regular octagon of four 24 x 10 bars (0, 90 and both turned 45), its rim raised round a sunk pool
+    a, hw = 12, 12 * math.tan(math.pi / 8)
+    bars = [((8 - a, 26, 8 - hw), (8 + a, 30.5, 8 + hw)), ((8 - hw, 26, 8 - a), (8 + hw, 30.5, 8 + a))]
+    for lo, hi in bars:
+        els.append(box(lo, hi, "s", "t"))
+        els.append(rot(box(lo, hi, "s", "t"), "y", 45))
+    rims = [((8 - a, 30.5, 8 - hw), (10 - a, 32, 8 + hw)), ((6 + a, 30.5, 8 - hw), (8 + a, 32, 8 + hw)),
+            ((8 - hw, 30.5, 8 - a), (8 + hw, 32, 10 - a)), ((8 - hw, 30.5, 6 + a), (8 + hw, 32, 8 + a))]
+    for lo, hi in rims:
+        els.append(box(lo, hi, "t", "t"))
+        els.append(rot(box(lo, hi, "t", "t"), "y", 45))
+    # the blood: a square and a turned square, a star whose points hide under the rim; dark clots show between
+    els.append(box((0.5, 30.8, 0.5), (15.5, 30.8, 15.5), None, "b", faces=("up",), glow=True, light=10))
+    els.append(rot(box((0.5, 30.84, 0.5), (15.5, 30.84, 15.5), None, "b", faces=("up",), glow=True, light=10), "y", 45))
+    # drips over the lip and down the pillar
+    els.append(full(box((8 - a - 0.05, 18, 5), (8 - a - 0.05, 30.5, 11), "d", faces=("west",))))
+    els.append(full(box((8 + a + 0.05, 16, 4), (8 + a + 0.05, 30.5, 10), "d", faces=("east",))))
+    els.append(full(box((5, 13.5, 12.55), (11, 26, 12.55), "d", faces=("south",))))
+    model("ritual_altar", tx, els, "s")
+
+    # --- drifts: LAYERS 1-3, thin and patchy to deep and whole; ragged patches of 4 px cells of uneven height, never a
+    #     square tile. LOOK ash, soot, sand, scree, mud, chalk, snow
+    dtex = {"ash": T + "drift_ash", "soot": T + "drift_soot", "sand": "minecraft:block/sand", "scree": "minecraft:block/gravel",
+            "mud": T + "drift_mud", "chalk": "minecraft:block/calcite", "snow": "minecraft:block/snow"}
+    vs = {}
+    for look, tref in dtex.items():
+        for n in (1, 2, 3):
+            models = []
+            for v in range(3):
+                r = random.Random(n * 100 + v * 7 + 3)
+                cover = (0.5, 0.78, 1.0)[n - 1]
+                els = []
+                for cx in range(4):
+                    for cz in range(4):
+                        edge = cx in (0, 3) or cz in (0, 3)
+                        if r.random() > cover * (0.85 if edge else 1.0) and not (cx in (1, 2) and cz in (1, 2)):
+                            continue
+                        h = max(1, 2 * n - 1 + r.randint(-1, 1) - (1 if edge and n < 3 else 0))
+                        els.append(el([cx * 4, 0, cz * 4], [cx * 4 + 4, h, cz * 4 + 4], "x", faces=FACES[1:]))
+                name = f"ritual_drift_{look}_{n}_{v}"
+                write(A / f"models/block/{name}.json", {"parent": "minecraft:block/block", "textures": {"x": tref, "particle": tref}, "elements": els})
+                models += [{"model": S + "block/" + name, **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
+            vs[f"layers={n},look={look}"] = models
+    states["ritual_drift"] = {"variants": vs}
+
+    # --- ruin stones: SHAPE 0 tall leaning stone, 1 broken stub, 2 fallen and half sunk, 3 thin leaning shard
+    def ruin_shape(shape):
+        if shape == 0:
+            return [rot(box((3.5, -4, 4.5), (12.5, 17, 11.5), "s", "t"), "x", 10, (8, 0, 8)),
+                    rot(box((4.5, 17, 5), (11.5, 25, 11), "s", "t"), "x", 10, (8, 0, 8)),
+                    rot(box((4.5, 25, 5.5), (8, 30, 10.5), "s", "t"), "x", 10, (8, 0, 8)),
+                    rot(box((8, 25, 6), (10.5, 27, 10), "s", "t"), "x", 10, (8, 0, 8)),
+                    rot(box((11, 0, 1), (14, 2, 4), "s", "t"), "y", 30)]
+        if shape == 1:
+            return [rot(box((3, -3, 4), (13, 6, 12), "s", "t"), "z", 8, (8, 0, 8)),
+                    rot(box((3, 6, 4), (8, 10, 12), "s", "t"), "z", 8, (8, 0, 8)),
+                    rot(box((8, 6, 6), (11, 7.5, 12), "s", "t"), "z", 8, (8, 0, 8)),
+                    rot(box((12, 0, 11), (15, 1.5, 14), "s", "t"), "y", -22.5)]
+        if shape == 2:
+            return [rot(box((0, -3, 4), (14, 3, 11), "s", "t"), "y", 20),
+                    rot(box((12, -1, 0), (16, 2.5, 4), "s", "t"), "y", -25),
+                    box((2, 0, 12), (5, 1.5, 15), "s", "t")]
+        return [rot(box((6, -3, 6), (10.5, 19, 10), "s", "t"), "z", -22.5, (8, 0, 8)),
+                rot(box((7, 19, 6.5), (9.5, 22, 9.5), "s", "t"), "z", -22.5, (8, 0, 8)),
+                rot(box((1, 0, 9), (6, 2, 13), "s", "t"), "y", 22.5)]
+    vs = {}
+    for shape in range(4):
+        for li, look in enumerate(LOOKS):
+            name = f"ritual_ruin_{shape}_{look}"
+            model(name, {"s": f"ruin_{look}", "t": f"ruin_{look}_top"}, ruin_shape(shape), f"ruin_{look}")
+            for f, y in (("south", 0), ("west", 90), ("north", 180), ("east", 270)):
+                vs[f"facing={f},look={li},shape={shape}"] = {"model": S + "block/" + name, **({"y": y} if y else {})}
+    states["ritual_ruin"] = {"variants": vs}
+
+    # --- relics, KIND: 0 ice shards, 1 bones, 2 sarcophagus lid, 3 roots, 4 fungus, 5 reeds, 6 black pool, 7 slate shards,
+    #     8 gargoyle head, 9 grave slab, 10 giant rib, 11 beast skull, 12 root arch, 13 slate spire, 14 drowned snag, 15 barrow door
+    R = {}
+    R[0] = ({"s": "ice", "t": "rime"}, [rot(box((5.5, -2, 5.5), (10.5, 26, 10.5), "s", "t"), "z", 12, (8, 0, 8)),
+                                        rot(box((7, 25, 7), (9, 30, 9), "s", "t"), "z", 12, (8, 0, 8)),
+                                        rot(box((2, -1, 8), (5.5, 10, 11.5), "s", "t"), "x", -20, (4, 0, 10)),
+                                        rot(box((10, -1, 2), (13, 11, 5), "s", "t"), "z", -25, (11, 0, 4)),
+                                        rot(box((9, -1, 10.5), (11.5, 7, 13), "s", "t"), "x", 22.5, (10, 0, 12)),
+                                        rot(box((4, -1, 2), (6, 6, 4), "s", "t"), "z", 30, (5, 0, 3))])
+    ribs = [box((1, -0.5, 7), (13, 1.5, 9), "b", "b")]
+    for x in (3, 6, 9):
+        ribs.append(rot(box((x, -1, 9), (x + 1.2, 6, 10.2), "b", "b"), "x", -28, (x, 0, 9)))
+        ribs.append(rot(box((x, -1, 5.8), (x + 1.2, 6, 7), "b", "b"), "x", 28, (x, 0, 7)))
+    ribs.append(rot(box((11, -1, 9.5), (15.5, 3.5, 14), "k", "k"), "y", 22.5, (13, 0, 12)))
+    ribs.append(rot(box((1, -0.5, 12), (8, 1, 13.2), "b", "b"), "y", -30, (4, 0, 12)))
+    R[1] = ({"b": "bone", "k": "skull"}, ribs)
+    R[2] = ({"s": "ruin_sandstone", "t": "sarcophagus_top"}, [rot(box((1, -2, 3), (15, 3, 13), "s", "t"), "z", 10, (8, 0, 8)),
+                                                              rot(box((12, -1, -1), (16, 2, 3), "s", "s"), "y", 15),
+                                                              box((0, 0, 13), (3, 1, 16), "s", "s")])
+    R[3] = ({"r": "root"}, [rot(box((-6, -1, 6), (22, 2.5, 9), "r", "r"), "y", 20),
+                            rot(rot(box((-4, 0, 9), (14, 2, 11), "r", "r"), "y", -30), "y", -30),
+                            rot(box((4, 0, -4), (6.5, 2, 14), "r", "r"), "y", 10),
+                            rot(box((6, 0, 7), (8, 6, 9), "r", "r"), "z", 35, (7, 0, 8)),
+                            rot(box((9, 0, 2), (11, 4, 4), "r", "r"), "x", -35, (10, 0, 3))])
+    R[4] = ({"c": "fungus_cap", "g": "fungus_gills", "r": "root"},
+            [rot(box((6.5, 0, 6.5), (9.5, 11, 9.5), "r", "r"), "z", 8, (8, 0, 8)),
+             rot(box((2, 11, 2), (14, 13.5, 14), "c", "c"), "z", 8, (8, 0, 8)), rot(box((4, 13.5, 4), (12, 15, 12), "c", "c"), "z", 8, (8, 0, 8)),
+             rot(box((2, 10.9, 2), (14, 10.9, 14), None, "g", faces=("down",), glow=True, light=7), "z", 8, (8, 0, 8)),
+             box((1.5, 0, 10.5), (3, 5, 12), "r", "r"), box((-1, 5, 8), (5.5, 6.5, 14.5), "c", "c"),
+             box((-1, 4.9, 8), (5.5, 4.9, 14.5), None, "g", faces=("down",), glow=True, light=7),
+             box((11.5, 0, 2.5), (12.5, 3, 3.5), "r", "r"), box((10, 3, 1), (14, 4, 5), "c", "c")])
+    R[5] = ({"r": "reed"}, [rot(plane((0, 0, 8), (16, 16, 8), "r"), "y", 45), rot(plane((8, 0, 0), (8, 16, 16), "r", "x"), "y", 45),
+                            rot(plane((2, 0, 5), (12, 20, 5), "r"), "y", 22.5)])
+    R[6] = ({"p": "pool"}, [box((-2, 0, -2), (18, 0.3, 18), None, "p", faces=("up",))])
+    R[7] = ({"s": "ruin_slate", "t": "ruin_slate_top"}, [rot(box((3, -1, 4), (4.5, 12, 12), "s", "t"), "z", -22.5, (4, 0, 8)),
+                                                          rot(box((7, -1, 2), (8.5, 9, 9), "s", "t"), "z", 15, (8, 0, 6)),
+                                                          rot(box((10, -1, 8), (16, 11, 9.5), "s", "t"), "x", 20, (12, 0, 9)),
+                                                          box((1, 0, 12), (6, 1, 15), "s", "t"), box((11, 0, 1), (14, 2, 4), "s", "t")])
+    R[8] = ({"s": "ruin_slate", "t": "ruin_slate_top", "f": "gargoyle_face"},
+            [rot({**box((3, -1, 3), (12, 8, 12), "s", "t"), "faces": {**box((3, -1, 3), (12, 8, 12), "s", "t")["faces"],
+                                                                       "south": {"texture": "#f", "uv": [0, 0, 16, 16]}}}, "y", 20, (7.5, 0, 7.5)),
+             rot(box((5, 1, 12), (10, 5, 15), "s", "t"), "y", 20, (7.5, 0, 7.5)),
+             rot(box((3, 8, 5), (5, 13, 7), "s", "t"), "z", 22.5, (4, 8, 6)), rot(box((10, 8, 5), (12, 12, 7), "s", "t"), "z", -22.5, (11, 8, 6)),
+             rot(box((9, 0, -2), (17, 1.5, 8), "s", "t"), "x", 12, (13, 0, 3))])
+    R[9] = ({"s": "ruin_chalk", "t": "ruin_chalk_top", "f": "grave_front"},
+            [rot({**box((3, -3, 7), (13, 12, 9.5), "s", "t"), "faces": {**box((3, -3, 7), (13, 12, 9.5), "s", "t")["faces"],
+                                                                         "south": {"texture": "#f", "uv": [0, 0, 16, 16]}}}, "x", -14, (8, 0, 8)),
+             rot(box((4, 12, 7), (12, 14, 9.5), "s", "t"), "x", -14, (8, 0, 8)), rot(box((6, 14, 7), (10, 15.5, 9.5), "s", "t"), "x", -14, (8, 0, 8)),
+             box((2, 0, 10), (14, 1, 15), "s", "t")])
+
+    def bend(x0, t, z0, y0, segs, tex, top=None):
+        """A curved limb (rib, root) as a chain of boxes: segs = [(length, tilt from upright toward +z in degrees)]."""
+        out, z, y = [], z0, y0
+        for ln, th in segs:
+            out.append(rot(box((x0, y, z - t / 2), (x0 + t, y + ln + 0.6, z + t / 2), tex, top or tex), "x", th, (x0 + t / 2, y, z)))
+            y, z = y + ln * math.cos(math.radians(th)), z + ln * math.sin(math.radians(th))
+        return out
+    # the big ones, read from far off: a giant rib, a beast's skull, a root arching over the rim, a slate spire,
+    # a dead snag hung with moss, a barrow's door
+    R[10] = ({"b": "bone"}, bend(6.5, 3, 4, -3, [(12, 8), (10, 25), (8, 48), (6, 72)], "b")
+             + [box((5, -1, 1), (11, 2, 7), "b", "b")])
+    R[11] = ({"k": "skull_big", "b": "bone"},
+             [rot(box((1, -4, 1), (15, 8, 14), "b", "b"), "x", -12, (8, 0, 8)),
+              rot({**box((2, -2, 12), (14, 7, 18), "b", "b"), "faces": {**box((2, -2, 12), (14, 7, 18), "b", "b")["faces"],
+                                                                         "south": {"texture": "#k", "uv": [0, 0, 16, 16]}}}, "x", -12, (8, 0, 8)),
+              rot(box((0, 6, 5), (3, 9, 8), "b", "b"), "z", 30, (1, 7, 6)), rot(box((-3, 9, 5), (0, 11.5, 7.5), "b", "b"), "z", 60, (0, 9, 6)),
+              rot(box((13, 6, 5), (16, 9, 8), "b", "b"), "z", -30, (15, 7, 6))])
+    R[12] = ({"r": "root"}, bend(5.5, 5, -6, -3, [(12, 25), (10, 60), (10, 120), (12, 155)], "r")
+             + [rot(box((2, -1, -4), (4, 1.5, 6), "r", "r"), "y", 35), rot(box((10, -1, 14), (12, 1.5, 24), "r", "r"), "y", -30)])
+    R[13] = ({"s": "ruin_slate", "t": "ruin_slate_top"},
+             [rot(box((4, -3, 6), (12, 26, 9), "s", "t"), "z", 12, (8, 0, 8)), rot(box((5, 26, 6), (9, 30, 9), "s", "t"), "z", 12, (8, 0, 8)),
+              rot(box((10, -2, 9), (15, 16, 11.5), "s", "t"), "x", -18, (12, 0, 10)), rot(box((1, -2, 2), (5, 11, 4), "s", "t"), "z", 25, (3, 0, 3)),
+              box((0, 0, 11), (6, 1.5, 16), "s", "t")])
+    R[14] = ({"w": "snag", "t": "snag_top", "m": "hanging_moss"},
+             [rot(box((4.5, -2, 4.5), (11.5, 24, 11.5), "w", "t"), "z", 6, (8, 0, 8)), rot(box((5.5, 24, 5.5), (9.5, 32, 10), "w", "t"), "z", 9, (8, 0, 8)),
+              rot(box((10, 17, 7), (24, 19.5, 9.5), "w", "t"), "z", 30, (10, 18, 8)), rot(box((-8, 11, 7), (6, 13.5, 9), "w", "t"), "z", -25, (6, 12, 8)),
+              plane((13, 2, 8), (23, 21, 8), "m"), plane((-7, 0, 8), (2, 13, 8), "m"), plane((4, 6, 4.4), (12, 24, 4.4), "m"),
+              plane((11.6, 4, 5), (11.6, 22, 11), "m", "x"),
+              rot(box((2, -1, 9), (8, 2, 11), "w", "t"), "y", 40), rot(box((9, -1, 2), (15, 2, 4), "w", "t"), "y", -30)])
+    R[15] = ({"s": "ruin_chalk", "t": "ruin_chalk_top", "d": "barrow_dark"},
+             [box((-3, -1, 4), (2, 17, 10), "s", "t"), box((14, -1, 4), (19, 16, 10), "s", "t"),
+              rot(box((-5, 16, 2), (21, 21, 11), "s", "t"), "z", -4, (8, 18, 6)),
+              box((2, 0, 9.5), (14, 16, 9.5), "d", faces=("south",)), box((2, 0, 4), (14, 16, 10), "d", "d", faces=("up", "down"))])
+    vs = {}
+    for k, (tex, els) in R.items():
+        name = f"ritual_relic_{k}"
+        model(name, tex, els, next(iter(tex.values())))
+        for f, y in (("south", 0), ("west", 90), ("north", 180), ("east", 270)):
+            vs[f"facing={f},kind={k}"] = {"model": S + "block/" + name, **({"y": y} if y else {})}
+    states["ritual_relic"] = {"variants": vs}
+
+    # --- the obelisk's group crust: an overlay model per part and look, put on by a multipart blockstate
+    O = {
+        1: {"tex": {"r": "rime", "i": "ice", "c": "icicle"},
+            "base": [box((0.8, 6.9, 0.8), (15.2, 8, 15.2), "r", "r"), plane((1, 1, 0.7), (15, 7, 0.7), "c"), plane((15.3, 1, 1), (15.3, 7, 15), "c", "x"),
+                     rot(box((11, -1, 11), (14, 12, 14), "i", "r"), "z", -15, (12, 0, 12)), rot(box((1, -1, 12), (4, 9, 15), "i", "r"), "x", 18, (2, 0, 13))],
+            "shaft": [box((2.8, 10, 2.8), (13.2, 16, 4), "r", "r"), rot(box((12, 4, 6), (17, 6.5, 8.5), "i", "r"), "z", 30, (13, 5, 7))],
+            "eye": [plane((3.5, 0, 3.7), (12.5, 9, 3.7), "c"), plane((12.3, 0, 4), (12.3, 8, 12), "c", "x")],
+            "spike": [rot(box((9, 2, 6.5), (15, 4.5, 9), "i", "r"), "z", 30, (10, 3, 8)), rot(box((1, 5, 7), (7, 7, 9), "i", "r"), "z", -35, (6, 6, 8)),
+                      box((6.8, 0, 6.8), (9.2, 9, 9.2), "r", "r")]},
+        2: {"tex": {"s": "minecraft:block/sand", "b": "bone", "k": "skull"},
+            "base": [rot(box((-3, -2, -4), (19, 4, 5), "s", "s"), "x", 22.5, (8, 0, 1)), rot(box((-4, -2, 4), (4, 5, 18), "s", "s"), "z", -22.5, (1, 0, 8)),
+                     box((11, 7, 2), (14.5, 10, 5.5), "k", "k")],
+            "shaft": [rot(box((2.4, 0, 9), (3.4, 9, 10), "b", "b"), "x", 8, (3, 0, 9)), box((2.2, 7, 7), (2.8, 8, 12), "b", "b")],
+            "eye": [], "spike": [box((5, 0, 5), (11, 1, 11), "s", "s")]},
+        3: {"tex": {"r": "root", "c": "fungus_cap", "g": "fungus_gills"},
+            "base": [rot(box((-6, -1, 2), (4, 2.5, 5), "r", "r"), "y", -20, (1, 0, 3)), rot(box((12, -1, 10), (22, 2.5, 13), "r", "r"), "y", 25, (14, 0, 11)),
+                     box((0.5, 0, 2), (2.5, 9, 4.5), "r", "r"), box((13.5, 0, 11), (15.5, 8, 13), "r", "r"), box((2, 7, 2), (14, 8.5, 4), "r", "r"),
+                     box((2.5, 7, 11), (4.5, 16, 13), "r", "r")],
+            "shaft": [box((2.5, 0, 11), (4.5, 12, 13), "r", "r"), rot(box((3, 11, 11), (12, 13, 13), "r", "r"), "z", 10, (4, 12, 12)),
+                      box((13, 5, 4), (15.5, 6.2, 9), "c", "c"), box((13, 4.9, 4), (15.5, 4.9, 9), None, "g", faces=("down",), glow=True, light=6),
+                      box((13, 9, 6), (14.8, 10, 10), "c", "c")],
+            "eye": [box((3.6, 0, 3.6), (5.4, 10, 5.4), "r", "r"), rot(box((3, 9, 3.6), (13, 11, 5.4), "r", "r"), "z", -12, (4, 10, 4.5))],
+            "spike": [rot(box((5, 0, 9.5), (7, 8, 11.5), "r", "r"), "z", -20, (6, 0, 10)), rot(box((8, 3, 4), (13, 4.5, 5.5), "r", "r"), "z", 30, (9, 3, 5))]},
+        4: {"tex": {"m": "hanging_moss", "u": "minecraft:block/mud", "o": "mossy_stone_0"},
+            "base": [box((-1, 0, -1), (17, 2, 17), "u", "u"), box((1, 6.9, 1), (15, 7.5, 15), "o", "o"),
+                     plane((1, -2, 0.8), (15, 7, 0.8), "m")],
+            "shaft": [plane((2.5, 4, 2.7), (13.5, 16, 2.7), "m"), plane((13.3, 2, 3), (13.3, 16, 13), "m", "x")],
+            "eye": [plane((3.5, -6, 3.7), (12.5, 16, 3.7), "m"), plane((12.3, -4, 4), (12.3, 16, 12), "m", "x"), plane((3.7, -2, 4), (3.7, 14, 12), "m", "x")],
+            "spike": [plane((1, -10, 8), (6, 4, 8), "m"), plane((10, -12, 8), (14, 2, 8), "m")]},
+        5: {"tex": {"s": "ruin_slate", "t": "ruin_slate_top", "g": "minecraft:block/gravel"},
+            "base": [rot(box((-1, -1, 3), (0.5, 11, 11), "s", "t"), "z", -20, (0, 0, 7)), rot(box((5, -1, 15.5), (13, 10, 17), "s", "t"), "x", 20, (9, 0, 16)),
+                     rot(box((-2, -1, -3), (18, 2, 2), "g", "g"), "x", -15, (8, 0, 0)), box((12, 7, 2), (14.5, 9, 5), "s", "t")],
+            "shaft": [box((12.8, 6, 6), (14, 9, 11), "s", "t")],
+            "eye": [], "spike": [box((3, 0, 7), (5, 1, 10), "s", "t")]},
+        6: {"tex": {"l": "lichen", "b": "bone", "k": "skull"},
+            "base": [box((0.97, 0, 0.97), (15.03, 7, 15.03), "l", faces=side4), box((11, 7, 10.5), (14.5, 10.5, 14), "k", "k")],
+            "shaft": [box((2.97, 0, 2.97), (13.03, 16, 13.03), "l", faces=side4)],
+            "eye": [box((3.97, 0, 3.97), (12.03, 16, 12.03), "l", faces=("east", "west"))],
+            "spike": [box((7.5, 6, 5), (8.5, 7, 11), "b", "b"), box((7, 0, 7), (9, 1, 9), "b", "b")]},
+    }
+    parts = ("base", "shaft", "eye", "spike")
+    mp = [{"when": {"part": p}, "apply": {"model": f"{S}block/ritual_obelisk_{p}"}} for p in parts]
+    for li, o in O.items():
+        for p in parts:
+            if not o[p]:
+                continue
+            name = f"ritual_obelisk_{p}_{LOOKS[li]}"
+            write(A / f"models/block/{name}.json", {"parent": "minecraft:block/block",
+                  "textures": {**{k: (v if ":" in v else T + v) for k, v in o["tex"].items()}, "particle": T + "obelisk"}, "elements": o[p]})
+            mp.append({"when": {"part": p, "look": str(li)}, "apply": {"model": f"{S}block/{name}"}})
+    states["ritual_obelisk"] = {"multipart": mp}
+
+    for block, state in states.items():
+        write(A / f"blockstates/{block}.json", state)
+    items = {"ritual_dais_step": "ritual_dais_step", "ritual_dais_step_corner": "ritual_dais_step_corner", "ritual_dais": "ritual_dais",
+             "ritual_dais_corner": "ritual_dais_corner", "ritual_drift": "ritual_drift_ash_2_0", "ritual_ruin": "ritual_ruin_0_rift",
+             "ritual_relic": "ritual_relic_1"}
+    for block, m in items.items():
+        write(A / f"items/{block}.json", {"model": {"type": "minecraft:model", "model": f"{S}block/{m}"}})
+
+
+POLISH = {"ritual_dais_step": "Ritual Dais Step", "ritual_dais_step_corner": "Ritual Dais Step Corner", "ritual_dais": "Ritual Dais",
+          "ritual_dais_corner": "Ritual Dais Corner", "ritual_drift": "Ritual Drift", "ritual_ruin": "Ritual Ruin Stone",
+          "ritual_relic": "Ritual Relic"}
+NAMES.update(POLISH)
 
 
 # ---------------------------------------------------------------- lang and tags
@@ -580,14 +1116,15 @@ def data():
     path.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     tag = D / "minecraft/tags/block/mineable/pickaxe.json"
     old = json.loads(tag.read_text(encoding="utf-8"))
-    new = [S + k for k in NAMES if k not in ("ritual_ash", "ritual_cache") and S + k not in old["values"]]
+    new = [S + k for k in NAMES if k not in ("ritual_ash", "ritual_cache", "ritual_drift") and S + k not in old["values"]]
     if new:
         old["values"] += new
         write(tag, old)
     shovel = D / "minecraft/tags/block/mineable/shovel.json"
     old = json.loads(shovel.read_text(encoding="utf-8"))
-    if S + "ritual_ash" not in old["values"]:
-        old["values"].append(S + "ritual_ash")
+    new = [S + k for k in ("ritual_ash", "ritual_drift") if S + k not in old["values"]]
+    if new:
+        old["values"] += new
         write(shovel, old)
 
 
@@ -595,5 +1132,6 @@ if __name__ == "__main__":
     paint()
     models()
     tints()
+    polish()
     data()
     print("ritual blocks ok:", len(NAMES))

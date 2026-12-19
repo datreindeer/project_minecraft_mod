@@ -1,0 +1,156 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "r": "mechanical:block/ritual/root",
+    "c": "mechanical:block/ritual/fungus_cap",
+    "g": "mechanical:block/ritual/fungus_gills",
+    "particle": "mechanical:block/ritual/obelisk"
+  },
+  "elements": [
+    {
+      "from": [
+        3.6,
+        0,
+        3.6
+      ],
+      "to": [
+        5.4,
+        10,
+        5.4
+      ],
+      "faces": {
+        "down": {
+          "texture": "#r",
+          "uv": [
+            3.6,
+            10.6,
+            5.4,
+            12.4
+          ]
+        },
+        "up": {
+          "texture": "#r",
+          "uv": [
+            3.6,
+            3.6,
+            5.4,
+            5.4
+          ]
+        },
+        "north": {
+          "texture": "#r",
+          "uv": [
+            10.6,
+            6,
+            12.4,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#r",
+          "uv": [
+            3.6,
+            6,
+            5.4,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#r",
+          "uv": [
+            10.6,
+            6,
+            12.4,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#r",
+          "uv": [
+            3.6,
+            6,
+            5.4,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        9,
+        3.6
+      ],
+      "to": [
+        13,
+        11,
+        5.4
+      ],
+      "faces": {
+        "down": {
+          "texture": "#r",
+          "uv": [
+            3,
+            10.6,
+            13,
+            12.4
+          ]
+        },
+        "up": {
+          "texture": "#r",
+          "uv": [
+            3,
+            3.6,
+            13,
+            5.4
+          ]
+        },
+        "north": {
+          "texture": "#r",
+          "uv": [
+            3,
+            5,
+            13,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#r",
+          "uv": [
+            3,
+            5,
+            13,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#r",
+          "uv": [
+            10.6,
+            5,
+            12.4,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#r",
+          "uv": [
+            3.6,
+            5,
+            5.4,
+            7
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          4,
+          10,
+          4.5
+        ],
+        "axis": "z",
+        "angle": -12
+      }
+    }
+  ]
+}

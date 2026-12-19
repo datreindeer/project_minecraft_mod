@@ -1,0 +1,75 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "m": "mechanical:block/ritual/hanging_moss",
+    "u": "minecraft:block/mud",
+    "o": "mechanical:block/ritual/mossy_stone_0",
+    "particle": "mechanical:block/ritual/obelisk"
+  },
+  "elements": [
+    {
+      "from": [
+        2.5,
+        4,
+        2.7
+      ],
+      "to": [
+        13.5,
+        16,
+        2.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#m",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#m",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13.3,
+        2,
+        3
+      ],
+      "to": [
+        13.3,
+        16,
+        13
+      ],
+      "faces": {
+        "east": {
+          "texture": "#m",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#m",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

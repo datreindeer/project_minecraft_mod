@@ -1,0 +1,129 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "l": "mechanical:block/ritual/lichen",
+    "b": "mechanical:block/ritual/bone",
+    "k": "mechanical:block/ritual/skull",
+    "particle": "mechanical:block/ritual/obelisk"
+  },
+  "elements": [
+    {
+      "from": [
+        0.97,
+        0,
+        0.97
+      ],
+      "to": [
+        15.03,
+        7,
+        15.03
+      ],
+      "faces": {
+        "north": {
+          "texture": "#l",
+          "uv": [
+            0.97,
+            9,
+            15.03,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#l",
+          "uv": [
+            0.97,
+            9,
+            15.03,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#l",
+          "uv": [
+            0.97,
+            9,
+            15.03,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#l",
+          "uv": [
+            0.97,
+            9,
+            15.03,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        7,
+        10.5
+      ],
+      "to": [
+        14.5,
+        10.5,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#k",
+          "uv": [
+            11,
+            2,
+            14.5,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#k",
+          "uv": [
+            11,
+            10.5,
+            14.5,
+            14
+          ]
+        },
+        "north": {
+          "texture": "#k",
+          "uv": [
+            1.5,
+            5.5,
+            5,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#k",
+          "uv": [
+            11,
+            5.5,
+            14.5,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#k",
+          "uv": [
+            2,
+            5.5,
+            5.5,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#k",
+          "uv": [
+            10.5,
+            5.5,
+            14,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

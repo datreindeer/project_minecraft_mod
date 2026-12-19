@@ -11183,5 +11183,12 @@
   "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest",
   "gui.mechanical.quests.npc.oak": "Oak Folk",
   "gui.mechanical.quests.npc.watcher": "Stone Watchers",
-  "gui.mechanical.quests.npc.wizard": "Wizard Order"
+  "gui.mechanical.quests.npc.wizard": "Wizard Order",
+  "block.mechanical.ritual_dais_step": "Ritual Dais Step",
+  "block.mechanical.ritual_dais_step_corner": "Ritual Dais Step Corner",
+  "block.mechanical.ritual_dais": "Ritual Dais",
+  "block.mechanical.ritual_dais_corner": "Ritual Dais Corner",
+  "block.mechanical.ritual_drift": "Ritual Drift",
+  "block.mechanical.ritual_ruin": "Ritual Ruin Stone",
+  "block.mechanical.ritual_relic": "Ritual Relic"
 }

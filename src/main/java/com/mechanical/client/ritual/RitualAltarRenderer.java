@@ -31,15 +31,18 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
  * Over a Ritual Circle's altar: the Eye, turned to whoever looks at it and drawn for him alone: shut while the circle
- * waits, open (bigger, a beam of light up from it) while a ritual runs, dark and cracked once he has won it. While the
+ * waits (a heavy veined lid, light leaking from its seam, tied to the bowl under it by a haze and rising embers), open
+ * (bigger, a beam of light up from it) while a ritual runs, dark, cracked through and sunk askew once he has won it,
+ * ash sifting off it. While the
  * ritual is sealed, the barrier: a translucent ember wall round the circle at {@link Ritual#BARRIER}, {@link Ritual#HEIGHT}
  * high, bright at the foot and fading up, with a dashed edge along its top and a faint lid.
  */
 public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlockEntity, RitualAltarRenderer.State> {
-    private static final Identifier SHUT = art("ritual_eye_shut"), OPEN = art("ritual_eye_open"), CRACKED = art("ritual_eye_cracked"),
+    private static final Identifier SHUT = art("ritual_eye_shut"), SHUT_GLOW = art("ritual_eye_shut_glow"), OPEN = art("ritual_eye_open"), CRACKED = art("ritual_eye_cracked"),
             WALL = art("ritual_barrier");
     private static final int FULL = 15728880, SIDES = 72;
-    private static final float EYE_Y = 2.4F;
+    /** The Eye's height over the altar block, and the blood's in its bowl. */
+    private static final float EYE_Y = 3.4F, BOWL_Y = 1.93F;
 
     private static Identifier art(String name) {
         return Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/" + name + ".png");
@@ -72,31 +75,97 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         float t = state.time;
-        // the Eye: a billboard facing the camera, bobbing a little
+        // the Eye: a billboard facing the camera, bobbing a little; once broken, sunk lower and hanging askew
+        float y = state.eye == 2 ? EYE_Y - 0.35F : EYE_Y + Mth.sin(t * 0.05F) * 0.06F;
         pose.pushPose();
-        pose.translate(0.5F, EYE_Y + Mth.sin(t * 0.05F) * 0.06F, 0.5F);
+        pose.translate(0.5F, y, 0.5F);
         pose.rotate(new Quaternionf(camera.orientation));
-        float w = state.eye == 1 ? 1.5F : 1.15F, h = w / 2;
-        int glow = state.eye == 2 ? 255 : (int) (200 + 55 * Mth.sin(t * (state.eye == 1 ? 0.25F : 0.06F)));
-        Identifier art = state.eye == 1 ? OPEN : state.eye == 2 ? CRACKED : SHUT;
-        collector.submitCustomGeometry(pose, state.eye == 2 ? RenderTypes.entityCutout(art) : RenderTypes.eyes(art), (last, buffer) -> {
-            int c = ARGB.color(255, glow, glow, glow);
-            vertex(last, buffer, -w, -h, 0, 1, c);
-            vertex(last, buffer, w, -h, 1, 1, c);
-            vertex(last, buffer, w, h, 1, 0, c);
-            vertex(last, buffer, -w, h, 0, 0, c);
-            vertex(last, buffer, -w, h, 0, 0, c); // and the back, whichever way the camera's quad winds
-            vertex(last, buffer, w, h, 1, 0, c);
-            vertex(last, buffer, w, -h, 1, 1, c);
-            vertex(last, buffer, -w, -h, 0, 1, c);
-        });
+        if (state.eye == 2) pose.rotate(new Quaternionf().rotationZ(0.24F));
+        float w = state.eye == 1 ? 1.5F : 1.3F, h = w / 2;
+        if (state.eye == 1) {
+            int glow = (int) (200 + 55 * Mth.sin(t * 0.25F));
+            quad(pose, collector, RenderTypes.eyes(OPEN), w, h, 0, ARGB.color(255, glow, glow, glow));
+        } else if (state.eye == 0) {
+            // the shut lid, solid; then the light leaking out of its seam, pulsing slowly (a hair in front, either side)
+            quad(pose, collector, RenderTypes.entityCutout(SHUT), w, h, 0, -1);
+            int glow = (int) (170 + 85 * Mth.sin(t * 0.06F));
+            for (float z : new float[] {0.015F, -0.015F}) quad(pose, collector, RenderTypes.eyes(SHUT_GLOW), w, h, z, ARGB.color(255, glow, glow, glow));
+        } else quad(pose, collector, RenderTypes.entityCutout(CRACKED), w, h, 0, ARGB.color(255, 170, 165, 160));
         pose.popPose();
+        if (state.eye == 0) tether(pose, collector, camera, t, y);
+        if (state.eye == 2) ash(pose, collector, camera, t, y);
         if (state.eye == 1) beam(pose, collector, t);
         if (state.sealed) wall(pose, collector, t);
     }
 
-    private static void vertex(PoseStack.Pose last, VertexConsumer buffer, float x, float y, float u, float v, int colour) {
-        buffer.addVertex(last, x, y, 0).setColor(colour).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL).setNormal(last, 0, 0, 1);
+    private static void quad(PoseStack pose, SubmitNodeCollector collector, net.minecraft.client.renderer.rendertype.RenderType type, float w, float h,
+            float z, int c) {
+        collector.submitCustomGeometry(pose, type, (last, buffer) -> {
+            vertex(last, buffer, -w, -h, z, 0, 1, c);
+            vertex(last, buffer, w, -h, z, 1, 1, c);
+            vertex(last, buffer, w, h, z, 1, 0, c);
+            vertex(last, buffer, -w, h, z, 0, 0, c);
+            vertex(last, buffer, -w, h, z, 0, 0, c); // and the back, whichever way the camera's quad winds
+            vertex(last, buffer, w, h, z, 1, 0, c);
+            vertex(last, buffer, w, -h, z, 1, 1, c);
+            vertex(last, buffer, -w, -h, z, 0, 1, c);
+        });
+    }
+
+    /** What ties the shut Eye to its bowl: a faint haze rising from the blood, and embers drifting up it into the lid. */
+    private static void tether(PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera, float t, float eyeY) {
+        float top = eyeY - 0.25F;
+        pose.pushPose();
+        pose.translate(0.5F, BOWL_Y, 0.5F);
+        float pulse = 0.75F + 0.25F * Mth.sin(t * 0.06F);
+        collector.submitCustomGeometry(pose, RenderTypes.beaconBeam(WALL, true), (last, buffer) -> {
+            int foot = ARGB.color((int) (70 * pulse), 255, 60, 36), head = ARGB.color((int) (26 * pulse), 255, 120, 60);
+            float scroll = -t * 0.02F, hh = top - BOWL_Y;
+            for (int i = 0; i < 2; i++) { // two crossed sheets, seen from anywhere
+                float ax = i == 0 ? 1 : 0, az = 1 - ax;
+                for (float side : new float[] {1, -1}) {
+                    wallVertex(last, buffer, -0.42F * ax * side, 0, -0.42F * az * side, 0, scroll, foot);
+                    wallVertex(last, buffer, 0.42F * ax * side, 0, 0.42F * az * side, 1, scroll, foot);
+                    wallVertex(last, buffer, 0.16F * ax * side, hh, 0.16F * az * side, 1, scroll + 1, head);
+                    wallVertex(last, buffer, -0.16F * ax * side, hh, -0.16F * az * side, 0, scroll + 1, head);
+                }
+            }
+        });
+        pose.popPose();
+        motes(pose, collector, camera, t, BOWL_Y + 0.05F, top, 0.03F, 255, 150, 70);
+    }
+
+    /** Over a broken Eye: grey ash sifting down off it into the dead bowl. */
+    private static void ash(PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera, float t, float eyeY) {
+        motes(pose, collector, camera, t, eyeY - 0.1F, BOWL_Y + 0.05F, 0.025F, 150, 140, 132);
+    }
+
+    /** Six small specks travelling from {@code from} to {@code to} on a loop, swaying, fading in and out at the ends. */
+    private static void motes(PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera, float t, float from, float to, float size,
+            int r, int g, int b) {
+        for (int i = 0; i < 6; i++) {
+            float phase = (t * 0.012F + i / 6.0F) % 1F;
+            float swayX = Mth.sin(t * 0.07F + i * 2.1F) * 0.22F, swayZ = Mth.cos(t * 0.05F + i * 1.3F) * 0.22F;
+            pose.pushPose();
+            pose.translate(0.5F + swayX, from + (to - from) * phase, 0.5F + swayZ);
+            pose.rotate(new Quaternionf(camera.orientation));
+            int c = ARGB.color((int) (230 * Mth.sin(phase * Mth.PI)), r, g, b);
+            collector.submitCustomGeometry(pose, RenderTypes.beaconBeam(WALL, true), (last, buffer) -> {
+                wallVertex(last, buffer, -size, -size, 0, 0, 0, c);
+                wallVertex(last, buffer, size, -size, 0, 1, 0, c);
+                wallVertex(last, buffer, size, size, 0, 1, 1, c);
+                wallVertex(last, buffer, -size, size, 0, 0, 1, c);
+                wallVertex(last, buffer, -size, size, 0, 0, 1, c);
+                wallVertex(last, buffer, size, size, 0, 1, 1, c);
+                wallVertex(last, buffer, size, -size, 0, 1, 0, c);
+                wallVertex(last, buffer, -size, -size, 0, 0, 0, c);
+            });
+            pose.popPose();
+        }
+    }
+
+    private static void vertex(PoseStack.Pose last, VertexConsumer buffer, float x, float y, float z, float u, float v, int colour) {
+        buffer.addVertex(last, x, y, z).setColor(colour).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL).setNormal(last, 0, 0, 1);
     }
 
     /** A wide soft beam from the open Eye up into the sky. */

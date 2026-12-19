@@ -1,0 +1,156 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "r": "mechanical:block/ritual/rime",
+    "i": "mechanical:block/ritual/ice",
+    "c": "mechanical:block/ritual/icicle",
+    "particle": "mechanical:block/ritual/obelisk"
+  },
+  "elements": [
+    {
+      "from": [
+        2.8,
+        10,
+        2.8
+      ],
+      "to": [
+        13.2,
+        16,
+        4
+      ],
+      "faces": {
+        "down": {
+          "texture": "#r",
+          "uv": [
+            2.8,
+            12,
+            13.2,
+            13.2
+          ]
+        },
+        "up": {
+          "texture": "#r",
+          "uv": [
+            2.8,
+            2.8,
+            13.2,
+            4
+          ]
+        },
+        "north": {
+          "texture": "#r",
+          "uv": [
+            2.8,
+            0,
+            13.2,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#r",
+          "uv": [
+            2.8,
+            0,
+            13.2,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#r",
+          "uv": [
+            12,
+            0,
+            13.2,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#r",
+          "uv": [
+            2.8,
+            0,
+            4,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        4,
+        6
+      ],
+      "to": [
+        17,
+        6.5,
+        8.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#r",
+          "uv": [
+            12,
+            7.5,
+            16,
+            10
+          ]
+        },
+        "up": {
+          "texture": "#r",
+          "uv": [
+            12,
+            6,
+            16,
+            8.5
+          ]
+        },
+        "north": {
+          "texture": "#i",
+          "uv": [
+            0,
+            9.5,
+            4,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#i",
+          "uv": [
+            12,
+            9.5,
+            16,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#i",
+          "uv": [
+            7.5,
+            9.5,
+            10,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#i",
+          "uv": [
+            6,
+            9.5,
+            8.5,
+            12
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          13,
+          5,
+          7
+        ],
+        "axis": "z",
+        "angle": 30
+      }
+    }
+  ]
+}
