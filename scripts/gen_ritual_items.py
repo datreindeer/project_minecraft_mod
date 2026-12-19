@@ -3,7 +3,11 @@
 - 16x16 item sprites for the 18 uniques and the 30 boss drops (2 materials, 2 curios, 1 trophy per boss), drawn in the
   pixel style of scripts/riftitem_art.py (outline '1', ramp '1'..'5' dark to light, light from the upper left), one theme
   per boss: ice (Hoarwight), gold and sand (Sun-Scoured King), heartwood and rot (Rootmother), bog (Drowned Mother),
-  stone and molten core (Stonehewn), bone and chalk (Barrow King)
+  stone and molten core (Stonehewn), bone and chalk (Barrow King). Weapons are built along the diagonal (diagonal()),
+  cloaks on one fanning-fold body (cloak()), coins on coin_rows(); a finish pass tints every outline from what it holds
+  (lighter toward the light) and grains matte things. Animated (ANIM: a glint sweep or a slow pulse, .mcmeta written):
+  Rime Edge, Glasswind Blade, Heart of Winter, Heartwood Charm, Lantern of the Drowned, Heartstone Amulet, Crown of the
+  Mound, all six trophies and the Chiselled Rune Stone
 - the five cloaks' cape (textures/entity/cloak/<id>.png) and humanoid equipment layer, recoloured from the Otter Fur Cape's
 - models (weapons handheld), item definitions, equipment assets, lang (en_us), tags: mechanical:ritual_boss_drops/<group>
   (+ <group>_material, what the boss's uniques are repaired with), mechanical:ritual_uniques/<slot>, and the uniques added to
@@ -55,21 +59,43 @@ EXTRA = {k: rgb(v) for k, v in {
 
 BAD = []
 SPRITES = {}
+LETTERS = {}   # name -> 16 rows of letters, what every pixel was drawn as (the finish pass and the animations read it)
+GRAIN = {}     # name -> how much matte grain the finish pass lays on
+ANIM = {}      # name -> (kind, args): built in animate() from the finished sprite
+GLOW = set("wFyYRtTPpHVfS")  # letters that are light, not matter: no grain on them
 
 
-def draw(name, rows, pal, mirror=False):
-    """Rows of 16 (or 8 mirrored to 16) letters; '.' is clear. Wrong lengths are padded and reported."""
+def outlined(rows):
+    """Every clear pixel that touches a drawn one (4 ways) becomes outline '1'."""
+    g = [list(r.ljust(16, ".")[:16]) for r in rows] + [["."] * 16] * (16 - len(rows))
+    out = [r[:] for r in g]
+    for y in range(16):
+        for x in range(16):
+            if g[y][x] == "." and any(0 <= x + dx < 16 and 0 <= y + dy < 16 and g[y + dy][x + dx] != "."
+                                      for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                out[y][x] = "1"
+    return ["".join(r) for r in out]
+
+
+def draw(name, rows, pal, mirror=False, grain=0.0, ol=False, shade=True):
+    """Rows of 16 (or 8 mirrored to 16) letters; '.' is clear. ol: draw only the inside, the outline is found.
+    A mirrored sprite gets its right side a step darker (shade), so the light still comes from the upper left."""
     pal = X | EXTRA | pal
     if mirror:
         rows = [r + r[::-1] for r in rows]
+        if shade:
+            rows = [r[:10] + r[10:].translate(str.maketrans("543", "432")) for r in rows]
+    if ol:
+        rows = outlined(rows)
     if len(rows) != 16 or any(len(r) != 16 for r in rows):
         BAD.append((name, len(rows), [(i, len(r)) for i, r in enumerate(rows) if len(r) != 16]))
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for y, row in enumerate(rows[:16]):
-        for x, ch in enumerate(row.ljust(16, ".")[:16]):
+    letters = [list(r.ljust(16, ".")[:16]) for r in rows[:16]]
+    for y, row in enumerate(letters):
+        for x, ch in enumerate(row):
             if ch != ".":
                 img.putpixel((x, y), pal[ch])
-    SPRITES[name] = img
+    SPRITES[name], LETTERS[name], GRAIN[name] = img, letters, grain
     return img
 
 
@@ -78,81 +104,192 @@ def dots(name, pts, pal=None):
     pal = X | EXTRA | (pal or {})
     for x, y, ch in pts:
         SPRITES[name].putpixel((x, y), pal[ch])
+        LETTERS[name][y][x] = ch
 
 
-# ================================================================ uniques: weapons
-draw("rime_edge", [  # a long blade of blue ice, rime on its edge, a frost crystal for a pommel
-    "..............11",
-    ".............151",
-    "............1541",
-    "...........15431",
-    "..........1F431.",
-    ".........15w31..",
-    "..w.....15431...",
-    ".......1F431....",
-    "..11..15431.....",
-    "..1J11F431...w..",
-    "...1JJ431.......",
-    "....1aJJ1.......",
-    "...1aM1JJ1......",
-    "..1aM1..1J1.....",
-    ".1fM1....11.....",
-    ".1F1............"], ICE)
+def diagonal(cell):
+    """A long thing along the 45-degree line from the lower left to the upper right: cell(x, y, t, s) -> letter or None,
+    t = x - y runs along it (tip up right), s = x + y - 15 across it (below 0 is the upper left side, toward the light)."""
+    return outlined(["".join(cell(x, y, x - y, x + y - 15) or "." for x in range(16)) for y in range(16)])
 
-draw("glasswind_blade", [  # a slim blade of wind-fused amber glass, a gold guard, a sand-wrapped grip
+
+N8 = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+
+
+def finish(name):
+    """The outline takes the colour of what it holds (darker where it faces away from the light, lighter where the light
+    falls on it), lines inside a sprite soften, and matte things get a fine grain."""
+    img, L, grain = SPRITES[name], LETTERS[name], GRAIN[name]
+    src, out = img.load(), img.copy()
+    px = out.load()
+
+    def solid(x, y):
+        return 0 <= x < 16 and 0 <= y < 16 and src[x, y][3] > 0
+
+    for y in range(16):
+        for x in range(16):
+            if not solid(x, y):
+                continue
+            if L[y][x] == "1":
+                nb = [src[x + dx, y + dy] for dx, dy in N8 if solid(x + dx, y + dy) and L[y + dy][x + dx] != "1"]
+                if not nb:
+                    continue  # a cord or a line of its own: keep it
+                r, g, b = (sum(c[i] for c in nb) / len(nb) for i in range(3))
+                lit = not solid(x - 1, y) or not solid(x, y - 1)
+                dark = not solid(x + 1, y) or not solid(x, y + 1)
+                f = 0.36 if lit and not dark else 0.11 if dark and not lit else 0.2 if lit or dark else 0.24
+                px[x, y] = (min(255, int(r * f * 0.9)), min(255, int(g * f * 0.95)), min(255, int(b * f * 1.15 + 8)), 255)
+            elif grain and L[y][x] not in GLOW:
+                h = (x * 73856093 ^ y * 19349663 ^ sum(map(ord, name)) * 83492791) % 7 - 3
+                k = 1 + grain * h / 3
+                c = src[x, y]
+                px[x, y] = (*(max(0, min(255, int(v * k))) for v in c[:3]), c[3])
+    SPRITES[name] = out
+
+
+def pulse(name, letters, target, levels, time, interpolate=True):
+    """letters breathe toward target colour (or brighten if target is None) by each level in turn."""
+    ANIM[name] = ("pulse", (letters, target, levels, time, interpolate))
+
+
+def sweep(name, letters, axis, steps, idle, time=1, light="ffffff"):
+    """A glint running across the given letters: band where axis(x, y) == step, held still for idle ticks between runs."""
+    ANIM[name] = ("sweep", (letters, axis, steps, idle, time, light))
+
+
+def mix(c, t, k):
+    return tuple(int(c[i] + (t[i] - c[i]) * k) for i in range(3)) + (c[3],)
+
+
+def animate(name):
+    """-> (frames, mcmeta animation dict) for an animated sprite."""
+    kind, a = ANIM[name]
+    base, L = SPRITES[name], LETTERS[name]
+    if kind == "pulse":
+        letters, target, levels, time, interp = a
+        frames = []
+        for k in levels:
+            f = base.copy()
+            for y in range(16):
+                for x in range(16):
+                    if L[y][x] in letters:
+                        c = base.getpixel((x, y))
+                        t = rgb(target) if target else (255, 255, 255)
+                        f.putpixel((x, y), mix(c, t, k) if k >= 0 else mix(c, (0, 0, 0), -k))
+            frames.append(f)
+        return frames, {"frametime": time, "interpolate": interp}
+    letters, axis, steps, idle, time, light = a
+    frames = [base]
+    for st in steps:
+        f = base.copy()
+        for y in range(16):
+            for x in range(16):
+                d = axis(x, y) - st
+                if L[y][x] in letters and d in (0, 1, -1):
+                    f.putpixel((x, y), mix(base.getpixel((x, y)), rgb(light), 0.7 if d == 0 else 0.3))
+        frames.append(f)
+    return frames, {"frametime": time, "frames": [{"index": 0, "time": idle}] + list(range(1, len(frames)))}
+
+
+# ================================================================ uniques: weapons (no loose pixels: in the hand every one is a floating cube)
+def rime(x, y, t, s):  # a broad blade of blue ice, frost spikes along its back, a guard of ice, a crystal pommel
+    if -2 <= t <= 13:
+        lo, hi = (-2, 1) if t <= 9 else (-1, 1) if t <= 11 else (-1, 0)
+        if lo <= s <= hi:
+            return {-2: "F", -1: "5", 0: "4" if t % 4 else "f", 1: "3"}[s] if t < 12 else "F" if s < 0 else "4"
+        if t in (1, 5, 9) and s == 2:
+            return "f"
+        if t in (2, 6) and s == 3:
+            return "F"
+    if t in (-4, -3) and abs(s) <= 4:
+        return "w" if s == 0 else "F" if abs(s) == 4 else "f" if s < 0 else "d"
+    if -9 <= t <= -5 and s == 0:
+        return "d" if t % 4 == 3 else "i"
+    if -12 <= t <= -10 and abs(s) <= 1:
+        return "f" if t == -11 else "F" if s < 0 else "d"
+    if t == -13 and s == 0:
+        return "F"
+
+
+def glasswind(x, y, t, s):  # a slim curved blade of wind-fused amber glass, light caught inside, gold guard, sand-wrapped grip
+    if -2 <= t <= 12:
+        lo = -2 if 3 <= t <= 9 else -1 if t <= 11 else 0
+        hi = 1 if t <= 10 else 0
+        if lo <= s <= hi:
+            if s == 0 and t in (1, 5, 9):
+                return "Y"
+            return {-2: "Y", -1: "5", 0: "4", 1: "3"}[s]
+    if t in (-4, -3) and abs(s) <= 3:
+        return "t" if s == 0 else "H" if s < 0 else "G"
+    if t == -2 and abs(s) == 3:
+        return "G"  # the guard's ends curl up toward the blade
+    if -9 <= t <= -5 and s == 0:
+        return "S" if t % 4 == 3 else "s"
+    if -12 <= t <= -10 and abs(s) <= 1:
+        return "t" if t == -11 else "H" if s < 0 else "G"
+
+
+def barrow(x, y, t, s):  # a broad pitted grave sword, chalk runes down its fuller, a bone guard and grip
+    if -2 <= t <= 13:
+        lo, hi = (-2, 1) if t <= 10 else (-1, 1) if t <= 11 else (-1, 0)
+        if t in (4, 9) and s == -2:
+            return None  # notched
+        if lo <= s <= hi:
+            if s == 0 and t in (1, 5):
+                return "c"
+            if (t, s) in ((7, 1), (2, -1), (11, 0)):
+                return "x"
+            return {-2: "5", -1: "4", 0: "3", 1: "2"}[s] if t < 12 else "5" if s < 0 else "3"
+    if t in (-4, -3) and abs(s) <= 4:
+        return "C" if s < 0 else "B" if s < 3 else "b"
+    if -9 <= t <= -5 and s == 0:
+        return "B" if t % 4 == 3 else "b"
+    if -12 <= t <= -10 and abs(s) <= 1:
+        return "k" if t == -11 else "C" if s < 0 else "B"
+
+
+def bog(x, y, t, s):  # a short wavy blade of black-green bog steel sweating poison, a reed grip, a bog-pearl pommel
+    if -3 <= t <= 9:
+        w = t % 4
+        lo, hi = (-2, 0) if w in (0, 1) else (-1, 1)
+        if t >= 8:
+            lo, hi = -1, 0
+        if lo <= s <= hi:
+            if s == 0 and t in (1, 5):
+                return "P"  # the poison runs in its fuller
+            return {-2: "5", -1: "4", 0: "3", 1: "2"}[s]
+        if (t, s) in ((2, 2), (1, 3)):
+            return "P" if s == 2 else "p"  # a drop gathering on the back
+    if t in (-5, -4) and abs(s) <= 2:
+        return "J" if s < 0 else "I"
+    if -10 <= t <= -6 and s == 0:
+        return "E" if t % 4 == 1 else "e"
+    if -13 <= t <= -11 and abs(s) <= 1:
+        return "P" if t == -12 else "w" if s < 0 else "p"
+
+
+draw("rime_edge", diagonal(rime), ICE)
+draw("glasswind_blade", diagonal(glasswind), GLASS)
+draw("barrowblade", diagonal(barrow), GRAVE, grain=0.08)
+draw("bogbound_dagger", diagonal(bog), ramp("0e1c14", "24402e", "4a7058", "7aa486", "c0e0c4"))
+draw("rootbite_axe", [  # a big bearded head of dark heartwood, its edge hardened amber sap, moss on it, roots binding it to the haft
     "................",
-    "...........1111.",
-    "..........155541",
-    ".........1544311",
-    "........1Y44331.",
-    ".......1544331..",
-    "......1544y31...",
-    ".....1544331....",
-    "....1544311..w..",
-    "..1G1544311.....",
-    "..1HG4311.......",
-    "...1GHG1........",
-    "...1s1GG1.......",
-    "..1sS1.11.......",
-    ".1sS1...........",
-    ".1H1............"], GLASS)
+    ".....Y544.......",
+    "...Yy54433..Oo..",
+    "..Yy5443E32Oo...",
+    "..y5443322eo....",
+    "..y544322Oo.....",
+    "..y54e32eo......",
+    "..Y543.Oo.......",
+    "..y54.Oo........",
+    "...y.Oo.........",
+    "....Oo..........",
+    "...Oe...........",
+    "..Oo............",
+    ".Oo.............",
+    ".oo.............",
+    "................"], HEARTWOOD, ol=True, grain=0.06)
 
-draw("rootbite_axe", [  # a bearded head of dark heartwood, moss on it, roots trailing from the haft
-    ".....111........",
-    "...115441.......",
-    "..15443321..11..",
-    ".154333221.1Oo1.",
-    ".14332221.1Oo1..",
-    "1543222111Oo1...",
-    "14322e11Oo1.....",
-    ".1321E1Oo1......",
-    "..11.1Oo1.......",
-    "....1Oo1........",
-    "...1Oo1.........",
-    "..1Oo1..........",
-    ".1Oo1...........",
-    "1Oo1............",
-    "1o1.............",
-    ".1.e............"], HEARTWOOD)
-dots("rootbite_axe", [(2, 2, "B"), (1, 4, "C"), (0, 6, "B"), (6, 2, "e"), (7, 3, "E")])
-
-draw("bogbound_dagger", [  # a short black-green blade sweating poison, a reed-bound grip, a bog pearl pommel
-    "................",
-    "................",
-    "...........11...",
-    "..........1541..",
-    ".........15431..",
-    "........15P31...",
-    ".......15431....",
-    "......1543P1....",
-    "...11.15431.....",
-    "...1J1531P......",
-    "....1JJ1....p...",
-    "...1u1JJ1...P...",
-    "..1ue1.11.......",
-    ".1ue1.......p...",
-    ".1P1............",
-    "..1............."], BOGSTEEL)
 
 def maul_rows():
     """A great block of stone across the top of a long haft (head along (1,1), haft along (1,-1)), molten down its middle."""
@@ -169,11 +306,10 @@ def maul_rows():
         for x in range(16):
             a, b = (x - 10) + (y - 5), (x - 10) - (y - 5)
             if head(x, y):
-                edge = any(not head(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                if edge:
-                    g[y][x] = "1"
-                elif b in (0, -1) and abs(a) <= 4:
+                if b in (0, -1) and abs(a) <= 4:
                     g[y][x] = "Y" if abs(a) <= 1 else "y" if abs(a) <= 3 else "R"
+                elif (a, b) in ((-3, 1), (2, 2), (3, -2), (-2, -2)):
+                    g[y][x] = "R"  # cracks running off the molten heart
                 elif abs(a) >= 6:  # the iron bands at both ends
                     g[y][x] = "J" if b > 0 else "I"
                 else:
@@ -181,194 +317,240 @@ def maul_rows():
             elif haft(x, y):
                 grip = b <= -16
                 g[y][x] = ("M" if a == 0 else "m") if grip else ("O" if a == -1 else "o")
-            elif any(head(x + dx, y + dy) or haft(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                g[y][x] = "1"
-    return ["".join(r) for r in g]
+    return outlined(["".join(r) for r in g])
 
 
-draw("colossus_maul", maul_rows(), STONE)  # a great block of stone cracked to its molten heart, on a long leather-bound haft
+draw("colossus_maul", maul_rows(), STONE, grain=0.08)
 
-draw("barrowblade", [  # a pitted grave sword, chalk runes on the blade, a bone hilt
-    "..............11",
-    ".............151",
-    "............1541",
-    "...........15x31",
-    "..........15431.",
-    ".........1c431..",
-    "........15431...",
-    ".......154x1....",
-    "..11..1c431.....",
-    "..1C11541.......",
-    "...1CB41........",
-    "....1aCB1.......",
-    "...1aM1BC1......",
-    "..1aM1..1B1.....",
-    ".1CB1....11.....",
-    ".1C1............"], GRAVE)
+sweep("rime_edge", set("F54f3w"), lambda x, y: x - y, range(-2, 15), 70)
+sweep("glasswind_blade", set("Y543"), lambda x, y: x - y, range(-2, 14), 90, light="fff4c8")
 
-# ================================================================ uniques: cloaks (one shape, mirrored, each its own cloth and trim)
-CLOAK = [
+# ================================================================ uniques: cloaks (each its own cut, cloth and trim; left halves mirrored)
+FOLDS = ((0.18, "4"), (0.34, "5"), (0.48, "3"), (0.6, "2"), (0.78, "4"), (0.9, "3"), (9, "2"))  # (out to, shade): fanning folds
+
+
+def cloak(top, y1=13, w0=3.5, w1=7.2, hem=(), bands=None, spots=()):
+    """Left halves. top: the collar or hood rows; then the body flares from half-width w0 to w1 down to row y1, its folds
+    fanning out from the shoulders; hem: rows below it; bands: row -> two letters a cloth band alternates; spots: (x, y, letter)."""
+    y0 = len(top)
+    rows = list(top)
+    for y in range(y0, y1 + 1):
+        hw = w0 + (w1 - w0) * ((y - y0) / max(1, y1 - y0)) ** 0.7
+        row = ""
+        for x in range(8):
+            u = (7.5 - x) / hw
+            row += "." if u > 1 else next(c for lim, c in FOLDS if u <= lim)
+        rows.append(row)
+    rows += list(hem)
+    rows += ["........"] * (16 - len(rows))
+    rows = [list(r) for r in rows]
+    for y, ab in (bands or {}).items():
+        for x in range(8):
+            if rows[y][x] != ".":
+                rows[y][x] = ab[x % 2]
+    for x, y, c in spots:
+        rows[y][x] = c
+    return ["".join(r) for r in rows]
+
+
+draw("hoarfrost_mantle", cloak([  # heavy ice-blue cloth under a thick white fur collar, icicles along the hem
     "........",
-    "....1111",
-    "...1544H",
-    "...1433H",
-    "..143321",
-    "..143321",
-    "..143322",
-    ".1433232",
-    ".1432232",
-    ".1432322",
-    "14322322",
-    "14323222",
-    "14323223",
-    "13223223",
-    "12112112",
-    ".1..1..1"]
+    "........",
+    "......WW",
+    "....WWKW",
+    "...WKWWW",
+    "..WKWWKt"], y1=12, w0=4.5, hem=[
+    ".f4f3f4f",
+    ".F.F..F.",
+    ".F......"]), ICE | {"W": rgb("f4fcff"), "K": rgb("b4d4e8")}, mirror=True, ol=True, grain=0.05)
 
-draw("hoarfrost_mantle", CLOAK, ICE | {"H": rgb("eefcff")}, mirror=True)  # ice-blue fur, a white frost rim
-dots("hoarfrost_mantle", [(x, 14, "F") for x in (1, 3, 4, 6, 9, 11, 12, 14)] + [(4, 2, "w"), (11, 2, "w"), (2, 7, "F"), (13, 9, "f"), (5, 11, "f")])
+draw("mirage_cloak", cloak([  # a hooded desert cloak of sun-gold, turquoise bands, a sun clasp, a tattered hem
+    "........",
+    "......55",
+    ".....554",
+    ".....543",
+    "....5443"], y1=12, w0=3.5, hem=[
+    ".tTt.TtT",
+    "..t...T.",
+    ], bands={5: "tT", 11: "tT"}, spots=[(7, 5, "Y")]), GLASS, mirror=True, ol=True, grain=0.05)
 
-draw("mirage_cloak", CLOAK, GLASS | {"H": rgb("2ab0c8")}, mirror=True)  # sun-gold cloth with a turquoise clasp and hem
-dots("mirage_cloak", [(x, 14, "t") for x in (1, 3, 4, 6, 9, 11, 12, 14)] + [(5, 8, "S"), (10, 6, "S"), (7, 11, "w"), (3, 12, "S")])
+draw("sapling_cloak", cloak([  # living green, a collar of fresh leaves and a twig clasp, the hem grown out into leaf points
+    "........",
+    "........",
+    "....E..E",
+    "...EEeEE",
+    "..EeEEOO"], y1=12, w0=4, hem=[
+    ".E3E4E3E",
+    ".E.E.E.E",
+    ], spots=[(4, 7, "E"), (2, 9, "E"), (5, 10, "e"), (3, 12, "E"), (6, 6, "e")]),
+    BOG | {"O": rgb("8a5e34")}, mirror=True, ol=True, grain=0.05)
 
-draw("sapling_cloak", CLOAK, BOG | {"H": rgb("c89a48")}, mirror=True)  # living green with leaves sprouting along it
-dots("sapling_cloak", [(x, 14, "E") for x in (1, 4, 6, 9, 11, 14)] + [(3, 7, "E"), (12, 8, "E"), (5, 10, "E"), (10, 12, "E"), (4, 5, "O"), (11, 5, "O"), (2, 11, "e")])
+draw("mire_cloak", cloak([  # black-green, wet through, a drooping hood, a bog-glow clasp, the hem hanging in dripping strands
+    "........",
+    "........",
+    "......34",
+    ".....344",
+    "....3443"], y1=11, w0=3, hem=[
+    ".2.3.4.4",
+    ".2.2.3.4",
+    ".p.2.p.3",
+    "...p...p"], spots=[(7, 5, "P"), (4, 8, "u"), (2, 10, "e"), (5, 11, "e"), (3, 6, "u")]),
+    ramp("08120c", "142418", "28422a", "426040", "7a9a5c"), mirror=True, ol=True, grain=0.06)
 
-draw("mire_cloak", CLOAK, ramp("08120c", "142418", "243a24", "3a5434", "6a8450") | {"H": rgb("b8f070")}, mirror=True)  # black-green, a bog-glow clasp, moss on the hem
-dots("mire_cloak", [(x, 14, "p") for x in (1, 3, 6, 9, 12, 14)] + [(4, 9, "u"), (11, 11, "u"), (6, 13, "e"), (9, 13, "e"), (2, 12, "e")])
-
-draw("chalk_pale_shroud", CLOAK, CHALK | {"H": rgb("6a400a")}, mirror=True)  # a burial shroud of chalk-white linen, old gold pin
-dots("chalk_pale_shroud", [(5, 9, "b"), (10, 7, "b"), (7, 12, "B"), (8, 4, "b"), (3, 13, "b")])
+draw("chalk_pale_shroud", cloak([  # a hooded burial shroud of chalk-white linen wound in bands, an old gold pin, torn into strips
+    "........",
+    "......43",
+    ".....432",
+    ".....322",
+    "....4322"], y1=12, w0=3.5, hem=[
+    ".24.3.44",
+    ".2..3..4",
+    "....2...",
+    ], bands={9: "23"}, spots=[(7, 5, "H"), (3, 7, "2"), (4, 8, "2"), (5, 9, "2"), (6, 10, "2")]),
+    CHALK, mirror=True, ol=True, grain=0.06)
 
 # ================================================================ uniques: charms, ring, neck
-draw("heart_of_winter", [  # a heart of clear ice with a cold light in it, on a silver loop
-    "........",
+draw("heart_of_winter", [  # a heart of faceted ice, a cold light deep in it, on a silver loop
     ".......J",
-    "..1111.J",
-    ".155441.",
-    "15544331",
-    "1544f333",
-    "1443fF33",
-    "14333f32",
-    ".1433322",
-    "..143222",
-    "...14322",
-    "....1432",
-    ".....142",
-    "......14",
-    ".......1",
-    "........"], ICE, mirror=True)
-dots("heart_of_winter", [(3, 4, "w"), (4, 3, "F"), (11, 5, "d"), (9, 9, "d"), (7, 1, "I"), (8, 1, "I")])
+    "......I.",
+    "..FF54..",
+    ".F55443.",
+    ".F5f4433",
+    ".5fF4d33",
+    ".54f3332",
+    "..4433d2",
+    "..44332d",
+    "...4332d",
+    "....432d",
+    ".....32d",
+    "......2d",
+    ".......d",
+    "........",
+    "........"], ICE, mirror=True, ol=True, shade=False)
+dots("heart_of_winter", [(3, 4, "w"), (7, 6, "T"), (8, 6, "T"), (7, 7, "t"), (8, 5, "t")])
+sweep("heart_of_winter", set("F5f4d3wTt2"), lambda x, y: x + y, range(2, 26), 80, time=1)
 
 draw("scarab_signet", [  # a gold signet with a turquoise scarab for its seal
     "................",
-    ".......11.......",
-    "......1HH1......",
-    ".....1tT1Tt1....",
-    "....1tTt1tTt1...",
-    "....1ttt1ttt1...",
-    "...11utt1ttu11..",
-    "..1GG1111111GG1.",
-    ".1G41.......14G1",
-    "1G41........14G1",
-    "1G31........13G1",
-    "1G31........13G1",
-    ".1G31......13G1.",
-    "..1GG311113GG1..",
-    "...11GGGGGG11...",
-    ".....111111....."], GOLD)
+    ".......HH.......",
+    "......tTTt......",
+    ".....tTtwTt.....",
+    ".....tTtTTt.....",
+    ".....tutTtu.....",
+    "......uttu......",
+    "...GHH1111GGG...",
+    "..H4.......3G...",
+    ".H4.........3G..",
+    ".G4.........3G..",
+    ".G3.........2G..",
+    "..G3.......2g...",
+    "...GG3...3gg....",
+    ".....Gggg2......",
+    "................"], GOLD, ol=True)
 
-draw("heartwood_charm", [  # a knot of heartwood with a warm amber heart, moss and loose roots, on a cord
-    "......1JJ1......",
-    ".......11.......",
-    ".....111111.....",
-    "....15544331....",
-    "...1544yy4321...",
-    "..154yYYy43321..",
-    "..14yYwYy33221..",
-    "..143yYYy32221..",
-    "..1433yy332e21..",
-    "..1e3333322221..",
-    "...1E322222e1...",
-    "....112222111...",
-    "....1o1111.1o...",
-    "....o.....1o....",
-    "...........o....",
-    "................"], HEARTWOOD)
-
-draw("lantern_of_the_drowned", [  # a rusted lantern from the deep, a green will-o-wisp in its glass, weed on it
-    "......1111......",
-    ".....1n..n1.....",
-    "......1111......",
-    ".....1NNNN1.....",
-    "....1NnnnnN1....",
-    "....1n1pp1n1....",
-    "....1nuPPun1....",
-    "....1nPTTPn1....",
-    "....1nPTTPn1....",
-    "....1nuPPun1....",
-    "....1n1uu1n1....",
-    "....1NnnnnN1....",
-    ".....1NNNN1e....",
-    "......1111.e....",
-    "..........e.....",
-    "................"], RUST | {"1": rgb("1a1410")})
-dots("lantern_of_the_drowned", [(5, 5, "e"), (10, 9, "e"), (6, 12, "x")])
-
-draw("miners_oath", [  # a bronze miner's token, two crossed picks, a gold fleck, on a leather thong
-    "................",
-    "....m......m....",
-    ".....m....m.....",
+draw("heartwood_charm", [  # a knot of heartwood round a warm amber heart, moss on it, loose roots, on a cord
     "......m..m......",
-    ".....111111.....",
-    "....15544431....",
-    "...154J33J431...",
-    "...1433JJ3331...",
-    "...1433JJ3321...",
-    "...143J33J321...",
-    "...14J3333J21...",
-    "....1322y221....",
-    ".....122221.....",
-    "......1111......",
+    ".......mm.......",
+    "......4554......",
+    "....45544433....",
+    "...4544yy4432...",
+    "..454yYYy43322..",
+    "..44yYwYy33222..",
+    "..443yYYy32222..",
+    "..4433yy33e222..",
+    "..4e33333E2222..",
+    "...3E322222e2...",
+    "....222222o2....",
+    "....o2o..2.o....",
+    "...o.....o......",
     "................",
-    "................"], BRONZE)
-dots("miners_oath", [(5, 6, "I"), (10, 6, "I"), (8, 11, "Y")])
+    "................"], HEARTWOOD, ol=True, grain=0.07)
+pulse("heartwood_charm", set("yYw"), "fff0a0", [0.0, 0.25, 0.55, 0.25], 10)
 
-draw("heartstone_amulet", [  # a molten heartstone in a setting of grey stone, on an iron chain
-    "..I..........I..",
-    "...J........J...",
-    "....I......I....",
-    ".....J....J.....",
-    "......1111......",
-    ".....1NNNN1.....",
-    "....1N3RR3N1....",
-    "...1N3RyyR3N1...",
-    "...13RyYYyR31...",
-    "...13RyYYyR21...",
-    "...1N3RyyR2N1...",
-    "....1N2RR2N1....",
-    ".....1N22N1.....",
-    "......1111......",
+draw("lantern_of_the_drowned", [  # a rusted deep-water lantern, a green will-o-wisp in its glass, weed hanging off it
+    "......JJ........",
+    ".....J..J.......",
+    "......NN........",
+    ".....NnnN.......",
+    "....NNnnNN......",
+    "....nuuuun......",
+    "....nuPPun......",
+    "....nPTTPn......",
+    "....nPTTPn......",
+    "....nuPPun......",
+    "....nuuuun......",
+    "....NNnnNNe.....",
+    ".....NnnN.e.....",
+    "......NN..e.....",
     "................",
-    "................"], STONE | {"N": rgb("4a4a54")})
+    "................"], RUST | {"1": rgb("1a1410")}, ol=True, grain=0.05)
+dots("lantern_of_the_drowned", [(5, 5, "e"), (9, 9, "e"), (5, 11, "x"), (8, 3, "x")])
+ANIM["lantern_of_the_drowned"] = ("pulse", (set("PTu"), "e8ffd0", [0.0, 0.35, 0.1, 0.45, 0.0, -0.25, 0.2, 0.4], 3, True))
+
+def oath_rows():
+    """A bronze disc, its rim catching the light at the upper left, two crossed picks stamped on it, hung on a thong."""
+    g = [["."] * 16 for _ in range(16)]
+    cx, cy = 7.5, 8.5
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - cx, y - cy
+            r = (dx * dx + dy * dy) ** 0.5
+            if r > 5.8:
+                continue
+            light = -(dx + dy)
+            if r > 4.8:  # the raised rim
+                g[y][x] = "5" if light > 1 else "4" if light > -4 else "3"
+            else:  # the sunk field, shadowed under the rim at the upper left
+                g[y][x] = "a" if r > 3.9 and light > 2 else "2"
+            if (x - y == -1 or x + y == 16) and r < 4.8:
+                g[y][x] = "5" if (x - y == -1) == (y < 9) else "4"  # the handles stand up out of the field, the one on top lit
+            if x + y == 11 and 3 <= x <= 6 or x - y == 4 and 9 <= x <= 12:
+                g[y][x] = "w" if y == 6 else "J"  # the pick heads
+    for x, y in ((7, 8), (8, 8)):
+        g[y][x] = "Y" if x == 7 else "y"  # a gold fleck where they cross
+    for i in range(3):  # the thong
+        g[i][3 + i] = g[i][12 - i] = "m"
+    return ["".join(r) for r in g]
+
+
+draw("miners_oath", oath_rows(), BRONZE, ol=True, grain=0.07)
+draw("heartstone_amulet", [  # a molten heartstone in a setting of grey stone, on an iron chain
+    "..J.........J...",
+    "...I.......I....",
+    "....J.....J.....",
+    ".....I...I......",
+    "......NNN.......",
+    ".....N333N......",
+    "....N3RRR3N.....",
+    "...N3RyyyR3N....",
+    "...N3RyYyR2N....",
+    "...N3RyyyR2N....",
+    "....N2RRR2N.....",
+    ".....N222N......",
+    "......NNN.......",
+    "................",
+    "................",
+    "................"], STONE | {"N": rgb("4a4a54")}, ol=True, grain=0.06)
+pulse("heartstone_amulet", set("RyY"), "fff0a0", [0.0, 0.2, 0.45, 0.2, 0.0, -0.2], 8)
 
 draw("crown_of_the_mound", [  # a circlet of bone tines on an old gold band, soul-light stones
     "........",
     "........",
-    "...1...1",
-    "..1C1.1C",
-    "..1B1.1B",
-    ".1BCB1BC",
-    ".1bBb1bB",
+    ".......C",
+    "...C...C",
+    "..CB..CB",
+    "..BB..BB",
+    ".bBBb.Bb",
+    ".bBbb.Bb",
     "11111111",
-    "1GHGGGGt",
-    "1gGHGGtT",
-    "1ggGGGGt",
-    "1ggggggg",
-    ".1111111",
-    "..b..b..",
+    "GHGGGGtT",
+    "gGHtGGTT",
+    "ggGGGGtt",
+    "gggggggg",
     "........",
-    "........"], GOLD, mirror=True)
+    "........",
+    "........"], GOLD, mirror=True, ol=True)
+pulse("crown_of_the_mound", set("tT"), "e4fffa", [0.0, 0.3, 0.6, 0.3], 10)
 
 # ================================================================ boss drops
 # ---- Cold: the Hoarwight
@@ -459,6 +641,7 @@ draw("hoarwights_crown", [  # jagged spikes of ice grown through an iron band
     "..1..1..",
     "........",
     "........"], ICE, mirror=True)
+sweep("hoarwights_crown", set("F543wdJIi"), lambda x, y: x + y, range(2, 28), 90)
 
 # ---- Sand: the Sun-Scoured King
 draw("fused_glass_shard", [
@@ -529,23 +712,24 @@ draw("salt_crown_fragment", [
     "................",
     "................",
     "................"], SALT)
-draw("sun_scoured_death_mask", [  # beaten gold, the sun's rays on the brow, empty eyes
-    "...H....",
-    "....H.H.",
-    "..1111H1",
-    ".155554 ".replace(" ", "4"),
-    ".1544444",
-    "1543k1k4",
-    "154k.1k4",
-    "1543k1k4",
-    "14433343",
-    "14333332",
-    ".1433333",
-    ".14322z2",
-    "..142222",
-    "...14322",
-    "....1111",
-    "........"], GOLD, mirror=True)
+draw("sun_scoured_death_mask", [  # beaten gold under a striped headcloth, the sun's rays on the brow, the eyes empty
+    "........",
+    "..H..H..",
+    "..HH.HH.",
+    "...55554",
+    "..554444",
+    ".gG54444",
+    ".Gg4kk44",
+    ".gG4kkk4",
+    ".Gg4z443",
+    ".gG43345",
+    ".Gg43335",
+    "..g433kk",
+    "..g34333",
+    "...g3333",
+    "....g222",
+    "........"], GOLD, mirror=True, ol=True, grain=0.05)
+sweep("sun_scoured_death_mask", set("H54g3G"), lambda x, y: x + y, range(2, 28), 110, light="fff4c8")
 
 # ---- Forest: the Rootmother
 draw("blighted_sap", [
@@ -599,23 +783,25 @@ draw("thorn_bundle", [  # thorny twigs tied with a strip of bark
     "1.....1.....1...",
     "................",
     "................"], HEARTWOOD)
-draw("rotleaf_wreath", [
-    "................",
-    ".....1E11e1.....",
-    "...1e4E44E4e1...",
-    "..1E441111e4E1..",
-    "..14e1....1E41..",
-    ".1E41......14e1.",
-    ".14e1......1E41.",
-    ".1E41......14e1.",
-    ".14E1......1e41.",
-    "..1e41....14E1..",
-    "..1E4e1111e4e1..",
-    "...1e4E44e4E1...",
-    ".....1e11E1.....",
-    "................",
-    "................",
-    "................"], LEAF | {"e": rgb("5a4a1a"), "E": rgb("8a6a28")})
+def wreath_rows():
+    """A ring of withered leaves round a twist of vine, a leaf tip poking out every so often, rot eating at some."""
+    import math
+    g = [["."] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            r, a = math.hypot(dx, dy), (math.degrees(math.atan2(dy, dx)) + 360) % 360
+            leaf = int(a // 30)
+            tip = abs(a - (leaf * 30 + 15)) < 7 and leaf % 2 == 0
+            if 3.4 <= r <= (6.9 if tip else 6.1):
+                k = (x * 7 + y * 13) % 11
+                lit = -(dx + dy) > -2
+                g[y][x] = ("z" if k == 0 and r > 4.2 and (x + y) % 3 == 0 else "o" if r < 4.0
+                           else ("E" if lit else "4") if int(a // 15) % 2 else ("4" if lit else "3"))
+    return ["".join(r) for r in g]
+
+
+draw("rotleaf_wreath", wreath_rows(), LEAF | {"e": rgb("5a4a1a"), "E": rgb("8a6a28"), "o": rgb("3e2a10")}, ol=True, grain=0.07)
 draw("rootmothers_heartknot", [  # a knot of roots wound round a beating heart of green-gold light
     "..1.......1.....",
     "...1o...o1......",
@@ -632,7 +818,9 @@ draw("rootmothers_heartknot", [  # a knot of roots wound round a beating heart o
     "..o.1OOOOO1..o..",
     "...o1o1.1o1.o...",
     "....o.....o.....",
-    "................"], HEARTWOOD)
+    "................"], HEARTWOOD, grain=0.06)
+# a slow heartbeat: two quick swells, then a long rest
+ANIM["rootmothers_heartknot"] = ("pulse", (set("PEw"), "f4ffb0", [0.0, 0.45, 0.1, 0.35, 0.0, 0.0, 0.0, -0.15, -0.15, 0.0], 4, True))
 
 # ---- Swamp: the Drowned Mother
 draw("bog_pearl", [
@@ -687,40 +875,54 @@ draw("leech_heart", [
     ".........1z.....",
     "..........z.....",
     "................"], FLESH)
-draw("drowned_coin", [
+def coin_rows(stamp, spots="", hole=False, every=9):
+    """A struck coin: a rim lit at the upper left, a sunk field; stamp: rows laid over the middle ('.' keeps the field);
+    spots: a letter strewn where (x, y) hashes low (verdigris, chalk)."""
+    g = [["."] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            r = (dx * dx + dy * dy) ** 0.5
+            if r > 6.4:
+                continue
+            light = -(dx + dy)
+            g[y][x] = ("5" if light > 1 else "4" if light > -5 else "3") if r > 5.2 else ("3" if light > -3 else "2")
+            if spots and (x * 5 + y * 11 + x * y) % every == 0 and r < 6:
+                g[y][x] = spots
+    oy, ox = (16 - len(stamp)) // 2, (16 - len(stamp[0])) // 2
+    for j, row in enumerate(stamp):
+        for i, c in enumerate(row):
+            if c != ".":
+                g[oy + j][ox + i] = c
+    if hole:
+        for x, y in ((7, 7), (8, 7), (7, 8), (8, 8)):
+            g[y][x] = "."
+    return ["".join(r) for r in g]
+
+
+draw("drowned_coin", coin_rows(["..5555..", ".52..35.", ".5....3.", ".5....3.", ".53..33.", "..3333.."], "p", hole=True),
+     BRONZE | {"p": rgb("3a8a6a")}, ol=True, grain=0.07)
+dots("drowned_coin", [(4, 11, "P"), (11, 4, "p"), (12, 5, "p"), (3, 10, "p")], {"P": rgb("6ac8a0")})
+draw("drowned_mothers_veil", [  # a torn veil of green gauze over a hollow where a face was, a band of bog pearls at the brow
     "........",
-    "........",
-    "....1111",
-    "...15544",
-    "..1544p4",
-    ".1544p33",
-    ".1543p13",
-    ".1543313",
-    ".143p333",
-    ".1433p32",
-    ".1433322",
-    "..143222",
-    "...1p222",
-    "....1111",
-    "........",
-    "........"], BRONZE | {"p": rgb("3a8a6a")}, mirror=True)
-draw("drowned_mothers_veil", [  # a torn veil of green gauze, weed-tangled, a pearl sewn at the brow
-    "................",
-    ".....111111.....",
-    "....15544441....",
-    "...1544PP4441...",
-    "...154431 4431..".replace(" ", "4"),
-    "..15433333 341..".replace(" ", "3"),
-    "..14333e333331..",
-    "..1433333e3321..",
-    ".14333e3333321..",
-    ".13333332e33221.",
-    ".1323323e322321.",
-    "..1213213213 1..".replace(" ", "2"),
-    "..1.1.1.1..1....",
-    "...e.....e......",
-    "................",
-    "................"], ramp("0e1a14", "24402e", "3e6448", "6a9074", "aac8b0"))
+    ".....444",
+    "....4554",
+    "...45544",
+    "...cwcwc",
+    "..443444",
+    "..43u343",
+    "..43uu34",
+    ".443uuu4",
+    ".43u3uuu",
+    ".43u3uuu",
+    ".Q3u3uu3",
+    ".Q3Qu3Qu",
+    ".Q.Q3.Q3",
+    "...Q..Q.",
+    "........"], ramp("0e1a14", "24402e", "3e6448", "6a9074", "aac8b0") | {"Q": rgb("6a9074", 150), "u": rgb("0a140e")},
+    mirror=True, ol=True, grain=0.05)
+dots("drowned_mothers_veil", [(4, 6, "e"), (11, 9, "e"), (5, 10, "e"), (10, 12, "e")])
+pulse("drowned_mothers_veil", set("cw"), "e8ffe8", [0.0, 0.0, 0.4, 0.0], 12)
 
 # ---- Mountain: the Stonehewn
 draw("rubble_core", [
@@ -740,23 +942,25 @@ draw("rubble_core", [
     "................",
     "................",
     "................"], STONE)
-draw("chiselled_rune_stone", [
+draw("chiselled_rune_stone", [  # a tablet of grey stone, Sowilo cut deep in it and still glowing in the cut, its corners knocked off
     "................",
-    "....11111111....",
-    "...1554444431...",
-    "...1543333321...",
-    "...143tt33t21...",
-    "...1433t3t321...",
-    "...14333t3321...",
-    "...1433t3t321...",
-    "...143t333t21...",
-    "...1433333321...",
-    "...143tttt321...",
-    "...1433333221...",
-    "...1322222221...",
-    "....11111111....",
-    "................",
-    "................"], STONE | {"t": rgb("e89a3a")})
+    "....55555544....",
+    "...5444444443...",
+    "..544444k44443..",
+    "..54444kyY4433..",
+    "..5444kyk44433..",
+    "..544kyk444333..",
+    "..5444kyk44333..",
+    "..54444kyk4333..",
+    "..544444kyk333..",
+    "..44444kyk33332.",
+    "..4344kyk333332.",
+    "..434kYy3333322.",
+    "...33333333222..",
+    "....3332222.....",
+    "................"], STONE, ol=True, grain=0.08)
+pulse("chiselled_rune_stone", set("yY"), "fff0a0", [-0.25, 0.0, 0.3, 0.0], 14)
+
 draw("gargoyle_wing_scrap", [  # a broken stone wing, ribbed like a bat's
     "................",
     ".1..............",
@@ -791,23 +995,25 @@ draw("old_quarry_chisel", [
     "1Nn1............",
     "1n1.............",
     ".1.............."], STONE)
-draw("stonehewns_face", [  # a slab of stone hewn into a face, the eyes still glowing
-    "....1111",
-    "..115544",
-    ".1544444",
-    ".1543333",
-    "154n1n33",
-    "143nyY13",
-    "143n1n33",
-    "14333333",
-    "1433n333",
-    "1433n333",
-    ".14n3333",
-    ".143n111",
-    ".1433333",
-    "..143222",
-    "...11111",
-    "........"], STONE, mirror=True)
+draw("stonehewns_face", [  # a slab of stone hewn into a face: a heavy brow, a broken jaw, the eyes still burning
+    "........",
+    "...44444",
+    "..455555",
+    ".4554444",
+    ".5444444",
+    ".42kkk22",
+    ".4kyYk45",
+    ".43kk445",
+    ".4344435",
+    ".4344425",
+    ".33422kk",
+    ".3342k22",
+    "..33344k",
+    "..332333",
+    "...32222",
+    "........"], STONE, mirror=True, ol=True, grain=0.08)
+dots("stonehewns_face", [(10, 3, "k"), (11, 4, "k"), (11, 5, "2")], STONE)  # a crack across the brow
+pulse("stonehewns_face", set("yY"), "fff6c0", [-0.3, 0.0, 0.4, 0.0], 12)
 
 # ---- Plains: the Barrow King
 draw("grave_iron", [  # a rusted bar of old grave iron
@@ -844,23 +1050,8 @@ draw("barrow_chalk", [
     "...c....c.......",
     "................",
     "................"], CHALK)
-draw("burial_coin", [
-    "........",
-    "........",
-    "....1111",
-    "...15544",
-    "..154444",
-    ".1544443",
-    ".1543332",
-    ".1542222",
-    ".1433332",
-    ".1433333",
-    ".1433332",
-    "..143322",
-    "...13222",
-    "....1111",
-    "........",
-    "........"], SALT, mirror=True)
+draw("burial_coin", coin_rows(["2..22..2", "22.22.22", "22222222", "22222222"]),
+     ramp("1e1e26", "44464e", "9a9ea6", "c8ccd4", "f4f6fa"), ol=True, grain=0.05)  # old silver struck with the barrow crown
 draw("bone_hairpin", [
     "...111..........",
     "..1GHG1.........",
@@ -896,6 +1087,7 @@ draw("barrow_kings_skull", [  # a skull that still wears its crown, chalk in the
     "....1111",
     "........"], BONE, mirror=True)
 dots("barrow_kings_skull", [(5, 8, "t"), (10, 8, "t")])
+pulse("barrow_kings_skull", set("t"), "e4fffa", [-0.4, 0.0, 0.5, 0.0], 12)
 
 # ================================================================ data
 WEAPONS = ["rime_edge", "glasswind_blade", "rootbite_axe", "bogbound_dagger", "colossus_maul", "barrowblade"]
@@ -1006,8 +1198,19 @@ def main():
     uniques = WEAPONS + list(CLOAKS) + CHARMS + RINGS + NECKS
     drops = [n for g in GROUPS.values() for n in g[0] + g[1] + [g[2]]]
     assert set(SPRITES) == set(uniques + drops), set(SPRITES) ^ set(uniques + drops)
-    for name, img in SPRITES.items():
-        img.save(TEX / f"item/{name}.png")
+    for name in list(SPRITES):
+        finish(name)
+        png, meta = TEX / f"item/{name}.png", TEX / f"item/{name}.png.mcmeta"
+        if name in ANIM:  # a vertical strip of frames and its .mcmeta
+            frames, anim = animate(name)
+            strip = Image.new("RGBA", (16, 16 * len(frames)))
+            for i, f in enumerate(frames):
+                strip.paste(f, (0, 16 * i))
+            strip.save(png)
+            w(meta, {"animation": anim})
+        else:
+            SPRITES[name].save(png)
+            meta.unlink(missing_ok=True)
         parent = "minecraft:item/handheld" if name in WEAPONS else "minecraft:item/generated"
         w(A / f"models/item/{name}.json", {"parent": parent, "textures": {"layer0": M + "item/" + name}})
         w(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": M + "item/" + name}})
@@ -1065,3 +1268,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
