@@ -94,7 +94,7 @@ public final class BarrowKingClient {
         public void setupAnim(State s) {
             super.setupAnim(s);
             boolean standing = s.seat < 1;
-            throne.visible = s.level <= 3;
+            throne.visible = s.level <= 3 && s.seat > 0; // left behind once he stands: it does not walk with him
             horse.visible = s.mounted;
             sword.visible = s.level >= 3 && standing;
             cloak.visible = s.seat < 0.5F;
@@ -179,13 +179,13 @@ public final class BarrowKingClient {
         private void pose(State s, int action, float w, float at) {
             if (w <= 0) return;
             switch (action) {
-                case BarrowKing.RAISE -> { // both arms up, trembling, the head back: the ground answers
+                case BarrowKing.RAISE -> { // both arms up in a V, trembling, the head back: the ground answers
                     float shake = Mth.sin(s.ageInTicks * 2.1F) * 0.04F;
                     for (int i = 0; i < 2; i++) {
                         float sd = i == 0 ? 1 : -1;
-                        arm[i].xRot += (-2.5F + shake) * w;
-                        arm[i].zRot += 0.35F * sd * w;
-                        fore[i].xRot += -0.25F * w;
+                        arm[i].xRot += (-2.3F + shake) * w;
+                        arm[i].zRot += -0.6F * sd * w; // raised, a - roll takes the right arm out: clear of the crown
+                        fore[i].xRot += -0.1F * w;
                     }
                     head.xRot += -0.35F * w;
                     jaw.xRot += 0.45F * w;
@@ -193,7 +193,7 @@ public final class BarrowKingClient {
                 case BarrowKing.SWING -> { // the arm goes up and back, then comes down across
                     float wind = Mth.clamp(at / BarrowKing.SWING_WIND, 0, 1), strike = Mth.clamp((at - BarrowKing.SWING_WIND) / 4, 0, 1);
                     arm[0].xRot += (-2.7F * wind + 2.4F * strike) * w;
-                    arm[0].zRot += 0.3F * wind * (1 - strike) * w;
+                    arm[0].zRot += -0.45F * wind * (1 - strike) * w; // out to the side, the blade past the crown
                     fore[0].xRot += -0.4F * wind * w;
                     body.yRot += (0.35F * wind - 0.7F * strike) * w;
                     body.xRot += 0.25F * strike * w;
@@ -215,7 +215,8 @@ public final class BarrowKingClient {
                 case BarrowKing.GRAVES -> { // the sword (or both hands) driven down at the ground, the other hand spread over it
                     float p = Mth.clamp(at / BarrowKing.GRAVES_TELL, 0, 1);
                     arm[0].xRot += (-1.6F + 0.5F * p) * w;
-                    fore[0].xRot += -0.6F * w;
+                    fore[0].xRot += 0.3F * w;
+                    sword.xRot += 3.1F * w; // turned point-down in the fist, to be driven into the ground
                     arm[1].xRot += -1.1F * w;
                     arm[1].zRot += -0.5F * w;
                     body.xRot += 0.3F * p * w;
@@ -223,6 +224,7 @@ public final class BarrowKingClient {
                 }
                 case BarrowKing.REAR -> { // the sword up; the horse rears (the renderer tips the whole of them back)
                     arm[0].xRot += -2.5F * w;
+                    arm[0].zRot += -0.45F * w;
                     fore[0].xRot += -0.2F * w;
                     if (s.mounted) {
                         for (int i = 0; i < 2; i++) {

@@ -54,7 +54,8 @@ public final class HoarwightClient {
     static class Model extends EntityModel<State> {
         private final ModelPart hips, torso, head, jaw, cape, tabard, crownPoints, iceCrown, backSpikes, waistChain;
         private final ModelPart[] arm = new ModelPart[2], forearm = new ModelPart[2], thigh = new ModelPart[2], shin = new ModelPart[2],
-                chain = new ModelPart[2], tether = new ModelPart[2], chainStake = new ModelPart[2], tetherStake = new ModelPart[2], stub = new ModelPart[2], antler = new ModelPart[2], frost = new ModelPart[2];
+                chain = new ModelPart[2], tether = new ModelPart[2], chainStake = new ModelPart[2], tetherStake = new ModelPart[2], stub = new ModelPart[2], antler = new ModelPart[2], frost = new ModelPart[2], pauldron = new ModelPart[2];
+        private final float[] armX = new float[2], armZ = new float[2];
 
         Model(ModelPart root) {
             super(root);
@@ -82,6 +83,9 @@ public final class HoarwightClient {
                 stub[i] = p.apply(s + "stub");
                 antler[i] = p.apply(s + "antler");
                 frost[i] = p.apply(s + "frost_pauldron");
+                pauldron[i] = p.apply(s + "pauldron");
+                armX[i] = arm[i].getInitialPose().xRot();
+                armZ[i] = arm[i].getInitialPose().zRot();
             }
         }
 
@@ -104,8 +108,10 @@ public final class HoarwightClient {
             float t = s.ageInTicks;
             boolean bound = s.level < 4;
             // breathing, the jaw working, cloth stirring, the head following its prey
-            torso.xRot += Mth.sin(t * 0.06F) * 0.025F + (bound ? 0.14F : 0.04F);
-            head.xRot += Mth.sin(t * 0.06F + 0.8F) * 0.03F + (bound ? 0.18F : 0) + s.xRot * Mth.DEG_TO_RAD * 0.6F;
+            // bound (kept in step with gen_hoarwight.py's BOUND, where the stakes stand): hunched on bent knees, glaring up
+            torso.xRot += Mth.sin(t * 0.06F) * 0.025F + (bound ? 0.34F : 0.04F);
+            head.xRot += Mth.sin(t * 0.06F + 0.8F) * 0.03F + (bound ? -0.12F : 0) + s.xRot * Mth.DEG_TO_RAD * 0.6F;
+            if (bound) hips.y += 1.6F;
             head.yRot += Mth.clamp(s.yRot, -50, 50) * Mth.DEG_TO_RAD;
             jaw.xRot += (Mth.sin(t * 0.045F) * 0.5F + 0.5F) * 0.08F;
             cape.xRot += 0.04F + Mth.sin(t * 0.07F) * 0.035F + s.walkAnimationSpeed * 0.35F;
@@ -114,7 +120,10 @@ public final class HoarwightClient {
                 float side = i == 0 ? -1 : 1; // + rolls an arm out from the body
                 if (bound) { // the chains pull its arms down and out
                     arm[i].zRot += side * -0.18F;
-                    arm[i].xRot += 0.08F;
+                    arm[i].xRot += 0.25F;
+                    thigh[i].xRot += -0.5F;
+                    thigh[i].zRot += side * 0.12F;
+                    shin[i].xRot += 0.8F;
                 }
                 stub[i].zRot += Mth.sin(t * 0.13F + i * 2) * 0.22F;
                 stub[i].xRot += Mth.cos(t * 0.11F + i) * 0.18F + s.walkAnimationSpeed * 0.4F;
@@ -122,6 +131,10 @@ public final class HoarwightClient {
             walk(s);
             pose(s, s.lastAction, 1 - s.blend, 1000);
             pose(s, s.action, s.blend, s.time);
+            for (int i = 0; i < 2; i++) { // the pauldron turns back most of the arm's swing: it rides the shoulder, clear of the head
+                pauldron[i].xRot -= (arm[i].xRot - armX[i]) * 0.4F;
+                pauldron[i].zRot -= (arm[i].zRot - armZ[i]) * 0.8F;
+            }
         }
 
         private void walk(State s) {
@@ -151,7 +164,7 @@ public final class HoarwightClient {
                     float up = ease(t / 10), slam = ease((t - (Hoarwight.SPIKE_TELL - 4)) / 4);
                     for (int i = 0; i < 2; i++) {
                         arm[i].xRot += (-2.7F * up + 2.2F * slam) * w;
-                        arm[i].zRot += (i == 0 ? 0.25F : -0.25F) * up * (1 - slam) * w;
+                        arm[i].zRot += (i == 0 ? 0.5F : -0.5F) * up * (1 - slam) * w;
                         forearm[i].xRot += (-0.35F * up + 0.1F * slam) * w;
                     }
                     torso.xRot += (-0.2F * up + 0.6F * slam) * w;
@@ -178,7 +191,7 @@ public final class HoarwightClient {
                 case Hoarwight.SUMMON -> { // one arm raised to call them up out of the snow
                     float e = ease(t / 10);
                     arm[1].xRot -= 2.9F * e * w;
-                    arm[1].zRot -= 0.25F * e * w;
+                    arm[1].zRot -= 0.5F * e * w;
                     arm[0].zRot -= 0.5F * e * w;
                     head.xRot -= 0.3F * e * w;
                     jaw.xRot += 0.4F * e * w;
@@ -206,6 +219,7 @@ public final class HoarwightClient {
                 case Hoarwight.LEAP -> { // fists up, legs tucked, to come down on its prey
                     for (int i = 0; i < 2; i++) {
                         arm[i].xRot -= 2.5F * w;
+                        arm[i].zRot += (i == 0 ? 0.5F : -0.5F) * w;
                         thigh[i].xRot -= 0.6F * w;
                         shin[i].xRot += 0.9F * w;
                     }
