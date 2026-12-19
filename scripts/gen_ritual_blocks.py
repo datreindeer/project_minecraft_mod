@@ -1054,6 +1054,8 @@ NAMES.update(POLISH)
 # ---------------------------------------------------------------- lang and tags
 
 LANG = {
+    "gui.mechanical.map.place.ritual_circle": "Ritual Circle",
+    "gui.mechanical.map.places.ritual_circle": "Ritual Circles",
     **{f"block.mechanical.{k}": v for k, v in NAMES.items()},
     "gui.mechanical.ritual.circle.cold": "Circle of the Hoarwight",
     "gui.mechanical.ritual.circle.sand": "Circle of the Sun-Scoured King",
