@@ -321,7 +321,7 @@ public final class TownServicesTest {
                     clock[0] = day * com.mechanical.Calendar.CLOCK_DAY + 3000;
                     var leader = TownFair.tick(level, town);
                     check(h, leader != null && leader.entityTags().contains(com.mechanical.people.Caravans.FAIR), "the fair's caravan comes at 09");
-                    check(h, leader.blockPosition().distSqr(stop) < 36, "on the square, at its stop: " + leader.blockPosition() + " " + stop);
+                    check(h, leader.blockPosition().distSqr(stop) < 64, "on the square, at its stop: " + leader.blockPosition() + " " + stop); // the leader stands up to 3 aside and 6 back from the stop (Caravans.spawn)
                     long dusk = level.getGameTime() + TownFair.CLOSE - 3000;
                     check(h, com.mechanical.people.Caravans.leavesAt(leader) == dusk, "it leaves at 18: " + com.mechanical.people.Caravans.leavesAt(leader) + " " + dusk);
                     check(h, level.getEntitiesOfClass(com.mechanical.people.Tribesperson.class, leader.getBoundingBox().inflate(16))
