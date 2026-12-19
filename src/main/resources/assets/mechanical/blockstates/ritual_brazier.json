@@ -1,16 +1,88 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,look=0": {
       "model": "mechanical:block/ritual_brazier"
     },
-    "facing=south": {
+    "facing=north,look=1": {
+      "model": "mechanical:block/ritual_brazier_g1"
+    },
+    "facing=north,look=2": {
+      "model": "mechanical:block/ritual_brazier_g2"
+    },
+    "facing=north,look=3": {
+      "model": "mechanical:block/ritual_brazier_g3"
+    },
+    "facing=north,look=4": {
+      "model": "mechanical:block/ritual_brazier_g4"
+    },
+    "facing=north,look=5": {
+      "model": "mechanical:block/ritual_brazier_g5"
+    },
+    "facing=north,look=6": {
+      "model": "mechanical:block/ritual_brazier_g6"
+    },
+    "facing=south,look=0": {
       "model": "mechanical:block/ritual_brazier"
     },
-    "facing=east": {
+    "facing=south,look=1": {
+      "model": "mechanical:block/ritual_brazier_g1"
+    },
+    "facing=south,look=2": {
+      "model": "mechanical:block/ritual_brazier_g2"
+    },
+    "facing=south,look=3": {
+      "model": "mechanical:block/ritual_brazier_g3"
+    },
+    "facing=south,look=4": {
+      "model": "mechanical:block/ritual_brazier_g4"
+    },
+    "facing=south,look=5": {
+      "model": "mechanical:block/ritual_brazier_g5"
+    },
+    "facing=south,look=6": {
+      "model": "mechanical:block/ritual_brazier_g6"
+    },
+    "facing=east,look=0": {
       "model": "mechanical:block/ritual_brazier"
     },
-    "facing=west": {
+    "facing=east,look=1": {
+      "model": "mechanical:block/ritual_brazier_g1"
+    },
+    "facing=east,look=2": {
+      "model": "mechanical:block/ritual_brazier_g2"
+    },
+    "facing=east,look=3": {
+      "model": "mechanical:block/ritual_brazier_g3"
+    },
+    "facing=east,look=4": {
+      "model": "mechanical:block/ritual_brazier_g4"
+    },
+    "facing=east,look=5": {
+      "model": "mechanical:block/ritual_brazier_g5"
+    },
+    "facing=east,look=6": {
+      "model": "mechanical:block/ritual_brazier_g6"
+    },
+    "facing=west,look=0": {
       "model": "mechanical:block/ritual_brazier"
+    },
+    "facing=west,look=1": {
+      "model": "mechanical:block/ritual_brazier_g1"
+    },
+    "facing=west,look=2": {
+      "model": "mechanical:block/ritual_brazier_g2"
+    },
+    "facing=west,look=3": {
+      "model": "mechanical:block/ritual_brazier_g3"
+    },
+    "facing=west,look=4": {
+      "model": "mechanical:block/ritual_brazier_g4"
+    },
+    "facing=west,look=5": {
+      "model": "mechanical:block/ritual_brazier_g5"
+    },
+    "facing=west,look=6": {
+      "model": "mechanical:block/ritual_brazier_g6"
     }
   }
 }

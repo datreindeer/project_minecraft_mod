@@ -1,6 +1,6 @@
 {
   "variants": {
-    "": [
+    "look=0": [
       {
         "model": "mechanical:block/ritual_rune_stone_0"
       },
@@ -59,6 +59,378 @@
       },
       {
         "model": "mechanical:block/ritual_rune_stone_3",
+        "y": 270
+      }
+    ],
+    "look=1": [
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g1"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g1"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g1"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g1"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g1",
+        "y": 270
+      }
+    ],
+    "look=2": [
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g2"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g2"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g2"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g2"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g2",
+        "y": 270
+      }
+    ],
+    "look=3": [
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g3"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g3",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g3"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g3",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g3"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g3",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g3"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g3",
+        "y": 270
+      }
+    ],
+    "look=4": [
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g4"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g4",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g4",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g4",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g4"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g4",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g4",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g4",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g4"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g4",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g4",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g4",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g4"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g4",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g4",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g4",
+        "y": 270
+      }
+    ],
+    "look=5": [
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g5"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g5",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g5",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g5",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g5"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g5",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g5",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g5",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g5"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g5",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g5",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g5",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g5"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g5",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g5",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g5",
+        "y": 270
+      }
+    ],
+    "look=6": [
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g6"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g6",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g6",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_0_g6",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g6"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g6",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g6",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_1_g6",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g6"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g6",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g6",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_2_g6",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g6"
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g6",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g6",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_rune_stone_3_g6",
         "y": 270
       }
     ]

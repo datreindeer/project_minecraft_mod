@@ -1,18 +1,108 @@
 {
   "variants": {
-    "facing=south": {
+    "facing=south,look=0": {
       "model": "mechanical:block/ritual_dais_step_corner"
     },
-    "facing=west": {
+    "facing=south,look=1": {
+      "model": "mechanical:block/ritual_dais_step_corner_g1"
+    },
+    "facing=south,look=2": {
+      "model": "mechanical:block/ritual_dais_step_corner_g2"
+    },
+    "facing=south,look=3": {
+      "model": "mechanical:block/ritual_dais_step_corner_g3"
+    },
+    "facing=south,look=4": {
+      "model": "mechanical:block/ritual_dais_step_corner_g4"
+    },
+    "facing=south,look=5": {
+      "model": "mechanical:block/ritual_dais_step_corner_g5"
+    },
+    "facing=south,look=6": {
+      "model": "mechanical:block/ritual_dais_step_corner_g6"
+    },
+    "facing=west,look=0": {
       "model": "mechanical:block/ritual_dais_step_corner",
       "y": 90
     },
-    "facing=north": {
+    "facing=west,look=1": {
+      "model": "mechanical:block/ritual_dais_step_corner_g1",
+      "y": 90
+    },
+    "facing=west,look=2": {
+      "model": "mechanical:block/ritual_dais_step_corner_g2",
+      "y": 90
+    },
+    "facing=west,look=3": {
+      "model": "mechanical:block/ritual_dais_step_corner_g3",
+      "y": 90
+    },
+    "facing=west,look=4": {
+      "model": "mechanical:block/ritual_dais_step_corner_g4",
+      "y": 90
+    },
+    "facing=west,look=5": {
+      "model": "mechanical:block/ritual_dais_step_corner_g5",
+      "y": 90
+    },
+    "facing=west,look=6": {
+      "model": "mechanical:block/ritual_dais_step_corner_g6",
+      "y": 90
+    },
+    "facing=north,look=0": {
       "model": "mechanical:block/ritual_dais_step_corner",
       "y": 180
     },
-    "facing=east": {
+    "facing=north,look=1": {
+      "model": "mechanical:block/ritual_dais_step_corner_g1",
+      "y": 180
+    },
+    "facing=north,look=2": {
+      "model": "mechanical:block/ritual_dais_step_corner_g2",
+      "y": 180
+    },
+    "facing=north,look=3": {
+      "model": "mechanical:block/ritual_dais_step_corner_g3",
+      "y": 180
+    },
+    "facing=north,look=4": {
+      "model": "mechanical:block/ritual_dais_step_corner_g4",
+      "y": 180
+    },
+    "facing=north,look=5": {
+      "model": "mechanical:block/ritual_dais_step_corner_g5",
+      "y": 180
+    },
+    "facing=north,look=6": {
+      "model": "mechanical:block/ritual_dais_step_corner_g6",
+      "y": 180
+    },
+    "facing=east,look=0": {
       "model": "mechanical:block/ritual_dais_step_corner",
+      "y": 270
+    },
+    "facing=east,look=1": {
+      "model": "mechanical:block/ritual_dais_step_corner_g1",
+      "y": 270
+    },
+    "facing=east,look=2": {
+      "model": "mechanical:block/ritual_dais_step_corner_g2",
+      "y": 270
+    },
+    "facing=east,look=3": {
+      "model": "mechanical:block/ritual_dais_step_corner_g3",
+      "y": 270
+    },
+    "facing=east,look=4": {
+      "model": "mechanical:block/ritual_dais_step_corner_g4",
+      "y": 270
+    },
+    "facing=east,look=5": {
+      "model": "mechanical:block/ritual_dais_step_corner_g5",
+      "y": 270
+    },
+    "facing=east,look=6": {
+      "model": "mechanical:block/ritual_dais_step_corner_g6",
       "y": 270
     }
   }

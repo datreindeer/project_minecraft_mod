@@ -1,0 +1,4729 @@
+{
+  "variants": {
+    "look=0,px=0,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_0_0"
+    },
+    "look=0,px=0,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_0_1"
+    },
+    "look=0,px=0,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_0_2"
+    },
+    "look=0,px=0,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_0_3"
+    },
+    "look=0,px=0,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_0_4"
+    },
+    "look=0,px=0,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_0_5"
+    },
+    "look=0,px=0,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_0_6"
+    },
+    "look=0,px=0,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_0_7"
+    },
+    "look=0,px=0,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_0_8"
+    },
+    "look=0,px=0,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_0_9"
+    },
+    "look=0,px=0,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_0_10"
+    },
+    "look=0,px=0,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_0_11"
+    },
+    "look=0,px=0,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_0_12"
+    },
+    "look=0,px=0,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_0_13"
+    },
+    "look=0,px=0,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_0_14"
+    },
+    "look=0,px=1,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_1_0"
+    },
+    "look=0,px=1,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_1_1"
+    },
+    "look=0,px=1,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_1_2"
+    },
+    "look=0,px=1,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_1_3"
+    },
+    "look=0,px=1,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_1_4"
+    },
+    "look=0,px=1,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_1_5"
+    },
+    "look=0,px=1,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_1_6"
+    },
+    "look=0,px=1,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_1_7"
+    },
+    "look=0,px=1,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_1_8"
+    },
+    "look=0,px=1,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_1_9"
+    },
+    "look=0,px=1,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_1_10"
+    },
+    "look=0,px=1,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_1_11"
+    },
+    "look=0,px=1,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_1_12"
+    },
+    "look=0,px=1,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_1_13"
+    },
+    "look=0,px=1,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_1_14"
+    },
+    "look=0,px=2,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_2_0"
+    },
+    "look=0,px=2,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_2_1"
+    },
+    "look=0,px=2,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_2_2"
+    },
+    "look=0,px=2,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_2_3"
+    },
+    "look=0,px=2,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_2_4"
+    },
+    "look=0,px=2,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_2_5"
+    },
+    "look=0,px=2,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_2_6"
+    },
+    "look=0,px=2,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_2_7"
+    },
+    "look=0,px=2,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_2_8"
+    },
+    "look=0,px=2,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_2_9"
+    },
+    "look=0,px=2,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_2_10"
+    },
+    "look=0,px=2,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_2_11"
+    },
+    "look=0,px=2,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_2_12"
+    },
+    "look=0,px=2,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_2_13"
+    },
+    "look=0,px=2,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_2_14"
+    },
+    "look=0,px=3,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_3_0"
+    },
+    "look=0,px=3,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_3_1"
+    },
+    "look=0,px=3,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_3_2"
+    },
+    "look=0,px=3,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_3_3"
+    },
+    "look=0,px=3,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_3_4"
+    },
+    "look=0,px=3,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_3_5"
+    },
+    "look=0,px=3,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_3_6"
+    },
+    "look=0,px=3,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_3_7"
+    },
+    "look=0,px=3,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_3_8"
+    },
+    "look=0,px=3,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_3_9"
+    },
+    "look=0,px=3,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_3_10"
+    },
+    "look=0,px=3,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_3_11"
+    },
+    "look=0,px=3,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_3_12"
+    },
+    "look=0,px=3,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_3_13"
+    },
+    "look=0,px=3,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_3_14"
+    },
+    "look=0,px=4,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_4_0"
+    },
+    "look=0,px=4,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_4_1"
+    },
+    "look=0,px=4,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_4_2"
+    },
+    "look=0,px=4,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_4_3"
+    },
+    "look=0,px=4,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_4_4"
+    },
+    "look=0,px=4,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_4_5"
+    },
+    "look=0,px=4,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_4_6"
+    },
+    "look=0,px=4,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_4_7"
+    },
+    "look=0,px=4,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_4_8"
+    },
+    "look=0,px=4,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_4_9"
+    },
+    "look=0,px=4,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_4_10"
+    },
+    "look=0,px=4,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_4_11"
+    },
+    "look=0,px=4,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_4_12"
+    },
+    "look=0,px=4,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_4_13"
+    },
+    "look=0,px=4,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_4_14"
+    },
+    "look=0,px=5,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_5_0"
+    },
+    "look=0,px=5,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_5_1"
+    },
+    "look=0,px=5,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_5_2"
+    },
+    "look=0,px=5,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_5_3"
+    },
+    "look=0,px=5,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_5_4"
+    },
+    "look=0,px=5,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_5_5"
+    },
+    "look=0,px=5,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_5_6"
+    },
+    "look=0,px=5,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_5_7"
+    },
+    "look=0,px=5,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_5_8"
+    },
+    "look=0,px=5,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_5_9"
+    },
+    "look=0,px=5,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_5_10"
+    },
+    "look=0,px=5,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_5_11"
+    },
+    "look=0,px=5,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_5_12"
+    },
+    "look=0,px=5,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_5_13"
+    },
+    "look=0,px=5,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_5_14"
+    },
+    "look=0,px=6,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_6_0"
+    },
+    "look=0,px=6,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_6_1"
+    },
+    "look=0,px=6,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_6_2"
+    },
+    "look=0,px=6,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_6_3"
+    },
+    "look=0,px=6,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_6_4"
+    },
+    "look=0,px=6,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_6_5"
+    },
+    "look=0,px=6,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_6_6"
+    },
+    "look=0,px=6,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_6_7"
+    },
+    "look=0,px=6,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_6_8"
+    },
+    "look=0,px=6,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_6_9"
+    },
+    "look=0,px=6,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_6_10"
+    },
+    "look=0,px=6,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_6_11"
+    },
+    "look=0,px=6,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_6_12"
+    },
+    "look=0,px=6,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_6_13"
+    },
+    "look=0,px=6,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_6_14"
+    },
+    "look=0,px=7,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_7_0"
+    },
+    "look=0,px=7,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_7_1"
+    },
+    "look=0,px=7,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_7_2"
+    },
+    "look=0,px=7,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_7_3"
+    },
+    "look=0,px=7,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_7_4"
+    },
+    "look=0,px=7,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_7_5"
+    },
+    "look=0,px=7,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_7_6"
+    },
+    "look=0,px=7,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_7_7"
+    },
+    "look=0,px=7,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_7_8"
+    },
+    "look=0,px=7,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_7_9"
+    },
+    "look=0,px=7,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_7_10"
+    },
+    "look=0,px=7,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_7_11"
+    },
+    "look=0,px=7,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_7_12"
+    },
+    "look=0,px=7,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_7_13"
+    },
+    "look=0,px=7,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_7_14"
+    },
+    "look=0,px=8,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_8_0"
+    },
+    "look=0,px=8,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_8_1"
+    },
+    "look=0,px=8,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_8_2"
+    },
+    "look=0,px=8,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_8_3"
+    },
+    "look=0,px=8,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_8_4"
+    },
+    "look=0,px=8,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_8_5"
+    },
+    "look=0,px=8,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_8_6"
+    },
+    "look=0,px=8,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_8_7"
+    },
+    "look=0,px=8,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_8_8"
+    },
+    "look=0,px=8,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_8_9"
+    },
+    "look=0,px=8,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_8_10"
+    },
+    "look=0,px=8,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_8_11"
+    },
+    "look=0,px=8,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_8_12"
+    },
+    "look=0,px=8,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_8_13"
+    },
+    "look=0,px=8,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_8_14"
+    },
+    "look=0,px=9,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_9_0"
+    },
+    "look=0,px=9,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_9_1"
+    },
+    "look=0,px=9,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_9_2"
+    },
+    "look=0,px=9,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_9_3"
+    },
+    "look=0,px=9,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_9_4"
+    },
+    "look=0,px=9,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_9_5"
+    },
+    "look=0,px=9,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_9_6"
+    },
+    "look=0,px=9,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_9_7"
+    },
+    "look=0,px=9,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_9_8"
+    },
+    "look=0,px=9,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_9_9"
+    },
+    "look=0,px=9,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_9_10"
+    },
+    "look=0,px=9,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_9_11"
+    },
+    "look=0,px=9,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_9_12"
+    },
+    "look=0,px=9,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_9_13"
+    },
+    "look=0,px=9,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_9_14"
+    },
+    "look=0,px=10,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_10_0"
+    },
+    "look=0,px=10,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_10_1"
+    },
+    "look=0,px=10,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_10_2"
+    },
+    "look=0,px=10,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_10_3"
+    },
+    "look=0,px=10,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_10_4"
+    },
+    "look=0,px=10,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_10_5"
+    },
+    "look=0,px=10,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_10_6"
+    },
+    "look=0,px=10,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_10_7"
+    },
+    "look=0,px=10,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_10_8"
+    },
+    "look=0,px=10,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_10_9"
+    },
+    "look=0,px=10,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_10_10"
+    },
+    "look=0,px=10,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_10_11"
+    },
+    "look=0,px=10,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_10_12"
+    },
+    "look=0,px=10,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_10_13"
+    },
+    "look=0,px=10,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_10_14"
+    },
+    "look=0,px=11,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_11_0"
+    },
+    "look=0,px=11,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_11_1"
+    },
+    "look=0,px=11,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_11_2"
+    },
+    "look=0,px=11,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_11_3"
+    },
+    "look=0,px=11,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_11_4"
+    },
+    "look=0,px=11,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_11_5"
+    },
+    "look=0,px=11,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_11_6"
+    },
+    "look=0,px=11,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_11_7"
+    },
+    "look=0,px=11,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_11_8"
+    },
+    "look=0,px=11,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_11_9"
+    },
+    "look=0,px=11,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_11_10"
+    },
+    "look=0,px=11,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_11_11"
+    },
+    "look=0,px=11,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_11_12"
+    },
+    "look=0,px=11,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_11_13"
+    },
+    "look=0,px=11,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_11_14"
+    },
+    "look=0,px=12,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_12_0"
+    },
+    "look=0,px=12,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_12_1"
+    },
+    "look=0,px=12,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_12_2"
+    },
+    "look=0,px=12,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_12_3"
+    },
+    "look=0,px=12,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_12_4"
+    },
+    "look=0,px=12,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_12_5"
+    },
+    "look=0,px=12,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_12_6"
+    },
+    "look=0,px=12,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_12_7"
+    },
+    "look=0,px=12,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_12_8"
+    },
+    "look=0,px=12,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_12_9"
+    },
+    "look=0,px=12,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_12_10"
+    },
+    "look=0,px=12,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_12_11"
+    },
+    "look=0,px=12,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_12_12"
+    },
+    "look=0,px=12,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_12_13"
+    },
+    "look=0,px=12,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_12_14"
+    },
+    "look=0,px=13,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_13_0"
+    },
+    "look=0,px=13,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_13_1"
+    },
+    "look=0,px=13,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_13_2"
+    },
+    "look=0,px=13,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_13_3"
+    },
+    "look=0,px=13,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_13_4"
+    },
+    "look=0,px=13,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_13_5"
+    },
+    "look=0,px=13,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_13_6"
+    },
+    "look=0,px=13,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_13_7"
+    },
+    "look=0,px=13,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_13_8"
+    },
+    "look=0,px=13,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_13_9"
+    },
+    "look=0,px=13,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_13_10"
+    },
+    "look=0,px=13,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_13_11"
+    },
+    "look=0,px=13,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_13_12"
+    },
+    "look=0,px=13,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_13_13"
+    },
+    "look=0,px=13,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_13_14"
+    },
+    "look=0,px=14,pz=0": {
+      "model": "mechanical:block/ritual_floor/0_14_0"
+    },
+    "look=0,px=14,pz=1": {
+      "model": "mechanical:block/ritual_floor/0_14_1"
+    },
+    "look=0,px=14,pz=2": {
+      "model": "mechanical:block/ritual_floor/0_14_2"
+    },
+    "look=0,px=14,pz=3": {
+      "model": "mechanical:block/ritual_floor/0_14_3"
+    },
+    "look=0,px=14,pz=4": {
+      "model": "mechanical:block/ritual_floor/0_14_4"
+    },
+    "look=0,px=14,pz=5": {
+      "model": "mechanical:block/ritual_floor/0_14_5"
+    },
+    "look=0,px=14,pz=6": {
+      "model": "mechanical:block/ritual_floor/0_14_6"
+    },
+    "look=0,px=14,pz=7": {
+      "model": "mechanical:block/ritual_floor/0_14_7"
+    },
+    "look=0,px=14,pz=8": {
+      "model": "mechanical:block/ritual_floor/0_14_8"
+    },
+    "look=0,px=14,pz=9": {
+      "model": "mechanical:block/ritual_floor/0_14_9"
+    },
+    "look=0,px=14,pz=10": {
+      "model": "mechanical:block/ritual_floor/0_14_10"
+    },
+    "look=0,px=14,pz=11": {
+      "model": "mechanical:block/ritual_floor/0_14_11"
+    },
+    "look=0,px=14,pz=12": {
+      "model": "mechanical:block/ritual_floor/0_14_12"
+    },
+    "look=0,px=14,pz=13": {
+      "model": "mechanical:block/ritual_floor/0_14_13"
+    },
+    "look=0,px=14,pz=14": {
+      "model": "mechanical:block/ritual_floor/0_14_14"
+    },
+    "look=1,px=0,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_0_0"
+    },
+    "look=1,px=0,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_0_1"
+    },
+    "look=1,px=0,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_0_2"
+    },
+    "look=1,px=0,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_0_3"
+    },
+    "look=1,px=0,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_0_4"
+    },
+    "look=1,px=0,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_0_5"
+    },
+    "look=1,px=0,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_0_6"
+    },
+    "look=1,px=0,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_0_7"
+    },
+    "look=1,px=0,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_0_8"
+    },
+    "look=1,px=0,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_0_9"
+    },
+    "look=1,px=0,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_0_10"
+    },
+    "look=1,px=0,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_0_11"
+    },
+    "look=1,px=0,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_0_12"
+    },
+    "look=1,px=0,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_0_13"
+    },
+    "look=1,px=0,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_0_14"
+    },
+    "look=1,px=1,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_1_0"
+    },
+    "look=1,px=1,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_1_1"
+    },
+    "look=1,px=1,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_1_2"
+    },
+    "look=1,px=1,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_1_3"
+    },
+    "look=1,px=1,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_1_4"
+    },
+    "look=1,px=1,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_1_5"
+    },
+    "look=1,px=1,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_1_6"
+    },
+    "look=1,px=1,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_1_7"
+    },
+    "look=1,px=1,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_1_8"
+    },
+    "look=1,px=1,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_1_9"
+    },
+    "look=1,px=1,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_1_10"
+    },
+    "look=1,px=1,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_1_11"
+    },
+    "look=1,px=1,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_1_12"
+    },
+    "look=1,px=1,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_1_13"
+    },
+    "look=1,px=1,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_1_14"
+    },
+    "look=1,px=2,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_2_0"
+    },
+    "look=1,px=2,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_2_1"
+    },
+    "look=1,px=2,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_2_2"
+    },
+    "look=1,px=2,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_2_3"
+    },
+    "look=1,px=2,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_2_4"
+    },
+    "look=1,px=2,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_2_5"
+    },
+    "look=1,px=2,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_2_6"
+    },
+    "look=1,px=2,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_2_7"
+    },
+    "look=1,px=2,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_2_8"
+    },
+    "look=1,px=2,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_2_9"
+    },
+    "look=1,px=2,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_2_10"
+    },
+    "look=1,px=2,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_2_11"
+    },
+    "look=1,px=2,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_2_12"
+    },
+    "look=1,px=2,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_2_13"
+    },
+    "look=1,px=2,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_2_14"
+    },
+    "look=1,px=3,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_3_0"
+    },
+    "look=1,px=3,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_3_1"
+    },
+    "look=1,px=3,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_3_2"
+    },
+    "look=1,px=3,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_3_3"
+    },
+    "look=1,px=3,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_3_4"
+    },
+    "look=1,px=3,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_3_5"
+    },
+    "look=1,px=3,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_3_6"
+    },
+    "look=1,px=3,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_3_7"
+    },
+    "look=1,px=3,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_3_8"
+    },
+    "look=1,px=3,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_3_9"
+    },
+    "look=1,px=3,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_3_10"
+    },
+    "look=1,px=3,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_3_11"
+    },
+    "look=1,px=3,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_3_12"
+    },
+    "look=1,px=3,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_3_13"
+    },
+    "look=1,px=3,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_3_14"
+    },
+    "look=1,px=4,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_4_0"
+    },
+    "look=1,px=4,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_4_1"
+    },
+    "look=1,px=4,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_4_2"
+    },
+    "look=1,px=4,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_4_3"
+    },
+    "look=1,px=4,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_4_4"
+    },
+    "look=1,px=4,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_4_5"
+    },
+    "look=1,px=4,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_4_6"
+    },
+    "look=1,px=4,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_4_7"
+    },
+    "look=1,px=4,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_4_8"
+    },
+    "look=1,px=4,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_4_9"
+    },
+    "look=1,px=4,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_4_10"
+    },
+    "look=1,px=4,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_4_11"
+    },
+    "look=1,px=4,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_4_12"
+    },
+    "look=1,px=4,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_4_13"
+    },
+    "look=1,px=4,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_4_14"
+    },
+    "look=1,px=5,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_5_0"
+    },
+    "look=1,px=5,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_5_1"
+    },
+    "look=1,px=5,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_5_2"
+    },
+    "look=1,px=5,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_5_3"
+    },
+    "look=1,px=5,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_5_4"
+    },
+    "look=1,px=5,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_5_5"
+    },
+    "look=1,px=5,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_5_6"
+    },
+    "look=1,px=5,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_5_7"
+    },
+    "look=1,px=5,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_5_8"
+    },
+    "look=1,px=5,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_5_9"
+    },
+    "look=1,px=5,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_5_10"
+    },
+    "look=1,px=5,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_5_11"
+    },
+    "look=1,px=5,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_5_12"
+    },
+    "look=1,px=5,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_5_13"
+    },
+    "look=1,px=5,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_5_14"
+    },
+    "look=1,px=6,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_6_0"
+    },
+    "look=1,px=6,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_6_1"
+    },
+    "look=1,px=6,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_6_2"
+    },
+    "look=1,px=6,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_6_3"
+    },
+    "look=1,px=6,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_6_4"
+    },
+    "look=1,px=6,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_6_5"
+    },
+    "look=1,px=6,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_6_6"
+    },
+    "look=1,px=6,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_6_7"
+    },
+    "look=1,px=6,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_6_8"
+    },
+    "look=1,px=6,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_6_9"
+    },
+    "look=1,px=6,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_6_10"
+    },
+    "look=1,px=6,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_6_11"
+    },
+    "look=1,px=6,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_6_12"
+    },
+    "look=1,px=6,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_6_13"
+    },
+    "look=1,px=6,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_6_14"
+    },
+    "look=1,px=7,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_7_0"
+    },
+    "look=1,px=7,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_7_1"
+    },
+    "look=1,px=7,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_7_2"
+    },
+    "look=1,px=7,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_7_3"
+    },
+    "look=1,px=7,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_7_4"
+    },
+    "look=1,px=7,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_7_5"
+    },
+    "look=1,px=7,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_7_6"
+    },
+    "look=1,px=7,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_7_7"
+    },
+    "look=1,px=7,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_7_8"
+    },
+    "look=1,px=7,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_7_9"
+    },
+    "look=1,px=7,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_7_10"
+    },
+    "look=1,px=7,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_7_11"
+    },
+    "look=1,px=7,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_7_12"
+    },
+    "look=1,px=7,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_7_13"
+    },
+    "look=1,px=7,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_7_14"
+    },
+    "look=1,px=8,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_8_0"
+    },
+    "look=1,px=8,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_8_1"
+    },
+    "look=1,px=8,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_8_2"
+    },
+    "look=1,px=8,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_8_3"
+    },
+    "look=1,px=8,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_8_4"
+    },
+    "look=1,px=8,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_8_5"
+    },
+    "look=1,px=8,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_8_6"
+    },
+    "look=1,px=8,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_8_7"
+    },
+    "look=1,px=8,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_8_8"
+    },
+    "look=1,px=8,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_8_9"
+    },
+    "look=1,px=8,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_8_10"
+    },
+    "look=1,px=8,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_8_11"
+    },
+    "look=1,px=8,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_8_12"
+    },
+    "look=1,px=8,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_8_13"
+    },
+    "look=1,px=8,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_8_14"
+    },
+    "look=1,px=9,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_9_0"
+    },
+    "look=1,px=9,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_9_1"
+    },
+    "look=1,px=9,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_9_2"
+    },
+    "look=1,px=9,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_9_3"
+    },
+    "look=1,px=9,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_9_4"
+    },
+    "look=1,px=9,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_9_5"
+    },
+    "look=1,px=9,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_9_6"
+    },
+    "look=1,px=9,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_9_7"
+    },
+    "look=1,px=9,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_9_8"
+    },
+    "look=1,px=9,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_9_9"
+    },
+    "look=1,px=9,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_9_10"
+    },
+    "look=1,px=9,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_9_11"
+    },
+    "look=1,px=9,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_9_12"
+    },
+    "look=1,px=9,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_9_13"
+    },
+    "look=1,px=9,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_9_14"
+    },
+    "look=1,px=10,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_10_0"
+    },
+    "look=1,px=10,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_10_1"
+    },
+    "look=1,px=10,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_10_2"
+    },
+    "look=1,px=10,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_10_3"
+    },
+    "look=1,px=10,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_10_4"
+    },
+    "look=1,px=10,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_10_5"
+    },
+    "look=1,px=10,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_10_6"
+    },
+    "look=1,px=10,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_10_7"
+    },
+    "look=1,px=10,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_10_8"
+    },
+    "look=1,px=10,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_10_9"
+    },
+    "look=1,px=10,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_10_10"
+    },
+    "look=1,px=10,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_10_11"
+    },
+    "look=1,px=10,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_10_12"
+    },
+    "look=1,px=10,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_10_13"
+    },
+    "look=1,px=10,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_10_14"
+    },
+    "look=1,px=11,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_11_0"
+    },
+    "look=1,px=11,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_11_1"
+    },
+    "look=1,px=11,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_11_2"
+    },
+    "look=1,px=11,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_11_3"
+    },
+    "look=1,px=11,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_11_4"
+    },
+    "look=1,px=11,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_11_5"
+    },
+    "look=1,px=11,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_11_6"
+    },
+    "look=1,px=11,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_11_7"
+    },
+    "look=1,px=11,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_11_8"
+    },
+    "look=1,px=11,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_11_9"
+    },
+    "look=1,px=11,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_11_10"
+    },
+    "look=1,px=11,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_11_11"
+    },
+    "look=1,px=11,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_11_12"
+    },
+    "look=1,px=11,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_11_13"
+    },
+    "look=1,px=11,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_11_14"
+    },
+    "look=1,px=12,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_12_0"
+    },
+    "look=1,px=12,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_12_1"
+    },
+    "look=1,px=12,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_12_2"
+    },
+    "look=1,px=12,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_12_3"
+    },
+    "look=1,px=12,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_12_4"
+    },
+    "look=1,px=12,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_12_5"
+    },
+    "look=1,px=12,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_12_6"
+    },
+    "look=1,px=12,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_12_7"
+    },
+    "look=1,px=12,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_12_8"
+    },
+    "look=1,px=12,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_12_9"
+    },
+    "look=1,px=12,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_12_10"
+    },
+    "look=1,px=12,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_12_11"
+    },
+    "look=1,px=12,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_12_12"
+    },
+    "look=1,px=12,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_12_13"
+    },
+    "look=1,px=12,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_12_14"
+    },
+    "look=1,px=13,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_13_0"
+    },
+    "look=1,px=13,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_13_1"
+    },
+    "look=1,px=13,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_13_2"
+    },
+    "look=1,px=13,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_13_3"
+    },
+    "look=1,px=13,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_13_4"
+    },
+    "look=1,px=13,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_13_5"
+    },
+    "look=1,px=13,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_13_6"
+    },
+    "look=1,px=13,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_13_7"
+    },
+    "look=1,px=13,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_13_8"
+    },
+    "look=1,px=13,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_13_9"
+    },
+    "look=1,px=13,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_13_10"
+    },
+    "look=1,px=13,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_13_11"
+    },
+    "look=1,px=13,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_13_12"
+    },
+    "look=1,px=13,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_13_13"
+    },
+    "look=1,px=13,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_13_14"
+    },
+    "look=1,px=14,pz=0": {
+      "model": "mechanical:block/ritual_floor/1_14_0"
+    },
+    "look=1,px=14,pz=1": {
+      "model": "mechanical:block/ritual_floor/1_14_1"
+    },
+    "look=1,px=14,pz=2": {
+      "model": "mechanical:block/ritual_floor/1_14_2"
+    },
+    "look=1,px=14,pz=3": {
+      "model": "mechanical:block/ritual_floor/1_14_3"
+    },
+    "look=1,px=14,pz=4": {
+      "model": "mechanical:block/ritual_floor/1_14_4"
+    },
+    "look=1,px=14,pz=5": {
+      "model": "mechanical:block/ritual_floor/1_14_5"
+    },
+    "look=1,px=14,pz=6": {
+      "model": "mechanical:block/ritual_floor/1_14_6"
+    },
+    "look=1,px=14,pz=7": {
+      "model": "mechanical:block/ritual_floor/1_14_7"
+    },
+    "look=1,px=14,pz=8": {
+      "model": "mechanical:block/ritual_floor/1_14_8"
+    },
+    "look=1,px=14,pz=9": {
+      "model": "mechanical:block/ritual_floor/1_14_9"
+    },
+    "look=1,px=14,pz=10": {
+      "model": "mechanical:block/ritual_floor/1_14_10"
+    },
+    "look=1,px=14,pz=11": {
+      "model": "mechanical:block/ritual_floor/1_14_11"
+    },
+    "look=1,px=14,pz=12": {
+      "model": "mechanical:block/ritual_floor/1_14_12"
+    },
+    "look=1,px=14,pz=13": {
+      "model": "mechanical:block/ritual_floor/1_14_13"
+    },
+    "look=1,px=14,pz=14": {
+      "model": "mechanical:block/ritual_floor/1_14_14"
+    },
+    "look=2,px=0,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_0_0"
+    },
+    "look=2,px=0,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_0_1"
+    },
+    "look=2,px=0,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_0_2"
+    },
+    "look=2,px=0,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_0_3"
+    },
+    "look=2,px=0,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_0_4"
+    },
+    "look=2,px=0,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_0_5"
+    },
+    "look=2,px=0,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_0_6"
+    },
+    "look=2,px=0,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_0_7"
+    },
+    "look=2,px=0,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_0_8"
+    },
+    "look=2,px=0,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_0_9"
+    },
+    "look=2,px=0,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_0_10"
+    },
+    "look=2,px=0,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_0_11"
+    },
+    "look=2,px=0,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_0_12"
+    },
+    "look=2,px=0,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_0_13"
+    },
+    "look=2,px=0,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_0_14"
+    },
+    "look=2,px=1,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_1_0"
+    },
+    "look=2,px=1,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_1_1"
+    },
+    "look=2,px=1,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_1_2"
+    },
+    "look=2,px=1,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_1_3"
+    },
+    "look=2,px=1,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_1_4"
+    },
+    "look=2,px=1,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_1_5"
+    },
+    "look=2,px=1,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_1_6"
+    },
+    "look=2,px=1,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_1_7"
+    },
+    "look=2,px=1,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_1_8"
+    },
+    "look=2,px=1,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_1_9"
+    },
+    "look=2,px=1,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_1_10"
+    },
+    "look=2,px=1,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_1_11"
+    },
+    "look=2,px=1,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_1_12"
+    },
+    "look=2,px=1,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_1_13"
+    },
+    "look=2,px=1,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_1_14"
+    },
+    "look=2,px=2,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_2_0"
+    },
+    "look=2,px=2,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_2_1"
+    },
+    "look=2,px=2,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_2_2"
+    },
+    "look=2,px=2,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_2_3"
+    },
+    "look=2,px=2,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_2_4"
+    },
+    "look=2,px=2,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_2_5"
+    },
+    "look=2,px=2,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_2_6"
+    },
+    "look=2,px=2,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_2_7"
+    },
+    "look=2,px=2,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_2_8"
+    },
+    "look=2,px=2,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_2_9"
+    },
+    "look=2,px=2,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_2_10"
+    },
+    "look=2,px=2,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_2_11"
+    },
+    "look=2,px=2,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_2_12"
+    },
+    "look=2,px=2,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_2_13"
+    },
+    "look=2,px=2,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_2_14"
+    },
+    "look=2,px=3,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_3_0"
+    },
+    "look=2,px=3,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_3_1"
+    },
+    "look=2,px=3,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_3_2"
+    },
+    "look=2,px=3,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_3_3"
+    },
+    "look=2,px=3,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_3_4"
+    },
+    "look=2,px=3,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_3_5"
+    },
+    "look=2,px=3,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_3_6"
+    },
+    "look=2,px=3,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_3_7"
+    },
+    "look=2,px=3,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_3_8"
+    },
+    "look=2,px=3,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_3_9"
+    },
+    "look=2,px=3,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_3_10"
+    },
+    "look=2,px=3,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_3_11"
+    },
+    "look=2,px=3,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_3_12"
+    },
+    "look=2,px=3,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_3_13"
+    },
+    "look=2,px=3,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_3_14"
+    },
+    "look=2,px=4,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_4_0"
+    },
+    "look=2,px=4,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_4_1"
+    },
+    "look=2,px=4,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_4_2"
+    },
+    "look=2,px=4,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_4_3"
+    },
+    "look=2,px=4,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_4_4"
+    },
+    "look=2,px=4,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_4_5"
+    },
+    "look=2,px=4,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_4_6"
+    },
+    "look=2,px=4,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_4_7"
+    },
+    "look=2,px=4,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_4_8"
+    },
+    "look=2,px=4,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_4_9"
+    },
+    "look=2,px=4,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_4_10"
+    },
+    "look=2,px=4,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_4_11"
+    },
+    "look=2,px=4,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_4_12"
+    },
+    "look=2,px=4,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_4_13"
+    },
+    "look=2,px=4,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_4_14"
+    },
+    "look=2,px=5,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_5_0"
+    },
+    "look=2,px=5,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_5_1"
+    },
+    "look=2,px=5,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_5_2"
+    },
+    "look=2,px=5,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_5_3"
+    },
+    "look=2,px=5,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_5_4"
+    },
+    "look=2,px=5,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_5_5"
+    },
+    "look=2,px=5,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_5_6"
+    },
+    "look=2,px=5,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_5_7"
+    },
+    "look=2,px=5,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_5_8"
+    },
+    "look=2,px=5,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_5_9"
+    },
+    "look=2,px=5,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_5_10"
+    },
+    "look=2,px=5,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_5_11"
+    },
+    "look=2,px=5,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_5_12"
+    },
+    "look=2,px=5,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_5_13"
+    },
+    "look=2,px=5,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_5_14"
+    },
+    "look=2,px=6,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_6_0"
+    },
+    "look=2,px=6,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_6_1"
+    },
+    "look=2,px=6,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_6_2"
+    },
+    "look=2,px=6,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_6_3"
+    },
+    "look=2,px=6,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_6_4"
+    },
+    "look=2,px=6,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_6_5"
+    },
+    "look=2,px=6,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_6_6"
+    },
+    "look=2,px=6,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_6_7"
+    },
+    "look=2,px=6,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_6_8"
+    },
+    "look=2,px=6,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_6_9"
+    },
+    "look=2,px=6,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_6_10"
+    },
+    "look=2,px=6,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_6_11"
+    },
+    "look=2,px=6,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_6_12"
+    },
+    "look=2,px=6,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_6_13"
+    },
+    "look=2,px=6,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_6_14"
+    },
+    "look=2,px=7,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_7_0"
+    },
+    "look=2,px=7,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_7_1"
+    },
+    "look=2,px=7,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_7_2"
+    },
+    "look=2,px=7,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_7_3"
+    },
+    "look=2,px=7,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_7_4"
+    },
+    "look=2,px=7,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_7_5"
+    },
+    "look=2,px=7,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_7_6"
+    },
+    "look=2,px=7,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_7_7"
+    },
+    "look=2,px=7,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_7_8"
+    },
+    "look=2,px=7,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_7_9"
+    },
+    "look=2,px=7,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_7_10"
+    },
+    "look=2,px=7,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_7_11"
+    },
+    "look=2,px=7,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_7_12"
+    },
+    "look=2,px=7,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_7_13"
+    },
+    "look=2,px=7,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_7_14"
+    },
+    "look=2,px=8,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_8_0"
+    },
+    "look=2,px=8,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_8_1"
+    },
+    "look=2,px=8,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_8_2"
+    },
+    "look=2,px=8,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_8_3"
+    },
+    "look=2,px=8,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_8_4"
+    },
+    "look=2,px=8,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_8_5"
+    },
+    "look=2,px=8,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_8_6"
+    },
+    "look=2,px=8,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_8_7"
+    },
+    "look=2,px=8,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_8_8"
+    },
+    "look=2,px=8,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_8_9"
+    },
+    "look=2,px=8,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_8_10"
+    },
+    "look=2,px=8,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_8_11"
+    },
+    "look=2,px=8,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_8_12"
+    },
+    "look=2,px=8,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_8_13"
+    },
+    "look=2,px=8,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_8_14"
+    },
+    "look=2,px=9,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_9_0"
+    },
+    "look=2,px=9,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_9_1"
+    },
+    "look=2,px=9,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_9_2"
+    },
+    "look=2,px=9,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_9_3"
+    },
+    "look=2,px=9,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_9_4"
+    },
+    "look=2,px=9,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_9_5"
+    },
+    "look=2,px=9,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_9_6"
+    },
+    "look=2,px=9,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_9_7"
+    },
+    "look=2,px=9,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_9_8"
+    },
+    "look=2,px=9,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_9_9"
+    },
+    "look=2,px=9,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_9_10"
+    },
+    "look=2,px=9,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_9_11"
+    },
+    "look=2,px=9,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_9_12"
+    },
+    "look=2,px=9,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_9_13"
+    },
+    "look=2,px=9,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_9_14"
+    },
+    "look=2,px=10,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_10_0"
+    },
+    "look=2,px=10,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_10_1"
+    },
+    "look=2,px=10,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_10_2"
+    },
+    "look=2,px=10,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_10_3"
+    },
+    "look=2,px=10,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_10_4"
+    },
+    "look=2,px=10,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_10_5"
+    },
+    "look=2,px=10,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_10_6"
+    },
+    "look=2,px=10,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_10_7"
+    },
+    "look=2,px=10,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_10_8"
+    },
+    "look=2,px=10,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_10_9"
+    },
+    "look=2,px=10,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_10_10"
+    },
+    "look=2,px=10,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_10_11"
+    },
+    "look=2,px=10,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_10_12"
+    },
+    "look=2,px=10,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_10_13"
+    },
+    "look=2,px=10,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_10_14"
+    },
+    "look=2,px=11,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_11_0"
+    },
+    "look=2,px=11,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_11_1"
+    },
+    "look=2,px=11,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_11_2"
+    },
+    "look=2,px=11,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_11_3"
+    },
+    "look=2,px=11,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_11_4"
+    },
+    "look=2,px=11,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_11_5"
+    },
+    "look=2,px=11,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_11_6"
+    },
+    "look=2,px=11,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_11_7"
+    },
+    "look=2,px=11,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_11_8"
+    },
+    "look=2,px=11,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_11_9"
+    },
+    "look=2,px=11,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_11_10"
+    },
+    "look=2,px=11,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_11_11"
+    },
+    "look=2,px=11,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_11_12"
+    },
+    "look=2,px=11,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_11_13"
+    },
+    "look=2,px=11,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_11_14"
+    },
+    "look=2,px=12,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_12_0"
+    },
+    "look=2,px=12,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_12_1"
+    },
+    "look=2,px=12,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_12_2"
+    },
+    "look=2,px=12,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_12_3"
+    },
+    "look=2,px=12,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_12_4"
+    },
+    "look=2,px=12,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_12_5"
+    },
+    "look=2,px=12,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_12_6"
+    },
+    "look=2,px=12,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_12_7"
+    },
+    "look=2,px=12,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_12_8"
+    },
+    "look=2,px=12,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_12_9"
+    },
+    "look=2,px=12,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_12_10"
+    },
+    "look=2,px=12,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_12_11"
+    },
+    "look=2,px=12,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_12_12"
+    },
+    "look=2,px=12,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_12_13"
+    },
+    "look=2,px=12,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_12_14"
+    },
+    "look=2,px=13,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_13_0"
+    },
+    "look=2,px=13,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_13_1"
+    },
+    "look=2,px=13,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_13_2"
+    },
+    "look=2,px=13,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_13_3"
+    },
+    "look=2,px=13,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_13_4"
+    },
+    "look=2,px=13,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_13_5"
+    },
+    "look=2,px=13,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_13_6"
+    },
+    "look=2,px=13,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_13_7"
+    },
+    "look=2,px=13,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_13_8"
+    },
+    "look=2,px=13,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_13_9"
+    },
+    "look=2,px=13,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_13_10"
+    },
+    "look=2,px=13,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_13_11"
+    },
+    "look=2,px=13,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_13_12"
+    },
+    "look=2,px=13,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_13_13"
+    },
+    "look=2,px=13,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_13_14"
+    },
+    "look=2,px=14,pz=0": {
+      "model": "mechanical:block/ritual_floor/2_14_0"
+    },
+    "look=2,px=14,pz=1": {
+      "model": "mechanical:block/ritual_floor/2_14_1"
+    },
+    "look=2,px=14,pz=2": {
+      "model": "mechanical:block/ritual_floor/2_14_2"
+    },
+    "look=2,px=14,pz=3": {
+      "model": "mechanical:block/ritual_floor/2_14_3"
+    },
+    "look=2,px=14,pz=4": {
+      "model": "mechanical:block/ritual_floor/2_14_4"
+    },
+    "look=2,px=14,pz=5": {
+      "model": "mechanical:block/ritual_floor/2_14_5"
+    },
+    "look=2,px=14,pz=6": {
+      "model": "mechanical:block/ritual_floor/2_14_6"
+    },
+    "look=2,px=14,pz=7": {
+      "model": "mechanical:block/ritual_floor/2_14_7"
+    },
+    "look=2,px=14,pz=8": {
+      "model": "mechanical:block/ritual_floor/2_14_8"
+    },
+    "look=2,px=14,pz=9": {
+      "model": "mechanical:block/ritual_floor/2_14_9"
+    },
+    "look=2,px=14,pz=10": {
+      "model": "mechanical:block/ritual_floor/2_14_10"
+    },
+    "look=2,px=14,pz=11": {
+      "model": "mechanical:block/ritual_floor/2_14_11"
+    },
+    "look=2,px=14,pz=12": {
+      "model": "mechanical:block/ritual_floor/2_14_12"
+    },
+    "look=2,px=14,pz=13": {
+      "model": "mechanical:block/ritual_floor/2_14_13"
+    },
+    "look=2,px=14,pz=14": {
+      "model": "mechanical:block/ritual_floor/2_14_14"
+    },
+    "look=3,px=0,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_0_0"
+    },
+    "look=3,px=0,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_0_1"
+    },
+    "look=3,px=0,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_0_2"
+    },
+    "look=3,px=0,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_0_3"
+    },
+    "look=3,px=0,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_0_4"
+    },
+    "look=3,px=0,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_0_5"
+    },
+    "look=3,px=0,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_0_6"
+    },
+    "look=3,px=0,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_0_7"
+    },
+    "look=3,px=0,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_0_8"
+    },
+    "look=3,px=0,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_0_9"
+    },
+    "look=3,px=0,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_0_10"
+    },
+    "look=3,px=0,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_0_11"
+    },
+    "look=3,px=0,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_0_12"
+    },
+    "look=3,px=0,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_0_13"
+    },
+    "look=3,px=0,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_0_14"
+    },
+    "look=3,px=1,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_1_0"
+    },
+    "look=3,px=1,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_1_1"
+    },
+    "look=3,px=1,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_1_2"
+    },
+    "look=3,px=1,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_1_3"
+    },
+    "look=3,px=1,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_1_4"
+    },
+    "look=3,px=1,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_1_5"
+    },
+    "look=3,px=1,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_1_6"
+    },
+    "look=3,px=1,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_1_7"
+    },
+    "look=3,px=1,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_1_8"
+    },
+    "look=3,px=1,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_1_9"
+    },
+    "look=3,px=1,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_1_10"
+    },
+    "look=3,px=1,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_1_11"
+    },
+    "look=3,px=1,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_1_12"
+    },
+    "look=3,px=1,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_1_13"
+    },
+    "look=3,px=1,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_1_14"
+    },
+    "look=3,px=2,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_2_0"
+    },
+    "look=3,px=2,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_2_1"
+    },
+    "look=3,px=2,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_2_2"
+    },
+    "look=3,px=2,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_2_3"
+    },
+    "look=3,px=2,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_2_4"
+    },
+    "look=3,px=2,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_2_5"
+    },
+    "look=3,px=2,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_2_6"
+    },
+    "look=3,px=2,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_2_7"
+    },
+    "look=3,px=2,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_2_8"
+    },
+    "look=3,px=2,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_2_9"
+    },
+    "look=3,px=2,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_2_10"
+    },
+    "look=3,px=2,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_2_11"
+    },
+    "look=3,px=2,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_2_12"
+    },
+    "look=3,px=2,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_2_13"
+    },
+    "look=3,px=2,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_2_14"
+    },
+    "look=3,px=3,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_3_0"
+    },
+    "look=3,px=3,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_3_1"
+    },
+    "look=3,px=3,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_3_2"
+    },
+    "look=3,px=3,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_3_3"
+    },
+    "look=3,px=3,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_3_4"
+    },
+    "look=3,px=3,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_3_5"
+    },
+    "look=3,px=3,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_3_6"
+    },
+    "look=3,px=3,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_3_7"
+    },
+    "look=3,px=3,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_3_8"
+    },
+    "look=3,px=3,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_3_9"
+    },
+    "look=3,px=3,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_3_10"
+    },
+    "look=3,px=3,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_3_11"
+    },
+    "look=3,px=3,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_3_12"
+    },
+    "look=3,px=3,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_3_13"
+    },
+    "look=3,px=3,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_3_14"
+    },
+    "look=3,px=4,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_4_0"
+    },
+    "look=3,px=4,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_4_1"
+    },
+    "look=3,px=4,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_4_2"
+    },
+    "look=3,px=4,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_4_3"
+    },
+    "look=3,px=4,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_4_4"
+    },
+    "look=3,px=4,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_4_5"
+    },
+    "look=3,px=4,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_4_6"
+    },
+    "look=3,px=4,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_4_7"
+    },
+    "look=3,px=4,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_4_8"
+    },
+    "look=3,px=4,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_4_9"
+    },
+    "look=3,px=4,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_4_10"
+    },
+    "look=3,px=4,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_4_11"
+    },
+    "look=3,px=4,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_4_12"
+    },
+    "look=3,px=4,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_4_13"
+    },
+    "look=3,px=4,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_4_14"
+    },
+    "look=3,px=5,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_5_0"
+    },
+    "look=3,px=5,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_5_1"
+    },
+    "look=3,px=5,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_5_2"
+    },
+    "look=3,px=5,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_5_3"
+    },
+    "look=3,px=5,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_5_4"
+    },
+    "look=3,px=5,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_5_5"
+    },
+    "look=3,px=5,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_5_6"
+    },
+    "look=3,px=5,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_5_7"
+    },
+    "look=3,px=5,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_5_8"
+    },
+    "look=3,px=5,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_5_9"
+    },
+    "look=3,px=5,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_5_10"
+    },
+    "look=3,px=5,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_5_11"
+    },
+    "look=3,px=5,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_5_12"
+    },
+    "look=3,px=5,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_5_13"
+    },
+    "look=3,px=5,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_5_14"
+    },
+    "look=3,px=6,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_6_0"
+    },
+    "look=3,px=6,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_6_1"
+    },
+    "look=3,px=6,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_6_2"
+    },
+    "look=3,px=6,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_6_3"
+    },
+    "look=3,px=6,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_6_4"
+    },
+    "look=3,px=6,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_6_5"
+    },
+    "look=3,px=6,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_6_6"
+    },
+    "look=3,px=6,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_6_7"
+    },
+    "look=3,px=6,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_6_8"
+    },
+    "look=3,px=6,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_6_9"
+    },
+    "look=3,px=6,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_6_10"
+    },
+    "look=3,px=6,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_6_11"
+    },
+    "look=3,px=6,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_6_12"
+    },
+    "look=3,px=6,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_6_13"
+    },
+    "look=3,px=6,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_6_14"
+    },
+    "look=3,px=7,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_7_0"
+    },
+    "look=3,px=7,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_7_1"
+    },
+    "look=3,px=7,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_7_2"
+    },
+    "look=3,px=7,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_7_3"
+    },
+    "look=3,px=7,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_7_4"
+    },
+    "look=3,px=7,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_7_5"
+    },
+    "look=3,px=7,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_7_6"
+    },
+    "look=3,px=7,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_7_7"
+    },
+    "look=3,px=7,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_7_8"
+    },
+    "look=3,px=7,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_7_9"
+    },
+    "look=3,px=7,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_7_10"
+    },
+    "look=3,px=7,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_7_11"
+    },
+    "look=3,px=7,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_7_12"
+    },
+    "look=3,px=7,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_7_13"
+    },
+    "look=3,px=7,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_7_14"
+    },
+    "look=3,px=8,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_8_0"
+    },
+    "look=3,px=8,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_8_1"
+    },
+    "look=3,px=8,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_8_2"
+    },
+    "look=3,px=8,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_8_3"
+    },
+    "look=3,px=8,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_8_4"
+    },
+    "look=3,px=8,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_8_5"
+    },
+    "look=3,px=8,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_8_6"
+    },
+    "look=3,px=8,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_8_7"
+    },
+    "look=3,px=8,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_8_8"
+    },
+    "look=3,px=8,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_8_9"
+    },
+    "look=3,px=8,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_8_10"
+    },
+    "look=3,px=8,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_8_11"
+    },
+    "look=3,px=8,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_8_12"
+    },
+    "look=3,px=8,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_8_13"
+    },
+    "look=3,px=8,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_8_14"
+    },
+    "look=3,px=9,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_9_0"
+    },
+    "look=3,px=9,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_9_1"
+    },
+    "look=3,px=9,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_9_2"
+    },
+    "look=3,px=9,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_9_3"
+    },
+    "look=3,px=9,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_9_4"
+    },
+    "look=3,px=9,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_9_5"
+    },
+    "look=3,px=9,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_9_6"
+    },
+    "look=3,px=9,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_9_7"
+    },
+    "look=3,px=9,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_9_8"
+    },
+    "look=3,px=9,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_9_9"
+    },
+    "look=3,px=9,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_9_10"
+    },
+    "look=3,px=9,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_9_11"
+    },
+    "look=3,px=9,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_9_12"
+    },
+    "look=3,px=9,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_9_13"
+    },
+    "look=3,px=9,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_9_14"
+    },
+    "look=3,px=10,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_10_0"
+    },
+    "look=3,px=10,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_10_1"
+    },
+    "look=3,px=10,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_10_2"
+    },
+    "look=3,px=10,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_10_3"
+    },
+    "look=3,px=10,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_10_4"
+    },
+    "look=3,px=10,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_10_5"
+    },
+    "look=3,px=10,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_10_6"
+    },
+    "look=3,px=10,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_10_7"
+    },
+    "look=3,px=10,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_10_8"
+    },
+    "look=3,px=10,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_10_9"
+    },
+    "look=3,px=10,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_10_10"
+    },
+    "look=3,px=10,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_10_11"
+    },
+    "look=3,px=10,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_10_12"
+    },
+    "look=3,px=10,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_10_13"
+    },
+    "look=3,px=10,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_10_14"
+    },
+    "look=3,px=11,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_11_0"
+    },
+    "look=3,px=11,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_11_1"
+    },
+    "look=3,px=11,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_11_2"
+    },
+    "look=3,px=11,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_11_3"
+    },
+    "look=3,px=11,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_11_4"
+    },
+    "look=3,px=11,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_11_5"
+    },
+    "look=3,px=11,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_11_6"
+    },
+    "look=3,px=11,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_11_7"
+    },
+    "look=3,px=11,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_11_8"
+    },
+    "look=3,px=11,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_11_9"
+    },
+    "look=3,px=11,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_11_10"
+    },
+    "look=3,px=11,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_11_11"
+    },
+    "look=3,px=11,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_11_12"
+    },
+    "look=3,px=11,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_11_13"
+    },
+    "look=3,px=11,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_11_14"
+    },
+    "look=3,px=12,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_12_0"
+    },
+    "look=3,px=12,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_12_1"
+    },
+    "look=3,px=12,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_12_2"
+    },
+    "look=3,px=12,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_12_3"
+    },
+    "look=3,px=12,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_12_4"
+    },
+    "look=3,px=12,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_12_5"
+    },
+    "look=3,px=12,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_12_6"
+    },
+    "look=3,px=12,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_12_7"
+    },
+    "look=3,px=12,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_12_8"
+    },
+    "look=3,px=12,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_12_9"
+    },
+    "look=3,px=12,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_12_10"
+    },
+    "look=3,px=12,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_12_11"
+    },
+    "look=3,px=12,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_12_12"
+    },
+    "look=3,px=12,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_12_13"
+    },
+    "look=3,px=12,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_12_14"
+    },
+    "look=3,px=13,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_13_0"
+    },
+    "look=3,px=13,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_13_1"
+    },
+    "look=3,px=13,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_13_2"
+    },
+    "look=3,px=13,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_13_3"
+    },
+    "look=3,px=13,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_13_4"
+    },
+    "look=3,px=13,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_13_5"
+    },
+    "look=3,px=13,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_13_6"
+    },
+    "look=3,px=13,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_13_7"
+    },
+    "look=3,px=13,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_13_8"
+    },
+    "look=3,px=13,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_13_9"
+    },
+    "look=3,px=13,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_13_10"
+    },
+    "look=3,px=13,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_13_11"
+    },
+    "look=3,px=13,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_13_12"
+    },
+    "look=3,px=13,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_13_13"
+    },
+    "look=3,px=13,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_13_14"
+    },
+    "look=3,px=14,pz=0": {
+      "model": "mechanical:block/ritual_floor/3_14_0"
+    },
+    "look=3,px=14,pz=1": {
+      "model": "mechanical:block/ritual_floor/3_14_1"
+    },
+    "look=3,px=14,pz=2": {
+      "model": "mechanical:block/ritual_floor/3_14_2"
+    },
+    "look=3,px=14,pz=3": {
+      "model": "mechanical:block/ritual_floor/3_14_3"
+    },
+    "look=3,px=14,pz=4": {
+      "model": "mechanical:block/ritual_floor/3_14_4"
+    },
+    "look=3,px=14,pz=5": {
+      "model": "mechanical:block/ritual_floor/3_14_5"
+    },
+    "look=3,px=14,pz=6": {
+      "model": "mechanical:block/ritual_floor/3_14_6"
+    },
+    "look=3,px=14,pz=7": {
+      "model": "mechanical:block/ritual_floor/3_14_7"
+    },
+    "look=3,px=14,pz=8": {
+      "model": "mechanical:block/ritual_floor/3_14_8"
+    },
+    "look=3,px=14,pz=9": {
+      "model": "mechanical:block/ritual_floor/3_14_9"
+    },
+    "look=3,px=14,pz=10": {
+      "model": "mechanical:block/ritual_floor/3_14_10"
+    },
+    "look=3,px=14,pz=11": {
+      "model": "mechanical:block/ritual_floor/3_14_11"
+    },
+    "look=3,px=14,pz=12": {
+      "model": "mechanical:block/ritual_floor/3_14_12"
+    },
+    "look=3,px=14,pz=13": {
+      "model": "mechanical:block/ritual_floor/3_14_13"
+    },
+    "look=3,px=14,pz=14": {
+      "model": "mechanical:block/ritual_floor/3_14_14"
+    },
+    "look=4,px=0,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_0_0"
+    },
+    "look=4,px=0,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_0_1"
+    },
+    "look=4,px=0,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_0_2"
+    },
+    "look=4,px=0,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_0_3"
+    },
+    "look=4,px=0,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_0_4"
+    },
+    "look=4,px=0,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_0_5"
+    },
+    "look=4,px=0,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_0_6"
+    },
+    "look=4,px=0,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_0_7"
+    },
+    "look=4,px=0,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_0_8"
+    },
+    "look=4,px=0,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_0_9"
+    },
+    "look=4,px=0,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_0_10"
+    },
+    "look=4,px=0,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_0_11"
+    },
+    "look=4,px=0,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_0_12"
+    },
+    "look=4,px=0,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_0_13"
+    },
+    "look=4,px=0,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_0_14"
+    },
+    "look=4,px=1,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_1_0"
+    },
+    "look=4,px=1,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_1_1"
+    },
+    "look=4,px=1,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_1_2"
+    },
+    "look=4,px=1,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_1_3"
+    },
+    "look=4,px=1,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_1_4"
+    },
+    "look=4,px=1,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_1_5"
+    },
+    "look=4,px=1,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_1_6"
+    },
+    "look=4,px=1,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_1_7"
+    },
+    "look=4,px=1,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_1_8"
+    },
+    "look=4,px=1,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_1_9"
+    },
+    "look=4,px=1,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_1_10"
+    },
+    "look=4,px=1,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_1_11"
+    },
+    "look=4,px=1,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_1_12"
+    },
+    "look=4,px=1,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_1_13"
+    },
+    "look=4,px=1,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_1_14"
+    },
+    "look=4,px=2,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_2_0"
+    },
+    "look=4,px=2,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_2_1"
+    },
+    "look=4,px=2,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_2_2"
+    },
+    "look=4,px=2,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_2_3"
+    },
+    "look=4,px=2,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_2_4"
+    },
+    "look=4,px=2,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_2_5"
+    },
+    "look=4,px=2,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_2_6"
+    },
+    "look=4,px=2,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_2_7"
+    },
+    "look=4,px=2,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_2_8"
+    },
+    "look=4,px=2,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_2_9"
+    },
+    "look=4,px=2,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_2_10"
+    },
+    "look=4,px=2,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_2_11"
+    },
+    "look=4,px=2,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_2_12"
+    },
+    "look=4,px=2,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_2_13"
+    },
+    "look=4,px=2,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_2_14"
+    },
+    "look=4,px=3,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_3_0"
+    },
+    "look=4,px=3,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_3_1"
+    },
+    "look=4,px=3,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_3_2"
+    },
+    "look=4,px=3,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_3_3"
+    },
+    "look=4,px=3,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_3_4"
+    },
+    "look=4,px=3,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_3_5"
+    },
+    "look=4,px=3,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_3_6"
+    },
+    "look=4,px=3,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_3_7"
+    },
+    "look=4,px=3,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_3_8"
+    },
+    "look=4,px=3,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_3_9"
+    },
+    "look=4,px=3,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_3_10"
+    },
+    "look=4,px=3,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_3_11"
+    },
+    "look=4,px=3,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_3_12"
+    },
+    "look=4,px=3,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_3_13"
+    },
+    "look=4,px=3,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_3_14"
+    },
+    "look=4,px=4,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_4_0"
+    },
+    "look=4,px=4,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_4_1"
+    },
+    "look=4,px=4,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_4_2"
+    },
+    "look=4,px=4,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_4_3"
+    },
+    "look=4,px=4,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_4_4"
+    },
+    "look=4,px=4,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_4_5"
+    },
+    "look=4,px=4,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_4_6"
+    },
+    "look=4,px=4,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_4_7"
+    },
+    "look=4,px=4,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_4_8"
+    },
+    "look=4,px=4,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_4_9"
+    },
+    "look=4,px=4,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_4_10"
+    },
+    "look=4,px=4,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_4_11"
+    },
+    "look=4,px=4,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_4_12"
+    },
+    "look=4,px=4,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_4_13"
+    },
+    "look=4,px=4,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_4_14"
+    },
+    "look=4,px=5,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_5_0"
+    },
+    "look=4,px=5,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_5_1"
+    },
+    "look=4,px=5,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_5_2"
+    },
+    "look=4,px=5,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_5_3"
+    },
+    "look=4,px=5,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_5_4"
+    },
+    "look=4,px=5,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_5_5"
+    },
+    "look=4,px=5,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_5_6"
+    },
+    "look=4,px=5,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_5_7"
+    },
+    "look=4,px=5,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_5_8"
+    },
+    "look=4,px=5,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_5_9"
+    },
+    "look=4,px=5,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_5_10"
+    },
+    "look=4,px=5,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_5_11"
+    },
+    "look=4,px=5,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_5_12"
+    },
+    "look=4,px=5,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_5_13"
+    },
+    "look=4,px=5,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_5_14"
+    },
+    "look=4,px=6,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_6_0"
+    },
+    "look=4,px=6,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_6_1"
+    },
+    "look=4,px=6,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_6_2"
+    },
+    "look=4,px=6,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_6_3"
+    },
+    "look=4,px=6,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_6_4"
+    },
+    "look=4,px=6,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_6_5"
+    },
+    "look=4,px=6,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_6_6"
+    },
+    "look=4,px=6,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_6_7"
+    },
+    "look=4,px=6,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_6_8"
+    },
+    "look=4,px=6,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_6_9"
+    },
+    "look=4,px=6,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_6_10"
+    },
+    "look=4,px=6,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_6_11"
+    },
+    "look=4,px=6,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_6_12"
+    },
+    "look=4,px=6,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_6_13"
+    },
+    "look=4,px=6,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_6_14"
+    },
+    "look=4,px=7,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_7_0"
+    },
+    "look=4,px=7,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_7_1"
+    },
+    "look=4,px=7,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_7_2"
+    },
+    "look=4,px=7,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_7_3"
+    },
+    "look=4,px=7,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_7_4"
+    },
+    "look=4,px=7,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_7_5"
+    },
+    "look=4,px=7,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_7_6"
+    },
+    "look=4,px=7,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_7_7"
+    },
+    "look=4,px=7,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_7_8"
+    },
+    "look=4,px=7,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_7_9"
+    },
+    "look=4,px=7,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_7_10"
+    },
+    "look=4,px=7,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_7_11"
+    },
+    "look=4,px=7,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_7_12"
+    },
+    "look=4,px=7,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_7_13"
+    },
+    "look=4,px=7,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_7_14"
+    },
+    "look=4,px=8,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_8_0"
+    },
+    "look=4,px=8,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_8_1"
+    },
+    "look=4,px=8,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_8_2"
+    },
+    "look=4,px=8,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_8_3"
+    },
+    "look=4,px=8,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_8_4"
+    },
+    "look=4,px=8,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_8_5"
+    },
+    "look=4,px=8,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_8_6"
+    },
+    "look=4,px=8,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_8_7"
+    },
+    "look=4,px=8,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_8_8"
+    },
+    "look=4,px=8,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_8_9"
+    },
+    "look=4,px=8,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_8_10"
+    },
+    "look=4,px=8,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_8_11"
+    },
+    "look=4,px=8,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_8_12"
+    },
+    "look=4,px=8,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_8_13"
+    },
+    "look=4,px=8,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_8_14"
+    },
+    "look=4,px=9,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_9_0"
+    },
+    "look=4,px=9,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_9_1"
+    },
+    "look=4,px=9,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_9_2"
+    },
+    "look=4,px=9,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_9_3"
+    },
+    "look=4,px=9,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_9_4"
+    },
+    "look=4,px=9,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_9_5"
+    },
+    "look=4,px=9,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_9_6"
+    },
+    "look=4,px=9,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_9_7"
+    },
+    "look=4,px=9,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_9_8"
+    },
+    "look=4,px=9,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_9_9"
+    },
+    "look=4,px=9,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_9_10"
+    },
+    "look=4,px=9,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_9_11"
+    },
+    "look=4,px=9,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_9_12"
+    },
+    "look=4,px=9,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_9_13"
+    },
+    "look=4,px=9,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_9_14"
+    },
+    "look=4,px=10,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_10_0"
+    },
+    "look=4,px=10,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_10_1"
+    },
+    "look=4,px=10,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_10_2"
+    },
+    "look=4,px=10,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_10_3"
+    },
+    "look=4,px=10,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_10_4"
+    },
+    "look=4,px=10,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_10_5"
+    },
+    "look=4,px=10,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_10_6"
+    },
+    "look=4,px=10,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_10_7"
+    },
+    "look=4,px=10,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_10_8"
+    },
+    "look=4,px=10,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_10_9"
+    },
+    "look=4,px=10,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_10_10"
+    },
+    "look=4,px=10,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_10_11"
+    },
+    "look=4,px=10,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_10_12"
+    },
+    "look=4,px=10,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_10_13"
+    },
+    "look=4,px=10,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_10_14"
+    },
+    "look=4,px=11,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_11_0"
+    },
+    "look=4,px=11,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_11_1"
+    },
+    "look=4,px=11,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_11_2"
+    },
+    "look=4,px=11,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_11_3"
+    },
+    "look=4,px=11,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_11_4"
+    },
+    "look=4,px=11,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_11_5"
+    },
+    "look=4,px=11,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_11_6"
+    },
+    "look=4,px=11,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_11_7"
+    },
+    "look=4,px=11,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_11_8"
+    },
+    "look=4,px=11,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_11_9"
+    },
+    "look=4,px=11,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_11_10"
+    },
+    "look=4,px=11,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_11_11"
+    },
+    "look=4,px=11,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_11_12"
+    },
+    "look=4,px=11,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_11_13"
+    },
+    "look=4,px=11,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_11_14"
+    },
+    "look=4,px=12,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_12_0"
+    },
+    "look=4,px=12,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_12_1"
+    },
+    "look=4,px=12,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_12_2"
+    },
+    "look=4,px=12,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_12_3"
+    },
+    "look=4,px=12,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_12_4"
+    },
+    "look=4,px=12,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_12_5"
+    },
+    "look=4,px=12,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_12_6"
+    },
+    "look=4,px=12,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_12_7"
+    },
+    "look=4,px=12,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_12_8"
+    },
+    "look=4,px=12,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_12_9"
+    },
+    "look=4,px=12,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_12_10"
+    },
+    "look=4,px=12,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_12_11"
+    },
+    "look=4,px=12,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_12_12"
+    },
+    "look=4,px=12,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_12_13"
+    },
+    "look=4,px=12,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_12_14"
+    },
+    "look=4,px=13,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_13_0"
+    },
+    "look=4,px=13,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_13_1"
+    },
+    "look=4,px=13,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_13_2"
+    },
+    "look=4,px=13,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_13_3"
+    },
+    "look=4,px=13,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_13_4"
+    },
+    "look=4,px=13,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_13_5"
+    },
+    "look=4,px=13,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_13_6"
+    },
+    "look=4,px=13,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_13_7"
+    },
+    "look=4,px=13,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_13_8"
+    },
+    "look=4,px=13,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_13_9"
+    },
+    "look=4,px=13,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_13_10"
+    },
+    "look=4,px=13,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_13_11"
+    },
+    "look=4,px=13,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_13_12"
+    },
+    "look=4,px=13,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_13_13"
+    },
+    "look=4,px=13,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_13_14"
+    },
+    "look=4,px=14,pz=0": {
+      "model": "mechanical:block/ritual_floor/4_14_0"
+    },
+    "look=4,px=14,pz=1": {
+      "model": "mechanical:block/ritual_floor/4_14_1"
+    },
+    "look=4,px=14,pz=2": {
+      "model": "mechanical:block/ritual_floor/4_14_2"
+    },
+    "look=4,px=14,pz=3": {
+      "model": "mechanical:block/ritual_floor/4_14_3"
+    },
+    "look=4,px=14,pz=4": {
+      "model": "mechanical:block/ritual_floor/4_14_4"
+    },
+    "look=4,px=14,pz=5": {
+      "model": "mechanical:block/ritual_floor/4_14_5"
+    },
+    "look=4,px=14,pz=6": {
+      "model": "mechanical:block/ritual_floor/4_14_6"
+    },
+    "look=4,px=14,pz=7": {
+      "model": "mechanical:block/ritual_floor/4_14_7"
+    },
+    "look=4,px=14,pz=8": {
+      "model": "mechanical:block/ritual_floor/4_14_8"
+    },
+    "look=4,px=14,pz=9": {
+      "model": "mechanical:block/ritual_floor/4_14_9"
+    },
+    "look=4,px=14,pz=10": {
+      "model": "mechanical:block/ritual_floor/4_14_10"
+    },
+    "look=4,px=14,pz=11": {
+      "model": "mechanical:block/ritual_floor/4_14_11"
+    },
+    "look=4,px=14,pz=12": {
+      "model": "mechanical:block/ritual_floor/4_14_12"
+    },
+    "look=4,px=14,pz=13": {
+      "model": "mechanical:block/ritual_floor/4_14_13"
+    },
+    "look=4,px=14,pz=14": {
+      "model": "mechanical:block/ritual_floor/4_14_14"
+    },
+    "look=5,px=0,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_0_0"
+    },
+    "look=5,px=0,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_0_1"
+    },
+    "look=5,px=0,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_0_2"
+    },
+    "look=5,px=0,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_0_3"
+    },
+    "look=5,px=0,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_0_4"
+    },
+    "look=5,px=0,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_0_5"
+    },
+    "look=5,px=0,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_0_6"
+    },
+    "look=5,px=0,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_0_7"
+    },
+    "look=5,px=0,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_0_8"
+    },
+    "look=5,px=0,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_0_9"
+    },
+    "look=5,px=0,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_0_10"
+    },
+    "look=5,px=0,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_0_11"
+    },
+    "look=5,px=0,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_0_12"
+    },
+    "look=5,px=0,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_0_13"
+    },
+    "look=5,px=0,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_0_14"
+    },
+    "look=5,px=1,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_1_0"
+    },
+    "look=5,px=1,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_1_1"
+    },
+    "look=5,px=1,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_1_2"
+    },
+    "look=5,px=1,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_1_3"
+    },
+    "look=5,px=1,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_1_4"
+    },
+    "look=5,px=1,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_1_5"
+    },
+    "look=5,px=1,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_1_6"
+    },
+    "look=5,px=1,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_1_7"
+    },
+    "look=5,px=1,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_1_8"
+    },
+    "look=5,px=1,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_1_9"
+    },
+    "look=5,px=1,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_1_10"
+    },
+    "look=5,px=1,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_1_11"
+    },
+    "look=5,px=1,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_1_12"
+    },
+    "look=5,px=1,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_1_13"
+    },
+    "look=5,px=1,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_1_14"
+    },
+    "look=5,px=2,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_2_0"
+    },
+    "look=5,px=2,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_2_1"
+    },
+    "look=5,px=2,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_2_2"
+    },
+    "look=5,px=2,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_2_3"
+    },
+    "look=5,px=2,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_2_4"
+    },
+    "look=5,px=2,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_2_5"
+    },
+    "look=5,px=2,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_2_6"
+    },
+    "look=5,px=2,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_2_7"
+    },
+    "look=5,px=2,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_2_8"
+    },
+    "look=5,px=2,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_2_9"
+    },
+    "look=5,px=2,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_2_10"
+    },
+    "look=5,px=2,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_2_11"
+    },
+    "look=5,px=2,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_2_12"
+    },
+    "look=5,px=2,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_2_13"
+    },
+    "look=5,px=2,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_2_14"
+    },
+    "look=5,px=3,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_3_0"
+    },
+    "look=5,px=3,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_3_1"
+    },
+    "look=5,px=3,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_3_2"
+    },
+    "look=5,px=3,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_3_3"
+    },
+    "look=5,px=3,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_3_4"
+    },
+    "look=5,px=3,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_3_5"
+    },
+    "look=5,px=3,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_3_6"
+    },
+    "look=5,px=3,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_3_7"
+    },
+    "look=5,px=3,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_3_8"
+    },
+    "look=5,px=3,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_3_9"
+    },
+    "look=5,px=3,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_3_10"
+    },
+    "look=5,px=3,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_3_11"
+    },
+    "look=5,px=3,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_3_12"
+    },
+    "look=5,px=3,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_3_13"
+    },
+    "look=5,px=3,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_3_14"
+    },
+    "look=5,px=4,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_4_0"
+    },
+    "look=5,px=4,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_4_1"
+    },
+    "look=5,px=4,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_4_2"
+    },
+    "look=5,px=4,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_4_3"
+    },
+    "look=5,px=4,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_4_4"
+    },
+    "look=5,px=4,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_4_5"
+    },
+    "look=5,px=4,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_4_6"
+    },
+    "look=5,px=4,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_4_7"
+    },
+    "look=5,px=4,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_4_8"
+    },
+    "look=5,px=4,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_4_9"
+    },
+    "look=5,px=4,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_4_10"
+    },
+    "look=5,px=4,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_4_11"
+    },
+    "look=5,px=4,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_4_12"
+    },
+    "look=5,px=4,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_4_13"
+    },
+    "look=5,px=4,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_4_14"
+    },
+    "look=5,px=5,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_5_0"
+    },
+    "look=5,px=5,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_5_1"
+    },
+    "look=5,px=5,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_5_2"
+    },
+    "look=5,px=5,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_5_3"
+    },
+    "look=5,px=5,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_5_4"
+    },
+    "look=5,px=5,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_5_5"
+    },
+    "look=5,px=5,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_5_6"
+    },
+    "look=5,px=5,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_5_7"
+    },
+    "look=5,px=5,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_5_8"
+    },
+    "look=5,px=5,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_5_9"
+    },
+    "look=5,px=5,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_5_10"
+    },
+    "look=5,px=5,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_5_11"
+    },
+    "look=5,px=5,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_5_12"
+    },
+    "look=5,px=5,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_5_13"
+    },
+    "look=5,px=5,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_5_14"
+    },
+    "look=5,px=6,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_6_0"
+    },
+    "look=5,px=6,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_6_1"
+    },
+    "look=5,px=6,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_6_2"
+    },
+    "look=5,px=6,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_6_3"
+    },
+    "look=5,px=6,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_6_4"
+    },
+    "look=5,px=6,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_6_5"
+    },
+    "look=5,px=6,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_6_6"
+    },
+    "look=5,px=6,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_6_7"
+    },
+    "look=5,px=6,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_6_8"
+    },
+    "look=5,px=6,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_6_9"
+    },
+    "look=5,px=6,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_6_10"
+    },
+    "look=5,px=6,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_6_11"
+    },
+    "look=5,px=6,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_6_12"
+    },
+    "look=5,px=6,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_6_13"
+    },
+    "look=5,px=6,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_6_14"
+    },
+    "look=5,px=7,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_7_0"
+    },
+    "look=5,px=7,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_7_1"
+    },
+    "look=5,px=7,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_7_2"
+    },
+    "look=5,px=7,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_7_3"
+    },
+    "look=5,px=7,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_7_4"
+    },
+    "look=5,px=7,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_7_5"
+    },
+    "look=5,px=7,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_7_6"
+    },
+    "look=5,px=7,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_7_7"
+    },
+    "look=5,px=7,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_7_8"
+    },
+    "look=5,px=7,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_7_9"
+    },
+    "look=5,px=7,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_7_10"
+    },
+    "look=5,px=7,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_7_11"
+    },
+    "look=5,px=7,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_7_12"
+    },
+    "look=5,px=7,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_7_13"
+    },
+    "look=5,px=7,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_7_14"
+    },
+    "look=5,px=8,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_8_0"
+    },
+    "look=5,px=8,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_8_1"
+    },
+    "look=5,px=8,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_8_2"
+    },
+    "look=5,px=8,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_8_3"
+    },
+    "look=5,px=8,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_8_4"
+    },
+    "look=5,px=8,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_8_5"
+    },
+    "look=5,px=8,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_8_6"
+    },
+    "look=5,px=8,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_8_7"
+    },
+    "look=5,px=8,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_8_8"
+    },
+    "look=5,px=8,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_8_9"
+    },
+    "look=5,px=8,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_8_10"
+    },
+    "look=5,px=8,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_8_11"
+    },
+    "look=5,px=8,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_8_12"
+    },
+    "look=5,px=8,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_8_13"
+    },
+    "look=5,px=8,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_8_14"
+    },
+    "look=5,px=9,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_9_0"
+    },
+    "look=5,px=9,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_9_1"
+    },
+    "look=5,px=9,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_9_2"
+    },
+    "look=5,px=9,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_9_3"
+    },
+    "look=5,px=9,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_9_4"
+    },
+    "look=5,px=9,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_9_5"
+    },
+    "look=5,px=9,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_9_6"
+    },
+    "look=5,px=9,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_9_7"
+    },
+    "look=5,px=9,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_9_8"
+    },
+    "look=5,px=9,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_9_9"
+    },
+    "look=5,px=9,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_9_10"
+    },
+    "look=5,px=9,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_9_11"
+    },
+    "look=5,px=9,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_9_12"
+    },
+    "look=5,px=9,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_9_13"
+    },
+    "look=5,px=9,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_9_14"
+    },
+    "look=5,px=10,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_10_0"
+    },
+    "look=5,px=10,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_10_1"
+    },
+    "look=5,px=10,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_10_2"
+    },
+    "look=5,px=10,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_10_3"
+    },
+    "look=5,px=10,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_10_4"
+    },
+    "look=5,px=10,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_10_5"
+    },
+    "look=5,px=10,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_10_6"
+    },
+    "look=5,px=10,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_10_7"
+    },
+    "look=5,px=10,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_10_8"
+    },
+    "look=5,px=10,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_10_9"
+    },
+    "look=5,px=10,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_10_10"
+    },
+    "look=5,px=10,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_10_11"
+    },
+    "look=5,px=10,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_10_12"
+    },
+    "look=5,px=10,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_10_13"
+    },
+    "look=5,px=10,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_10_14"
+    },
+    "look=5,px=11,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_11_0"
+    },
+    "look=5,px=11,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_11_1"
+    },
+    "look=5,px=11,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_11_2"
+    },
+    "look=5,px=11,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_11_3"
+    },
+    "look=5,px=11,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_11_4"
+    },
+    "look=5,px=11,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_11_5"
+    },
+    "look=5,px=11,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_11_6"
+    },
+    "look=5,px=11,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_11_7"
+    },
+    "look=5,px=11,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_11_8"
+    },
+    "look=5,px=11,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_11_9"
+    },
+    "look=5,px=11,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_11_10"
+    },
+    "look=5,px=11,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_11_11"
+    },
+    "look=5,px=11,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_11_12"
+    },
+    "look=5,px=11,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_11_13"
+    },
+    "look=5,px=11,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_11_14"
+    },
+    "look=5,px=12,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_12_0"
+    },
+    "look=5,px=12,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_12_1"
+    },
+    "look=5,px=12,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_12_2"
+    },
+    "look=5,px=12,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_12_3"
+    },
+    "look=5,px=12,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_12_4"
+    },
+    "look=5,px=12,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_12_5"
+    },
+    "look=5,px=12,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_12_6"
+    },
+    "look=5,px=12,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_12_7"
+    },
+    "look=5,px=12,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_12_8"
+    },
+    "look=5,px=12,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_12_9"
+    },
+    "look=5,px=12,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_12_10"
+    },
+    "look=5,px=12,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_12_11"
+    },
+    "look=5,px=12,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_12_12"
+    },
+    "look=5,px=12,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_12_13"
+    },
+    "look=5,px=12,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_12_14"
+    },
+    "look=5,px=13,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_13_0"
+    },
+    "look=5,px=13,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_13_1"
+    },
+    "look=5,px=13,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_13_2"
+    },
+    "look=5,px=13,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_13_3"
+    },
+    "look=5,px=13,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_13_4"
+    },
+    "look=5,px=13,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_13_5"
+    },
+    "look=5,px=13,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_13_6"
+    },
+    "look=5,px=13,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_13_7"
+    },
+    "look=5,px=13,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_13_8"
+    },
+    "look=5,px=13,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_13_9"
+    },
+    "look=5,px=13,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_13_10"
+    },
+    "look=5,px=13,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_13_11"
+    },
+    "look=5,px=13,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_13_12"
+    },
+    "look=5,px=13,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_13_13"
+    },
+    "look=5,px=13,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_13_14"
+    },
+    "look=5,px=14,pz=0": {
+      "model": "mechanical:block/ritual_floor/5_14_0"
+    },
+    "look=5,px=14,pz=1": {
+      "model": "mechanical:block/ritual_floor/5_14_1"
+    },
+    "look=5,px=14,pz=2": {
+      "model": "mechanical:block/ritual_floor/5_14_2"
+    },
+    "look=5,px=14,pz=3": {
+      "model": "mechanical:block/ritual_floor/5_14_3"
+    },
+    "look=5,px=14,pz=4": {
+      "model": "mechanical:block/ritual_floor/5_14_4"
+    },
+    "look=5,px=14,pz=5": {
+      "model": "mechanical:block/ritual_floor/5_14_5"
+    },
+    "look=5,px=14,pz=6": {
+      "model": "mechanical:block/ritual_floor/5_14_6"
+    },
+    "look=5,px=14,pz=7": {
+      "model": "mechanical:block/ritual_floor/5_14_7"
+    },
+    "look=5,px=14,pz=8": {
+      "model": "mechanical:block/ritual_floor/5_14_8"
+    },
+    "look=5,px=14,pz=9": {
+      "model": "mechanical:block/ritual_floor/5_14_9"
+    },
+    "look=5,px=14,pz=10": {
+      "model": "mechanical:block/ritual_floor/5_14_10"
+    },
+    "look=5,px=14,pz=11": {
+      "model": "mechanical:block/ritual_floor/5_14_11"
+    },
+    "look=5,px=14,pz=12": {
+      "model": "mechanical:block/ritual_floor/5_14_12"
+    },
+    "look=5,px=14,pz=13": {
+      "model": "mechanical:block/ritual_floor/5_14_13"
+    },
+    "look=5,px=14,pz=14": {
+      "model": "mechanical:block/ritual_floor/5_14_14"
+    },
+    "look=6,px=0,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_0_0"
+    },
+    "look=6,px=0,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_0_1"
+    },
+    "look=6,px=0,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_0_2"
+    },
+    "look=6,px=0,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_0_3"
+    },
+    "look=6,px=0,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_0_4"
+    },
+    "look=6,px=0,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_0_5"
+    },
+    "look=6,px=0,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_0_6"
+    },
+    "look=6,px=0,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_0_7"
+    },
+    "look=6,px=0,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_0_8"
+    },
+    "look=6,px=0,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_0_9"
+    },
+    "look=6,px=0,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_0_10"
+    },
+    "look=6,px=0,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_0_11"
+    },
+    "look=6,px=0,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_0_12"
+    },
+    "look=6,px=0,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_0_13"
+    },
+    "look=6,px=0,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_0_14"
+    },
+    "look=6,px=1,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_1_0"
+    },
+    "look=6,px=1,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_1_1"
+    },
+    "look=6,px=1,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_1_2"
+    },
+    "look=6,px=1,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_1_3"
+    },
+    "look=6,px=1,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_1_4"
+    },
+    "look=6,px=1,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_1_5"
+    },
+    "look=6,px=1,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_1_6"
+    },
+    "look=6,px=1,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_1_7"
+    },
+    "look=6,px=1,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_1_8"
+    },
+    "look=6,px=1,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_1_9"
+    },
+    "look=6,px=1,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_1_10"
+    },
+    "look=6,px=1,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_1_11"
+    },
+    "look=6,px=1,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_1_12"
+    },
+    "look=6,px=1,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_1_13"
+    },
+    "look=6,px=1,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_1_14"
+    },
+    "look=6,px=2,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_2_0"
+    },
+    "look=6,px=2,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_2_1"
+    },
+    "look=6,px=2,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_2_2"
+    },
+    "look=6,px=2,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_2_3"
+    },
+    "look=6,px=2,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_2_4"
+    },
+    "look=6,px=2,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_2_5"
+    },
+    "look=6,px=2,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_2_6"
+    },
+    "look=6,px=2,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_2_7"
+    },
+    "look=6,px=2,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_2_8"
+    },
+    "look=6,px=2,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_2_9"
+    },
+    "look=6,px=2,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_2_10"
+    },
+    "look=6,px=2,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_2_11"
+    },
+    "look=6,px=2,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_2_12"
+    },
+    "look=6,px=2,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_2_13"
+    },
+    "look=6,px=2,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_2_14"
+    },
+    "look=6,px=3,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_3_0"
+    },
+    "look=6,px=3,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_3_1"
+    },
+    "look=6,px=3,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_3_2"
+    },
+    "look=6,px=3,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_3_3"
+    },
+    "look=6,px=3,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_3_4"
+    },
+    "look=6,px=3,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_3_5"
+    },
+    "look=6,px=3,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_3_6"
+    },
+    "look=6,px=3,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_3_7"
+    },
+    "look=6,px=3,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_3_8"
+    },
+    "look=6,px=3,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_3_9"
+    },
+    "look=6,px=3,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_3_10"
+    },
+    "look=6,px=3,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_3_11"
+    },
+    "look=6,px=3,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_3_12"
+    },
+    "look=6,px=3,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_3_13"
+    },
+    "look=6,px=3,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_3_14"
+    },
+    "look=6,px=4,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_4_0"
+    },
+    "look=6,px=4,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_4_1"
+    },
+    "look=6,px=4,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_4_2"
+    },
+    "look=6,px=4,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_4_3"
+    },
+    "look=6,px=4,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_4_4"
+    },
+    "look=6,px=4,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_4_5"
+    },
+    "look=6,px=4,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_4_6"
+    },
+    "look=6,px=4,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_4_7"
+    },
+    "look=6,px=4,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_4_8"
+    },
+    "look=6,px=4,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_4_9"
+    },
+    "look=6,px=4,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_4_10"
+    },
+    "look=6,px=4,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_4_11"
+    },
+    "look=6,px=4,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_4_12"
+    },
+    "look=6,px=4,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_4_13"
+    },
+    "look=6,px=4,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_4_14"
+    },
+    "look=6,px=5,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_5_0"
+    },
+    "look=6,px=5,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_5_1"
+    },
+    "look=6,px=5,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_5_2"
+    },
+    "look=6,px=5,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_5_3"
+    },
+    "look=6,px=5,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_5_4"
+    },
+    "look=6,px=5,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_5_5"
+    },
+    "look=6,px=5,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_5_6"
+    },
+    "look=6,px=5,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_5_7"
+    },
+    "look=6,px=5,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_5_8"
+    },
+    "look=6,px=5,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_5_9"
+    },
+    "look=6,px=5,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_5_10"
+    },
+    "look=6,px=5,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_5_11"
+    },
+    "look=6,px=5,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_5_12"
+    },
+    "look=6,px=5,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_5_13"
+    },
+    "look=6,px=5,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_5_14"
+    },
+    "look=6,px=6,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_6_0"
+    },
+    "look=6,px=6,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_6_1"
+    },
+    "look=6,px=6,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_6_2"
+    },
+    "look=6,px=6,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_6_3"
+    },
+    "look=6,px=6,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_6_4"
+    },
+    "look=6,px=6,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_6_5"
+    },
+    "look=6,px=6,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_6_6"
+    },
+    "look=6,px=6,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_6_7"
+    },
+    "look=6,px=6,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_6_8"
+    },
+    "look=6,px=6,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_6_9"
+    },
+    "look=6,px=6,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_6_10"
+    },
+    "look=6,px=6,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_6_11"
+    },
+    "look=6,px=6,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_6_12"
+    },
+    "look=6,px=6,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_6_13"
+    },
+    "look=6,px=6,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_6_14"
+    },
+    "look=6,px=7,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_7_0"
+    },
+    "look=6,px=7,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_7_1"
+    },
+    "look=6,px=7,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_7_2"
+    },
+    "look=6,px=7,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_7_3"
+    },
+    "look=6,px=7,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_7_4"
+    },
+    "look=6,px=7,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_7_5"
+    },
+    "look=6,px=7,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_7_6"
+    },
+    "look=6,px=7,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_7_7"
+    },
+    "look=6,px=7,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_7_8"
+    },
+    "look=6,px=7,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_7_9"
+    },
+    "look=6,px=7,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_7_10"
+    },
+    "look=6,px=7,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_7_11"
+    },
+    "look=6,px=7,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_7_12"
+    },
+    "look=6,px=7,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_7_13"
+    },
+    "look=6,px=7,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_7_14"
+    },
+    "look=6,px=8,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_8_0"
+    },
+    "look=6,px=8,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_8_1"
+    },
+    "look=6,px=8,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_8_2"
+    },
+    "look=6,px=8,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_8_3"
+    },
+    "look=6,px=8,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_8_4"
+    },
+    "look=6,px=8,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_8_5"
+    },
+    "look=6,px=8,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_8_6"
+    },
+    "look=6,px=8,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_8_7"
+    },
+    "look=6,px=8,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_8_8"
+    },
+    "look=6,px=8,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_8_9"
+    },
+    "look=6,px=8,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_8_10"
+    },
+    "look=6,px=8,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_8_11"
+    },
+    "look=6,px=8,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_8_12"
+    },
+    "look=6,px=8,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_8_13"
+    },
+    "look=6,px=8,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_8_14"
+    },
+    "look=6,px=9,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_9_0"
+    },
+    "look=6,px=9,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_9_1"
+    },
+    "look=6,px=9,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_9_2"
+    },
+    "look=6,px=9,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_9_3"
+    },
+    "look=6,px=9,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_9_4"
+    },
+    "look=6,px=9,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_9_5"
+    },
+    "look=6,px=9,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_9_6"
+    },
+    "look=6,px=9,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_9_7"
+    },
+    "look=6,px=9,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_9_8"
+    },
+    "look=6,px=9,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_9_9"
+    },
+    "look=6,px=9,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_9_10"
+    },
+    "look=6,px=9,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_9_11"
+    },
+    "look=6,px=9,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_9_12"
+    },
+    "look=6,px=9,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_9_13"
+    },
+    "look=6,px=9,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_9_14"
+    },
+    "look=6,px=10,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_10_0"
+    },
+    "look=6,px=10,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_10_1"
+    },
+    "look=6,px=10,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_10_2"
+    },
+    "look=6,px=10,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_10_3"
+    },
+    "look=6,px=10,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_10_4"
+    },
+    "look=6,px=10,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_10_5"
+    },
+    "look=6,px=10,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_10_6"
+    },
+    "look=6,px=10,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_10_7"
+    },
+    "look=6,px=10,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_10_8"
+    },
+    "look=6,px=10,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_10_9"
+    },
+    "look=6,px=10,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_10_10"
+    },
+    "look=6,px=10,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_10_11"
+    },
+    "look=6,px=10,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_10_12"
+    },
+    "look=6,px=10,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_10_13"
+    },
+    "look=6,px=10,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_10_14"
+    },
+    "look=6,px=11,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_11_0"
+    },
+    "look=6,px=11,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_11_1"
+    },
+    "look=6,px=11,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_11_2"
+    },
+    "look=6,px=11,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_11_3"
+    },
+    "look=6,px=11,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_11_4"
+    },
+    "look=6,px=11,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_11_5"
+    },
+    "look=6,px=11,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_11_6"
+    },
+    "look=6,px=11,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_11_7"
+    },
+    "look=6,px=11,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_11_8"
+    },
+    "look=6,px=11,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_11_9"
+    },
+    "look=6,px=11,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_11_10"
+    },
+    "look=6,px=11,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_11_11"
+    },
+    "look=6,px=11,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_11_12"
+    },
+    "look=6,px=11,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_11_13"
+    },
+    "look=6,px=11,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_11_14"
+    },
+    "look=6,px=12,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_12_0"
+    },
+    "look=6,px=12,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_12_1"
+    },
+    "look=6,px=12,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_12_2"
+    },
+    "look=6,px=12,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_12_3"
+    },
+    "look=6,px=12,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_12_4"
+    },
+    "look=6,px=12,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_12_5"
+    },
+    "look=6,px=12,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_12_6"
+    },
+    "look=6,px=12,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_12_7"
+    },
+    "look=6,px=12,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_12_8"
+    },
+    "look=6,px=12,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_12_9"
+    },
+    "look=6,px=12,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_12_10"
+    },
+    "look=6,px=12,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_12_11"
+    },
+    "look=6,px=12,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_12_12"
+    },
+    "look=6,px=12,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_12_13"
+    },
+    "look=6,px=12,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_12_14"
+    },
+    "look=6,px=13,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_13_0"
+    },
+    "look=6,px=13,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_13_1"
+    },
+    "look=6,px=13,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_13_2"
+    },
+    "look=6,px=13,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_13_3"
+    },
+    "look=6,px=13,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_13_4"
+    },
+    "look=6,px=13,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_13_5"
+    },
+    "look=6,px=13,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_13_6"
+    },
+    "look=6,px=13,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_13_7"
+    },
+    "look=6,px=13,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_13_8"
+    },
+    "look=6,px=13,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_13_9"
+    },
+    "look=6,px=13,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_13_10"
+    },
+    "look=6,px=13,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_13_11"
+    },
+    "look=6,px=13,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_13_12"
+    },
+    "look=6,px=13,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_13_13"
+    },
+    "look=6,px=13,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_13_14"
+    },
+    "look=6,px=14,pz=0": {
+      "model": "mechanical:block/ritual_floor/6_14_0"
+    },
+    "look=6,px=14,pz=1": {
+      "model": "mechanical:block/ritual_floor/6_14_1"
+    },
+    "look=6,px=14,pz=2": {
+      "model": "mechanical:block/ritual_floor/6_14_2"
+    },
+    "look=6,px=14,pz=3": {
+      "model": "mechanical:block/ritual_floor/6_14_3"
+    },
+    "look=6,px=14,pz=4": {
+      "model": "mechanical:block/ritual_floor/6_14_4"
+    },
+    "look=6,px=14,pz=5": {
+      "model": "mechanical:block/ritual_floor/6_14_5"
+    },
+    "look=6,px=14,pz=6": {
+      "model": "mechanical:block/ritual_floor/6_14_6"
+    },
+    "look=6,px=14,pz=7": {
+      "model": "mechanical:block/ritual_floor/6_14_7"
+    },
+    "look=6,px=14,pz=8": {
+      "model": "mechanical:block/ritual_floor/6_14_8"
+    },
+    "look=6,px=14,pz=9": {
+      "model": "mechanical:block/ritual_floor/6_14_9"
+    },
+    "look=6,px=14,pz=10": {
+      "model": "mechanical:block/ritual_floor/6_14_10"
+    },
+    "look=6,px=14,pz=11": {
+      "model": "mechanical:block/ritual_floor/6_14_11"
+    },
+    "look=6,px=14,pz=12": {
+      "model": "mechanical:block/ritual_floor/6_14_12"
+    },
+    "look=6,px=14,pz=13": {
+      "model": "mechanical:block/ritual_floor/6_14_13"
+    },
+    "look=6,px=14,pz=14": {
+      "model": "mechanical:block/ritual_floor/6_14_14"
+    }
+  }
+}

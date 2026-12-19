@@ -1,11 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "o": "mechanical:block/ritual/obelisk",
+    "o": "mechanical:block/ritual/obelisk_tall",
     "b": "mechanical:block/ritual/obelisk_base",
     "t": "mechanical:block/ritual/obelisk_top",
-    "band": "mechanical:block/ritual/obelisk_band_glow",
-    "eye": "mechanical:block/ritual/obelisk_eye_glow",
+    "g": "mechanical:block/ritual/obelisk_tall_glow",
     "particle": "mechanical:block/ritual/o"
   },
   "elements": [
@@ -43,36 +42,36 @@
           "texture": "#o",
           "uv": [
             4,
-            0,
+            4.0,
             12,
-            16
+            8.0
           ]
         },
         "south": {
           "texture": "#o",
           "uv": [
             4,
-            0,
+            4.0,
             12,
-            16
+            8.0
           ]
         },
         "east": {
           "texture": "#o",
           "uv": [
             4,
-            0,
+            4.0,
             12,
-            16
+            8.0
           ]
         },
         "west": {
           "texture": "#o",
           "uv": [
             4,
-            0,
+            4.0,
             12,
-            16
+            8.0
           ]
         }
       }
@@ -90,39 +89,39 @@
       ],
       "faces": {
         "north": {
-          "texture": "#eye",
+          "texture": "#g",
           "uv": [
             3.98,
-            0,
+            4.0,
             12.02,
-            16
+            8.0
           ]
         },
         "south": {
-          "texture": "#eye",
+          "texture": "#g",
           "uv": [
             3.98,
-            0,
+            4.0,
             12.02,
-            16
+            8.0
           ]
         },
         "east": {
-          "texture": "#eye",
+          "texture": "#g",
           "uv": [
             3.98,
-            0,
+            4.0,
             12.02,
-            16
+            8.0
           ]
         },
         "west": {
-          "texture": "#eye",
+          "texture": "#g",
           "uv": [
             3.98,
-            0,
+            4.0,
             12.02,
-            16
+            8.0
           ]
         }
       },

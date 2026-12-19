@@ -32,6 +32,21 @@ crusted obelisks (LOOK) and one big relic that reads from far off (Ritual Relic)
 swamp drowned snags hung with moss, black pools and reeds, mountain slate spires, slate shards and fallen gargoyles,
 plains two barrows with dolmen doors and grave slabs. Art: scripts/gen_ritual_blocks.py polish().
 
+**Glow pass (2026-12-19, user: "does the circle match its boss/biome?" and "make the blocks sit together, connected
+textures"):** every glowing part burns in its boss's colour (blockstate `look` 0-6, RitualProps.GLOW, 0 the Rift's ember
+then Ritual.Group order): cold Hoarwight ice blue, sand Sun-Scoured King amber-gold, forest Rootmother sickly yellow-green,
+swamp Drowned Mother drowned green (black-green bog blood in the bowl), mountain Stonehewn forge orange, plains Barrow
+King grave-green. It reaches the floor's cracks and glyphs, the obelisks' rune line and slit eye, the brazier flames and
+their particles (soul fire for cold, copper-green for forest/swamp/plains), the bowl's ember slot, the dais groove, and
+while a ritual runs the barrier, the open Eye, its beam and the tether (RitualAltarRenderer.GLOW). The floor inside the
+band is one block, Ritual Floor, whose PX/PZ pick its part of one carved 15 x 15 block picture per group (connected by
+position like the Capital's paving): flagstones laid in rings with radial joints, the glyph band as twenty carved panels,
+nine cracks running out from the dais into the seam ring, the bloodstone band as its own ring of slabs going ragged into
+ash; the land's touch (frost, sand, moss, mud and black water, cool slate, chalk) is painted into it. The twelve variant
+floor stones of phase 8 are no longer placed. The obelisk's sides read one 16 x 64 picture over its four blocks (a carved
+channel with a burning rune line rising into the eye); the dais has seamless courses. Ritual Ash frays over the ground it
+lies on (edge blending). Art: scripts/gen_ritual_blocks.py floor_pictures(), obelisk_tall(), dais_look(), glow_looks().
+
 ## Materials per level (agreed 2026-12-19; amounts are starting guesses, tune in play)
 Per surviving player. Rift materials and Umbrite are NOT used here.
 

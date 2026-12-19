@@ -2,7 +2,9 @@
 Eye over the altar and the barrier wall (client/ritual/RitualAltarRenderer.java). The Rift base look: the stone, bands and
 fire are the Rift's textures (scripts/gen_rift_blocks.py) recoloured; the glyphs, the obelisk's slit eye, the blood
 and the great Eye are drawn here; also the Ritual Cache (phase 5). Writes textures, models, blockstates, item models, lang and the pickaxe tag.
-Phase 8 adds the biome groups' variant stones (ritual/worldgen/RitualTints.java, tints()). Run: python scripts/gen_ritual_blocks.py
+Phase 8 adds the biome groups' variant stones (ritual/worldgen/RitualTints.java, tints()). The glow pass: the floor as one
+carved picture per group (floor_pictures(), RitualProps.Floor), the obelisk and dais as single carved pieces, and every
+glowing part in seven looks, its boss's colour (glow_looks(), RitualProps.GLOW). Run: python scripts/gen_ritual_blocks.py
 """
 import colorsys
 import json
@@ -10,6 +12,7 @@ import math
 import random
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1045,10 +1048,381 @@ def polish():
         write(A / f"items/{block}.json", {"model": {"type": "minecraft:model", "model": f"{S}block/{m}"}})
 
 
+# ---------------------------------------------------------------- the glow pass: each circle in its boss's colour, one carved floor
+
+# RitualProps.GLOW: 0 the Rift's ember, then Ritual.Group order. Each a heat ramp (stops at heat 0, .3, .55, .8, 1), from
+# the boss's own glow layer: Hoarwight's BLUE, the Sun-Scoured King's AMBER, the Rootmother's GREEN, the Drowned
+# Mother's GLOW, the Stonehewn's GLOW/HOT/CORE, the Barrow King's GLOW/PALE. RitualAltarRenderer.GLOW keeps in step.
+GLOWS = {
+    0: [(30, 6, 2), (176, 34, 8), (255, 90, 42), (255, 179, 71), (255, 226, 160)],
+    1: [(6, 18, 52), (26, 92, 200), (46, 134, 255), (154, 212, 255), (240, 250, 255)],
+    2: [(40, 16, 2), (200, 106, 16), (255, 166, 42), (255, 216, 120), (255, 246, 210)],
+    3: [(18, 28, 4), (85, 124, 12), (138, 184, 20), (196, 236, 48), (251, 255, 224)],
+    4: [(6, 24, 8), (44, 122, 34), (70, 176, 48), (111, 224, 74), (240, 255, 224)],
+    5: [(40, 8, 2), (200, 70, 10), (255, 122, 18), (255, 195, 90), (255, 240, 192)],
+    6: [(6, 22, 14), (40, 110, 70), (63, 154, 100), (141, 255, 176), (217, 255, 224)],
+}
+STOPS = [0, 0.3, 0.55, 0.8, 1.0]
+# the circle's glowing textures (ember-drawn); each look gets its own copy, regraded
+GLOW_TEX = ["fissure_glow", "rune_0_glow", "rune_1_glow", "rune_2_glow", "rune_3_glow", "flame", "flame_glow", "coals",
+            "altar_slot_glow", "dais_groove_glow", "obelisk_tall_glow"]
+
+
+def heat_rgb(look, t):
+    """Heat (any shape array, 0..1) to the look's colour, an array of shape + (3,)."""
+    pal = np.array(GLOWS[look], float)
+    out = np.stack([np.interp(t, STOPS, pal[:, c]) for c in range(3)], -1)
+    return out
+
+
+def regrade(img, look):
+    """An ember-drawn texture in another glow: each pixel's heat (its red and mostly its green) kept, alpha kept."""
+    a = np.asarray(img.convert("RGBA")).astype(float)
+    t = np.clip((0.3 * a[..., 0] + 0.7 * a[..., 1]) / 255, 0, 1)
+    out = a.copy()
+    out[..., :3] = heat_rgb(look, t)
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+
+
+def obelisk_tall():
+    """The obelisk as one carved piece: a 16 x 64 side picture over its four blocks (spike at the top): a carved channel
+    rising from the plinth into the slit eye with a rune line burning in it, bands cut across it off the block seams."""
+    rnd = random.Random(88)
+    side, glow = blank(16, 64), blank(16, 64)
+    for y in range(64):
+        for x in range(16):
+            v = 34 + rnd.randint(-6, 6) + (5 if (x * 5 + y // 7) % 11 == 0 else 0) - (7 if rnd.random() < 0.07 else 0)
+            v += -6 if x in (3, 12) else 3 if x in (4, 11) else 0  # the arrises
+            side.putpixel((x, y), (v + 4, v - 2, v - 1, 255))
+    for row in (13, 31, 43, 58):  # carved bands: a dark cut, a lit lip under it
+        for x in range(16):
+            side.putpixel((x, row), (12, 8, 8, 255))
+            side.putpixel((x, row + 1), (66, 54, 54, 255))
+    for y in range(32, 62):  # the channel
+        for x in (7, 8):
+            side.putpixel((x, y), (10, 6, 6, 255))
+        if y % 9 == 4:  # a rune node: a small diamond in the line
+            for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+                glow.putpixel((7 + (dx > 0) + dx, y + dy), EMBER + (200,))
+        glow.putpixel((7, y), (EMBER2 if y % 3 else HOT) + (255,))
+        glow.putpixel((8, y), EMBER + (190,))
+    for x in range(16):  # the bands glow faintly in their cut
+        for row in (43, 58):
+            if x % 5:
+                glow.putpixel((x, row), EMBER + (150,))
+    for x in range(4, 12):  # the slit eye, rows 19-29 of the eye block's quarter (16-31)
+        t = (x - 3.5) / 8
+        hh = round(2.6 * math.sin(math.pi * t))
+        for y in range(24 - hh, 24 + hh + 1):
+            glow.putpixel((x, y), EMBER2 + (255,) if abs(y - 24) < hh else EMBER + (255,))
+    for y in range(21, 28):
+        glow.putpixel((7, y), (12, 2, 2, 255))
+        glow.putpixel((8, y), (60, 10, 4, 255))
+    for y in range(9, 13):  # embers licking up the spike from the eye
+        glow.putpixel((7 + (y % 2), y), EMBER + (90 + 25 * (y - 9),))
+    save(side, OUT / "obelisk_tall.png")
+    save(glow, OUT / "obelisk_tall_glow.png")
+
+    def tall(e, part):
+        """Side faces of element e read from the tall picture: its block's quarter, by its own height."""
+        for f, face in e["faces"].items():
+            if f in ("up", "down"):
+                continue
+            u0, v0, u1, v1 = face["uv"]
+            face["uv"] = [u0, round((3 - part) * 4 + v0 / 4, 3), u1, round((3 - part) * 4 + v1 / 4, 3)]
+        return e
+    tx = {"o": "obelisk_tall", "b": "obelisk_base", "t": "obelisk_top", "g": "obelisk_tall_glow"}
+    side4 = ("north", "south", "east", "west")
+    model("ritual_obelisk_base", tx, [el([1, 0, 1], [15, 7, 15], "b", "t"), tall(el([3, 7, 3], [13, 16, 13], "o", "t"), 0),
+                                      tall(el([3, 7, 3], [13, 16, 13], "g", faces=side4, glow=True), 0)], "o")
+    model("ritual_obelisk_shaft", tx, [tall(el([3, 0, 3], [13, 16, 13], "o", "t"), 1), tall(el([3, 0, 3], [13, 16, 13], "g", faces=side4, glow=True), 1)], "o")
+    model("ritual_obelisk_eye", tx, [tall(el([4, 0, 4], [12, 16, 12], "o", "t"), 2), tall(el([4, 0, 4], [12, 16, 12], "g", faces=side4, glow=True), 2)], "o")
+    model("ritual_obelisk_spike", tx, [tall(el([5, 0, 5], [11, 6, 11], "o", "t"), 3), tall(el([6, 6, 6], [10, 11, 10], "o", "t"), 3),
+                                       tall(el([7, 11, 7], [9, 16, 9], "o", "t"), 3), tall(el([5, 0, 5], [11, 6, 11], "g", faces=side4, glow=True), 3),
+                                       el([3, 3, 7], [5, 5, 9], "o", "t"), el([11, 1, 7], [13, 3, 9], "o", "t")], "o")
+
+
+def dais_look():
+    """The dais as one cut piece: a seamless top (no tile edge), risers in long courses whose joints fall off the block
+    seams, the glowing groove running on round it."""
+    rnd = random.Random(19)
+    top = paint_px(16, 16, lambda x, y, r: [v + r.randint(-5, 5) - (8 if r.random() < 0.06 else 0) for v in (58, 45, 47)], 191)
+    save(top, OUT / "dais_top.png")
+
+    def side_px(x, y, r):
+        c = [v + r.randint(-5, 5) for v in (50, 38, 40)]
+        if (y < 6 and x == 10) or (6 < y < 12 and x == 2):
+            c = [16, 11, 12]
+        if y in (6, 12):
+            c = [14, 9, 10]
+        if y in (7, 13):
+            c = [62, 48, 50]
+        return c
+    save(paint_px(16, 16, side_px, 192), OUT / "dais_side.png")
+    del rnd
+
+
+def floor_pictures():
+    """The floor inside the ash edge as one carved picture, 15 x 15 blocks (240 px) round the altar (RitualProps.Floor):
+    flagstones laid in rings with radial joints, the glyph ring as a carved band of twenty panels each with its glyph,
+    nine cracks running out from the dais into the seam ring, the bloodstone band in its own ring of slabs, ragged where
+    the ash takes over. Each look gets its picture (its land's touch: frost, sand, moss, mud, slate, chalk) and its glow."""
+    N = 240
+    jj, ii = np.mgrid[0:N, 0:N]
+    X, Z = (ii + 0.5) / 16 - 7.5, (jj + 0.5) / 16 - 7.5
+    R, ANG = np.hypot(X, Z), np.arctan2(Z, X)
+    rnd = random.Random(515)
+    tex = lambda name: np.asarray(Image.open(OUT / f"{name}.png").convert("RGB")).astype(float)
+    stones = np.stack([tex(f"stone_{i}") for i in range(3)])
+    bloods = np.stack([tex(f"bloodstone_{i}") for i in range(3)])
+    ash = tex("ash_0")
+    h = lambda v, s: ((v * 2654435761 + s * 40503) & 0xFFFF) / 65535.0  # 0..1 from an id
+
+    # the courses: (inner, outer, slabs, phase); the glyph band is the third; the bloodstone band last (outer edge ragged)
+    rout = 7.78 + 0.2 * np.sin(5 * ANG + 1) + 0.13 * np.sin(13 * ANG + 2) + 0.07 * np.sin(29 * ANG)
+    courses = [(1.4, 3.0, 9, 0.0), (3.0, 4.35, 17, 0.5), (4.35, 5.45, 20, 0.0), (5.45, 6.86, 28, 0.5), (7.02, 9.0, 40, 0.25)]
+    flag = np.full((N, N), -1)
+    dj = np.full((N, N), 99.0)  # distance to the nearest joint, px
+    for c, (r0, r1, n, ph) in enumerate(courses):
+        m = (R >= r0) & (R < r1)
+        pos = (ANG / (2 * np.pi) * n + ph + 0.04 * np.sin(R * 5 + c)) % n
+        seg = np.floor(pos).astype(int)
+        frac = pos - seg
+        ang = np.minimum(frac, 1 - frac) * 2 * np.pi * R / n * 16
+        ring = np.minimum(np.abs(R - r0), np.abs(R - r1)) * 16
+        flag[m] = (c * 100 + seg)[m]
+        dj[m] = np.minimum(ang, ring)[m]
+    band = flag >= 400
+    is_ash = R >= rout
+    seam = (R >= 6.86) & (R < 7.02)
+
+    # base colour: each slab its own sample of the stone, its own tone
+    fid = np.maximum(flag, 0)
+    ox, oy = (fid * 7919) % 16, (fid * 104729) % 16
+    k = fid % 3
+    base = np.where(band[..., None], bloods[k, (jj + oy) % 16, (ii + ox) % 16], stones[k, (jj + oy) % 16, (ii + ox) % 16])
+    base = base.mean((0, 1)) + (base - base.mean((0, 1))) * 0.6  # calmer grain: big slabs, not gravel
+    base[band] *= 1.3  # the bloodstone band reads as its own ring
+    tone = 0.84 + 0.4 * np.vectorize(lambda v: h(v, 3))(fid)
+    base *= tone[..., None]
+    base[(flag >= 200) & (flag < 300)] *= 0.82  # the glyph band sits lower
+    big = 0.92 + 0.08 * np.sin(X * 0.9 + 1.3) * np.sin(Z * 1.1 + 0.4) + 0.05 * np.sin(X * 2.3 - Z * 1.7)
+    base *= big[..., None]
+    # chamfered joints: the joint black, the slab's edge a little darker, then a lit lip
+    base[dj < 0.6] = (12, 8, 9)
+    base[(dj >= 0.6) & (dj < 1.6)] *= 0.72
+    base[(dj >= 1.6) & (dj < 2.6)] *= 1.1
+    base[seam] = (8, 5, 5)
+    lip = (R >= 7.02) & (R < 7.1) & ~(R >= rout)
+    base[lip] = base[lip] * 1.5 + 10  # the band's cut edge catching the light
+    # blood soaked in here and there
+    for _ in range(9):
+        a, r, s = rnd.uniform(0, 2 * math.pi), rnd.uniform(2.9, 6.4), rnd.uniform(0.35, 0.8)
+        d = np.hypot(X - math.cos(a) * r, Z - math.sin(a) * r) / s + 0.25 * np.sin(ii * 0.9 + jj * 1.3)
+        w = np.clip(1.2 - d, 0, 0.75)[..., None] * (~seam)[..., None]
+        base = base * (1 - w) + bloods[0, jj % 16, ii % 16] * 0.8 * w
+    # the ash past the ragged edge, with a crumbled lip
+    crumb = (R >= rout - 0.08) & (R < rout + 0.05) & (np.sin(ii * 2.1 + jj * 3.7) > -0.2)
+    base[is_ash] = ash[jj % 16, ii % 16][is_ash]
+    base[crumb] = base[crumb] * 0.5
+
+    # ---- the glow: heat and alpha, painted once, coloured per look
+    H, Al, core = np.zeros((N, N)), np.zeros((N, N)), np.zeros((N, N), bool)
+
+    def px(x, z):
+        return (x + 7.5) * 16, (z + 7.5) * 16
+
+    def stroke(pts, heat, width=1):
+        """A polyline in block coordinates, drawn 1 (or 2) px wide into the core."""
+        for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+            (a0, b0), (a1, b1) = px(x0, z0), px(x1, z1)
+            n = int(max(abs(a1 - a0), abs(b1 - b0)) * 3) + 1
+            for t in np.linspace(0, 1, n):
+                u, v = int(a0 + (a1 - a0) * t), int(b0 + (b1 - b0) * t)
+                for du in range(width):
+                    if 0 <= u + du < N and 0 <= v < N:
+                        H[v, u + du] = max(H[v, u + du], heat)
+                        Al[v, u + du] = 1
+                        core[v, u + du] = True
+
+    glyphs = [[(8, 2, 8, 13), (8, 7, 12, 7)], [(8, 2, 8, 13), (4, 5, 12, 10)], [(4, 3, 12, 12), (4, 12, 12, 3), (8, 2, 8, 13)],
+              [(8, 2, 12, 7), (12, 7, 8, 13), (8, 13, 4, 7), (4, 7, 8, 2)]]
+    centres = []
+    for i in range(20):  # each glyph in its panel, standing on the ring (upright toward the altar)
+        th = (i + 0.5) / 20 * 2 * math.pi
+        cx, cz = math.cos(th) * 4.9, math.sin(th) * 4.9
+        centres.append((cx, cz))
+        tx_, tz_, rx, rz = -math.sin(th), math.cos(th), math.cos(th), math.sin(th)
+        for x0, y0, x1, y1 in glyphs[(i * 7) % 4]:
+            p = lambda x, y: (cx + tx_ * (x - 8) / 16 * 0.8 - rx * (y - 7.5) / 16 * 0.8, cz + tz_ * (x - 8) / 16 * 0.8 - rz * (y - 7.5) / 16 * 0.8)
+            stroke([p(x0, y0), p(x1, y1)], 0.9)
+        # a small diamond on the ring between this panel and the next
+        th2 = (i + 1) / 20 * 2 * math.pi
+        dx_, dz_ = math.cos(th2) * 4.9, math.sin(th2) * 4.9
+        stroke([(dx_ - 0.09, dz_), (dx_, dz_ - 0.09), (dx_ + 0.09, dz_), (dx_, dz_ + 0.09), (dx_ - 0.09, dz_)], 0.7)
+    # the cracks: nine, crooked, from under the dais out to the seam, a branch or two each; they skirt the glyphs
+    for c in range(9):
+        a = c / 9 * 2 * math.pi + rnd.uniform(-0.2, 0.2)
+        r, pts, side = 2.3, [], rnd.choice((-1, 1))  # the side it skirts a glyph on
+        while r < 6.9:
+            pts.append((math.cos(a) * r, math.sin(a) * r))
+            if any(math.hypot(pts[-1][0] - gx, pts[-1][1] - gz) < 0.42 for gx, gz in centres):
+                a += 0.05 * side
+            a += rnd.uniform(-0.07, 0.07)
+            r += 0.22
+            if rnd.random() < 0.07 and 3 < r < 6.3:  # a branch
+                b, rb, bp = a + rnd.choice((-1, 1)) * rnd.uniform(0.25, 0.45), r, []
+                for _ in range(rnd.randint(4, 8)):
+                    bp.append((math.cos(b) * rb, math.sin(b) * rb))
+                    b += rnd.uniform(-0.1, 0.1)
+                    rb += 0.2
+                stroke(bp, 0.6)
+        pts.append((math.cos(a) * 6.94, math.sin(a) * 6.94))
+        stroke(pts[:6], 0.95, 2)
+        stroke(pts[5:], 0.82)
+    ring = lambda r0, w: np.abs(R - r0) * 16 < w
+    sm = ring(6.94, 1.0)
+    H[sm], Al[sm], core[sm] = np.maximum(H[sm], 0.97), 1, True
+    for r0 in (4.36, 5.44):  # the glyph band's edges, dim
+        m = ring(r0, 0.5) & ~core
+        H[m], Al[m] = 0.5, 0.6
+    # halos round the core, two rings, fading
+    grow = core.copy()
+    for heat, alpha in ((0.42, 0.5), (0.32, 0.2)):
+        g = grow.copy()
+        g[1:] |= grow[:-1]
+        g[:-1] |= grow[1:]
+        g[:, 1:] |= grow[:, :-1]
+        g[:, :-1] |= grow[:, 1:]
+        new = g & ~grow & (Al < alpha)
+        H[new], Al[new] = heat, alpha
+        grow = g
+    # the cut under the glow, dark in the stone
+    base *= (1 - 0.8 * np.clip(Al, 0, 1))[..., None]
+
+    # ---- each look: its land's touch on the stone (not on the ash), its glow
+    stone_ok = ~is_ash & ~seam
+    joint = (dj < 1.3) & stone_ok & ~band & (speck_j := np.random.default_rng(3).random((N, N)) < 0.75)
+    patch = (np.sin(X * 1.7 + 0.5) + np.sin(Z * 2.1 - 1.2) + np.sin((X + Z) * 3.1) + 0.6 * np.sin(X * 7 - Z * 5)) / 3.6
+    rr = np.random.default_rng(7)
+    speck = rr.random((N, N))
+
+    def touch(img, col, where, alpha):
+        w = (where * alpha)[..., None] if np.ndim(alpha) else where[..., None] * alpha
+        return img * (1 - w) + np.array(col, float) * w
+
+    for look in range(7):
+        b = base.copy()
+        if look == 1:  # rime in the joints and in frosted patches, sparkling
+            b = touch(b, (206, 226, 238), joint, 0.45)
+            b = touch(b, (214, 232, 242), stone_ok & (patch > 0.3) & (speck < 0.55), 0.4)
+            b = touch(b, (240, 248, 255), stone_ok & (speck < 0.006), 0.9)
+        elif look == 2:  # sand in the joints, drifted in patches
+            b = touch(b, (190, 166, 120), joint, 0.5)
+            b = touch(b, (204, 180, 134), stone_ok & (patch > 0.25) & (speck < 0.7), 0.45)
+        elif look == 3:  # moss in the joints and creeping over, a fungus speck
+            b = touch(b, (62, 92, 36), joint, 0.6)
+            b = touch(b, (74, 104, 42), stone_ok & (patch > 0.32) & (speck < 0.6), 0.5)
+            b = touch(b, (186, 124, 70), stone_ok & (speck > 0.996), 1.0)
+        elif look == 4:  # black water standing in the joints, mud stains, a wet glint
+            b = touch(b, (18, 26, 22), joint, 0.85)
+            b = touch(b, (48, 38, 28), stone_ok & (patch > 0.2), 0.55)
+            b = touch(b, (110, 140, 150), stone_ok & (patch > 0.45) & (speck < 0.02), 0.8)
+        elif look == 5:  # the stone gone to cold slate, grit in the joints
+            b = b * np.array([0.86, 0.92, 1.06])
+            b = touch(b, (70, 72, 78), joint, 0.4)
+            b = touch(b, (96, 98, 104), stone_ok & (patch > 0.4) & (speck < 0.25), 0.5)
+        elif look == 6:  # chalk dust in the joints and scuffed over, a bone chip
+            b = touch(b, (208, 206, 194), joint, 0.4)
+            b = touch(b, (216, 214, 202), stone_ok & (patch > 0.35) & (speck < 0.45), 0.3)
+            b = touch(b, (232, 226, 204), stone_ok & (speck > 0.995), 1.0)
+        Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).save(OUT / f"floor_{look}.png")
+        g = np.zeros((N, N, 4))
+        g[..., :3] = heat_rgb(look, H)
+        g[..., 3] = Al * 255
+        Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).save(OUT / f"floor_{look}_glow.png")
+
+    # the models: each block its slice of the picture, all faces (a cut edge shows the slabs' ends), its glow on top
+    vs = {}
+    for look in range(7):
+        for x in range(15):
+            for z in range(15):
+                uvs = [round(x * 16 / 15, 4), round(z * 16 / 15, 4), round((x + 1) * 16 / 15, 4), round((z + 1) * 16 / 15, 4)]
+                base_el = {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {f: {"texture": "#b", "uv": uvs, "cullface": f} for f in FACES}}
+                glow_el = {"from": [0, 16.02, 0], "to": [16, 16.02, 16], "shade": False, "light_emission": 15,
+                           "faces": {"up": {"texture": "#g", "uv": uvs, "cullface": "up"}}}
+                name = f"ritual_floor/{look}_{x}_{z}"
+                write(A / f"models/block/{name}.json", {"parent": "minecraft:block/block",
+                      "textures": {"b": T + f"floor_{look}", "g": T + f"floor_{look}_glow", "particle": T + "stone_0"}, "elements": [base_el, glow_el]})
+                vs[f"look={look},px={x},pz={z}"] = {"model": S + "block/" + name}
+    write(A / "blockstates/ritual_floor.json", {"variants": vs})
+    write(A / "items/ritual_floor.json", {"model": {"type": "minecraft:model", "model": S + "block/ritual_floor/0_11_7"}})
+
+
+def glow_looks():
+    """Every glowing block in seven looks: its glow textures regraded, a copy of each model using them (look 0 keeps the
+    original), the blockstates keyed by look too. The swamp's bowl holds black-green bog blood."""
+    for name in GLOW_TEX:
+        src = Image.open(OUT / f"{name}.png")
+        for look in range(1, 7):
+            save(regrade(src, look), OUT / f"{name}_{look}.png")
+    for name in ("blood", "blood_drip"):
+        save(recolour(Image.open(OUT / f"{name}.png").convert("RGBA"), hue=0.27, sat=0.55, gain=0.55), OUT / f"{name}_4.png")
+    # the Eye's light: open, and the shut one's seam
+    for name in ("ritual_eye_open", "ritual_eye_shut_glow"):
+        src = Image.open(ENT / f"{name}.png")
+        for look in range(1, 7):
+            save(regrade(src, look), ENT / f"{name}_{look}.png")
+
+    def retex(tex, look):
+        short = tex.split("/")[-1]
+        if look and short in GLOW_TEX:
+            return tex + f"_{look}"
+        if look == 4 and short in ("blood", "blood_drip"):
+            return tex + "_4"
+        return tex
+
+    models = ["ritual_fissure", "ritual_brazier", "ritual_dais_step", "ritual_dais_step_corner", "ritual_dais", "ritual_dais_corner",
+              "ritual_altar", "ritual_obelisk_base", "ritual_obelisk_shaft", "ritual_obelisk_eye", "ritual_obelisk_spike"] + [f"ritual_rune_stone_{k}" for k in range(4)]
+    for m in models:
+        src = json.loads((A / f"models/block/{m}.json").read_text(encoding="utf-8"))
+        for look in range(1, 7):
+            write(A / f"models/block/{m}_g{look}.json", {**src, "textures": {k: retex(v, look) for k, v in src["textures"].items()}})
+
+    def suffix(v, look):
+        if isinstance(v, list):
+            return [suffix(x, look) for x in v]
+        return {**v, "model": v["model"] + (f"_g{look}" if look else "")}
+
+    states = {b: json.loads((A / f"blockstates/{b}.json").read_text(encoding="utf-8")) for b in
+              ("ritual_fissure", "ritual_rune_stone", "ritual_brazier", "ritual_dais_step", "ritual_dais_step_corner", "ritual_dais", "ritual_dais_corner")}
+    states["ritual_altar"] = {"variants": {"": {"model": S + "block/ritual_altar"}}}
+    for b, st in states.items():
+        vs = {}
+        for key, v in st["variants"].items():
+            if "look=" in key:  # already done (a rerun of this pass alone)
+                vs[key] = v
+                continue
+            for look in range(7):
+                vs[(key + "," if key else "") + f"look={look}"] = suffix(v, look)
+        write(A / f"blockstates/{b}.json", {"variants": vs})
+    ob = json.loads((A / "blockstates/ritual_obelisk.json").read_text(encoding="utf-8"))
+    mp = []
+    for part in ob["multipart"]:
+        w = part["when"]
+        if "look" in w:  # a group's crust
+            mp.append(part)
+            continue
+        for look in range(7):
+            mp.append({"when": {**w, "look": str(look)}, "apply": suffix(part["apply"], look)})
+    write(A / "blockstates/ritual_obelisk.json", {"multipart": mp})
+
+
 POLISH = {"ritual_dais_step": "Ritual Dais Step", "ritual_dais_step_corner": "Ritual Dais Step Corner", "ritual_dais": "Ritual Dais",
           "ritual_dais_corner": "Ritual Dais Corner", "ritual_drift": "Ritual Drift", "ritual_ruin": "Ritual Ruin Stone",
           "ritual_relic": "Ritual Relic"}
 NAMES.update(POLISH)
+NAMES["ritual_floor"] = "Ritual Floor"
 
 
 # ---------------------------------------------------------------- lang and tags
@@ -1133,5 +1507,9 @@ if __name__ == "__main__":
     models()
     tints()
     polish()
+    obelisk_tall()
+    dais_look()
+    floor_pictures()
+    glow_looks()
     data()
     print("ritual blocks ok:", len(NAMES))

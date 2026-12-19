@@ -1,0 +1,261 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "o": "mechanical:block/ritual/obelisk",
+    "t": "mechanical:block/ritual/obelisk_top",
+    "i": "mechanical:block/ritual/brazier_iron",
+    "c": "mechanical:block/ritual/coals_2",
+    "f": "mechanical:block/ritual/flame_2",
+    "fg": "mechanical:block/ritual/flame_glow_2",
+    "particle": "mechanical:block/ritual/i"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        8,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#t",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ]
+        },
+        "north": {
+          "texture": "#o",
+          "uv": [
+            5,
+            8,
+            11,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#o",
+          "uv": [
+            5,
+            8,
+            11,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#o",
+          "uv": [
+            5,
+            8,
+            11,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#o",
+          "uv": [
+            5,
+            8,
+            11,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        8,
+        2
+      ],
+      "to": [
+        14,
+        12,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#i",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#i",
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ]
+        },
+        "north": {
+          "texture": "#i",
+          "uv": [
+            2,
+            4,
+            14,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#i",
+          "uv": [
+            2,
+            4,
+            14,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#i",
+          "uv": [
+            2,
+            4,
+            14,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#i",
+          "uv": [
+            2,
+            4,
+            14,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2.98,
+        11.48,
+        2.98
+      ],
+      "to": [
+        13.02,
+        11.52,
+        13.02
+      ],
+      "faces": {
+        "up": {
+          "texture": "#c",
+          "uv": [
+            2.98,
+            2.98,
+            13.02,
+            13.02
+          ]
+        }
+      },
+      "light_emission": 12,
+      "shade": false
+    },
+    {
+      "from": [
+        2,
+        11,
+        8
+      ],
+      "to": [
+        14,
+        23,
+        8
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "faces": {
+        "north": {
+          "texture": "#fg",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fg",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        11,
+        2
+      ],
+      "to": [
+        8,
+        23,
+        14
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "faces": {
+        "east": {
+          "texture": "#fg",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#fg",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

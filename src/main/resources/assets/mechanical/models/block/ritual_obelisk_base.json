@@ -1,11 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "o": "mechanical:block/ritual/obelisk",
+    "o": "mechanical:block/ritual/obelisk_tall",
     "b": "mechanical:block/ritual/obelisk_base",
     "t": "mechanical:block/ritual/obelisk_top",
-    "band": "mechanical:block/ritual/obelisk_band_glow",
-    "eye": "mechanical:block/ritual/obelisk_eye_glow",
+    "g": "mechanical:block/ritual/obelisk_tall_glow",
     "particle": "mechanical:block/ritual/o"
   },
   "elements": [
@@ -111,36 +110,36 @@
           "texture": "#o",
           "uv": [
             3,
-            0,
+            12.0,
             13,
-            9
+            14.25
           ]
         },
         "south": {
           "texture": "#o",
           "uv": [
             3,
-            0,
+            12.0,
             13,
-            9
+            14.25
           ]
         },
         "east": {
           "texture": "#o",
           "uv": [
             3,
-            0,
+            12.0,
             13,
-            9
+            14.25
           ]
         },
         "west": {
           "texture": "#o",
           "uv": [
             3,
-            0,
+            12.0,
             13,
-            9
+            14.25
           ]
         }
       }
@@ -158,39 +157,39 @@
       ],
       "faces": {
         "north": {
-          "texture": "#band",
+          "texture": "#g",
           "uv": [
             2.98,
-            0,
+            12.0,
             13.02,
-            9.02
+            14.255
           ]
         },
         "south": {
-          "texture": "#band",
+          "texture": "#g",
           "uv": [
             2.98,
-            0,
+            12.0,
             13.02,
-            9.02
+            14.255
           ]
         },
         "east": {
-          "texture": "#band",
+          "texture": "#g",
           "uv": [
             2.98,
-            0,
+            12.0,
             13.02,
-            9.02
+            14.255
           ]
         },
         "west": {
-          "texture": "#band",
+          "texture": "#g",
           "uv": [
             2.98,
-            0,
+            12.0,
             13.02,
-            9.02
+            14.255
           ]
         }
       },

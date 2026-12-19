@@ -1,7 +1,25 @@
 {
   "variants": {
-    "": {
+    "look=0": {
       "model": "mechanical:block/ritual_altar"
+    },
+    "look=1": {
+      "model": "mechanical:block/ritual_altar_g1"
+    },
+    "look=2": {
+      "model": "mechanical:block/ritual_altar_g2"
+    },
+    "look=3": {
+      "model": "mechanical:block/ritual_altar_g3"
+    },
+    "look=4": {
+      "model": "mechanical:block/ritual_altar_g4"
+    },
+    "look=5": {
+      "model": "mechanical:block/ritual_altar_g5"
+    },
+    "look=6": {
+      "model": "mechanical:block/ritual_altar_g6"
     }
   }
 }

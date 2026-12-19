@@ -1,0 +1,132 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "o": "mechanical:block/ritual/obelisk_tall",
+    "b": "mechanical:block/ritual/obelisk_base",
+    "t": "mechanical:block/ritual/obelisk_top",
+    "g": "mechanical:block/ritual/obelisk_tall_glow_1",
+    "particle": "mechanical:block/ritual/o"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#t",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "north": {
+          "texture": "#o",
+          "uv": [
+            4,
+            4.0,
+            12,
+            8.0
+          ]
+        },
+        "south": {
+          "texture": "#o",
+          "uv": [
+            4,
+            4.0,
+            12,
+            8.0
+          ]
+        },
+        "east": {
+          "texture": "#o",
+          "uv": [
+            4,
+            4.0,
+            12,
+            8.0
+          ]
+        },
+        "west": {
+          "texture": "#o",
+          "uv": [
+            4,
+            4.0,
+            12,
+            8.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3.98,
+        -0.02,
+        3.98
+      ],
+      "to": [
+        12.02,
+        16.02,
+        12.02
+      ],
+      "faces": {
+        "north": {
+          "texture": "#g",
+          "uv": [
+            3.98,
+            4.0,
+            12.02,
+            8.0
+          ]
+        },
+        "south": {
+          "texture": "#g",
+          "uv": [
+            3.98,
+            4.0,
+            12.02,
+            8.0
+          ]
+        },
+        "east": {
+          "texture": "#g",
+          "uv": [
+            3.98,
+            4.0,
+            12.02,
+            8.0
+          ]
+        },
+        "west": {
+          "texture": "#g",
+          "uv": [
+            3.98,
+            4.0,
+            12.02,
+            8.0
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    }
+  ]
+}

@@ -3,7 +3,6 @@ package com.mechanical.ritual;
 import java.util.function.Supplier;
 
 import com.mechanical.Mechanical;
-import com.mechanical.rift.RiftShapes;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -32,14 +31,19 @@ public final class RitualBlocks {
 
     public static final DeferredBlock<Block> STONE = cube("ritual_stone", MapColor.COLOR_BLACK, 0);
     public static final DeferredBlock<Block> BLOODSTONE = cube("ritual_bloodstone", MapColor.CRIMSON_NYLIUM, 0);
-    public static final DeferredBlock<Block> FISSURE = cube("ritual_fissure", MapColor.COLOR_BLACK, 6);
-    public static final DeferredBlock<Block> RUNE_STONE = cube("ritual_rune_stone", MapColor.COLOR_BLACK, 5);
+    public static final DeferredBlock<RitualProps.Glow> FISSURE = Mechanical.BLOCKS.registerBlock("ritual_fissure", RitualProps.Glow::new,
+            p -> stone(MapColor.COLOR_BLACK, 6).get());
+    public static final DeferredBlock<RitualProps.Glow> RUNE_STONE = Mechanical.BLOCKS.registerBlock("ritual_rune_stone", RitualProps.Glow::new,
+            p -> stone(MapColor.COLOR_BLACK, 5).get());
+    /** The floor inside the ash edge, one carved picture (RitualProps.Floor): a dim light all over it, its cracks and glyphs glowing. */
+    public static final DeferredBlock<RitualProps.Floor> FLOOR = Mechanical.BLOCKS.registerBlock("ritual_floor", RitualProps.Floor::new,
+            p -> stone(MapColor.COLOR_BLACK, 4).get());
     public static final DeferredBlock<Block> ASH = Mechanical.BLOCKS.registerBlock("ritual_ash", Block::new,
             p -> Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.8F).sound(SoundType.SAND).noLootTable());
     public static final DeferredBlock<RitualObeliskBlock> OBELISK = Mechanical.BLOCKS.registerBlock("ritual_obelisk", RitualObeliskBlock::new,
             p -> stone(MapColor.COLOR_BLACK, 7).get().noOcclusion().pushReaction(PushReaction.IMMOVEABLE));
-    public static final DeferredBlock<RiftShapes.DecorBlock> BRAZIER = Mechanical.BLOCKS.registerBlock("ritual_brazier",
-            p -> new RiftShapes.DecorBlock(p, 2, 0, 2, 14, 12, 14),
+    public static final DeferredBlock<RitualProps.GlowDecor> BRAZIER = Mechanical.BLOCKS.registerBlock("ritual_brazier",
+            p -> new RitualProps.GlowDecor(p, true, 2, 0, 2, 14, 12, 14),
             p -> stone(MapColor.COLOR_BLACK, 15).get().noOcclusion().sound(SoundType.IRON).pushReaction(PushReaction.IMMOVEABLE));
     /** Unbreakable: it keeps who has used the circle up. */
     public static final DeferredBlock<RitualAltarBlock> ALTAR = Mechanical.BLOCKS.registerBlock("ritual_altar", RitualAltarBlock::new,
@@ -55,12 +59,12 @@ public final class RitualBlocks {
             () -> new BlockEntityType<>(RitualCacheBlockEntity::new, CACHE.get()));
 
     // the look pass: the stepped dais round the altar (risers and rounded corners, facing out), and the dressing (RitualProps)
-    private static DeferredBlock<RiftShapes.DecorBlock> dais(String name, int height) {
-        return Mechanical.BLOCKS.registerBlock(name, p -> new RiftShapes.DecorBlock(p, 0, 0, 0, 16, height, 16),
+    private static DeferredBlock<RitualProps.GlowDecor> dais(String name, int height) {
+        return Mechanical.BLOCKS.registerBlock(name, p -> new RitualProps.GlowDecor(p, false, 0, 0, 0, 16, height, 16),
                 p -> stone(MapColor.COLOR_BLACK, 0).get().noOcclusion());
     }
 
-    public static final DeferredBlock<RiftShapes.DecorBlock> DAIS_STEP = dais("ritual_dais_step", 6), DAIS_STEP_CORNER = dais("ritual_dais_step_corner", 6),
+    public static final DeferredBlock<RitualProps.GlowDecor> DAIS_STEP = dais("ritual_dais_step", 6), DAIS_STEP_CORNER = dais("ritual_dais_step_corner", 6),
             DAIS = dais("ritual_dais", 12), DAIS_CORNER = dais("ritual_dais_corner", 12);
     public static final DeferredBlock<RitualProps.Drift> DRIFT = Mechanical.BLOCKS.registerBlock("ritual_drift", RitualProps.Drift::new,
             p -> Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.4F).sound(SoundType.SAND).noLootTable().noOcclusion());

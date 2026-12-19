@@ -565,7 +565,7 @@ public class Hoarwight extends Monster {
             BlockPos f = floor(level, c.x + Mth.cos(a) * 4.5, c.z + Mth.sin(a) * 4.5);
             if (f == null) f = floor(level, c.x + Mth.cos(a) * 2.5, c.z + Mth.sin(a) * 2.5);
             if (f != null) {
-                place(level, f, RitualBlocks.RUNE_STONE.get().defaultBlockState(), -1);
+                place(level, f, RitualBlocks.RUNE_STONE.get().defaultBlockState().setValue(com.mechanical.ritual.RitualProps.GLOW, 1), -1); // in his ice-blue
                 runes.add(f);
             }
         }

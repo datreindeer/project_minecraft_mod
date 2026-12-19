@@ -1,6 +1,6 @@
 {
   "variants": {
-    "": [
+    "look=0": [
       {
         "model": "mechanical:block/ritual_fissure"
       },
@@ -14,6 +14,108 @@
       },
       {
         "model": "mechanical:block/ritual_fissure",
+        "y": 270
+      }
+    ],
+    "look=1": [
+      {
+        "model": "mechanical:block/ritual_fissure_g1"
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g1",
+        "y": 270
+      }
+    ],
+    "look=2": [
+      {
+        "model": "mechanical:block/ritual_fissure_g2"
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g2",
+        "y": 270
+      }
+    ],
+    "look=3": [
+      {
+        "model": "mechanical:block/ritual_fissure_g3"
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g3",
+        "y": 270
+      }
+    ],
+    "look=4": [
+      {
+        "model": "mechanical:block/ritual_fissure_g4"
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g4",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g4",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g4",
+        "y": 270
+      }
+    ],
+    "look=5": [
+      {
+        "model": "mechanical:block/ritual_fissure_g5"
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g5",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g5",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g5",
+        "y": 270
+      }
+    ],
+    "look=6": [
+      {
+        "model": "mechanical:block/ritual_fissure_g6"
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g6",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g6",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_fissure_g6",
         "y": 270
       }
     ]

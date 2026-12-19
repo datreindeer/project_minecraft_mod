@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -24,6 +25,12 @@ public class RitualAltarBlock extends Block implements EntityBlock {
 
     public RitualAltarBlock(Properties p) {
         super(p);
+        registerDefaultState(stateDefinition.any().setValue(RitualProps.GLOW, 0));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(RitualProps.GLOW); // the slot and the bowl glow in the circle's colour
     }
 
     @Override

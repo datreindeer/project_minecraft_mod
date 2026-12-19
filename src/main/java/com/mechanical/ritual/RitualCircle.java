@@ -17,10 +17,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * Builds a Ritual Circle as the approved mockup draws it (docs/ritual-circles-plan.md "Look"), round an altar: a black
- * stone floor out to {@link #FLOOR} with nine glowing fissures running out from the altar, a ring of twenty glowing
- * glyphs at 4.9 and a glowing seam where the inner ring ends (stand inside it to take part), a bloodstone band to
- * {@link #BAND}, a ragged ash edge to {@link #EDGE}, spiked obelisks with slit eyes on the four diagonals, braziers on the
+ * Builds a Ritual Circle as the approved mockup draws it (docs/ritual-circles-plan.md "Look"), round an altar: out to
+ * {@link #BAND} one carved floor picture (RitualProps.Floor: flagstones in rings, nine glowing cracks running out from
+ * the altar, a band of twenty glowing glyphs at 4.9, a glowing seam at {@link #FLOOR} where the inner ring ends (stand
+ * inside it to take part), the bloodstone band), every glowing part in the group's boss's colour (RitualProps.GLOW),
+ * a ragged ash edge to {@link #EDGE}, spiked obelisks with slit eyes on the four diagonals, braziers on the
  * four sides, and the altar's blood bowl on a two-step dais. Past the edge the circle frays out into the land: ash
  * drifting in patches that thin out (further in some places than others, so the outline reads round and ragged, never
  * square), fragments of its floor, and the old broken ring of standing stones at {@link #RING} in the land's own stone.
@@ -50,6 +51,7 @@ public final class RitualCircle {
         int fy = w.fy;
         BlockPos altar = new BlockPos(feet.getX(), fy + 1, feet.getZ());
         if (level.getBlockEntity(altar) instanceof RitualAltarBlockEntity old && old.running()) old.participants().clear(); // it fails and ends
+        int look = RitualProps.look(group);
         // floor, footing under it, air over it; and past the edge the ash fraying out into the land
         for (int dx = -R; dx <= R; dx++)
             for (int dz = -R; dz <= R; dz++) {
@@ -58,12 +60,9 @@ public final class RitualCircle {
                 BlockPos f = w.at(dx, fy, dz);
                 if (d <= EDGE) {
                     for (int up = 1; up <= Ritual.HEIGHT + 3; up++) set(w, f.above(up), Blocks.AIR.defaultBlockState());
-                    BlockState floor;
-                    if (d <= FLOOR) floor = RitualTints.floor(group, f); // the black stone, with the biome's touch
-                    else if (d <= BAND && !(d > BAND - 0.5 && roll(f, 4) < 0.4F)) floor = RitualBlocks.BLOODSTONE.get().defaultBlockState();
-                    else floor = RitualTints.edge(group, f); // ash, or here and there the land's own ground
-                    if (d > FLOOR - 0.9 && d <= FLOOR) floor = RitualBlocks.FISSURE.get().defaultBlockState(); // the inner ring's seam
-                    set(w, f, floor);
+                    // inside the band, one carved picture in the group's glow and touch; past it ash, or here and there the land's own ground
+                    set(w, f, d <= BAND ? RitualBlocks.FLOOR.get().defaultBlockState().setValue(RitualProps.Floor.PX, dx + 7)
+                            .setValue(RitualProps.Floor.PZ, dz + 7).setValue(RitualProps.GLOW, look) : RitualTints.edge(group, f));
                     for (int down = 1; down <= 4; down++) {
                         BlockPos b = f.below(down);
                         BlockState s = level.getBlockState(b);
@@ -73,28 +72,8 @@ public final class RitualCircle {
                 }
                 fray(w, group, f, dx, dz, d);
             }
-        // blood soaked into the floor
-        for (int i = 0; i < 14; i++) {
-            double a = rnd.nextDouble() * Mth.TWO_PI, r = 1.8 + rnd.nextDouble() * 4.2;
-            int x = (int) Math.round(Math.cos(a) * r), z = (int) Math.round(Math.sin(a) * r);
-            set(w, w.at(x, fy, z), RitualBlocks.BLOODSTONE.get().defaultBlockState());
-            if (rnd.nextBoolean()) set(w, w.at(x + rnd.nextInt(2), fy, z + rnd.nextInt(2)), RitualBlocks.BLOODSTONE.get().defaultBlockState());
-        }
-        // nine fissures running out from the altar, crooked
-        for (int k = 0; k < 9; k++) {
-            double a0 = k / 9.0 * Mth.TWO_PI + (rnd.nextDouble() - 0.5) * 0.4, end = 5.6 + rnd.nextDouble() * 1.2;
-            for (double r = 1.7; r <= end; r += 0.5) {
-                double a = a0 + (rnd.nextDouble() - 0.5) * 0.3;
-                set(w, w.at((int) Math.round(Math.cos(a) * r), fy, (int) Math.round(Math.sin(a) * r)), RitualBlocks.FISSURE.get().defaultBlockState());
-            }
-        }
-        // the glyph ring
-        for (int i = 0; i < 20; i++) {
-            double a = i / 20.0 * Mth.TWO_PI;
-            set(w, w.at((int) Math.round(Math.cos(a) * 4.9), fy, (int) Math.round(Math.sin(a) * 4.9)), RitualBlocks.RUNE_STONE.get().defaultBlockState());
-        }
         // the old ring of standing stones round it, broken (two gone): the land's own stone, a few gone black with the Rift
-        int look = group.ordinal() + 1, n = 13, gap = rnd.nextInt(n);
+        int n = 13, gap = rnd.nextInt(n);
         for (int i = 0; i < n; i++) {
             double a = (i + (rnd.nextDouble() - 0.5) * 0.5) / n * Mth.TWO_PI;
             int shape = new int[] {0, 0, 3, 1, 0, 2, 3, 1}[rnd.nextInt(8)], stoneLook = rnd.nextFloat() < 0.2F ? 0 : look;
@@ -122,7 +101,7 @@ public final class RitualCircle {
                         .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.from2DDataValue((sx + sz + 2) / 2)));
             }
         for (int[] s : new int[][] {{7, 0}, {-7, 0}, {0, 7}, {0, -7}})
-            set(w, w.at(s[0], fy + 1, s[1]), RitualBlocks.BRAZIER.get().defaultBlockState());
+            set(w, w.at(s[0], fy + 1, s[1]), RitualBlocks.BRAZIER.get().defaultBlockState().setValue(RitualProps.GLOW, look));
         // the dais: a low step (Chebyshev 2) and a high one (1), rounded at the corners, every riser facing out
         for (int dx = -2; dx <= 2; dx++)
             for (int dz = -2; dz <= 2; dz++) {
@@ -133,9 +112,10 @@ public final class RitualCircle {
                 // a corner piece is rounded toward its facing's clockwise side: south-east when it faces south
                 Direction facing = corner ? (dx > 0 ? dz > 0 ? Direction.SOUTH : Direction.EAST : dz > 0 ? Direction.WEST : Direction.NORTH)
                         : dz == c ? Direction.SOUTH : dz == -c ? Direction.NORTH : dx == c ? Direction.EAST : Direction.WEST;
-                set(w, altar.offset(dx, 0, dz), block.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
+                set(w, altar.offset(dx, 0, dz), block.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facing)
+                        .setValue(RitualProps.GLOW, look));
             }
-        set(w, altar, RitualBlocks.ALTAR.get().defaultBlockState());
+        set(w, altar, RitualBlocks.ALTAR.get().defaultBlockState().setValue(RitualProps.GLOW, look));
         if ((clip == null || clip.isInside(altar)) && level.getBlockEntity(altar) instanceof RitualAltarBlockEntity a) a.setup(ritualLevel, group);
         return altar;
     }

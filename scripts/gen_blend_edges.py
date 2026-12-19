@@ -131,6 +131,8 @@ def table():
                 bricks.append(b)
             else:
                 raw.append(b)
+    # a Ritual Circle's ash sifts out over whatever ground and stone it lies on (ritual/RitualCircle: its ragged edge)
+    add("mechanical:ritual_ash", G | S, "noise")
     # living ground on top: grass creeps over everything it shares a group with, moss nearly as much
     add("grass_block", G | S, "noise")
     add("mechanical:turf", G, "noise")

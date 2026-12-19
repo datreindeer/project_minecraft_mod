@@ -152,7 +152,7 @@ public class RitualAltarBlockEntity extends BlockEntity {
         Ritual.RUNNING.add(this);
         Vec3 c = centre();
         sl.playSound(null, worldPosition, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.5F, 0.6F);
-        sl.sendParticles(ParticleTypes.FLAME, c.x, c.y + 2.4, c.z, 30, 0.6, 0.3, 0.6, 0.02);
+        sl.sendParticles(RitualProps.flame(RitualProps.look(group)), c.x, c.y + 2.4, c.z, 30, 0.6, 0.3, 0.6, 0.02);
         started = who.size();
         for (ServerPlayer p : who) {
             p.sendSystemMessage(Component.translatable("message.mechanical.ritual.begins"));
@@ -402,7 +402,7 @@ public class RitualAltarBlockEntity extends BlockEntity {
             for (LivingEntity m : all()) {
                 if (!m.isAlive()) continue;
                 sl.sendParticles(ParticleTypes.LARGE_SMOKE, m.getX(), m.getY() + 1, m.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
-                sl.sendParticles(ParticleTypes.FLAME, m.getX(), m.getY() + 1, m.getZ(), 8, 0.3, 0.6, 0.3, 0.02);
+                sl.sendParticles(RitualProps.flame(RitualProps.look(group)), m.getX(), m.getY() + 1, m.getZ(), 8, 0.3, 0.6, 0.3, 0.02);
                 m.discard();
             }
         mobs.clear();

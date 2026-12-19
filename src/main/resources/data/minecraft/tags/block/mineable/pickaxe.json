@@ -932,6 +932,7 @@
     "mechanical:ritual_dais",
     "mechanical:ritual_dais_corner",
     "mechanical:ritual_ruin",
-    "mechanical:ritual_relic"
+    "mechanical:ritual_relic",
+    "mechanical:ritual_floor"
   ]
 }

@@ -1,0 +1,110 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "b": "mechanical:block/ritual/floor_0",
+    "g": "mechanical:block/ritual/floor_0_glow",
+    "particle": "mechanical:block/ritual/stone_0"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#b",
+          "uv": [
+            5.3333,
+            0.0,
+            6.4,
+            1.0667
+          ],
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#b",
+          "uv": [
+            5.3333,
+            0.0,
+            6.4,
+            1.0667
+          ],
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#b",
+          "uv": [
+            5.3333,
+            0.0,
+            6.4,
+            1.0667
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#b",
+          "uv": [
+            5.3333,
+            0.0,
+            6.4,
+            1.0667
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#b",
+          "uv": [
+            5.3333,
+            0.0,
+            6.4,
+            1.0667
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#b",
+          "uv": [
+            5.3333,
+            0.0,
+            6.4,
+            1.0667
+          ],
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        16.02,
+        0
+      ],
+      "to": [
+        16,
+        16.02,
+        16
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "up": {
+          "texture": "#g",
+          "uv": [
+            5.3333,
+            0.0,
+            6.4,
+            1.0667
+          ],
+          "cullface": "up"
+        }
+      }
+    }
+  ]
+}

@@ -131,10 +131,9 @@ public final class RitualTest {
                         s -> s.is(RitualBlocks.OBELISK.get()) && s.getValue(RitualObeliskBlock.PART) == part, s -> net.minecraft.network.chat.Component.literal("obelisk part " + part + ": " + s));
         for (int[] d : new int[][] {{7, 0}, {-7, 0}, {0, 7}, {0, -7}})
             h.assertBlockPresent(RitualBlocks.BRAZIER.get(), new BlockPos(8 + d[0], 5, 8 + d[1]));
-        h.assertBlockState(new BlockPos(8, 4, 13), s -> s.is(RitualBlocks.STONE.get()) || s.is(RitualBlocks.FISSURE.get())
-                || s.is(RitualBlocks.RUNE_STONE.get()) || s.is(RitualBlocks.BLOODSTONE.get())
-                || java.util.Arrays.stream(com.mechanical.ritual.worldgen.RitualTints.variants(Ritual.Group.COLD)).anyMatch(v -> s.is(v.get())),
-                s -> net.minecraft.network.chat.Component.literal("the floor: " + s));
+        h.assertBlockState(new BlockPos(8, 4, 13), s -> s.is(RitualBlocks.FLOOR.get()) && s.getValue(RitualProps.Floor.PX) == 7
+                && s.getValue(RitualProps.Floor.PZ) == 12 && s.getValue(RitualProps.GLOW) == 1,
+                s -> net.minecraft.network.chat.Component.literal("the floor, its part of the picture, in the cold's glow: " + s));
         h.assertBlockState(new BlockPos(16, 4, 8), s -> s.equals(com.mechanical.ritual.worldgen.RitualTints.edge(Ritual.Group.COLD, h.absolutePos(new BlockPos(16, 4, 8)))),
                 s -> net.minecraft.network.chat.Component.literal("the edge: " + s)); // ash, or now and then the cold land's snow
         var saved = altar.saveWithoutMetadata(h.getLevel().registryAccess());

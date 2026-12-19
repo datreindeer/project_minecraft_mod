@@ -15,9 +15,10 @@ import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
 /**
- * Each biome group's touch on the Rift-black circle (docs/ritual-circles-plan.md "Look", phase 8): two variant floor stones
- * mixed into the black stone (about a fifth and a tenth of it), and the ragged ash edge partly turned to the land's own
- * ground; past it the ash frays out mixed with the land's own drift (RitualCircle). The dark base stays; the theme is an accent. Art: scripts/gen_ritual_blocks.py.
+ * Each biome group's touch on the Rift-black circle (docs/ritual-circles-plan.md "Look", phase 8): the ragged ash edge
+ * partly turned to the land's own ground; past it the ash frays out mixed with the land's own drift (RitualCircle). The
+ * floor's own touch (frost, sand, moss...) and its glow are painted into its carved picture (RitualProps.Floor). The
+ * twelve variant stones of the first pass stay as blocks but are no longer placed. Art: scripts/gen_ritual_blocks.py.
  */
 public final class RitualTints {
     private static DeferredBlock<Block> stone(String name, MapColor colour, int light) {
@@ -40,30 +41,9 @@ public final class RitualTints {
 
     public static void init() {} // loads the class, so the blocks are registered in time
 
-    /** The group's two floor variants: the common one, the rarer one. */
-    public static DeferredBlock<Block>[] variants(Ritual.Group group) {
-        @SuppressWarnings("unchecked")
-        DeferredBlock<Block>[] v = switch (group) {
-            case COLD -> new DeferredBlock[] {RIMED, ICE_CRACKED};
-            case SAND -> new DeferredBlock[] {SANDED, GLASS_FISSURE};
-            case FOREST -> new DeferredBlock[] {MOSSY, FUNGAL};
-            case SWAMP -> new DeferredBlock[] {MUD_STAINED, PUDDLED};
-            case MOUNTAIN -> new DeferredBlock[] {SLATE, MOSSY_SLATE};
-            case PLAINS -> new DeferredBlock[] {CHALKED, BONE_STREWN};
-        };
-        return v;
-    }
-
     /** 0..1 from the position alone, so every chunk's slice of a circle agrees. */
     private static float roll(BlockPos pos, int salt) {
         return (Mth.getSeed(pos.getX(), pos.getY() + salt * 31, pos.getZ()) >>> 20 & 1023) / 1024F;
-    }
-
-    /** The floor block for a black-stone spot. */
-    public static BlockState floor(Ritual.Group group, BlockPos pos) {
-        float r = roll(pos, 1);
-        DeferredBlock<Block>[] v = variants(group);
-        return (r < 0.2F ? v[0] : r < 0.3F ? v[1] : RitualBlocks.STONE).get().defaultBlockState();
     }
 
     /** The ash edge's block: here and there the land's own ground instead. */

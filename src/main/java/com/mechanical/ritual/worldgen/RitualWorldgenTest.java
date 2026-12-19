@@ -2,7 +2,6 @@ package com.mechanical.ritual.worldgen;
 
 import static com.mechanical.Mechanical.MODID;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -11,6 +10,7 @@ import com.mechanical.ritual.Ritual;
 import com.mechanical.ritual.RitualAltarBlockEntity;
 import com.mechanical.ritual.RitualBlocks;
 import com.mechanical.ritual.RitualCircle;
+import com.mechanical.ritual.RitualProps;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -96,16 +96,17 @@ public final class RitualWorldgenTest {
         BlockPos altar = RitualCircle.build(h.getLevel(), h.absolutePos(new BlockPos(8, 5, 8)), 4, Ritual.Group.COLD);
         h.assertTrue(h.getLevel().getBlockEntity(altar) instanceof RitualAltarBlockEntity a && a.ritualLevel() == 4 && a.group() == Ritual.Group.COLD,
                 "a level 4 cold altar");
-        var cold = RitualTints.variants(Ritual.Group.COLD);
-        int tinted = 0, black = 0;
+        int floor = 0;
         for (int x = 1; x <= 15; x++)
             for (int z = 1; z <= 15; z++) {
                 var s = h.getBlockState(new BlockPos(x, 4, z));
-                if (Arrays.stream(cold).anyMatch(v -> s.is(v.get()))) tinted++;
-                else if (s.is(RitualBlocks.STONE.get())) black++;
-                h.assertTrue(Arrays.stream(RitualTints.variants(Ritual.Group.SAND)).noneMatch(v -> s.is(v.get())), "no sand stone in a cold circle");
+                if (!s.is(RitualBlocks.FLOOR.get())) continue;
+                floor++;
+                h.assertTrue(s.getValue(RitualProps.GLOW) == 1 && s.getValue(RitualProps.Floor.PX) == x - 1 && s.getValue(RitualProps.Floor.PZ) == z - 1,
+                        "the cold's picture, each block its own part: " + s);
             }
-        h.assertTrue(tinted >= 8 && black > tinted, "frost is an accent on the black floor: " + tinted + " tinted, " + black + " black");
+        h.assertTrue(floor > 150, "the carved floor fills the circle: " + floor);
+        h.assertTrue(h.getBlockState(new BlockPos(1, 5, 8)).getValue(RitualProps.GLOW) == 1, "the brazier burns in the cold's colour");
         h.succeed();
     }
 

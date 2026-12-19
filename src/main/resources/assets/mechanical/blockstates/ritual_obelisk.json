@@ -2,7 +2,8 @@
   "multipart": [
     {
       "when": {
-        "part": "base"
+        "part": "base",
+        "look": "0"
       },
       "apply": {
         "model": "mechanical:block/ritual_obelisk_base"
@@ -10,7 +11,62 @@
     },
     {
       "when": {
-        "part": "shaft"
+        "part": "base",
+        "look": "1"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base_g1"
+      }
+    },
+    {
+      "when": {
+        "part": "base",
+        "look": "2"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base_g2"
+      }
+    },
+    {
+      "when": {
+        "part": "base",
+        "look": "3"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base_g3"
+      }
+    },
+    {
+      "when": {
+        "part": "base",
+        "look": "4"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base_g4"
+      }
+    },
+    {
+      "when": {
+        "part": "base",
+        "look": "5"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base_g5"
+      }
+    },
+    {
+      "when": {
+        "part": "base",
+        "look": "6"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base_g6"
+      }
+    },
+    {
+      "when": {
+        "part": "shaft",
+        "look": "0"
       },
       "apply": {
         "model": "mechanical:block/ritual_obelisk_shaft"
@@ -18,7 +74,62 @@
     },
     {
       "when": {
-        "part": "eye"
+        "part": "shaft",
+        "look": "1"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft_g1"
+      }
+    },
+    {
+      "when": {
+        "part": "shaft",
+        "look": "2"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft_g2"
+      }
+    },
+    {
+      "when": {
+        "part": "shaft",
+        "look": "3"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft_g3"
+      }
+    },
+    {
+      "when": {
+        "part": "shaft",
+        "look": "4"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft_g4"
+      }
+    },
+    {
+      "when": {
+        "part": "shaft",
+        "look": "5"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft_g5"
+      }
+    },
+    {
+      "when": {
+        "part": "shaft",
+        "look": "6"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft_g6"
+      }
+    },
+    {
+      "when": {
+        "part": "eye",
+        "look": "0"
       },
       "apply": {
         "model": "mechanical:block/ritual_obelisk_eye"
@@ -26,10 +137,119 @@
     },
     {
       "when": {
-        "part": "spike"
+        "part": "eye",
+        "look": "1"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_eye_g1"
+      }
+    },
+    {
+      "when": {
+        "part": "eye",
+        "look": "2"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_eye_g2"
+      }
+    },
+    {
+      "when": {
+        "part": "eye",
+        "look": "3"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_eye_g3"
+      }
+    },
+    {
+      "when": {
+        "part": "eye",
+        "look": "4"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_eye_g4"
+      }
+    },
+    {
+      "when": {
+        "part": "eye",
+        "look": "5"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_eye_g5"
+      }
+    },
+    {
+      "when": {
+        "part": "eye",
+        "look": "6"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_eye_g6"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "0"
       },
       "apply": {
         "model": "mechanical:block/ritual_obelisk_spike"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "1"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike_g1"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "2"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike_g2"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "3"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike_g3"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "4"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike_g4"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "5"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike_g5"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "6"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike_g6"
       }
     },
     {
