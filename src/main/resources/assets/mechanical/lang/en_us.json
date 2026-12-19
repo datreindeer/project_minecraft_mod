@@ -10987,5 +10987,12 @@
   "message.mechanical.ritual.sealed": "The ring is sealed.",
   "message.mechanical.ritual.won": "The boss is dead. The Eye cracks, and the ring falls.",
   "message.mechanical.ritual.failed": "The ritual is lost. The circle falls asleep again.",
-  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you."
+  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you.",
+  "entity.mechanical.hoarwight": "The Hoarwight",
+  "item.mechanical.hoarwight_spawn_egg": "Hoarwight Spawn Egg",
+  "entity.mechanical.frost_draugr": "Frost Draugr",
+  "message.mechanical.hoarwight.wakes": "The Hoarwight tears at its chains: the ice answers",
+  "message.mechanical.hoarwight.whiteout": "Whiteout! Stand together, or by a glowing rune",
+  "message.mechanical.hoarwight.whiteout_solo": "Whiteout! Get to the glowing rune",
+  "message.mechanical.hoarwight.spawned": "The Hoarwight, level %s"
 }
