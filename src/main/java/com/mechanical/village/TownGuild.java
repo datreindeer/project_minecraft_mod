@@ -163,7 +163,7 @@ public final class TownGuild {
         if (GuildYard.running(player) != null) words = Component.translatable(at + "trial");
         else if (rank > GuildRanks.NONE) {
             words = Component.translatable(at + "member", GuildRanks.title(kind, rank));
-            buttons |= com.mechanical.people.TribeDialog.SHOP;
+            buttons |= com.mechanical.people.TribeDialog.SHOP | com.mechanical.people.TribeDialog.QUEST;
         }
         else if (com.mechanical.skills.Skills.level(player, GuildRanks.SKILLS[kind]) < GuildRanks.TRIAL_LEVEL)
             words = Component.translatable(at + "train", GuildRanks.TRIAL_LEVEL);
@@ -185,6 +185,7 @@ public final class TownGuild {
             GuildYard.start(player, speaker, kind, null, 0);
         else if (choice == com.mechanical.people.TribeDialog.CHOOSE_TRAIN && GuildYard.running(player) == null) GuildTraining.start(player, speaker, kind);
         else if (choice == com.mechanical.people.TribeDialog.CHOOSE_SHOP) GuildGoods.open(player, speaker, kind);
+        else if (choice == com.mechanical.people.TribeDialog.CHOOSE_QUEST) GuildQuests.open(player, speaker, kind);
     }
 
     static int kindOf(Entity e) {

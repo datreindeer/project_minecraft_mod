@@ -978,3 +978,20 @@ Gillets Badge på ger en tiondel av alla priser.
 
 Advancements: *Practice Makes Perfect* (träna en timme, efter *Guild Hall*), *Members Only* (köp av gillet, efter *Taken On*).
 Kod: `village/GuildTraining.java`, `GuildGoods.java`. Gametester `town_guild_training`, `town_guild_training_cap`, `town_guild_goods`.
+
+### Stadens gillen: gillesuppdrag (byggt, v0.480.2)
+
+Medlemmar får knappen *Quest* hos gillesmästaren: nio uppdrag per gillessort, tre per grad (Apprentice, Journeyman, Adept),
+i samma skärm som borgmästarens. Varje grads tre: något att lämna (BRING), ett monster att jaga (**HUNT**: bara den sorten räknas,
+var som helst) och en **tävling** (**CONTEST**: *Hand in* startar den i gården, ett svårare prov). Det tredje uppdraget i en grad
+ger nästa grad (Journeyman ger Badge, Master ger Cloak). Lön: 5 Silver (Apprentice), 1 Gold (Journeyman), 2 Gold (Adept).
+
+| Gille | Apprentice | Journeyman | Adept |
+|---|---|---|---|
+| Magi | 8 Arcane Dust; 10 Draugr; 10 träffar på 60 s | 4 Moonwood Rough Log; 3 Mara; 14 träffar | 1 Flawless Amethyst; 1 Necromancer; 18 träffar |
+| Båge | 32 Feather; 10 Draugr; 68 poäng | 8 Eagle Feather; 3 Gast; 76 poäng | 4 Yew Stave; Mother Phantom; 84 poäng |
+| Närstrid | 16 Leather; 15 Draugr; sparring (hårdare slag) | 3 Runic Draugr; 3 Mara; sparring | 1 Necromancer; Mother Phantom; sparring |
+
+Uppdragen följer spelaren till alla städer med samma sorts gille. Advancement *For the Guild* (efter *Taken On*).
+Kod: `village/GuildQuests.java`, `people/OakQuests.java` (Task `HUNT`, `CONTEST`). Gametester `town_guild_quest_hunt`,
+`town_guild_quest_contest`, `town_guild_quest_rank`.

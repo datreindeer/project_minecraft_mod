@@ -51,12 +51,15 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * another town's guild of that kind, not with another kind's; Journeyman brings the Badge, Master the Cloak (+2 to the skill when worn).
  * Phase 6: town_guild_training (an hour paid gives XP a hit, only in its own skill and yard), town_guild_training_cap (nothing past the
  * day's XP or level 30), town_guild_goods (only members, only up to their rank and age, a tenth off with the Badge).
+ * Phase 7: town_guild_quest_hunt (only kills of the hunted kind count, and pay when handed in), town_guild_quest_contest (handing in
+ * starts the contest in the yard, winning it finishes the task), town_guild_quest_rank (each rank's three tasks give the next rank).
  */
 @EventBusSubscriber(modid = MODID)
 public final class TownGuildTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
     private static final String[] NAMES = {"town_guild_trial_melee", "town_guild_trial_archery", "town_guild_trial_magic", "town_guild_rank",
-            "town_guild_training", "town_guild_training_cap", "town_guild_goods"};
+            "town_guild_training", "town_guild_training_cap", "town_guild_goods",
+            "town_guild_quest_hunt", "town_guild_quest_contest", "town_guild_quest_rank"};
 
     static {
         TEST_FUNCTIONS.register(NAMES[0], () -> TownGuildTest::melee);
@@ -66,6 +69,9 @@ public final class TownGuildTest {
         TEST_FUNCTIONS.register(NAMES[4], () -> TownGuildTest::training);
         TEST_FUNCTIONS.register(NAMES[5], () -> TownGuildTest::trainingCap);
         TEST_FUNCTIONS.register(NAMES[6], () -> TownGuildTest::goods);
+        TEST_FUNCTIONS.register(NAMES[7], () -> TownGuildTest::questHunt);
+        TEST_FUNCTIONS.register(NAMES[8], () -> TownGuildTest::questContest);
+        TEST_FUNCTIONS.register(NAMES[9], () -> TownGuildTest::questRank);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -292,6 +298,87 @@ public final class TownGuildTest {
         check(h, GuildGoods.offers(p, 1).isEmpty(), "the bow's goods wait for their ages (Bronze, Iron): none in the Stone Age");
         check(h, GuildGoods.GOODS.stream().anyMatch(g -> g.kind() == 1 && g.rank() == GuildRanks.ADEPT && g.item().get().is(GuildGoods.GUILD_LONGBOW.get())),
                 "the Guild Longbow for an Adept of the bow");
+        h.succeed();
+    }
+
+    private static void questHunt(GameTestHelper h) {
+        floor(h);
+        ServerLevel level = h.getLevel();
+        Entity master = master(h, 1, 2, 2);
+        ServerPlayer p = player(h, "guild-hunt", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8, 1, 8))));
+        check(h, GuildQuests.current(p, 1) == null, "no tasks for a stranger");
+        GuildRanks.promote(p, 1, GuildRanks.APPRENTICE);
+        GuildQuests.set(p, 1, 1, GuildQuests.QUESTS.get(1).get(1).count() - 1);
+        check(h, GuildQuests.current(p, 1).task() == com.mechanical.people.OakQuests.Task.HUNT, "the second task of the bow: a hunt");
+        var skeleton = net.minecraft.world.entity.EntityTypes.SKELETON.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        skeleton.snapTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(12, 1, 12))));
+        level.addFreshEntity(skeleton);
+        skeleton.hurtServer(level, level.damageSources().playerAttack(p), 1000);
+        int before = GuildQuests.done(p, 1);
+        check(h, !skeleton.isAlive() && before == GuildQuests.QUESTS.get(1).get(1).count() - 1, "a skeleton is no Draugr");
+        var draugr = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        draugr.snapTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(12, 1, 10))));
+        level.addFreshEntity(draugr);
+        draugr.hurtServer(level, level.damageSources().playerAttack(p), 1000);
+        check(h, GuildQuests.done(p, 1) == before + 1, "a Draugr slain counts");
+        int silver = p.getInventory().countItem(com.mechanical.Coins.SILVER_COIN.get());
+        check(h, GuildQuests.handIn(p, 1, master) == 1 && GuildQuests.stage(p, 1) == 2 && GuildQuests.done(p, 1) == 0,
+                "the hunt handed in: on to the next task");
+        check(h, p.getInventory().countItem(com.mechanical.Coins.SILVER_COIN.get()) == silver + 5, "an Apprentice's task pays 5 Silver");
+        h.succeed();
+    }
+
+    private static void questContest(GameTestHelper h) {
+        floor(h);
+        target(h, "arcane_target", 8, 14, 2);
+        Entity master = master(h, 0, 2, 2);
+        ServerPlayer p = player(h, "guild-contest", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8, 1, 6))));
+        GuildRanks.promote(p, 0, GuildRanks.APPRENTICE);
+        GuildQuests.set(p, 0, 2, 0);
+        check(h, GuildQuests.handIn(p, 0, master) == 0 && GuildYard.running(p) != null && GuildYard.running(p).contest != null,
+                "handing in the contest starts it in the yard");
+        Vec3 aim = Vec3.atCenterOf(h.absolutePos(new BlockPos(8, 2, 14)));
+        int need = GuildYard.need(0, 1);
+        for (int i = 0; i < need; i++)
+            h.runAfterDelay(1 + 5 * i, () -> {
+                Vec3 from = p.getEyePosition();
+                SpellBolt.shoot("ice_shard", p, from, aim.subtract(from), 1.0F);
+            });
+        h.runAfterDelay(5 * need + 40, () -> {
+            check(h, GuildYard.running(p) == null && GuildQuests.done(p, 0) == 1, need + " spells on the targets: the contest is won");
+            check(h, GuildRanks.rank(p, 0) == GuildRanks.APPRENTICE, "a contest won gives no rank by itself");
+            check(h, GuildQuests.handIn(p, 0, master) == 1 && GuildRanks.rank(p, 0) == GuildRanks.JOURNEYMAN,
+                    "the third of the Apprentice's tasks handed in: Journeyman");
+            h.succeed();
+        });
+    }
+
+    private static void questRank(GameTestHelper h) {
+        floor(h);
+        Entity master = master(h, 1, 2, 2);
+        ServerPlayer p = player(h, "guild-ranks", Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8, 1, 8))));
+        GuildRanks.promote(p, 1, GuildRanks.APPRENTICE);
+        p.getInventory().add(new ItemStack(Items.FEATHER, 20));
+        check(h, GuildQuests.handIn(p, 1, master) == 0 && GuildQuests.done(p, 1) == 20 && p.getInventory().countItem(Items.FEATHER) == 0,
+                "feathers handed in a few at a time");
+        p.getInventory().add(new ItemStack(Items.FEATHER, 20));
+        check(h, GuildQuests.handIn(p, 1, master) == 1 && GuildQuests.stage(p, 1) == 1 && p.getInventory().countItem(Items.FEATHER) == 8,
+                "only what the task asks is taken");
+        int[] ranks = {GuildRanks.JOURNEYMAN, GuildRanks.ADEPT, GuildRanks.MASTER};
+        for (int r = 0; r < 3; r++) {
+            for (int i = r == 0 ? 1 : 0; i < GuildQuests.PER_RANK; i++) {
+                check(h, GuildRanks.rank(p, 1) == ranks[r] - 1, "no rank before the rank's three tasks are done");
+                int stage = r * GuildQuests.PER_RANK + i;
+                GuildQuests.set(p, 1, stage, GuildQuests.QUESTS.get(1).get(stage).count()); // as if hunted, brought or won
+                if (GuildQuests.QUESTS.get(1).get(stage).task() == com.mechanical.people.OakQuests.Task.BRING) {
+                    GuildQuests.set(p, 1, stage, 0);
+                    p.getInventory().add(new ItemStack(GuildQuests.QUESTS.get(1).get(stage).item().get(), GuildQuests.QUESTS.get(1).get(stage).count()));
+                }
+                check(h, GuildQuests.handIn(p, 1, master) == 1, "task " + stage + " handed in");
+            }
+            check(h, GuildRanks.rank(p, 1) == ranks[r], "a rank's three tasks: the next rank");
+        }
+        check(h, GuildQuests.current(p, 1) == null && p.getInventory().countItem(GuildRanks.CLOAKS.get(1).get()) == 1, "all nine done: Master, and the Cloak");
         h.succeed();
     }
 

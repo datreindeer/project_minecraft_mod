@@ -343,6 +343,59 @@ lang = {
     "message.mechanical.guild.train.begun.melee": "An hour at the straw men (%s copper): every blow with a weapon teaches you",
     "message.mechanical.guild.shop.empty": "The guild has nothing for your rank and age yet",
 }
+# the guilds' tasks (village/GuildQuests.java): name, story, and for hunts and contests what to do
+QUESTS = {
+    "magic": [
+        ("dust", "Dust for the Circle", "Our wards eat Arcane Dust faster than we can grind it. Bring me eight measures, Apprentice.", None),
+        ("draugr", "Laying the Dead", "The dead walk the roads at night. A mage must look on them without fear. Lay ten Draugr to rest.", "Slay 10 Draugr"),
+        ("contest_1", "The Apprentice's Contest", "Show the circle what you have learned: strike the yard's targets ten times with your spells inside a minute.", "Hand in to begin, then strike the targets 10 times in 60 s"),
+        ("moonwood", "Moonwood", "The wild trees hold the moon in their grain. Bring four rough logs of Moonwood for the circle's staves.", None),
+        ("mara", "The Night Riders", "Mara sit on sleepers' chests and drink their dreams. Put three of them out of the world.", "Slay 3 Mara"),
+        ("contest_2", "The Journeyman's Contest", "Fourteen strikes on the targets inside a minute. Journeymen have done it with their eyes closed. Almost.", "Hand in to begin, then strike the targets 14 times in 60 s"),
+        ("flawless", "A Flawless Stone", "The master's staff wants a stone without a single flaw. Bring one Flawless Amethyst.", None),
+        ("necromancer", "The Necromancer", "Someone has learned our art and turned it to raising the dead. End them, and the circle's name is clean again.", "Slay a Necromancer"),
+        ("contest_3", "The Adept's Contest", "Eighteen strikes inside a minute. Do it, and you sit with the masters of the circle.", "Hand in to begin, then strike the targets 18 times in 60 s"),
+    ],
+    "archery": [
+        ("feathers", "Fletching", "The fletchers never have enough. Bring thirty-two feathers to the guild's bench.", None),
+        ("draugr", "Arrows for the Dead", "Draugr walk too near the roads. Ten of them, and mind you hit the head.", "Slay 10 Draugr"),
+        ("contest_1", "The Apprentice's Contest", "Ten arrows at the butts, sixty-eight points or better. The middle is worth ten.", "Hand in to begin, then 10 arrows for 68 points"),
+        ("eagle", "Eagle Feathers", "A master's arrows fly true on nothing less. Bring eight eagle feathers.", None),
+        ("gast", "Shooting Shadows", "A Gast is hard to see and harder to hit. Bring down three of them.", "Slay 3 Gasts"),
+        ("contest_2", "The Journeyman's Contest", "Ten arrows, seventy-six points. The wind does not care that you are nervous.", "Hand in to begin, then 10 arrows for 76 points"),
+        ("staves", "Yew for the Bowyer", "The guild's bowyer needs good yew. Bring four Yew Staves.", None),
+        ("mother", "The Mother Phantom", "The Mother of the phantoms flies over the land at night. Bring her down, and every archer in the guild will know your name.", "Slay the Mother Phantom"),
+        ("contest_3", "The Adept's Contest", "Ten arrows, eighty-four points. A master's score.", "Hand in to begin, then 10 arrows for 84 points"),
+    ],
+    "melee": [
+        ("leather", "Leather for the Yard", "The straw men need new harness, the grips new wraps. Bring sixteen leather.", None),
+        ("draugr", "Fifteen Draugr", "Blades are for the dead that walk, not for each other. Put down fifteen Draugr.", "Slay 15 Draugr"),
+        ("contest_1", "The Apprentice's Contest", "A bout in the yard, and this time they hit harder. Bring your partner down to half before you fall to half.", "Hand in to begin, then win the bout"),
+        ("runic", "Runic Draugr", "Some of the dead wear runes cut into their armour. Three of those.", "Slay 3 Runic Draugr"),
+        ("mara", "The Night Riders", "The Mara trouble the town's sleep. Three of them, and the town will sleep better.", "Slay 3 Mara"),
+        ("contest_2", "The Journeyman's Contest", "Another bout, a harder partner. Keep your guard up.", "Hand in to begin, then win the bout"),
+        ("necromancer", "The Necromancer", "The one who raises the dead hides behind them. Cut through, and end it.", "Slay a Necromancer"),
+        ("mother", "The Mother Phantom", "Even a blade can reach the Mother of the phantoms, when she comes down to feed. Bring her down.", "Slay the Mother Phantom"),
+        ("contest_3", "The Adept's Contest", "The hardest bout the yard can give. Win it, and you are one of the masters of the blade.", "Hand in to begin, then win the bout"),
+    ],
+}
+for kind, quests in QUESTS.items():
+    for qid, name, story, task in quests:
+        lang[f"quest.mechanical.guild_{kind}.{qid}"] = name
+        lang[f"quest.mechanical.guild_{kind}.{qid}.story"] = story
+        if task:
+            lang[f"quest.mechanical.guild_{kind}.{qid}.task"] = task
+    words = f"gui.mechanical.guild_{kind}_quests."
+    lang[words + "line"] = "THE GUILD'S TASKS"
+    lang[words + "done_title"] = "Master of the " + GUILD[kind].split(" of the ")[1]
+    lang[words + "all_done"] = "\"There is nothing left the guild can ask of you. Your name stands with the masters.\""
+    lang[words + "closed_title"] = "Not a Member"
+    lang[words + "closed"] = "\"Pass the trial first.\""
+    lang[words + "standing"] = "Rank %2$s of 4"
+lang["message.mechanical.guild.quest.done"] = "Guild task done: %s"
+lang["message.mechanical.guild.quest.contest"] = "Contest won! Hand it in to the guild's master"
+lang["message.mechanical.guild.quest.hunt"] = "Guild hunt: %s / %s"
+
 lp = A / "lang/en_us.json"
 data = json.loads(lp.read_text(encoding="utf-8"))
 data.update(lang)

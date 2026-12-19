@@ -96,7 +96,7 @@ public final class GuildYard {
     static int need(int kind, int level) {
         return switch (kind) {
             case 0 -> NEED[0] + 4 * level;
-            case 1 -> NEED[1] + 12 * level;
+            case 1 -> NEED[1] + 8 * level;
             default -> 15 + 5 * level;
         };
     }
@@ -269,7 +269,7 @@ public final class GuildYard {
         if (t.contest == null) {
             GuildRanks.promote(player, t.kind, GuildRanks.APPRENTICE);
             say(player, "talk.mechanical.town_guild." + kind + ".master.welcome");
-        }
+        } else GuildQuests.contestWon(player, t.kind, t.contest);
     }
 
     /** For tests and commands: ends any trial of this player now, as failed. */

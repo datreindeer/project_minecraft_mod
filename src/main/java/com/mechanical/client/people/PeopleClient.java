@@ -18,6 +18,21 @@ public final class PeopleClient {
             new int[] {0xEE2A1416, 0xFFB0883C, 0xFFE8C66A, 0x30FFE0B0, 0xFF1C0E0F, 0xFF5A2A26, 0xFF2A1618, 0xFFF0D8A0, 0xFFEFE4D2,
                     0xFFD8C8AE, 0xFF9C8A78, 0xFFB8D07A, 0xFFF2C64A, 0xFF5E4A44, 0xFFE07A5A, 0xFF140A0A, 0xFF180C0C, 0xFF341A1A, 0xFF402222});
 
+    /** The town guilds' tasks (village.GuildQuests): the mayor's screen in each guild's colours (violet, green, the mayor's red), its Badge for a medal. */
+    private static final OakQuestScreen.Style[] GUILD = {guild(0), guild(1), guild(2)};
+
+    private static OakQuestScreen.Style guild(int kind) {
+        int[] c = MAYOR.colours().clone();
+        for (int i = 0; i < c.length; i++) {
+            int a = c[i] >>> 24, r = c[i] >> 16 & 255, g = c[i] >> 8 & 255, b = c[i] & 255;
+            if (kind == 0) c[i] = a << 24 | r * 3 / 4 << 16 | b << 8 | r;
+            else if (kind == 1) c[i] = a << 24 | g << 16 | r << 8 | b;
+        }
+        String name = com.mechanical.village.TownGuild.KINDS[kind];
+        return new OakQuestScreen.Style(com.mechanical.village.GuildQuests.QUESTS.get(kind), "quest.mechanical.guild_" + name + ".",
+                "gui.mechanical.guild_" + name + "_quests.", () -> new net.minecraft.world.item.ItemStack(com.mechanical.village.GuildRanks.BADGES.get(kind).get()), c);
+    }
+
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(People.TRIBESPERSON.get(), TribespersonRenderer::new);
@@ -58,6 +73,10 @@ public final class PeopleClient {
         });
         event.register(com.mechanical.people.OakQuests.Open.TYPE, (payload, context) -> {
             Minecraft.getInstance().gui.setScreen(new OakQuestScreen(payload));
+        });
+        event.register(com.mechanical.village.GuildQuests.Open.TYPE, (payload, context) -> {
+            Minecraft.getInstance().gui.setScreen(new OakQuestScreen(payload.open(), GUILD[payload.kind()],
+                    () -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new com.mechanical.village.GuildQuests.HandIn(payload.open().entity()))));
         });
         // the mayor's line, in the same screen dressed in the town's burgundy and gold
         event.register(com.mechanical.village.MayorQuests.Open.TYPE, (payload, context) -> {

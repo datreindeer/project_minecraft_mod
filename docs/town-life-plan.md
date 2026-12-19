@@ -137,6 +137,7 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - En ny uppdragslinje per gillessort med `OakQuests.Quest`. Nya `Task`-sorter: `HUNT` (ett visst monster) och `CONTEST` (vinn en tävling).
 - Gametester: `town_guild_quest_hunt`, `town_guild_quest_contest`, `town_guild_quest_rank` (alla uppdrag i en grad ger nästa).
 - Advancement: `guild_quest` "For the Guild".
+- **Byggt (v0.480.2):** `GuildQuests` (knappen "Quest" för medlemmar, mayorns skärm i gillets färger med Badge som medalj; nio uppdrag per sort, tre per grad: BRING, HUNT (`LivingDeathEvent`, bara den sortens monster), CONTEST (startar ett svårare prov i `GuildYard`); det tredje i en grad ger nästa grad). Uppdragen syns inte i quest-boken (`QuestSync`), bara hos mästaren.
 
 ### Fas 8: Anslagstavlan, leverans och jakt (3a del 1)
 - Blocket Notice Board (modell, textur, lappar som syns på tavlan). Det byggs in på torget i alla tre stilar, och `/town rebuild` tar med det.
