@@ -35,6 +35,7 @@ SIZE, K = (128, 128), 2          # declared texture size; painted K texels a pix
 SMALL, LSIZE = (32, 32), (64, 64)   # the wisp's and the lantern's sheets (K too)
 
 SKIN = ["0f1411", "161d18", "1d2620", "253029", "2e3b32", "38473c", "435347", "506053", "5f6f60", "71806f", "889582", "a4ae9a"]
+BLOAT = ["1a251b", "263526", "334733", "425b40", "52704f", "63845e", "76986f", "8aab81", "9fbd94", "b5cfa9", "cbdfc0"]
 PALE = ["1c221e", "28302a", "353f37", "445046", "546155", "65725f", "77846f", "8a967f", "9ea98f", "b3bca2", "c8cfb6", "dde2cb"]
 HAIR = ["030504", "070a08", "0c110e", "121a15", "19241c", "223026", "2e3f31"]
 VEIL = ["3e4a40", "56625a", "6f7c70", "8b9789", "a6b0a0", "c2cab8", "d6dccc"]
@@ -191,12 +192,12 @@ def belly(q):
         if m < .28 and smooth(q.X, q.Y + 9, q.Z, 2.2) > .42:
             return rgb(GLOW[3] if m < .12 else GLOW[2])
         if m < .7 and smooth(q.X, q.Y + 9, q.Z, 2.2) > .38:
-            return ramp(PALE, .18)                                # the crack's dark lips
+            return ramp(BLOAT, .16)                               # the crack's dark lips
     if vein(q):
         return rgb(VEIN[0])
     if smooth(q.X, q.Y, q.Z, 1.5, 50) > .8:
-        return ramp(PALE, t - .25)                                # bruised, mottled
-    return ramp(PALE, t)
+        return ramp(BLOAT, t - .22)                               # bruised, mottled
+    return ramp(BLOAT, t)
 
 
 def pelvis(q):
@@ -209,26 +210,26 @@ def skull(q):
     x, yy, z = abs(q.x), q.y - q.box[1], q.z - q.box[2]          # yy down from the crown, z back from the face
     sh = smooth(q.X, q.Y, q.Z, 2) - .5
     if q.face == "front":
-        top = 2.1 + (4.0 - x) * .42                               # slanted down to the middle: a glare
-        if top <= yy < 4.4 and .8 <= x < 4.0:
-            core = top + .45 <= yy < 4.0 and 1.2 <= x < 3.6
-            return rgb(EYE[2] if core else EYE[1] if yy < 4.0 else EYE[0])
-        if 2.0 <= yy < 4.8 and .6 <= x < 4.3:
-            return rgb("040604") if yy > 2.4 else ramp(PALE, .12)  # deep sockets
-        if 4.6 <= yy < 5.8 and x < .75 and x > .2:
+        top = 2.7 + (3.0 - x) * .45                               # slanted down to the middle: a glare
+        if top <= yy < 4.5 and .6 <= x < 3.0:
+            core = top + .4 <= yy < 4.1 and .9 <= x < 2.6
+            return rgb(EYE[2] if core else EYE[1] if yy < 4.1 else EYE[0])
+        if 2.4 <= yy < 5.1 and .35 <= x < 3.3:
+            return rgb("040604") if yy > 2.8 else ramp(PALE, .12)  # deep sockets
+        if 5.3 <= yy < 6.6 and .15 < x < .6:
             return rgb("050705")                                  # nose: two black slits
-        if yy >= 6.6:
-            return ramp(PALE, .22 - .1 * (yy - 6.6))              # the upper lip, drawn back from the teeth
-        if 4.8 <= yy < 6.6 and 1.6 < x < 3.8:
-            return ramp(PALE, .36 + (yy - 4.8) * .06)             # hollow cheeks under the sockets
-        if yy < 2.0:
+        if yy >= 7.3:
+            return ramp(PALE, .22 - .1 * (yy - 7.3))              # the upper lip, drawn back from the teeth
+        if 5.1 <= yy < 7.3 and 1.1 < x < 3.1:
+            return ramp(PALE, .3 + (yy - 5.1) * .05)              # hollow cheeks sucked in under the sockets
+        if yy < 2.4:
             return ramp(PALE, .66 + sh * .12 - (.08 if int(yy * 2) % 2 else 0))   # a furrowed brow
         return ramp(PALE, .58 + sh * .12 + form(q) * .5)
     if q.face == "bottom":
-        if z < 5 and x < 2.6:
+        if z < 4.5 and x < 2:
             return rgb(GLOW[1] if z > 3 and x < 1.6 else GLOW[0]) if z > 2 else ramp(PALE, .06)
         return ramp(PALE, .1)
-    if q.face in ("left", "right") and 1.5 <= yy < 5 and z < 2.5:
+    if q.face in ("left", "right") and 2 <= yy < 6 and z < 2.5:
         return ramp(PALE, .38 + sh * .1)                          # sunken temples
     return ramp(PALE, .56 + form(q) + sh * .14 + wet(q))
 
@@ -236,6 +237,22 @@ def skull(q):
 def brow(q):
     x = abs(q.x)
     return ramp(PALE, {"top": .8, "bottom": .05}.get(q.face, .5 - (.12 if x < 1 else 0)) + (fine(q) - .5) * .05)
+
+
+def hood(q):
+    """The torn bridal veil over her crown: grey-white, sodden, weed and mire stains, frayed at the brim."""
+    t = .4 + form(q, .1, -.25, .12, .06) + (smooth(q.X * 2, q.Y, q.Z * 2, 2, 70) - .5) * .3
+    if q.face not in ("top", "bottom") and q.j == q.fh - 1 and noise(q.i, 71) > .5:
+        return ramp(VEIL, .2)
+    if smooth(q.X, q.Y, q.Z, 1.5, 72) > .72:
+        return ramp(MOSS, .3 + fine(q) * .3)
+    return ramp(VEIL, t)
+
+
+def neck(q):
+    if q.face in ("left", "right", "bottom") and int(math.floor(q.z * 2)) % 3 == 0:
+        return ramp(SKIN, .28)                                    # sinews in a starved neck
+    return skin(q, .44, pal=PALE)
 
 
 def scalp(q):
@@ -466,25 +483,28 @@ def model():
         part("torso", "hips", (0, -2.5, .5), (.55, 0, 0), ("chest", (-5.5, -10, -3, 11, 10, 7), chest, False),
              ("shoulders", (-7, -11, -2.5, 14, 3.5, 6), hump, False), ("hump", (-5, -14.5, -1, 10, 5, 5.5), hump, False),
              ("leech", (-4, -7, -3.5, 2, 3, 1), leech, False)),
-        part("head", "torso", (0, -9, -4.5), (-.45, 0, 0), ("skull", (-4.5, -7.5, -7, 9, 7.5, 8), skull, False),
-             ("scalp", (-4, -8, -6.5, 8, .5, 7), scalp, False), ("nape", (-4.5, -7, 1, 9, 6, 1.5), hair, False),
-             ("brow", (-4.5, -5.5, -7.5, 9, 1, 1), brow, False),
-             ("cheek", (-5, -3.5, -6, 1, 2, 3.5), cheek, False), ("cheek", (4, -3.5, -6, 1, 2, 3.5), cheek, True),
-             ("upper_teeth", (-4, 0, -6.75, 8, 2, 0), teeth, False),
-             ("fang", (-3.75, -.5, -6.75, .5, 3, .5), fang, False), ("fang", (3.25, -.5, -6.75, .5, 3, .5), fang, True)),
-        part("jaw", "head", (0, 0, -.5), (.4, 0, 0), ("jaw", (-4, 0, -6.5, 8, 2.5, 7), jaw, False),
-             ("chin", (-2.5, 2.5, -6.5, 5, 1, 4), chin, False), ("lower_teeth", (-3.5, -2, -6.25, 7, 2, 0), teeth, False)),
+        # a narrow, long, sunken skull pushed far forward on a starved neck, under a torn veil
+        part("head", "torso", (0, -8.5, -5.5), (-.35, 0, 0), ("skull", (-3.5, -8, -6, 7, 8, 7), skull, False),
+             ("neck", (-2, -5.5, -.5, 4, 4.5, 6), neck, False),
+             ("hood", (-4, -8.75, -6.5, 8, 1.5, 8.5), hood, False), ("hood_back", (-4, -7.5, 1.5, 8, 5, 1), hood, False),
+             ("brow", (-3.5, -6, -6.5, 7, 1, 1), brow, False),
+             ("cheek", (-4, -3.5, -5, 1, 2, 3), cheek, False), ("cheek", (3, -3.5, -5, 1, 2, 3), cheek, True),
+             ("upper_teeth", (-3, 0, -5.75, 6, 2, 0), teeth, False),
+             ("fang", (-2.75, -.5, -5.75, .5, 3, .5), fang, False), ("fang", (2.25, -.5, -5.75, .5, 3, .5), fang, True)),
+        part("jaw", "head", (0, 0, -.5), (.6, 0, 0), ("jaw", (-3, 0, -5.5, 6, 3, 6), jaw, False),
+             ("chin", (-2, 3, -5.5, 4, 1, 3), chin, False), ("lower_teeth", (-2.5, -2, -5.25, 5, 2, 0), teeth, False)),
     ]
-    for i, (x, ln) in enumerate(((-2, 4.5), (.5, 7), (2.5, 3.5))):
-        P.append(part(f"drool_{i}", "jaw", (x, 3, -6.3), (-.35, 0, 0), (f"drool{i}", (-.25, 0, 0, .5, ln, 0), drool, False)))
+    for i, (x, ln) in enumerate(((-1.5, 4.5), (.5, 7), (1.75, 3.5))):
+        P.append(part(f"drool_{i}", "jaw", (x, 3.5, -5.3), (-.35, 0, 0), (f"drool{i}", (-.25, 0, 0, .5, ln, 0), drool, False)))
     # weed hair: strands framing the face (over the outer corners of the eyes), down the sides and the back
-    hair_at = [(-4.3, -7.1, 19), (4.3, -7.1, 16), (-4.9, -4.5, 15), (4.9, -4, 18), (-4.9, -1, 13), (4.9, -.5, 14),
-               (-2.5, 1.8, 15), (2.5, 1.8, 12)]
+    # weed hair: long uneven strands from under the veil, framing the face and falling past her shoulders
+    hair_at = [(-4.0, -5.6, 24), (4.0, -5.6, 19), (-4.4, -4.6, 15), (4.4, -4.4, 26), (-4.5, -2.5, 21), (4.5, -2, 17),
+               (-4.3, -.5, 25), (4.3, 0, 22), (-2.2, 2.2, 18), (2.2, 2.2, 23)]
     for i, (x, z, ln) in enumerate(hair_at):
-        P.append(part(f"hair_{i}", "head", (x, -7.6, z), (.08 if z < -6 else .14, 0, .06 * (1 if x > 0 else -1)),
+        P.append(part(f"hair_{i}", "head", (x, -8.2, z), (.06 if z < -5 else .16, 0, .07 * (1 if x > 0 else -1)),
                       (f"strand{i}", (-.5, 0, -.25, 1, ln, .5), strand, False)))
-    for i, (x, ln) in enumerate(((-3.5, 18), (-1, 23), (1.5, 21), (3.8, 17))):
-        P.append(part(f"veil_{i}", "head", (x, -8, 2.2), (.22, 0, 0), (f"veil{i}", (-1.5, 0, 0, 3, ln, 0), veil, False)))
+    for i, (x, ln) in enumerate(((-3, 20), (-1, 25), (1.2, 22), (3.2, 18))):
+        P.append(part(f"veil_{i}", "head", (x, -8.5, 2.6), (.25, 0, 0), (f"veil{i}", (-1.5, 0, 0, 3, ln, 0), veil, False)))
     # grave-cloth tongues off her hips, round the sides and back
     for i, (x, z, ry, ln) in enumerate(((-4.2, -1, -1.57, 11), (4.2, 0, 1.57, 12), (-2.5, 3.1, 0, 13), (1.5, 3.1, 0, 10))):
         P.append(part(f"shroud_{i}", "hips", (x, -1, z), (.12 if ry == 0 else 0, ry, .12 if ry else 0),

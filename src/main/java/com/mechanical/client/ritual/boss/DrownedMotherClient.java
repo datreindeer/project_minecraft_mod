@@ -67,7 +67,7 @@ public final class DrownedMotherClient {
     static class Model extends EntityModel<State> {
         private final ModelPart throne, hips, belly, torso, head, jaw;
         private final ModelPart[] arm = new ModelPart[2], forearm = new ModelPart[2], hand = new ModelPart[2], thigh = new ModelPart[2],
-                shin = new ModelPart[2], tendril = new ModelPart[7], hair = new ModelPart[8], veil = new ModelPart[4], drool = new ModelPart[3], shroud = new ModelPart[4];
+                shin = new ModelPart[2], tendril = new ModelPart[7], hair = new ModelPart[10], veil = new ModelPart[4], drool = new ModelPart[3], shroud = new ModelPart[4];
         private final ModelPart[][] claw = new ModelPart[2][4];
 
         Model(ModelPart root) {

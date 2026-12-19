@@ -189,6 +189,37 @@ def rune_at(u, v, fw_px, fh_px):
     return best
 
 
+def crack_web(q):
+    """A molten crack web burst out from a point off the plate's middle: branching, mostly slanting and sideways,
+    never a straight upright stroke (no letter shapes). 3 = white-hot trunk, 2 = glowing, 1 = scorched lip."""
+    key = (q.key, q.face, "web")
+    if key in _cracks:
+        return _cracks[key]
+    r = random.Random(f"{q.key}web")
+    out = {}
+    cx, cy = q.fw * 0.46, q.fh * 0.52
+    live = [(cx, cy, r.uniform(0, math.tau), 3, q.fw * 0.55) for _ in range(6)]
+    while live:
+        x, y, a, w, ln = live.pop()
+        steps = int(ln)
+        for _ in range(steps):
+            a += r.uniform(-0.45, 0.45)
+            if abs(math.cos(a)) < 0.35:                       # steer away from upright strokes
+                a += 0.5 if math.cos(a) >= 0 else -0.5
+            x, y = x + math.cos(a), y + math.sin(a)
+            i, j = int(x), int(y)
+            if not (0 <= i < q.fw and 0 <= j < q.fh):
+                break
+            out[(i, j)] = max(out.get((i, j), 0), w)
+            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                out.setdefault((i + di, j + dj), 1)
+            if w > 2 and r.random() < 0.12:
+                live.append((x, y, a + r.choice((-1, 1)) * r.uniform(0.6, 1.2), w - 1, ln * 0.5))
+        w = max(2, w - 1)
+    _cracks[key] = out
+    return out
+
+
 def glyph_at(word, i, j, fw, top):
     """True where the carved word lies on a face fw wide, rows top..top+4."""
     width = len(word) * 4 - 1
@@ -222,16 +253,13 @@ def own(m, q):
             if (0.7 <= u < 1.2 or fwp - 1.2 <= u < fwp - 0.7) and 0.7 <= v < fhp - 0.7 or \
                     (0.7 <= v < 1.2 or fhp - 1.2 <= v < fhp - 0.7) and 0.7 <= u < fwp - 0.7:
                 return shade(GRANITE, 0.55), False  # a carved frame
-            d = rune_at(u, v, fwp, fhp)
-            if d < 0.3:
+            c = crack_web(q).get((q.i, q.j))
+            if c == 3:
                 return HOT, True
-            if d < 0.55:
+            if c == 2:
                 return GLOW, True
-            if d < 0.85:
-                return (70, 40, 30), False     # the cut's scorched walls
-            c = crack_set(q, 0.6, 77).get((q.i, q.j))
-            if c == 2 and 1.5 <= u < fwp - 1.5 and 1.5 <= v < fhp - 1.5:
-                return shade(GRANITE, 0.5), False
+            if c == 1:
+                return (70, 40, 30), False     # the crack's scorched lip
         return granite(q, 0.3, (164, 158, 146))
     if m == "face":  # the head: a stern carved face, deep sockets under the brow slab with molten slits, moss on the crown
         if q.face == "front":
@@ -355,8 +383,14 @@ def stonehewn(m):
     m.part("body", None, (0, 13, 0))
     m.box("body", "basalt_dim", -7, -3, -4.5, 14, 5, 9)
     m.box("body", "basalt", -8.5, -11, -5, 17, 8.5, 10)
-    m.box("body", "basalt", -10.5, -19, -6, 21, 8.5, 12)
-    m.box("body", "basalt", -8, -21.5, -1.5, 16, 3, 7.5)          # the hunch behind the head
+    m.box("body", "basalt", -10.5, -18, -6, 21, 7.5, 12)
+    m.box("body", "basalt", -9.5, -19.5, -5, 19, 1.5, 10.5)        # stepped back at the top: a chamfer, not a box edge
+    m.box("body", "basalt", -11, -16.5, -4.5, .5, 5, 8)           # the chest's flanks stepped out unevenly
+    m.box("body", "basalt", 10.5, -17, -5, 1, 6, 9)
+    m.box("body", "basalt", -8, -22, -1.5, 16, 3, 7.5)            # the hunch behind the head
+    m.box("body", "basalt", -6, -23.5, -.5, 11, 1.5, 5.5)
+    m.box("body", "basalt_dim", -9, -4.5, -4.5, 1, 3, 8)          # chipped waist steps
+    m.box("body", "basalt_dim", 8, -5, -4, 1, 4, 7.5)
     m.box("body", "granite_dark", -9.5, -11.5, -5.5, 4, 2, 3.5)   # broken ledges where the chest steps in
     m.box("body", "granite_dark", 6, -11.5, -5.5, 3.5, 2, 3)
     m.part("core", "body", (0, -12.5, -5.5))
@@ -382,15 +416,17 @@ def stonehewn(m):
     # arms: pauldron (armour, moss and spikes; the left one bigger), a tapering basalt arm, a stepped granite fist
     for side, sx in (("left", 1), ("right", -1)):
         arm = f"{side}_arm"
-        m.part(arm, "body", (12.5 * sx, -16.5, 0), (0, 0, -0.08 * sx))
+        m.part(arm, "body", (12.5 * sx if sx > 0 else -12, -17.5 if sx > 0 else -15.5, 0 if sx > 0 else -.5),
+               (0.05 if sx > 0 else -0.06, 0, -0.14 if sx > 0 else 0.05))
         m.limb(arm, sx, (-3.5, 0, -3.5, 7, 5, 7), (-3, 5, -3, 6, 4.5, 6), mat=["basalt", "basalt"])
         m.part(f"{side}_pauldron", arm, (0, 0, 0))
         m.limb(f"{side}_pauldron", sx, (-6, -5, -6.5, 12, 8, 13), (-5, -6.5, -5, 9, 1.5, 9), (-3.5, -9.5, -2.5, 3, 3, 3),
                (-2.5, -11.5, -1.5, 1, 2, 1), (0.5, -8.5, -0.5, 3, 2, 3), (1.5, -10.5, 0.5, 1, 2, 1),
                mat=["granite_moss", "granite", "spike", "spike", "spike", "spike"])
         m.part(f"{side}_fore", arm, (0, 9, 0))
-        m.limb(f"{side}_fore", sx, (-3, 0, -3, 6, 4, 6), (-5, 3.5, -5, 10, 7, 10), (-4.5, 10.5, -5.5, 9, 2, 9),
-               (-4, 4.5, -5.5, 8, 2, .5), mat=["basalt", "granite_moss", "granite", "band"])
+        m.limb(f"{side}_fore", sx, (-2.5, 0, -2.5, 5, 3, 5), (-3.5, 2.5, -3.5, 7, 1.5, 7), (-5.5, 4, -5.5, 11, 6.5, 11),
+               (-5, 10.5, -6, 10, 2, 9.5), (-4.5, 5, -6, 9, 2, .5), (-6, 5.5, -4.5, .5, 4.5, 8),
+               mat=["basalt", "granite_dark", "granite_moss", "granite", "band", "granite_dark"])
     # uneven shoulders: a third tall spike and a slab of fallen stone on the left, a broken stub on the right
     m.box("left_pauldron", "spike", 1, -12.5, -3, 3, 4, 3)
     m.box("left_pauldron", "spike", 1.5, -14.5, -2.5, 2, 2, 2)
