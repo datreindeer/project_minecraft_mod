@@ -31,7 +31,8 @@ public final class RitualWiring {
     }
 
     /** Plan "Boss details": uniques by level (I-II first, III-IV first two, V all three), materials 40-60 %, curios 25-35 %, trophy 10 %. */
-    static void bossLoot(ServerLevel world, ServerPlayer player, int level, Ritual.Group group, RandomSource random, List<ItemStack> into) {
+    static void bossLoot(ServerLevel world, ServerPlayer player, int level, Ritual.Group ritualGroup, RandomSource random, List<ItemStack> into) {
+        RitualItems.Group group = RitualItems.Group.valueOf(ritualGroup.name()); // the drop maps are keyed by the items' own enum
         int lvl = Math.clamp(level, 1, 5);
         if (random.nextFloat() < UNIQUE_CHANCE[lvl - 1]) {
             int allowed = lvl <= 2 ? 1 : lvl <= 4 ? 2 : 3;
