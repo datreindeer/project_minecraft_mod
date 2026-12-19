@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 import com.mechanical.TestArea;
+import com.mechanical.people.ExperienceScrolls;
 import com.mojang.authlib.GameProfile;
 
 import net.minecraft.core.BlockPos;
@@ -19,8 +20,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -32,15 +36,18 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Ritual Circles phases 1-3: /ritual place builds the altar, obelisks and braziers; Start is refused outside the ring,
- * to a player who used the circle up and while one runs; the barrier puts a participant back inside; a won ritual marks
- * the survivors as having used it; a failed one leaves it unused and takes its monsters away. The circle is built with
+ * Ritual Circles phases 1-5: /ritual place builds the altar, obelisks and braziers; Start is refused outside the ring,
+ * to a player who used the circle up and while one runs; the barrier puts a participant back inside; waves come in the
+ * right numbers for one and two players, after their tell; every group's (placeholder) boss comes as the last wave; a
+ * won ritual marks the survivors as having used it and leaves each his own share in the Ritual Cache; a failed one
+ * leaves it unused and takes its monsters away. The circle is built with
  * its altar at relative 8,5,8, so all of it (radius 8, footing 4 down, air 9 up) stays in the test area.
  */
 @EventBusSubscriber(modid = MODID)
 public final class RitualTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] TESTS = {"ritual_place", "ritual_start", "ritual_barrier", "ritual_win", "ritual_fail"};
+    private static final String[] TESTS = {"ritual_place", "ritual_start", "ritual_barrier", "ritual_win", "ritual_fail", "ritual_waves",
+            "ritual_bosses", "ritual_rewards"};
 
     static {
         TEST_FUNCTIONS.register("ritual_place", () -> RitualTest::place);
@@ -48,6 +55,9 @@ public final class RitualTest {
         TEST_FUNCTIONS.register("ritual_barrier", () -> RitualTest::barrier);
         TEST_FUNCTIONS.register("ritual_win", () -> RitualTest::win);
         TEST_FUNCTIONS.register("ritual_fail", () -> RitualTest::fail);
+        TEST_FUNCTIONS.register("ritual_waves", () -> RitualTest::waves);
+        TEST_FUNCTIONS.register("ritual_bosses", () -> RitualTest::bosses);
+        TEST_FUNCTIONS.register("ritual_rewards", () -> RitualTest::rewards);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -78,12 +88,32 @@ public final class RitualTest {
         return (RitualAltarBlockEntity) h.getLevel().getBlockEntity(altar);
     }
 
-    /** Sealed and on wave 1, with {@code who} in it. */
+    /** Sealed and on wave 1, with {@code who} in it: the wave first shows its tell, then it is out. */
     private static void sealed(GameTestHelper h, RitualAltarBlockEntity altar, ServerPlayer... who) {
         altar.begin(List.of(who));
         altar.countdown = 1;
         altar.serverTick();
-        h.assertTrue(altar.sealed() && altar.wave == 1 && altar.mobs.size() == Ritual.DUMMY_WAVE_SIZE, "sealed, wave 1 out: " + altar.mobs.size());
+        int count = RitualWaves.count(altar.ritualLevel(), 1, who.length);
+        h.assertTrue(altar.sealed() && altar.wave == 1 && altar.mobs.isEmpty() && altar.pending.size() == count && altar.tell > 0,
+                "sealed, wave 1 in its tell: " + altar.pending.size());
+        h.assertTrue(altar.enemiesLeft() == count, "the HUD counts the coming wave");
+        tellDone(altar);
+        h.assertTrue(altar.mobs.size() == count && altar.pending.isEmpty(), "wave 1 out: " + altar.mobs.size() + " of " + count);
+    }
+
+    /** Skips to the end of a tell. */
+    private static void tellDone(RitualAltarBlockEntity altar) {
+        altar.tell = 1;
+        altar.serverTick();
+    }
+
+    /** Straight to the boss wave, past its tell. */
+    private static LivingEntity boss(GameTestHelper h, RitualAltarBlockEntity altar) {
+        altar.startWave(altar.waves);
+        h.assertTrue(altar.boss() == null && altar.bossNext, "the boss shows its tell first");
+        tellDone(altar);
+        h.assertTrue(altar.boss() != null && altar.boss().isAlive(), "the boss is out (" + altar.group().key() + ")");
+        return altar.boss();
     }
 
     private static void done(RitualAltarBlockEntity altar) {
@@ -169,14 +199,36 @@ public final class RitualTest {
             h.assertTrue(altar.mobs.isEmpty() && altar.nextIn == Ritual.NEXT_WAVE && altar.boss() == null, "wave 1 cleared, a pause before the next");
             altar.nextIn = 1;
             altar.serverTick();
-            Mob boss = altar.boss();
-            h.assertTrue(boss != null && altar.wave == 2 && boss.getMaxHealth() == Ritual.bossHealth(2, 2) && altar.bar != null
-                    && altar.bar.getPlayers().size() == 2, "the boss, with health for two and a boss bar");
+            h.assertTrue(altar.wave == 2 && altar.boss() == null && altar.pending.size() == RitualWaves.count(2, 2, 2), "wave 2 comes, not yet the boss");
+            LivingEntity boss = boss(h, altar);
+            h.assertTrue(altar.wave == Ritual.waves(2) && boss.getMaxHealth() == Ritual.bossHealth(2, 2) && altar.bar != null
+                    && altar.bar.getPlayers().size() == 2 && boss.entityTags().contains(Ritual.BOSS_TAG), "the boss, with health for two and a boss bar");
             boss.kill(level);
             altar.serverTick();
             h.assertTrue(!altar.running() && altar.usedBy().contains(p.getUUID()) && altar.usedBy().contains(q.getUUID()), "won: both have used it up");
             h.assertTrue(Ritual.refuse(p, altar) != null, "and can't start it again");
             h.assertTrue(altar.getUpdateTag(level.registryAccess()).contains("used_by"), "who used it is sent to the clients (their Eye cracks)");
+
+            // the cache: a share each, only for its owner
+            h.assertTrue(level.getBlockEntity(altar.cachePos()) instanceof RitualCacheBlockEntity, "a Ritual Cache by the altar");
+            RitualCacheBlockEntity cache = (RitualCacheBlockEntity) level.getBlockEntity(altar.cachePos());
+            ServerPlayer other = player(h, 8.5, 5, 4.5);
+            h.assertTrue(cache.canOpen(p) && cache.canOpen(q) && !cache.canOpen(other) && cache.share(other.getUUID()) == null, "only the winners open it");
+            Container mine = cache.share(p.getUUID());
+            h.assertTrue(mine != null && has(mine, ExperienceScrolls.SCROLL.get()) && has(mine, item("bronze_ingot")), "his share: a scroll and bronze");
+            var saved = cache.saveWithoutMetadata(level.registryAccess());
+            RitualCacheBlockEntity copy = new RitualCacheBlockEntity(cache.getBlockPos(), cache.getBlockState());
+            copy.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,
+                    level.registryAccess(), saved));
+            h.assertTrue(copy.canOpen(p) && copy.canOpen(q) && !copy.canOpen(other) && has(copy.share(p.getUUID()), ExperienceScrolls.SCROLL.get()),
+                    "the shares are saved");
+            mine.clearContent();
+            cache.closed();
+            h.assertTrue(cache.share(p.getUUID()) == null && cache.canOpen(q) && level.getBlockState(altar.cachePos()).is(RitualBlocks.CACHE.get()),
+                    "his emptied share is gone, the other stays");
+            cache.share(q.getUUID()).clearContent();
+            cache.closed();
+            h.assertTrue(level.getBlockState(altar.cachePos()).isAir(), "the cache goes with the last share");
         } finally {
             done(altar);
         }
@@ -194,13 +246,103 @@ public final class RitualTest {
             altar.serverTick();
             h.assertTrue(!altar.running() && altar.usedBy().isEmpty() && !Ritual.RUNNING.contains(altar), "failed, the circle unused");
             AABB box = new AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(16, 16, 16);
-            h.assertTrue(level.getEntitiesOfClass(Zombie.class, box, Mob::isAlive).isEmpty(), "its monsters are gone");
+            h.assertTrue(level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && m.entityTags().contains(Ritual.MOB_TAG)).isEmpty(), "its monsters are gone");
             ServerPlayer again = player(h, 8.5, 5, 10.5);
             h.assertTrue(Ritual.refuse(again, altar) == null, "it can be tried again");
         } finally {
             done(altar);
         }
         h.succeed();
+    }
+
+    /** Waves: 3 + 2 x level + wave, half again per extra player; themed from the group's table; elites from Level IV. */
+    private static void waves(GameTestHelper h) {
+        h.assertTrue(RitualWaves.count(1, 1, 1) == 6 && RitualWaves.count(1, 1, 2) == 9 && RitualWaves.count(5, 7, 4) == 50, "the counts");
+        h.assertTrue(RitualWaves.elites(3, 20) == 0 && RitualWaves.elites(4, 10) == 2 && RitualWaves.elites(5, 9) == 3, "elites on IV-V only");
+        RitualAltarBlockEntity altar = circle(h, 1, Ritual.Group.COLD);
+        ServerLevel level = h.getLevel();
+        try {
+            ServerPlayer p = player(h, 8.5, 5, 10.5);
+            sealed(h, altar, p);
+            var cold = RitualWaves.TABLES.get(Ritual.Group.COLD).stream().map(k -> k.type().get()).toList();
+            for (Mob m : altar.mobs)
+                h.assertTrue(m.entityTags().contains(Ritual.MOB_TAG) && cold.contains(m.getType()) && m.getCustomName() == null, "a cold wave's monster: " + m.getType());
+            for (Mob m : List.copyOf(altar.mobs)) m.kill(level);
+            altar.serverTick();
+            altar.nextIn = 1;
+            altar.serverTick();
+            h.assertTrue(altar.wave == 2 && altar.pending.size() == RitualWaves.count(1, 2, 1), "wave 2 is one bigger");
+            altar.fail();
+
+            ServerPlayer q = player(h, 6.5, 5, 8.5);
+            altar.setup(4, Ritual.Group.MOUNTAIN);
+            sealed(h, altar, p, q); // level IV, two players: count and elites
+            long elites = altar.mobs.stream().filter(m -> m.getCustomName() != null).count();
+            h.assertTrue(elites == RitualWaves.elites(4, RitualWaves.count(4, 1, 2)), "level IV has its elites: " + elites);
+            Mob elite = altar.mobs.stream().filter(m -> m.getCustomName() != null).findFirst().orElseThrow();
+            h.assertTrue(elite.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "an elite glows");
+            Mob raised = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+            raised.snapTo(altar.centre().x + 1, altar.centre().y, altar.centre().z + 1, 0, 0);
+            level.addFreshEntity(raised);
+            h.assertTrue(altar.mobs.contains(raised) && raised.entityTags().contains(Ritual.MOB_TAG), "a monster raised inside is the ritual's too");
+        } finally {
+            done(altar);
+        }
+        h.succeed();
+    }
+
+    /** Every group has a boss as its last wave (a placeholder until its real one registers). */
+    private static void bosses(GameTestHelper h) {
+        RitualAltarBlockEntity altar = circle(h, 1, Ritual.Group.PLAINS);
+        try {
+            ServerPlayer p = player(h, 8.5, 5, 10.5);
+            for (Ritual.Group g : Ritual.Group.values()) {
+                altar.setup(1, g);
+                altar.begin(List.of(p));
+                altar.countdown = 1;
+                altar.serverTick();
+                LivingEntity boss = boss(h, altar);
+                h.assertTrue(boss.getMaxHealth() == Ritual.bossHealth(1, 1) && boss.entityTags().contains(Ritual.BOSS_TAG)
+                        && boss.entityTags().contains(Ritual.MOB_TAG) && !altar.mobs.contains(boss) && altar.bar != null, "the boss of " + g.key());
+                if (!RitualBosses.registered(g))
+                    h.assertTrue(boss.getCustomName() != null, "the stand-in is named");
+                altar.fail();
+                h.assertTrue(!boss.isAlive() || boss.isRemoved(), "and goes when the ritual does");
+            }
+        } finally {
+            done(altar);
+        }
+        h.succeed();
+    }
+
+    /** The reward tables name only items that exist, and every level gives its scroll, gems, metals and theme. */
+    private static void rewards(GameTestHelper h) {
+        for (String id : RitualRewards.allIds()) h.assertTrue(RitualRewards.exists(id), "a reward item exists: " + id);
+        var random = net.minecraft.util.RandomSource.create(7);
+        Item[] scrolls = {ExperienceScrolls.SCROLL.get(), ExperienceScrolls.SCROLL.get(), ExperienceScrolls.GREATER.get(), ExperienceScrolls.GREATER.get(),
+                ExperienceScrolls.SUPERIOR.get()};
+        for (int level = 1; level <= Ritual.LEVELS; level++)
+            for (Ritual.Group g : Ritual.Group.values()) {
+                List<ItemStack> loot = RitualRewards.roll(level, g, random);
+                int lv = level;
+                h.assertTrue(loot.getFirst().is(scrolls[level - 1]), "level " + level + " gives its scroll");
+                String gem = level <= 3 ? "mechanical:rough_" : "mechanical:flawless_";
+                h.assertTrue(loot.stream().anyMatch(s -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString().startsWith(gem)), "level " + lv + " gems: " + gem);
+                h.assertTrue(loot.stream().anyMatch(s -> RitualRewards.METALS.get(lv - 1).stream().anyMatch(r -> s.is(RitualRewards.item(r.id())))), "metals");
+                h.assertTrue(loot.stream().anyMatch(s -> RitualRewards.THEME.get(g).stream().anyMatch(r -> s.is(RitualRewards.item(r.id())))), "theme of " + g.key());
+                h.assertTrue(loot.size() <= RitualCacheBlockEntity.SIZE, "fits the cache");
+            }
+        h.succeed();
+    }
+
+    private static Item item(String path) {
+        return RitualRewards.item(path);
+    }
+
+    private static boolean has(@org.jspecify.annotations.Nullable Container c, Item item) {
+        if (c == null) return false;
+        for (int i = 0; i < c.getContainerSize(); i++) if (c.getItem(i).is(item)) return true;
+        return false;
     }
 
     private RitualTest() {}

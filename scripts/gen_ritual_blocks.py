@@ -1,7 +1,7 @@
 """Ritual Circles (TODO #51, docs/ritual-circles-plan.md) phase 1: the circle's block set (ritual/RitualBlocks.java), the
 Eye over the altar and the barrier wall (client/ritual/RitualAltarRenderer.java). The Rift base look: the stone, bands and
 fire are the Rift's textures (scripts/gen_rift_blocks.py) recoloured; the glyphs, the obelisk's slit eye, the blood
-and the great Eye are drawn here. Writes textures, models, blockstates, item models, lang and the pickaxe tag.
+and the great Eye are drawn here; also the Ritual Cache (phase 5). Writes textures, models, blockstates, item models, lang and the pickaxe tag.
 Biome tints come with phase 8. Run: python scripts/gen_ritual_blocks.py
 """
 import colorsys
@@ -25,7 +25,7 @@ EMBER, EMBER2, HOT = (255, 90, 42), (255, 179, 71), (255, 226, 160)
 NAMES = {
     "ritual_stone": "Ritual Stone", "ritual_bloodstone": "Ritual Bloodstone", "ritual_fissure": "Ritual Fissure",
     "ritual_rune_stone": "Ritual Rune Stone", "ritual_ash": "Ritual Ash", "ritual_obelisk": "Ritual Obelisk",
-    "ritual_brazier": "Ritual Brazier", "ritual_altar": "Ritual Altar",
+    "ritual_brazier": "Ritual Brazier", "ritual_altar": "Ritual Altar", "ritual_cache": "Ritual Cache",
 }
 
 
@@ -166,6 +166,60 @@ def paint():
 
     eyes()
     barrier()
+    cache()
+
+
+def cache():
+    """The Ritual Cache (phase 5): a chest of the Rift's dead wood, near black, bound in dark iron; an ember lock with the
+    slit eye on its front, an ember glyph on its lid."""
+    wood = recolour(rift("deadwood"), hue=0.99, sat=0.25, gain=1.0, lift=6)
+    iron = recolour(rift("iron"), hue=0.0, sat=0.06, gain=0.85)
+    hi, lo = (110, 96, 92, 255), (16, 12, 12, 255)
+
+    def bound(img):
+        for y in range(16):
+            for x in (0, 1, 14, 15):  # corner straps
+                img.putpixel((x, y), iron.getpixel((x, y)))
+            img.putpixel((2, y), lo)
+            img.putpixel((13, y), lo)
+        for x in range(16):  # the iron band at the lid's seam (model y 10 = texture row 6), a dark gap under it
+            img.putpixel((x, 4), hi if x % 4 == 1 else iron.getpixel((x, 4)))
+            img.putpixel((x, 5), iron.getpixel((x, 5)))
+            img.putpixel((x, 6), lo)
+        for x, y in ((0, 2), (15, 2), (0, 9), (15, 9), (0, 14), (15, 14)):  # rivets
+            img.putpixel((x, y), hi)
+        return img
+    save(bound(wood.copy()), OUT / "cache_side.png")
+    top = wood.copy()
+    for i in range(16):
+        for k in (0, 1, 14, 15):
+            top.putpixel((i, k), iron.getpixel((i, k)))
+            top.putpixel((k, i), iron.getpixel((k, i)))
+    for k in ((0, 0), (15, 0), (0, 15), (15, 15)):
+        top.putpixel(k, hi)
+    save(top, OUT / "cache_top.png")
+    # the lock plate hangs from the seam band: dark iron with a rim, the ember eye in it (glow layer)
+    front = bound(wood.copy())
+    for y in range(4, 12):
+        for x in range(4, 12):
+            edge = x in (4, 11) or y in (4, 11)
+            front.putpixel((x, y), hi if edge and (x + y) % 3 == 0 else (52, 44, 44, 255) if edge else iron.getpixel((x, y)))
+    save(front, OUT / "cache_front.png")
+    glow = blank()
+    for x in range(5, 11):  # an almond eye, 6 wide
+        hh = 1 if x in (5, 10) else 2
+        for y in range(8 - hh, 8 + hh):
+            glow.putpixel((x, y), EMBER2 + (255,) if abs(y - 7.5) < hh - 0.5 else EMBER + (255,))
+    for y in range(6, 10):
+        glow.putpixel((7, y), (12, 2, 2, 255))  # the slit
+        glow.putpixel((8, y), (60, 10, 4, 255))
+    glow.putpixel((7, 10), EMBER + (150,))  # embers under the eye
+    glow.putpixel((8, 10), EMBER + (150,))
+    save(glow, OUT / "cache_lock_glow.png")
+    rune = blank()
+    for x0, y0, x1, y1 in ((8, 4, 8, 11), (5, 6, 11, 9), (5, 9, 11, 6)):
+        line(rune, x0, y0, x1, y1, EMBER2 + (220,))
+    save(rune, OUT / "cache_rune_glow.png")
 
 
 def eyes():
@@ -328,11 +382,19 @@ def models():
            el([3, 14.5, 3], [13, 14.5, 13], None, "b", faces=("up",), glow=True, light=9)], "s")
     states["ritual_altar"] = {"variants": {"": {"model": S + "block/ritual_altar"}}}
 
+    # the cache: a banded chest, its lock to the south (it stands north of the altar, facing it)
+    model("ritual_cache", {"s": "cache_side", "f": "cache_front", "t": "cache_top", "g": "cache_lock_glow", "r": "cache_rune_glow"},
+          [{**el([1, 0, 1], [15, 14, 15], "s", "t"), "faces": {**el([1, 0, 1], [15, 14, 15], "s", "t")["faces"],
+                                                               "south": {"texture": "#f", "uv": uv("south", [1, 0, 1], [15, 14, 15])}}},
+           el([1, 0, 1], [15, 14, 15], "g", faces=("south",), glow=True, light=10),
+           el([1, 0, 1], [15, 14, 15], None, "r", faces=("up",), glow=True, light=8)], "s")
+    states["ritual_cache"] = {"variants": {"": {"model": S + "block/ritual_cache"}}}
+
     for block, state in states.items():
         write(A / f"blockstates/{block}.json", state)
     items = {"ritual_stone": "ritual_stone_0", "ritual_bloodstone": "ritual_bloodstone_0", "ritual_ash": "ritual_ash_0",
              "ritual_fissure": "ritual_fissure", "ritual_rune_stone": "ritual_rune_stone_0", "ritual_obelisk": "ritual_obelisk_eye",
-             "ritual_brazier": "ritual_brazier", "ritual_altar": "ritual_altar"}
+             "ritual_brazier": "ritual_brazier", "ritual_altar": "ritual_altar", "ritual_cache": "ritual_cache"}
     for block, m in items.items():
         write(A / f"items/{block}.json", {"model": {"type": "minecraft:model", "model": f"{S}block/{m}"}})
 
@@ -383,6 +445,15 @@ LANG = {
     "message.mechanical.ritual.won": "The boss is dead. The Eye cracks, and the ring falls.",
     "message.mechanical.ritual.failed": "The ritual is lost. The circle falls asleep again.",
     "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you.",
+    "message.mechanical.ritual.cache_sealed": "The cache is sealed to you. Its spoils belong to another.",
+    "container.mechanical.ritual_cache": "Ritual Cache",
+    "gui.mechanical.ritual.elite": "Elite %s",
+    "gui.mechanical.ritual.placeholder.cold": "The Stray King",
+    "gui.mechanical.ritual.placeholder.sand": "The Dust King",
+    "gui.mechanical.ritual.placeholder.forest": "The Brood Mother",
+    "gui.mechanical.ritual.placeholder.swamp": "The Bog King",
+    "gui.mechanical.ritual.placeholder.mountain": "The Quarry Lord",
+    "gui.mechanical.ritual.placeholder.plains": "The Draugr Lord",
 }
 
 
@@ -393,7 +464,7 @@ def data():
     path.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     tag = D / "minecraft/tags/block/mineable/pickaxe.json"
     old = json.loads(tag.read_text(encoding="utf-8"))
-    new = [S + k for k in NAMES if k not in ("ritual_ash",) and S + k not in old["values"]]
+    new = [S + k for k in NAMES if k not in ("ritual_ash", "ritual_cache") and S + k not in old["values"]]
     if new:
         old["values"] += new
         write(tag, old)

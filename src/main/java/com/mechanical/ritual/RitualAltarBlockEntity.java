@@ -27,14 +27,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.zombie.Zombie;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -50,8 +46,10 @@ import net.minecraft.world.phys.Vec3;
  * ({@link #barrier}) and the waves come. Losing every participant (dead, gone, logged out) fails it: the monsters go,
  * nothing is used up. The boss dying wins it: the survivors are added to {@link #usedBy}. A run is not saved: an
  * altar loaded with a ritual running has nobody in it and fails at once.
- * <p>shortcut: phase 3 runs a dummy of one wave of three zombies and a named zombie boss; the real waves (phase 4),
- * Ritual Cache rewards (phase 5) and bosses (phase 7) replace {@link #startWave}.
+ * <p>Waves ({@link RitualWaves}): each comes out at the four obelisks after a {@link RitualWaves#TELL} of embers; the next
+ * {@link Ritual#NEXT_WAVE} after the last of one dies; the last wave is the group's boss ({@link RitualBosses}). Any
+ * monster that comes into the sealed arena some other way (a Necromancer's Draugr, a boss's adds) is one of the
+ * ritual's. A win leaves each survivor his share in a {@link RitualCacheBlockEntity} by the altar ({@link RitualRewards}).
  */
 public class RitualAltarBlockEntity extends BlockEntity {
     private int ritualLevel = 1;
@@ -63,7 +61,11 @@ public class RitualAltarBlockEntity extends BlockEntity {
     final Map<UUID, ServerPlayer> participants = new LinkedHashMap<>();
     int countdown, wave, waves, nextIn;
     final List<Mob> mobs = new ArrayList<>();
-    @Nullable Mob boss;
+    /** The next wave, shown by its tell until {@link #tell} runs out; {@code bossNext} if it is the boss. */
+    final List<Pending> pending = new ArrayList<>();
+    boolean bossNext;
+    int tell;
+    @Nullable LivingEntity boss;
     @Nullable ServerBossEvent bar;
 
     public RitualAltarBlockEntity(BlockPos pos, BlockState state) {
@@ -95,7 +97,9 @@ public class RitualAltarBlockEntity extends BlockEntity {
         return participants;
     }
 
-    public @Nullable Mob boss() {
+    record Pending(EntityType<? extends Mob> type, Vec3 at, boolean elite) {}
+
+    public @Nullable LivingEntity boss() {
         return boss;
     }
 
@@ -141,7 +145,7 @@ public class RitualAltarBlockEntity extends BlockEntity {
         sealed = false;
         countdown = Ritual.COUNTDOWN;
         wave = nextIn = 0;
-        waves = Ritual.DUMMY_WAVES;
+        waves = Ritual.waves(ritualLevel);
         Ritual.RUNNING.add(this);
         Vec3 c = centre();
         sl.playSound(null, worldPosition, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.5F, 0.6F);
@@ -185,7 +189,9 @@ public class RitualAltarBlockEntity extends BlockEntity {
         }
         barrier(sl, sl.players());
         mobs.removeIf(m -> !m.isAlive() || m.isRemoved());
-        if (boss != null) {
+        if (tell > 0) {
+            showTell(sl);
+        } else if (boss != null) {
             if (bar != null) bar.setProgress(Mth.clamp(boss.getHealth() / boss.getMaxHealth(), 0, 1));
             if (boss.getHealth() <= 0) {
                 win();
@@ -200,66 +206,94 @@ public class RitualAltarBlockEntity extends BlockEntity {
             else if (--nextIn == 0) startWave(wave + 1);
         }
         if (sl.getGameTime() % 20 == 0) {
-            for (Mob m : all()) if (m.getTarget() == null || !m.getTarget().isAlive()) m.setTarget(nearest(m));
+            for (LivingEntity e : all()) if (e instanceof Mob m && (m.getTarget() == null || !m.getTarget().isAlive())) m.setTarget(nearest(m));
         }
         if (sl.getGameTime() % 10 == 0) hudAll();
     }
 
-    private List<Mob> all() {
-        List<Mob> out = new ArrayList<>(mobs);
+    private List<LivingEntity> all() {
+        List<LivingEntity> out = new ArrayList<>(mobs);
         if (boss != null && boss.isAlive()) out.add(boss);
         return out;
     }
 
-    private @Nullable ServerPlayer nearest(Mob m) {
+    private @Nullable ServerPlayer nearest(LivingEntity m) {
         ServerPlayer best = null;
         for (ServerPlayer p : participants.values()) if (best == null || p.distanceToSqr(m) < best.distanceToSqr(m)) best = p;
         return best;
     }
 
-    /** Wave {@code n}: the last is the boss. */
+    /** Wave {@code n} begins with its tell: the last is the boss, at the altar's far side; the others at the obelisks. */
     void startWave(int n) {
         if (!(level instanceof ServerLevel sl)) return;
         wave = n;
         nextIn = 0;
-        if (n >= waves) {
-            boss = spawn(sl, centre().add(0, 0, -2.5));
-            if (boss == null) return;
-            Component name = Component.translatable("gui.mechanical.ritual.boss." + group.key());
-            boss.setCustomName(name);
-            boss.setCustomNameVisible(true);
-            boss.addTag(Ritual.BOSS_TAG);
-            float hp = Ritual.bossHealth(ritualLevel, participants.size());
-            boss.getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);
-            boss.setHealth(hp);
-            boss.getAttribute(Attributes.SCALE).setBaseValue(1.6);
-            bar = new ServerBossEvent(UUID.randomUUID(), name, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
-            for (ServerPlayer p : participants.values()) bar.addPlayer(p);
-            sl.playSound(null, worldPosition, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.0F, 0.7F);
-        } else {
-            for (int i = 0; i < Ritual.DUMMY_WAVE_SIZE; i++) {
-                Mob m = spawn(sl, Vec3.atBottomCenterOf(RitualCircle.spawnPoint(worldPosition, i)));
-                if (m != null) mobs.add(m);
+        pending.clear();
+        bossNext = n >= waves;
+        if (!bossNext) {
+            int count = RitualWaves.count(ritualLevel, n, participants.size()), elites = RitualWaves.elites(ritualLevel, count);
+            for (int i = 0; i < count; i++) {
+                Vec3 at = Vec3.atBottomCenterOf(RitualCircle.spawnPoint(worldPosition, i % 4))
+                        .add((sl.getRandom().nextDouble() - 0.5) * 1.2, 0, (sl.getRandom().nextDouble() - 0.5) * 1.2);
+                pending.add(new Pending(RitualWaves.roll(group, ritualLevel, sl.getRandom()), at, i < elites));
             }
         }
+        tell = RitualWaves.TELL;
+        showTell(sl);
         hudAll();
     }
 
-    private @Nullable Mob spawn(ServerLevel sl, Vec3 at) {
-        Zombie z = EntityTypes.ZOMBIE.create(sl, EntitySpawnReason.MOB_SUMMONED);
-        if (z == null) return null;
-        z.snapTo(at.x, at.y, at.z, sl.getRandom().nextFloat() * 360, 0);
-        z.setPersistenceRequired();
-        z.addTag(Ritual.MOB_TAG);
-        z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET)); // no burning in the sun
-        var reinforce = z.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE);
-        if (reinforce != null) reinforce.setBaseValue(0);
-        z.setTarget(nearest(z));
-        sl.addFreshEntity(z);
-        sl.sendParticles(ParticleTypes.FLAME, at.x, at.y + 1, at.z, 24, 0.3, 0.8, 0.3, 0.03);
-        sl.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 1, at.z, 10, 0.3, 0.6, 0.3, 0.02);
-        sl.playSound(null, at.x, at.y, at.z, SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.0F, 0.6F);
-        return z;
+    private Vec3 bossSpot() {
+        return centre().add(0, 0, -2.5);
+    }
+
+    /** The tell's embers on every spot a monster of the coming wave will stand; at its end they are there. */
+    private void showTell(ServerLevel sl) {
+        if (bossNext) RitualWaves.tell(sl, bossSpot(), tell);
+        else for (int i = 0; i < 4; i++) RitualWaves.tell(sl, Vec3.atBottomCenterOf(RitualCircle.spawnPoint(worldPosition, i)), tell);
+        if (--tell > 0) return;
+        if (bossNext) {
+            spawnBoss(sl);
+            return;
+        }
+        for (Pending p : pending) {
+            Mob m = RitualWaves.make(sl, p.type(), p.at(), ritualLevel, p.elite());
+            if (m == null) continue;
+            m.addTag(Ritual.MOB_TAG);
+            m.setTarget(nearest(m));
+            if (sl.addFreshEntity(m)) mobs.add(m);
+        }
+        for (int i = 0; i < 4; i++) RitualWaves.arrive(sl, Vec3.atBottomCenterOf(RitualCircle.spawnPoint(worldPosition, i)));
+        pending.clear();
+        hudAll();
+    }
+
+    private void spawnBoss(ServerLevel sl) {
+        LivingEntity b = RitualBosses.spawn(sl, group, bossSpot(), ritualLevel, participants.size());
+        if (b == null) {
+            fail();
+            return;
+        }
+        mobs.remove(b); // taken in by Ritual.onJoin as it came into the arena
+        boss = b;
+        b.addTag(Ritual.BOSS_TAG);
+        b.addTag(Ritual.MOB_TAG);
+        float hp = Ritual.bossHealth(ritualLevel, participants.size());
+        b.getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);
+        b.setHealth(hp);
+        if (b instanceof Mob m) m.setTarget(nearest(m));
+        bar = new ServerBossEvent(UUID.randomUUID(), b.getName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
+        for (ServerPlayer p : participants.values()) bar.addPlayer(p);
+        RitualWaves.arrive(sl, bossSpot());
+        sl.playSound(null, worldPosition, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.0F, 0.7F);
+        hudAll();
+    }
+
+    /** A monster that came into the sealed arena by other means than a wave (raised, summoned, split): one of the ritual's. */
+    void takeIn(Mob m) {
+        if (!sealed || mobs.contains(m) || m == boss) return;
+        m.addTag(Ritual.MOB_TAG);
+        mobs.add(m);
     }
 
     /**
@@ -297,7 +331,7 @@ public class RitualAltarBlockEntity extends BlockEntity {
             if (p.isPassenger()) p.stopRiding();
             Ritual.move(p, sl, c.x + dx * k, p.getY(), c.z + dz * k);
         }
-        for (Mob m : all()) {
+        for (LivingEntity m : all()) {
             double dx = m.getX() - c.x, dz = m.getZ() - c.z, d = Math.hypot(dx, dz);
             if (d > Ritual.BARRIER - 0.5 || m.getY() > top) {
                 double k = d > Ritual.BARRIER - 1.5 ? (Ritual.BARRIER - 1.5) / d : 1;
@@ -306,7 +340,7 @@ public class RitualAltarBlockEntity extends BlockEntity {
         }
     }
 
-    /** The boss is dead: every participant still in has used the circle up. */
+    /** The boss is dead: every participant still in has used the circle up, and finds his reward in the cache. */
     void win() {
         if (level instanceof ServerLevel sl) {
             Vec3 c = centre();
@@ -314,11 +348,26 @@ public class RitualAltarBlockEntity extends BlockEntity {
             sl.playSound(null, worldPosition, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.BLOCKS, 1.5F, 0.7F);
             sl.sendParticles(ParticleTypes.LAVA, c.x, c.y + 2.4, c.z, 20, 0.5, 0.3, 0.5, 0.1);
         }
+        RitualCacheBlockEntity cache = cache();
         for (ServerPlayer p : participants.values()) {
             usedBy.add(p.getUUID());
+            if (cache != null && level instanceof ServerLevel sl) cache.give(p.getUUID(), RitualRewards.roll(sl, p, ritualLevel, group, sl.getRandom()));
             p.sendSystemMessage(Component.translatable("message.mechanical.ritual.won"));
         }
         end();
+    }
+
+    /** Where the cache stands: two blocks north of the altar, on the floor. */
+    public BlockPos cachePos() {
+        return worldPosition.north(2);
+    }
+
+    /** The cache by the altar, set there if it is not yet. */
+    private @Nullable RitualCacheBlockEntity cache() {
+        if (level == null) return null;
+        BlockPos at = cachePos();
+        if (!level.getBlockState(at).is(RitualBlocks.CACHE.get())) level.setBlock(at, RitualBlocks.CACHE.get().defaultBlockState(), Block.UPDATE_ALL);
+        return level.getBlockEntity(at) instanceof RitualCacheBlockEntity c ? c : null;
     }
 
     /** Nobody left: the circle stays unused. */
@@ -333,13 +382,16 @@ public class RitualAltarBlockEntity extends BlockEntity {
 
     private void end() {
         if (level instanceof ServerLevel sl)
-            for (Mob m : all()) {
+            for (LivingEntity m : all()) {
                 if (!m.isAlive()) continue;
                 sl.sendParticles(ParticleTypes.LARGE_SMOKE, m.getX(), m.getY() + 1, m.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
                 sl.sendParticles(ParticleTypes.FLAME, m.getX(), m.getY() + 1, m.getZ(), 8, 0.3, 0.6, 0.3, 0.02);
                 m.discard();
             }
         mobs.clear();
+        pending.clear();
+        bossNext = false;
+        tell = 0;
         boss = null;
         if (bar != null) bar.removeAllPlayers();
         bar = null;
@@ -364,7 +416,7 @@ public class RitualAltarBlockEntity extends BlockEntity {
 
     /** Enemies of this wave still alive. */
     public int enemiesLeft() {
-        return mobs.size() + (boss != null && boss.isAlive() ? 1 : 0);
+        return mobs.size() + pending.size() + (boss != null && boss.isAlive() || bossNext && tell > 0 ? 1 : 0);
     }
 
     // ------------------------------------------------------------------ saving and sync

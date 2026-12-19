@@ -28,6 +28,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -36,6 +38,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
@@ -64,8 +67,6 @@ public final class Ritual {
     /** The inner ring (who stands in it at Start takes part), the barrier's radius and height. */
     public static final double INNER = 6.5, BARRIER = 8.6, HEIGHT = 6.5;
     public static final int COUNTDOWN = 60, NEXT_WAVE = 100;
-    /** shortcut: the phase 3 dummy run (one wave of three zombies, then the boss); phase 4 brings the real waves. */
-    static final int DUMMY_WAVES = 2, DUMMY_WAVE_SIZE = 3;
     public static final String MOB_TAG = "mechanical_ritual", BOSS_TAG = "mechanical_ritual_boss";
     /** Persistent player data: where the ritual he logged out of stood, to put him outside it on his next login. */
     static final String EJECT = "mechanical_ritual_eject";
@@ -244,7 +245,16 @@ public final class Ritual {
 
     @SubscribeEvent
     static void onXp(LivingExperienceDropEvent event) {
-        if (event.getEntity().entityTags().contains(BOSS_TAG)) event.setDroppedExperience(0); // the dummy boss: no XP farm
+        if (event.getEntity().entityTags().contains(BOSS_TAG)) event.setDroppedExperience(0); // the boss pays out in the cache
+    }
+
+    /** A monster coming into a sealed arena (a Necromancer's Draugr, a boss's adds, the boss itself) is the ritual's. */
+    @SubscribeEvent
+    static void onJoin(EntityJoinLevelEvent event) {
+        if (RUNNING.isEmpty() || !(event.getEntity() instanceof Mob m) || !(m instanceof Enemy) || m.entityTags().contains(MOB_TAG)
+                || event.getLevel().isClientSide()) return;
+        RitualAltarBlockEntity altar = arenaAt(event.getLevel(), m.blockPosition());
+        if (altar != null) altar.takeIn(m);
     }
 
     /** Where a participant's grave goes: just outside the barrier, on the ground, on his side of the circle. */

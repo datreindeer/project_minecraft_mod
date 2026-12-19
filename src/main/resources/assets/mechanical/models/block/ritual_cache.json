@@ -1,0 +1,131 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "s": "mechanical:block/ritual/cache_side",
+    "f": "mechanical:block/ritual/cache_front",
+    "t": "mechanical:block/ritual/cache_top",
+    "g": "mechanical:block/ritual/cache_lock_glow",
+    "r": "mechanical:block/ritual/cache_rune_glow",
+    "particle": "mechanical:block/ritual/s"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        14,
+        15
+      ],
+      "faces": {
+        "down": {
+          "texture": "#t",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#t",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#s",
+          "uv": [
+            1,
+            2,
+            15,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#f",
+          "uv": [
+            1,
+            2,
+            15,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#s",
+          "uv": [
+            1,
+            2,
+            15,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#s",
+          "uv": [
+            1,
+            2,
+            15,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.98,
+        -0.02,
+        0.98
+      ],
+      "to": [
+        15.02,
+        14.02,
+        15.02
+      ],
+      "faces": {
+        "south": {
+          "texture": "#g",
+          "uv": [
+            0.98,
+            1.98,
+            15.02,
+            16
+          ]
+        }
+      },
+      "light_emission": 10,
+      "shade": false
+    },
+    {
+      "from": [
+        0.98,
+        -0.02,
+        0.98
+      ],
+      "to": [
+        15.02,
+        14.02,
+        15.02
+      ],
+      "faces": {
+        "up": {
+          "texture": "#r",
+          "uv": [
+            0.98,
+            0.98,
+            15.02,
+            15.02
+          ]
+        }
+      },
+      "light_emission": 8,
+      "shade": false
+    }
+  ]
+}

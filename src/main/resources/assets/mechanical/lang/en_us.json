@@ -10987,5 +10987,15 @@
   "message.mechanical.ritual.sealed": "The ring is sealed.",
   "message.mechanical.ritual.won": "The boss is dead. The Eye cracks, and the ring falls.",
   "message.mechanical.ritual.failed": "The ritual is lost. The circle falls asleep again.",
-  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you."
+  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you.",
+  "block.mechanical.ritual_cache": "Ritual Cache",
+  "message.mechanical.ritual.cache_sealed": "The cache is sealed to you. Its spoils belong to another.",
+  "container.mechanical.ritual_cache": "Ritual Cache",
+  "gui.mechanical.ritual.elite": "Elite %s",
+  "gui.mechanical.ritual.placeholder.cold": "The Stray King",
+  "gui.mechanical.ritual.placeholder.sand": "The Dust King",
+  "gui.mechanical.ritual.placeholder.forest": "The Brood Mother",
+  "gui.mechanical.ritual.placeholder.swamp": "The Bog King",
+  "gui.mechanical.ritual.placeholder.mountain": "The Quarry Lord",
+  "gui.mechanical.ritual.placeholder.plains": "The Draugr Lord"
 }

@@ -2435,6 +2435,7 @@
     "mechanical:ritual_ash",
     "mechanical:ritual_obelisk",
     "mechanical:ritual_brazier",
-    "mechanical:ritual_altar"
+    "mechanical:ritual_altar",
+    "mechanical:ritual_cache"
   ]
 }

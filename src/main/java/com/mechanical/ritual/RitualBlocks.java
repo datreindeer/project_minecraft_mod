@@ -17,7 +17,8 @@ import net.neoforged.neoforge.registries.DeferredBlock;
  * The Ritual Circle's blocks (docs/ritual-circles-plan.md phase 1), one set in the Rift's look: black stone, bloodstone,
  * glowing fissures and rune stones on the floor, the four-block obelisks, braziers and the altar (whose block entity
  * keeps the circle's level, biome group, who has used it up and whether a ritual runs). Per-group tints come with
- * worldgen (phase 8). None drops anything: a circle is not a quarry. Assets and lang: scripts/gen_ritual_blocks.py.
+ * worldgen (phase 8). None drops anything: a circle is not a quarry. A won ritual leaves a Ritual Cache by the altar
+ * (phase 5, {@link RitualCacheBlockEntity}). Assets and lang: scripts/gen_ritual_blocks.py.
  */
 public final class RitualBlocks {
     private static Supplier<Properties> stone(MapColor colour, int light) {
@@ -46,6 +47,12 @@ public final class RitualBlocks {
                     .sound(SoundType.DEEPSLATE_BRICKS).pushReaction(PushReaction.IMMOVEABLE).lightLevel(s -> 9));
     public static final Supplier<BlockEntityType<RitualAltarBlockEntity>> ALTAR_ENTITY = Mechanical.BLOCK_ENTITIES.register("ritual_altar",
             () -> new BlockEntityType<>(RitualAltarBlockEntity::new, ALTAR.get()));
+    /** Unbreakable too: it holds other players' rewards. It goes by itself once every share is taken. */
+    public static final DeferredBlock<RitualCacheBlock> CACHE = Mechanical.BLOCKS.registerBlock("ritual_cache", RitualCacheBlock::new,
+            p -> Properties.of().mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
+                    .sound(SoundType.DEEPSLATE_BRICKS).pushReaction(PushReaction.IMMOVEABLE).lightLevel(s -> 5));
+    public static final Supplier<BlockEntityType<RitualCacheBlockEntity>> CACHE_ENTITY = Mechanical.BLOCK_ENTITIES.register("ritual_cache",
+            () -> new BlockEntityType<>(RitualCacheBlockEntity::new, CACHE.get()));
 
     public static void init() {} // loads the class, so the blocks are registered in time
 
