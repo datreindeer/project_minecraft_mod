@@ -3112,7 +3112,7 @@ TABS["folklore"][1].extend([
     ("ritual_win", "ritual_start", "ritual_cache", G, "Rite Complete",
      "Win a ritual: live through every wave and kill its boss. Your share waits in the Ritual Cache by the altar", by_code()),
     ("ritual_true_form", "ritual_win", "ritual_obelisk", C, "True Form",
-     "Win a Level V ritual, far out beyond 4000 blocks from where the world began, against the boss in its true form", by_code()),
+     "Win a Level V ritual, far out beyond 4000 blocks past the Old Ward wall, against the boss in its true form", by_code()),
     ("ritual_solo", "ritual_win", "ritual_rune_stone", C, "Bound to None",
      "Win a ritual you started alone", by_code()),
     ("hoarwight", "ritual_win", "hoarwight_spawn_egg", C, "Thaw the Frozen King",
