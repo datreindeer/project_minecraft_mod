@@ -144,23 +144,21 @@ def own(m, q):
         return granite(q, 0.15, (150, 145, 135))
     if m == "plate":  # the chest plate: runes carved in its face, lit from inside
         if q.face == "front":
-            if glyph_at("MAR", q.i, q.j, q.fw, 2):
-                return (HOT if q.j == 2 else GLOW), True
-            if glyph_at("MAR", q.i - 1, q.j - 1, q.fw, 2):  # the carved groove's shadow
-                return shade(GRANITE, 0.55), False
+            if q.i in (1, q.fw - 2) and 1 <= q.j <= q.fh - 2 or q.j in (1, q.fh - 2) and 1 <= q.i <= q.fw - 2:
+                return shade(GRANITE, 0.6), False  # a carved frame
+            c = crack_set(q, 3.5, 77).get((q.i, q.j))
+            if c == 2 and 2 <= q.i <= q.fw - 3 and 2 <= q.j <= q.fh - 3:
+                return (HOT if h(q.tx, q.ty, 79) > 0.6 else GLOW), True
         return granite(q, 0.25) if q.face == "top" else (grain(q, (160, 154, 143), 0.08), False)
     if m == "face":  # the head: a stern carved face (deep dark sockets, a molten slit in each), moss on the crown
         if q.face == "front":
             eye_l = 1 <= q.i <= 4
             eye_r = q.fw - 5 <= q.i <= q.fw - 2
-            if (eye_l or eye_r) and 3 <= q.j <= 6:
-                slit = q.j == 4 and (2 <= q.i <= 3 or q.fw - 4 <= q.i <= q.fw - 3)
-                ember = q.j == 5 and (q.i in (2, q.fw - 3))
-                if slit:
-                    return (CORE if q.i in (3, q.fw - 4) else HOT), True
-                if ember:
-                    return GLOW, True
-                return ((22, 18, 18) if 4 <= q.j <= 5 else (44, 40, 40)), False  # deep sockets, darkest round the glow
+            if (eye_l or eye_r) and 3 <= q.j <= 5:
+                if q.j == 4:  # a narrow ember slit, hottest towards the nose
+                    inner = q.i in (3, 4, q.fw - 5, q.fw - 4)
+                    return (HOT if inner else GLOW), True
+                return ((20, 16, 16) if q.j == 3 else (40, 36, 36)), False  # deep sockets under the brow
             if q.i == 2 and 6 < q.j < q.fh and g > 0.2:  # a burning crack runs down from the left eye
                 return GLOW, True
             if q.i in (q.fw - 2,) and 7 < q.j < q.fh and g > 0.5:  # a dark split on the right cheek
@@ -179,8 +177,7 @@ def own(m, q):
             return grain(q, (40, 36, 34), 0.2), False
         if q.face == "front":
             if q.j == 0:
-                ember = q.i in (q.fw // 2 - 1, q.fw // 2, 3, q.fw - 4)
-                return ((210, 90, 20) if ember else (24, 18, 18)), ember
+                return (24, 18, 18), False  # a grim straight seam
             if q.i == q.fw // 2 - 1 + (q.j % 2) and q.j > 0:
                 return GLOW, True
             if q.j == q.fh - 1:
@@ -265,7 +262,7 @@ def stonehewn(m):
     m.box("body", "basalt_dim", -8, -3, -4.5, 16, 5, 9)
     m.box("body", "basalt", -9.5, -15, -5.5, 19, 12, 11)
     m.box("body", "basalt", -10.5, -19, -6, 21, 5, 12)
-    m.part("core", "body", (0, -12, -5.5))
+    m.part("core", "body", (0, -12, -5.0))
     m.box("core", "core", -2.5, -2.5, -1, 5, 5, 1)
     for x, y, w, hh in ((-3.5, -3.5, 7, 1), (-3.5, 2.5, 7, 1), (-3.5, -2.5, 1, 5), (2.5, -2.5, 1, 5)):
         m.box("core", "core_rim", x, y, -1.3, w, hh, 1)
@@ -277,9 +274,9 @@ def stonehewn(m):
     m.box("head", "face", -6, -10, -5.5, 12, 10, 11)
     m.box("head", "brow", -1, -7, -6.5, 2, 3, 1)
     for side, sx in (("left", 1), ("right", -1)):
-        m.part(f"{side}_brow", "head", (3.0 * sx, -7.6, -5.7), (0, 0, 0.36 * sx))
+        m.part(f"{side}_brow", "head", (3.0 * sx, -7.6, -5.7), (0, 0, -0.3 * sx))
         m.limb(f"{side}_brow", sx, (-3.5, -1, -1.6, 7, 2, 3), mat="brow")
-    m.part("jaw", "head", (0, 0, -1))
+    m.part("jaw", "head", (0, 0, -0.5))
     m.box("jaw", "jaw", -5.5, 0, -5, 11, 3, 10)
     # arms: pauldron (armour, moss and spikes), basalt upper arm, forearm, a granite fist like a boulder
     for side, sx in (("left", 1), ("right", -1)):

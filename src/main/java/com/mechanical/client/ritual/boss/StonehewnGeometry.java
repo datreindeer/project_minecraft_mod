@@ -26,7 +26,7 @@ final class StonehewnGeometry {
                 .texOffs(142, 79).addBox(-3.5F, 2.5F, -1.3F, 7.0F, 1.0F, 1.0F)
                 .texOffs(226, 67).addBox(-3.5F, -2.5F, -1.3F, 1.0F, 5.0F, 1.0F)
                 .texOffs(230, 67).addBox(2.5F, -2.5F, -1.3F, 1.0F, 5.0F, 1.0F),
-                PartPose.offset(0.0F, -12.0F, -5.5F));
+                PartPose.offset(0.0F, -12.0F, -5.0F));
         PartDefinition chest_plate = body.addOrReplaceChild("chest_plate", CubeListBuilder.create()
                 .texOffs(88, 67).addBox(-7.0F, -6.0F, -1.0F, 14.0F, 10.0F, 1.0F)
                 .texOffs(82, 79).addBox(-8.0F, -7.0F, -1.5F, 16.0F, 1.0F, 2.0F),
@@ -37,13 +37,13 @@ final class StonehewnGeometry {
                 PartPose.offset(0.0F, -18.0F, -1.0F));
         PartDefinition left_brow = head.addOrReplaceChild("left_brow", CubeListBuilder.create()
                 .texOffs(234, 67).mirror().addBox(-3.5F, -1.0F, -1.6F, 7.0F, 2.0F, 3.0F).mirror(false),
-                PartPose.offsetAndRotation(3.0F, -7.6F, -5.7F, 0.0F, 0.0F, 0.36F));
+                PartPose.offsetAndRotation(3.0F, -7.6F, -5.7F, 0.0F, 0.0F, -0.3F));
         PartDefinition right_brow = head.addOrReplaceChild("right_brow", CubeListBuilder.create()
                 .texOffs(234, 67).addBox(-3.5F, -1.0F, -1.6F, 7.0F, 2.0F, 3.0F),
-                PartPose.offsetAndRotation(-3.0F, -7.6F, -5.7F, 0.0F, 0.0F, -0.36F));
+                PartPose.offsetAndRotation(-3.0F, -7.6F, -5.7F, 0.0F, 0.0F, 0.3F));
         PartDefinition jaw = head.addOrReplaceChild("jaw", CubeListBuilder.create()
                 .texOffs(142, 51).addBox(-5.5F, 0.0F, -5.0F, 11.0F, 3.0F, 10.0F),
-                PartPose.offset(0.0F, 0.0F, -1.0F));
+                PartPose.offset(0.0F, 0.0F, -0.5F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
                 .texOffs(198, 30).mirror().addBox(-3.5F, 0.0F, -3.5F, 7.0F, 9.0F, 7.0F).mirror(false),
                 PartPose.offsetAndRotation(13.0F, -16.0F, 0.0F, 0.0F, 0.0F, -0.08F));
