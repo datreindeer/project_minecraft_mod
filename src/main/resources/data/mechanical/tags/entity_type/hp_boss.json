@@ -13,6 +13,7 @@
     {"id": "mechanical:mother_phantom", "required": false},
     {"id": "mechanical:hoarwight", "required": false},
     {"id": "mechanical:barrow_king", "required": false},
+    {"id": "mechanical:stonehewn", "required": false},
     "minecraft:ender_dragon",
     "minecraft:wither"
   ]

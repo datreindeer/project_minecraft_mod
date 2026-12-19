@@ -11104,5 +11104,17 @@
   "message.mechanical.barrow_king.rises": "The Barrow King rises from his throne and draws his sword",
   "message.mechanical.barrow_king.call": "Call of the Mound! Two of you: stand on both glowing grave slabs at once",
   "message.mechanical.barrow_king.call_solo": "Call of the Mound! Stand on the glowing grave slab, quickly",
-  "message.mechanical.barrow_king.sealed": "The mound is sealed. The King staggers"
+  "message.mechanical.barrow_king.sealed": "The mound is sealed. The King staggers",
+  "entity.mechanical.stonehewn": "The Stonehewn",
+  "entity.mechanical.stonehewn_imp": "Stone Imp",
+  "entity.mechanical.stonehewn_pillar": "Heartstone Pillar",
+  "entity.mechanical.stonehewn_boulder": "Boulder",
+  "item.mechanical.stonehewn_spawn_egg": "The Stonehewn Spawn Egg",
+  "item.mechanical.stonehewn_imp_spawn_egg": "Stone Imp Spawn Egg",
+  "entity.mechanical.stonehewn_gargoyle": "Gargoyle",
+  "message.mechanical.stonehewn.shed": "The Stonehewn sheds its stone armour",
+  "message.mechanical.stonehewn.heartstone": "Its Heartstone hardens. Topple the pillars onto it",
+  "message.mechanical.stonehewn.heartstone_solo": "Its Heartstone hardens. Topple the pillar onto it",
+  "message.mechanical.stonehewn.exposed": "The Heartstone cracks open: strike it now",
+  "message.mechanical.stonehewn.one_pillar": "One pillar is not enough: bring down the other, quickly"
 }
