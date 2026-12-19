@@ -5,6 +5,7 @@ Generator order: ... gen_soot.py, gen_phantom.py, gen_traps.py, gen_block_items.
 Run: python scripts/gen_traps.py"""
 import json
 from pathlib import Path
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent / "src/main/resources"
 A, D = ROOT / "assets/mechanical", ROOT / "data"
@@ -13,6 +14,7 @@ ROT = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
 
 
 def w(path, obj):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n")
 

@@ -25,6 +25,7 @@ import math
 from pathlib import Path
 
 from gen_metals import CLAY_METALS  # the Clay Mold "metal" states
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent / "src/main/resources"
 A, D = ROOT / "assets/mechanical", ROOT / "data"
@@ -35,6 +36,7 @@ PIT_LIFT = 4     # TripodBlockEntity.PIT_LIFT
 
 
 def w(path, obj):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 

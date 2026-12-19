@@ -15,6 +15,7 @@ from pathlib import Path
 from fruit_homes import HOMES
 from flora_berries import cactus_models
 from climate import climate, homes
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
@@ -23,6 +24,7 @@ M, S = "minecraft:", "mechanical:"
 
 
 def w(path, obj, ascii=False):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=ascii) + "\n", encoding="utf-8")
 

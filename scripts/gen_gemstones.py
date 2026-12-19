@@ -6,6 +6,7 @@ from pathlib import Path
 import zipfile
 
 from gem_table import ABRASIVE_NAMES, ABRASIVES, GEMS, HARDNESS, MOHS, SIZES, VANILLA, blocks_of, ore_block
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 R = ROOT / "src/main/resources"
@@ -14,6 +15,7 @@ M = "mechanical:"
 
 
 def w(path, obj):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

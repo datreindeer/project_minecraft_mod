@@ -16,6 +16,7 @@ from PIL import Image
 
 from box_paint import Model, java_method, lit, pack, paint, shade, write_java
 from gen_waystone_textures import LOOKS, mix, clamp
+from model_zfix import defight_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
@@ -27,6 +28,7 @@ GOLD = [(104, 76, 30), (170, 128, 48), (222, 180, 78), (252, 226, 140)]
 
 
 def write(path, obj):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 

@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 
 from PIL import Image
+from model_zfix import defight_model  # noqa: E402
 
 R = Path(__file__).resolve().parent.parent / "src/main/resources"
 A, D, TEX = R / "assets/mechanical", R / "data", R / "assets/mechanical/textures"
@@ -21,6 +22,7 @@ M = "mechanical:"
 
 
 def w(path, obj):
+    obj = defight_model(obj)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 
