@@ -1413,6 +1413,23 @@ TABS["wilderness"][1].extend([
      "Speak with the lord or lady of a walled town, who holds court in the castle's great hall by day. The town's tasks and rewards are theirs to give", by_code()),
     ("town_guild", "town_gate", "minecraft:bow", T, "Guild Hall",
      "Speak with the master of a walled town's guild: magic, the bow or the blade, whichever the town has made its own", by_code()),
+    # the town guilds' ranks (village/GuildRanks, GuildYard; docs/town-life-plan.md phase 5): one rank per kind of guild, good in every town
+    ("guild_apprentice", "town_guild", "guild_badge_archery", T, "Taken On",
+     "Reach level 10 in a town guild's skill (Magic, Archery or Melee) and pass its master's trial: spells at the targets, ten arrows at the butts, or a bout in the yard", by_code()),
+    ("guild_journeyman", "guild_apprentice", "guild_badge_magic", G, "Journeyman",
+     "Finish a guild's three Apprentice tasks and rise to Journeyman. The guild gives you its Badge: wear it in your Charm slot", by_code()),
+    ("guild_adept", "guild_journeyman", "guild_badge_melee", G, "Adept",
+     "Finish a guild's three Journeyman tasks and rise to Adept", by_code()),
+    ("guild_master", "guild_adept", "guild_cloak_archery", C, "Master of the Guild",
+     "Finish a guild's three Adept tasks and become a Master. The guild's Cloak is yours: worn, it adds 2 to the guild's skill", by_code()),
+    # phase 6 (GuildTraining, GuildGoods)
+    ("guild_training", "town_guild", "minecraft:hay_block", T, "Practice Makes Perfect",
+     "Pay a guild's master for an hour in the yard and learn from the targets: blows at the straw men, arrows at the butts or spells on the targets", by_code()),
+    ("guild_goods", "guild_apprentice", "guild_longbow", T, "Members Only",
+     "Buy something from a guild's own goods, sold only to its members: runes and staves, Bodkin Arrows and the Guild Longbow, sword blades", by_code()),
+    # phase 7 (GuildQuests)
+    ("guild_quest", "guild_apprentice", "minecraft:writable_book", T, "For the Guild",
+     "Finish a task for a town guild's master: something to bring, a monster to hunt, or a contest in the yard. Each rank's three tasks raise you to the next", by_code()),
     ("town_after_dark", "town_gate", "minecraft:lantern", T, "After Dark",
      "Come to a town's shut gate at night in good standing: the gatekeeper winds the portcullis up for you", by_code()),
     ("town_gate_broken", "town_gate", "minecraft:iron_bars", T, "The Gate Has Fallen",

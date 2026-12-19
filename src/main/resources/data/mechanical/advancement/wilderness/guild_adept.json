@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/guild_journeyman",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:guild_badge_melee"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.guild_adept.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.guild_adept.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

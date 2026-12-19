@@ -131,6 +131,12 @@ public class CapitalFighter extends PathfinderMob {
     /** The chunk it was set in (what /capital rebuild takes away with it), or Long.MIN_VALUE. */
     long origin = Long.MIN_VALUE;
     private Vec3 lastPos = Vec3.ZERO;
+    /** A town guild's trial bout (village.GuildYard): the one it spars with until either is down to half its health, or null. */
+    public @Nullable Player sparring;
+    /** What each of its blows deals in a bout; one every {@link #BLOW_TICKS}. */
+    public float sparHit = 1.5F;
+    private static final int BLOW_TICKS = 30;
+    private int blow;
 
     public CapitalFighter(EntityType<? extends CapitalFighter> type, Level level) {
         super(type, level);
@@ -196,6 +202,10 @@ public class CapitalFighter extends PathfinderMob {
             post = blockPosition();
             postYaw = getYRot();
         }
+        if (sparring != null) {
+            spar(level, sparring);
+            return;
+        }
         if (hold > 0) { // someone spoke to it
             hold--;
             getNavigation().stop();
@@ -204,6 +214,24 @@ public class CapitalFighter extends PathfinderMob {
         if (route.size() >= 2) routeStep();
         else postStep();
         if (entityData.get(MODE) != phase) entityData.set(MODE, phase);
+    }
+
+    /** The bout: closes in, faces the other, and strikes when in reach (a shield takes it as any blow). */
+    private void spar(ServerLevel level, Player foe) {
+        if (!foe.isAlive() || foe.level() != level) {
+            sparring = null;
+            return;
+        }
+        getLookControl().setLookAt(foe, 30.0F, 30.0F);
+        if (entityData.get(MODE) != 2) entityData.set(MODE, 2);
+        if (distanceToSqr(foe) > 2.4 * 2.4) {
+            if (tickCount % 10 == 0) getNavigation().moveTo(foe, 0.95);
+            return;
+        }
+        getNavigation().stop();
+        if (++blow < BLOW_TICKS) return;
+        blow = random.nextInt(8); // not a clock
+        if (hasLineOfSight(foe)) foe.hurtServer(level, damageSources().mobAttack(this), sparHit);
     }
 
     /** Works at the post, rests, works again. */
@@ -381,10 +409,10 @@ public class CapitalFighter extends PathfinderMob {
     @Override
     protected void doPush(Entity entity) {}
 
-    /** Placeholders for now: nothing harms them (only /kill takes one away), and no monster takes them for prey. */
+    /** Placeholders for now: nothing harms them (only /kill takes one away, and in a bout the one sparring), and no monster takes them for prey. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurtServer(level, source, damage);
+        return (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || sparring != null && source.getEntity() == sparring) && super.hurtServer(level, source, damage);
     }
 
     @Override
@@ -394,6 +422,6 @@ public class CapitalFighter extends PathfinderMob {
 
     @Override
     public boolean isAttackable() {
-        return false;
+        return sparring != null;
     }
 }

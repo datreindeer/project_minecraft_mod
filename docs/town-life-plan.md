@@ -132,17 +132,20 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Grad per spelare och gillessort (attachment). Guild Badge vid Journeyman och Guild Cloak vid Master.
 - Gametester: `town_guild_trial_melee`, `town_guild_trial_archery`, `town_guild_trial_magic`, `town_guild_rank` (graden gäller i en annan stad med samma sorts gille).
 - Advancements: `guild_apprentice` "Taken On", `guild_journeyman` "Journeyman", `guild_adept` "Adept", `guild_master` "Master of the Guild".
+- **Byggt (v0.480.0):** `GuildRanks` (grad per spelare och gillessort, attachment `town_guild`, följer med vid döden; Badge of the Circle/Bow/Blade i Charm-platsen, Cloak of the Circle/Bow/Blade i Cloak-platsen med +2 i gillets skill), `GuildYard` (proven: magi 6 träffar med spells på arcane-målen på 60 s, bågskytte 10 pilar och 60 poäng på 120 s, närstrid en sparring med en ur gården tills någon är nere på halv hälsa; kräver nivå 10 i skillen). Mästaren (Enchanter, Guildmaster) visar knappen "Take the trial" i samtalet. Gametesterna gick igenom.
 
 ### Fas 6: Träning och gillesvaror (2b, 2c)
 - Träningstimme mot avgift. XP per träff, dagligt tak och nivåtak.
 - Gillets lista per grad: Bodkin Arrow, Guild Longbow, town-forged svärdsdelar, runor, novisstavar.
 - Gametester: `town_guild_training` (XP per träff), `town_guild_training_cap` (inget över taket), `town_guild_goods` (bara medlemmar, rätt grad).
 - Advancements: `guild_training` "Practice Makes Perfect", `guild_goods` "Members Only".
+- **Byggt (v0.480.1):** `GuildTraining` (knappen "Train an hour": 5 Copper, mindre per grad och med Badge; XP per träff i mästarens gård, 300 XP om dagen, inget över nivå 30), `GuildGoods` (knappen "Shop" för medlemmar: runor och novisstavar, Bodkin Arrow (järnåldern, halva rustningen), Guild Longbow (Adept, bronsåldern), svärdsblad efter ålder; Badge ger 10 % rabatt). Town-forged svärdsdelar finns inte på den här grenen (fas 1), så gillet säljer vanliga blad. Magins träning räknar alla gårdens mål, inte bara runcirkeln.
 
 ### Fas 7: Gillesuppdrag (2d)
 - En ny uppdragslinje per gillessort med `OakQuests.Quest`. Nya `Task`-sorter: `HUNT` (ett visst monster) och `CONTEST` (vinn en tävling).
 - Gametester: `town_guild_quest_hunt`, `town_guild_quest_contest`, `town_guild_quest_rank` (alla uppdrag i en grad ger nästa).
 - Advancement: `guild_quest` "For the Guild".
+- **Byggt (v0.480.2):** `GuildQuests` (knappen "Quest" för medlemmar, mayorns skärm i gillets färger med Badge som medalj; nio uppdrag per sort, tre per grad: BRING, HUNT (`LivingDeathEvent`, bara den sortens monster), CONTEST (startar ett svårare prov i `GuildYard`); det tredje i en grad ger nästa grad). Uppdragen syns inte i quest-boken (`QuestSync`), bara hos mästaren.
 
 ### Fas 8: Anslagstavlan, leverans och jakt (3a del 1)
 - Blocket Notice Board (modell, textur, lappar som syns på tavlan). Det byggs in på torget i alla tre stilar, och `/town rebuild` tar med det.

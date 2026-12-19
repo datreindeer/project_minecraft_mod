@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/guild_adept",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:guild_cloak_archery"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.guild_master.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.guild_master.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

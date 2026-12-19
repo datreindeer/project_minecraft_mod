@@ -12180,5 +12180,29 @@
   "saddlebags": {
     "text": "Säljs av sadelmakaren i stadens stall (4 Silver). Högerklicka på en tämjd, sadlad häst för att spänna på dem; smyg och högerklicka med tom hand för att öppna de nio facken. Faller av med innehållet om hästen dör.",
     "category": "tools"
+  },
+  "guild_badge_magic": {
+    "text": "Gillesmärke för **Guild of the Circle**, stadens magigille. Fås när man blir **Journeyman** (efter gillets tre Apprentice-uppdrag). Bärs på **Charm**-platsen. Raden visar ens grad, och den byts när man stiger. Gäller i alla städer med ett magigille."
+  },
+  "guild_badge_archery": {
+    "text": "Gillesmärke för **Guild of the Bow**, stadens bågskyttegille. Fås vid **Journeyman**. Bärs på **Charm**-platsen och visar graden. Gäller i alla städer med ett bågskyttegille."
+  },
+  "guild_badge_melee": {
+    "text": "Gillesmärke för **Guild of the Blade**, stadens närstridsgille. Fås vid **Journeyman**. Bärs på **Charm**-platsen och visar graden. Gäller i alla städer med ett närstridsgille."
+  },
+  "guild_cloak_magic": {
+    "text": "Mästarens mantel i **Guild of the Circle**: djupt violett med silverkant och gillets stjärna på ryggen. Fås när man blir **Master**. Bärs på **Cloak**-platsen och ger **Magic +2** så länge den sitter på. Lagas med ull."
+  },
+  "guild_cloak_archery": {
+    "text": "Mästarens mantel i **Guild of the Bow**: skogsgrön med guldkant och en pil på ryggen. Fås vid **Master**. **Cloak**-platsen, ger **Archery +2**. Lagas med ull."
+  },
+  "guild_cloak_melee": {
+    "text": "Mästarens mantel i **Guild of the Blade**: mörkröd med stålkant och ett svärd på ryggen. Fås vid **Master**. **Cloak**-platsen, ger **Melee +2**. Lagas med ull."
+  },
+  "bodkin_arrow": {
+    "text": "Pil med en lång, smal fyrkantig järnspets. Säljs bara av **Guild of the Bow** till medlemmar (Apprentice: 4 st, Journeyman: 8 st, Master: 16 st), och först när man nått **järnåldern**. Slår lite hårdare än en vanlig pil (2,5 mot 2), och spetsen går igenom **hälften av rustningen** den träffar."
+  },
+  "guild_longbow": {
+    "text": "Gillets egen långbåge av mörk idegran, lindad i grönt med mässing vid nockarna. Säljs av **Guild of the Bow** till den som är **Adept** (4 Gold), från **bronsåldern**. Skjuter snabbare (1,45x) och rakare (mindre spridning) än Yew Longbow, och håller 640 skott."
   }
 }

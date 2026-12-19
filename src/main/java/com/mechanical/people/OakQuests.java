@@ -50,7 +50,7 @@ public final class OakQuests extends SavedData {
     /** What a quest asks: items handed in, waystone pairs travelled, large wild game butchered, monsters slain, a skill level (the mayor's)
      * or a fee paid to someone else (the Mage Guild's, GuildMaster): never handed in to the giver. PLANT: a Mother's Acorn grown
      * into a full sacred grove (OakGrove, {@link #groveGrown}). */
-    public enum Task { BRING, PAIRS, BUTCHER, BOSS, SLAY, SKILL, BEACONS, FEE, PLANT }
+    public enum Task { BRING, PAIRS, BUTCHER, BOSS, SLAY, SKILL, BEACONS, FEE, PLANT, /** the town guilds' (village.GuildQuests) */ HUNT, CONTEST }
 
     /** One quest: {@code count} of its task (for {@link Task#BRING} of {@code item}, else that is just its icon); get {@code rewards}. */
     public record Quest(String id, Task task, Supplier<? extends Item> item, int count, List<Supplier<ItemStack>> rewards) {

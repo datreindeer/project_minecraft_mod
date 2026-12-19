@@ -5,6 +5,9 @@
     "mechanical:atlas_charm",
     "mechanical:sprite_glass",
     "mechanical:snuffed_wardens_lantern",
-    "mechanical:wardens_lantern"
+    "mechanical:wardens_lantern",
+    "mechanical:guild_badge_magic",
+    "mechanical:guild_badge_archery",
+    "mechanical:guild_badge_melee"
   ]
 }
