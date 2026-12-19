@@ -2,7 +2,7 @@
 Eye over the altar and the barrier wall (client/ritual/RitualAltarRenderer.java). The Rift base look: the stone, bands and
 fire are the Rift's textures (scripts/gen_rift_blocks.py) recoloured; the glyphs, the obelisk's slit eye, the blood
 and the great Eye are drawn here. Writes textures, models, blockstates, item models, lang and the pickaxe tag.
-Biome tints come with phase 8. Run: python scripts/gen_ritual_blocks.py
+Phase 8 adds the biome groups' variant stones (ritual/worldgen/RitualTints.java, tints()). Run: python scripts/gen_ritual_blocks.py
 """
 import colorsys
 import json
@@ -27,6 +27,16 @@ NAMES = {
     "ritual_rune_stone": "Ritual Rune Stone", "ritual_ash": "Ritual Ash", "ritual_obelisk": "Ritual Obelisk",
     "ritual_brazier": "Ritual Brazier", "ritual_altar": "Ritual Altar",
 }
+# phase 8: two variant stones per biome group, mixed into the black floor (RitualTints)
+TINTS = {
+    "ritual_rimed_stone": "Rimed Ritual Stone", "ritual_ice_cracked_stone": "Ice-Cracked Ritual Stone",
+    "ritual_sanded_stone": "Sand-Drifted Ritual Stone", "ritual_glass_fissure": "Glassy Ritual Fissure",
+    "ritual_mossy_stone": "Mossy Ritual Stone", "ritual_fungal_stone": "Fungal Ritual Stone",
+    "ritual_mud_stained_stone": "Mud-Stained Ritual Stone", "ritual_puddled_stone": "Puddled Ritual Stone",
+    "ritual_slate": "Ritual Slate", "ritual_mossy_slate": "Mossy Ritual Slate",
+    "ritual_chalked_stone": "Chalk-Dusted Ritual Stone", "ritual_bone_strewn_stone": "Bone-Strewn Ritual Stone",
+}
+NAMES.update(TINTS)
 
 
 def save(img, path):
@@ -233,6 +243,112 @@ def barrier():
     save(img, ENT / "ritual_barrier.png")
 
 
+# ---------------------------------------------------------------- phase 8: the biome groups' touch
+
+def speckle(img, rnd, col, share, alpha=(150, 255), mask=None):
+    """Sets about share of the pixels (where mask(x, y) says yes) to col at a random alpha, blended over."""
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            if (mask is None or mask(x, y)) and rnd.random() < share:
+                a = rnd.randint(*alpha) / 255
+                r, g, b, al = px[x, y]
+                px[x, y] = (round(r + (col[0] - r) * a), round(g + (col[1] - g) * a), round(b + (col[2] - b) * a), al)
+    return img
+
+
+def blob(rnd, n, rmin, rmax):
+    """A mask of n soft round patches."""
+    spots = [(rnd.uniform(0, 16), rnd.uniform(0, 16), rnd.uniform(rmin, rmax)) for _ in range(n)]
+
+    def inside(x, y):
+        for cx, cy, r in spots:
+            for ox in (-16, 0, 16):
+                for oy in (-16, 0, 16):
+                    if math.hypot(x - cx - ox, y - cy - oy) < r:
+                        return True
+        return False
+    return inside
+
+
+def crack(img, rnd, col, edge, steps=14):
+    """A wandering crack from one side to the other, edged darker."""
+    x, y = rnd.uniform(0, 4), rnd.uniform(3, 13)
+    for _ in range(steps):
+        nx, ny = x + rnd.uniform(0.8, 1.6), y + rnd.uniform(-1.2, 1.2)
+        line(img, x, y, nx, ny, col)
+        if 0 <= round(nx) < 16 and 0 <= round(ny) + 1 < 16:
+            img.putpixel((round(nx), round(ny) + 1), edge)
+        x, y = nx, max(1, min(14, ny))
+
+
+def tints():
+    states = {}
+
+    def stone(i):
+        return Image.open(OUT / f"stone_{i}.png").convert("RGBA")
+
+    def three(block, make):
+        vs = []
+        for i in range(3):
+            rnd = random.Random(sum(map(ord, block)) * 7 + i)
+            save(make(stone(i), rnd, i), OUT / f"{block[7:]}_{i}.png")
+            cube(f"{block}_{i}", f"{block[7:]}_{i}")
+            vs += [{"model": f"{S}block/{block}_{i}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]
+        states[block] = {"variants": {"": vs}}
+
+    RIME, ICE = (214, 232, 242), (150, 205, 235)
+    SAND, MOSS, ROOT, FUNGUS = (214, 190, 140), (86, 118, 52), (92, 64, 40), (196, 132, 74)
+    MUD, CHALK, BONE = (74, 56, 40), (226, 224, 214), (232, 226, 204)
+    three("ritual_rimed_stone", lambda im, r, i: speckle(speckle(im, r, RIME, 0.55, (90, 220), blob(r, 4, 2, 4)), r, (250, 252, 255), 0.06))
+    three("ritual_ice_cracked_stone", lambda im, r, i: (crack(im, r, ICE + (255,), (40, 70, 90, 255)), speckle(im, r, RIME, 0.12, (60, 160)))[1])
+    three("ritual_sanded_stone", lambda im, r, i: speckle(im, r, SAND, 0.55, (100, 210), blob(r, 3, 2.5, 4.5)))
+    three("ritual_mossy_stone", lambda im, r, i: (crack(im, r, ROOT + (255,), (40, 26, 18, 255), 10), speckle(im, r, MOSS, 0.6, (120, 230), blob(r, 4, 1.5, 3.5)))[1])
+    three("ritual_fungal_stone", lambda im, r, i: speckle(speckle(im, r, MOSS, 0.35, (80, 180), blob(r, 3, 1.5, 3)), r, FUNGUS, 0.95, (210, 255), blob(r, 5, 1.0, 1.8)))
+    three("ritual_mud_stained_stone", lambda im, r, i: speckle(im, r, MUD, 0.75, (110, 210), blob(r, 4, 2, 4.5)))
+    three("ritual_slate", lambda im, r, i: recolour(rift(("ashstone", "ashstone_1", "ashstone_2")[i]), hue=0.6, sat=0.10, gain=0.95))
+    three("ritual_mossy_slate", lambda im, r, i: speckle(recolour(rift(("ashstone", "ashstone_1", "ashstone_2")[i]), hue=0.6, sat=0.10, gain=0.95),
+                                                          r, MOSS, 0.6, (120, 230), blob(r, 3, 2, 4)))
+    three("ritual_chalked_stone", lambda im, r, i: speckle(speckle(im, r, CHALK, 0.5, (80, 200), blob(r, 4, 2, 4.5)), r, CHALK, 0.05))
+
+    def bones(im, r, i):
+        for _ in range(3):
+            x, y, dx, dy = r.uniform(2, 14), r.uniform(2, 14), r.choice((-1, 1)) * r.uniform(1.5, 3), r.uniform(-2, 2)
+            line(im, x, y, x + dx, y + dy, BONE + (255,))
+            line(im, x, y + 1, x + dx, y + dy + 1, (120, 110, 96, 255))
+        return speckle(im, r, CHALK, 0.04)
+    three("ritual_bone_strewn_stone", bones)
+
+    # puddled: mud-stained sides, a dark pool on top with a glint
+    rnd = random.Random(41)
+    side = speckle(stone(0), rnd, MUD, 0.75, (110, 210), blob(rnd, 4, 2, 4.5))
+    save(side, OUT / "puddled_side.png")
+    top = side.copy()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot((x - 8) / 6.5, (y - 8.5) / 5.2) + rnd.uniform(-0.08, 0.08)
+            if d < 1:
+                top.putpixel((x, y), (34, 46, 52, 255) if d < 0.75 else (52, 44, 36, 255))
+    for x, y in ((6, 6), (7, 6), (10, 9)):
+        top.putpixel((x, y), (120, 150, 165, 255))
+    save(top, OUT / "puddled_top.png")
+    write(A / "models/block/ritual_puddled_stone.json", {"parent": "minecraft:block/cube_bottom_top",
+          "textures": {"top": T + "puddled_top", "bottom": T + "puddled_side", "side": T + "puddled_side"}})
+    states["ritual_puddled_stone"] = {"variants": {"": [{"model": S + "block/ritual_puddled_stone", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]}}
+
+    # the glassy fissure: sand-drifted stone, the crack fused to amber glass
+    save(speckle(recolour(rift("fissure"), hue=0.98, sat=0.10, gain=0.82), random.Random(43), SAND, 0.5, (100, 200)), OUT / "glass_fissure.png")
+    save(recolour(rift("fissure_glow"), hue=0.11, sat=0.75, gain=1.1), OUT / "glass_fissure_glow.png")
+    model("ritual_glass_fissure", {"s": "glass_fissure", "g": "glass_fissure_glow"},
+          [el([0, 0, 0], [16, 16, 16], "s", cull=True), el([0, 0, 0], [16, 16, 16], "g", glow=True, cull=True, light=10)], "glass_fissure")
+    states["ritual_glass_fissure"] = {"variants": {"": [{"model": S + "block/ritual_glass_fissure", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]}}
+
+    for block, state in states.items():
+        write(A / f"blockstates/{block}.json", state)
+        m = block if block in ("ritual_puddled_stone", "ritual_glass_fissure") else block + "_0"
+        write(A / f"items/{block}.json", {"model": {"type": "minecraft:model", "model": f"{S}block/{m}"}})
+
+
 # ---------------------------------------------------------------- models
 
 FACES = ("down", "up", "north", "south", "east", "west")
@@ -407,5 +523,6 @@ def data():
 if __name__ == "__main__":
     paint()
     models()
+    tints()
     data()
     print("ritual blocks ok:", len(NAMES))

@@ -102,8 +102,11 @@ public final class RitualTest {
         for (int[] d : new int[][] {{7, 0}, {-7, 0}, {0, 7}, {0, -7}})
             h.assertBlockPresent(RitualBlocks.BRAZIER.get(), new BlockPos(8 + d[0], 5, 8 + d[1]));
         h.assertBlockState(new BlockPos(8, 4, 13), s -> s.is(RitualBlocks.STONE.get()) || s.is(RitualBlocks.FISSURE.get())
-                || s.is(RitualBlocks.RUNE_STONE.get()) || s.is(RitualBlocks.BLOODSTONE.get()), s -> net.minecraft.network.chat.Component.literal("the floor: " + s));
-        h.assertBlockPresent(RitualBlocks.ASH.get(), new BlockPos(16, 4, 8));
+                || s.is(RitualBlocks.RUNE_STONE.get()) || s.is(RitualBlocks.BLOODSTONE.get())
+                || java.util.Arrays.stream(com.mechanical.ritual.worldgen.RitualTints.variants(Ritual.Group.COLD)).anyMatch(v -> s.is(v.get())),
+                s -> net.minecraft.network.chat.Component.literal("the floor: " + s));
+        h.assertBlockState(new BlockPos(16, 4, 8), s -> s.equals(com.mechanical.ritual.worldgen.RitualTints.edge(Ritual.Group.COLD, h.absolutePos(new BlockPos(16, 4, 8)))),
+                s -> net.minecraft.network.chat.Component.literal("the edge: " + s)); // ash, or now and then the cold land's snow
         var saved = altar.saveWithoutMetadata(h.getLevel().registryAccess());
         h.assertTrue(saved.getIntOr("level", 0) == 3 && saved.getStringOr("group", "").equals("cold"), "the altar saves its circle");
         h.succeed();

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "mechanical:block/ritual/mud_stained_stone_0"
+  }
+}

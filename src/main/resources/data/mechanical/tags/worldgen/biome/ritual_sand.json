@@ -1,0 +1,11 @@
+{
+  "values": [
+    "minecraft:desert",
+    "minecraft:beach",
+    "minecraft:badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:eroded_badlands",
+    "mechanical:ochre_badlands",
+    "mechanical:gypsum_flats"
+  ]
+}

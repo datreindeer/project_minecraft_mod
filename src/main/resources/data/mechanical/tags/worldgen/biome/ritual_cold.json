@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:snowy_plains",
+    "minecraft:ice_spikes",
+    "minecraft:snowy_taiga",
+    "minecraft:snowy_beach",
+    "minecraft:grove",
+    "minecraft:snowy_slopes",
+    "mechanical:glacial_moraine",
+    "mechanical:mammoth_steppe",
+    "mechanical:shingle_beach"
+  ]
+}

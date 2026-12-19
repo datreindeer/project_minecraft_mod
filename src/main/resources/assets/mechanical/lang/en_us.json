@@ -10987,5 +10987,17 @@
   "message.mechanical.ritual.sealed": "The ring is sealed.",
   "message.mechanical.ritual.won": "The boss is dead. The Eye cracks, and the ring falls.",
   "message.mechanical.ritual.failed": "The ritual is lost. The circle falls asleep again.",
-  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you."
+  "message.mechanical.ritual.cast_out": "The ring let you go when you left. The ritual went on without you.",
+  "block.mechanical.ritual_rimed_stone": "Rimed Ritual Stone",
+  "block.mechanical.ritual_ice_cracked_stone": "Ice-Cracked Ritual Stone",
+  "block.mechanical.ritual_sanded_stone": "Sand-Drifted Ritual Stone",
+  "block.mechanical.ritual_glass_fissure": "Glassy Ritual Fissure",
+  "block.mechanical.ritual_mossy_stone": "Mossy Ritual Stone",
+  "block.mechanical.ritual_fungal_stone": "Fungal Ritual Stone",
+  "block.mechanical.ritual_mud_stained_stone": "Mud-Stained Ritual Stone",
+  "block.mechanical.ritual_puddled_stone": "Puddled Ritual Stone",
+  "block.mechanical.ritual_slate": "Ritual Slate",
+  "block.mechanical.ritual_mossy_slate": "Mossy Ritual Slate",
+  "block.mechanical.ritual_chalked_stone": "Chalk-Dusted Ritual Stone",
+  "block.mechanical.ritual_bone_strewn_stone": "Bone-Strewn Ritual Stone"
 }
