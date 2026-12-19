@@ -85,7 +85,8 @@ public final class TownFolk {
             friend = p;
             foe = event.getEntity();
         }
-        if (friend == null || !wears((net.minecraft.world.entity.player.Player) friend, MayorQuests.TOWN_TABARD.get(), com.mechanical.equipment.Accessory.CLOAK)) return;
+        if (friend == null || !wears((net.minecraft.world.entity.player.Player) friend, MayorQuests.TOWN_TABARD.get(), com.mechanical.equipment.Accessory.CLOAK)
+                && !TownDefence.ofTheWatch((net.minecraft.world.entity.player.Player) friend)) return; // the tabard, or the Watch Badge
         net.minecraft.world.entity.LivingEntity target = foe;
         for (TownGuard g : level.getEntitiesOfClass(TownGuard.class, friend.getBoundingBox().inflate(24)))
             if (g.getTarget() == null || !g.getTarget().isAlive()) g.setTarget(target);

@@ -39,6 +39,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * town_request_baker: the baker asks for wheat only while the store is short of flour, and what is brought goes into it.
  * town_request_favour: each request done takes a twentieth off that resident's prices, never more than a quarter, and no one
  * else's. town_request_harvest: helping the farmer, crops round the fields may be cut and sown, nothing else, and only there.
+ * town_defence_reward: a night's kills are paid from the next dawn, once, with more for a Blood Moon; a night of too few is paid
+ * but not counted defended. town_watch_badge: the third night defended brings the Watch Badge, and worn on the neck it makes one
+ * of the watch.
  */
 @EventBusSubscriber(modid = MODID)
 public final class TownQuestsTest {
@@ -54,6 +57,8 @@ public final class TownQuestsTest {
         TESTS.put("town_request_baker", TownQuestsTest::requestBaker);
         TESTS.put("town_request_favour", TownQuestsTest::requestFavour);
         TESTS.put("town_request_harvest", TownQuestsTest::requestHarvest);
+        TESTS.put("town_defence_reward", TownQuestsTest::defenceReward);
+        TESTS.put("town_watch_badge", TownQuestsTest::watchBadge);
         TESTS.forEach((n, f) -> TEST_FUNCTIONS.register(n, () -> f));
     }
 
@@ -357,5 +362,47 @@ public final class TownQuestsTest {
                     gone(h, town);
                 })
                 .thenExecute(h::succeed);
+    }
+
+    private static void defenceReward(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = TownLifeTest.player(level, "defence-reward");
+        long town = System.nanoTime(), night = 80 * com.mechanical.Calendar.CLOCK_DAY + 15000, day = com.mechanical.Calendar.CLOCK_DAY;
+        TownDefence.kill(level, p, town, night, false);
+        TownDefence.kill(level, p, town, night + 100, true);
+        TownDefence.kill(level, p, town, night + 200, false);
+        TownDefence.pay(p, town, night + 300, null);
+        check(h, Coins.worth(p) == 0 && TownDefence.owed(level, p, town) == 3, "paid only from dawn: " + Coins.worth(p));
+        TownDefence.pay(p, town, night + day, null);
+        int first = 3 * TownDefence.PER_KILL + TownDefence.BLOOD_MOON;
+        check(h, Coins.worth(p) == first && TownDefence.owed(level, p, town) == 0, "3 kills and a Blood Moon paid at dawn: " + Coins.worth(p));
+        TownDefence.pay(p, town, night + 2 * day, null);
+        check(h, Coins.worth(p) == first, "paid once");
+        check(h, TownDefence.bloodNights(level, p, town) == 1, "a Blood Moon night defended");
+        TownDefence.kill(level, p, town, night + 2 * day, false);
+        TownDefence.kill(level, p, town, night + 2 * day, false);
+        TownDefence.pay(p, town, night + 3 * day, null);
+        check(h, Coins.worth(p) == first + 2 * TownDefence.PER_KILL, "two kills paid: " + Coins.worth(p));
+        check(h, TownDefence.Data.get(level).of(p, town).nights == 1, "two kills are no night defended");
+        h.succeed();
+    }
+
+    private static void watchBadge(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = TownLifeTest.player(level, "watch-badge");
+        long town = System.nanoTime(), day = com.mechanical.Calendar.CLOCK_DAY, night = 90 * day + 15000;
+        for (int n = 0; n < TownDefence.BADGE_NIGHTS; n++) {
+            check(h, p.getInventory().countItem(TownDefence.WATCH_BADGE.get()) == 0, "no badge before night " + (n + 1));
+            for (int k = 0; k < TownDefence.NIGHT_KILLS; k++) TownDefence.kill(level, p, town, night + n * day, false);
+            TownDefence.pay(p, town, night + (n + 1) * day, null);
+        }
+        check(h, p.getInventory().countItem(TownDefence.WATCH_BADGE.get()) == 1, "the badge after three nights");
+        check(h, !TownDefence.ofTheWatch(p), "carried, not worn: not of the watch");
+        com.mechanical.equipment.Equipment.of(p).set(com.mechanical.equipment.Accessory.NECK, new ItemStack(TownDefence.WATCH_BADGE.get()));
+        check(h, TownDefence.ofTheWatch(p), "worn on the neck: of the watch");
+        for (int k = 0; k < TownDefence.NIGHT_KILLS; k++) TownDefence.kill(level, p, town, night + 5 * day, false);
+        TownDefence.pay(p, town, night + 6 * day, null);
+        check(h, p.getInventory().countItem(TownDefence.WATCH_BADGE.get()) == 1, "one badge only");
+        h.succeed();
     }
 }

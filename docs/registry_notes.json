@@ -12208,5 +12208,9 @@
   "posted_notice": {
     "text": "En lapp från anslagstavlan på torget i ett stadsland. Varje gryning sätts 3–5 nya upp: varor lagret saknar, en vargflock vid fållan, en kärra till en fattig by, någon som gått vilse. Högerklicka tavlan och klicka på en lapp för att ta den (högst 2 åt gången). Lämna den till den som skrev den (knappen **Hand in the notice**); kärran och den vilsna betalas där jobbet slutar. Lön i mynt och rykte med staden. Går inte att tillverka.",
     "category": "misc"
+  },
+  "watch_badge": {
+    "text": "Neck-plats. Ett gjutet mässingsmärke med en klocka på, i ett rött snöre. Ges av en stads vakt efter tre nätter då man försvarat staden (minst tre monster per natt under larm eller Blood Moon). Vakterna hjälper bäraren som med Town Tabard, och bäraren hör när en stad inom 400 block larmar.",
+    "category": "tools"
   }
 }

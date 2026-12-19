@@ -1078,3 +1078,11 @@ Det man lämnar går in i lagret och ger +1 rykte och **gunst** hos personen: 5 
 Bonden ber om hjälp med skörden: i 5 minuter får man skörda och så på åkrarna runt hen, och efter 16 mogna grödor tackar hen.
 Advancements: *A Neighbour's Favour*, *Many Hands*. Kod: `village/TownRequests.java`. Gametester `town_request_baker`,
 `town_request_favour`, `town_request_harvest`.
+
+### Stadens försvar (byggt, v0.490.3, town-life-plan fas 11)
+
+Monster man dödar på en stads mark medan klockan larmar eller under Blood Moon räknas. Från gryningen betalar stadens vakter:
+4 copper per monster och 30 copper till för en Blood Moon-natt. Efter tre nätter med minst tre dödade monster ger vakten
+**Watch Badge** (Neck-plats, inget recept): vakterna hjälper bäraren som med Town Tabard, och bäraren hör när en stad inom
+400 block larmar. Advancements: *Held the Line*, *One of the Watch*. Kod: `village/TownDefence.java`. Gametester
+`town_defence_reward`, `town_watch_badge`.

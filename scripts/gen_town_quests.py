@@ -63,6 +63,31 @@ NOTICE = sprite([
 })
 item("posted_notice", NOTICE)
 
+# ---- the Watch Badge: a cast brass shield worn on a red cord, a bell raised on it, its rim dark with handling, a rivet at
+# each shoulder where the cord is knotted through
+BADGE = sprite([
+    ".c............c.",
+    ".cC..........Cc.",
+    "..cC........Cc..",
+    "...cC......Cc...",
+    "....cC....Cc....",
+    ".....kbbbbk.....",
+    "....byyYYYYb....",
+    "....byYkkYYb....",
+    "....bYkBgkYb....",
+    "....bYkBgkYb....",
+    "....bkBBBgkb....",
+    "....bYYkkYYb....",
+    ".....bYyyYb.....",
+    "......bYYb......",
+    ".......bb.......",
+    "................",
+], {
+    "c": rgb("6e1a1a"), "C": rgb("a3302a"), "k": rgb("3d3328"), "b": rgb("6b4a1f"), "Y": rgb("d9a93f"), "y": rgb("f2d27a"),
+    "B": rgb("5c3d17"), "g": rgb("8a6326"),
+})
+item("watch_badge", BADGE)
+
 lang = {
     "item.mechanical.posted_notice": "Posted Notice",
     "container.mechanical.notice_board": "Notice Board of %s",
@@ -106,6 +131,13 @@ lang = {
     "talk.mechanical.request.ask": "The store's run dry of what I work with. If you could bring me %s %s, I'd not forget it.",
     "talk.mechanical.request.thanks": "%s! Just what I needed. You'll find my prices kinder from now on.",
     "talk.mechanical.request.harvest": "The grain won't wait and my back's not what it was. Cut what's ripe on my fields and sow it again, %s sheaves or so. Nobody will stop you.",
+    # phase 11: the defence
+    "item.mechanical.watch_badge": "Watch Badge",
+    "talk.mechanical.watch.nothing": "Quiet watch tonight.",
+    "talk.mechanical.watch.dawn": "%s of them you cut down, I saw it. Come and see me at dawn, when the night is over, and I'll pay you.",
+    "talk.mechanical.watch.paid": "%s of them, and the town still standing. Here's the watch's pay: %s.",
+    "talk.mechanical.watch.badge": "%s more, and that's three nights you've stood with us. Here's %s, and wear this. You're one of the watch now.",
+    "message.mechanical.watch.alarm": "The bell of %s rings: the town is attacked",
     "message.mechanical.request.harvested": "%s sheaves cut: the farmer thanks you",
 }
 for job, name in {"miller": "Miller", "baker": "Baker", "smith_help": "Smelter", "smith": "Smith", "sawyer": "Sawyer",

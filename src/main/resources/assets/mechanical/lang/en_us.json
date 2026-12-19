@@ -10904,5 +10904,15 @@
   "advancements.mechanical.wilderness.town_request.title": "A Neighbour's Favour",
   "advancements.mechanical.wilderness.town_request.description": "Ask a resident \"Can I help?\" when the store is short of what they work with, and bring it. Their prices are kinder to you after",
   "advancements.mechanical.wilderness.town_harvest.title": "Many Hands",
-  "advancements.mechanical.wilderness.town_harvest.description": "Help a town's farmer bring in the harvest: cut and sow sixteen ripe crops on the fields"
+  "advancements.mechanical.wilderness.town_harvest.description": "Help a town's farmer bring in the harvest: cut and sow sixteen ripe crops on the fields",
+  "item.mechanical.watch_badge": "Watch Badge",
+  "talk.mechanical.watch.nothing": "Quiet watch tonight.",
+  "talk.mechanical.watch.dawn": "%s of them you cut down, I saw it. Come and see me at dawn, when the night is over, and I'll pay you.",
+  "talk.mechanical.watch.paid": "%s of them, and the town still standing. Here's the watch's pay: %s.",
+  "talk.mechanical.watch.badge": "%s more, and that's three nights you've stood with us. Here's %s, and wear this. You're one of the watch now.",
+  "message.mechanical.watch.alarm": "The bell of %s rings: the town is attacked",
+  "advancements.mechanical.wilderness.town_defender.title": "Held the Line",
+  "advancements.mechanical.wilderness.town_defender.description": "Cut down monsters on a town's land while its bell rings or the Blood Moon is up, and take the watch's pay at dawn",
+  "advancements.mechanical.wilderness.town_watch_badge.title": "One of the Watch",
+  "advancements.mechanical.wilderness.town_watch_badge.description": "Stand with a town through three nights of attack and be given the Watch Badge"
 }

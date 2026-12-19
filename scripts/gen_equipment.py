@@ -40,7 +40,8 @@ SLOTS = {
               M + "guild_cloak_magic", M + "guild_cloak_archery", M + "guild_cloak_melee"],  # a town guild's Master (gen_town_guild.py)
     "neck": [M + "gold_necklace", M + "silver_necklace", M + "electrum_necklace",  # Jewelry (gen_p8smith.py)
              M + "waystone_amulet",  # trial 5 of the Watchers (gen_stone_watchers.py)
-             M + "beaded_necklace"],  # a savanna town's (gen_town_goods.py)
+             M + "beaded_necklace",  # a savanna town's (gen_town_goods.py)
+             M + "watch_badge"],  # a town watch's (gen_town_quests.py)
     "back": [M + "leather_satchel", M + "steel_frame_pack"],
     "ring": [M + "gold_ring", M + "silver_ring", M + "electrum_ring", M + "town_signet"],  # Town Signet: gen_town_rewards.py
     "hip": [M + "quiver", M + "leather_pouch", M + "rune_pouch"],

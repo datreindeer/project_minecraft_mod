@@ -1,6 +1,6 @@
 # Livet i staden: varför man går dit (TODO, plan 2026-12-19)
 
-Status: **faserna 1–10 byggda**, resten plan. Allt märkt *(förslag)* är Claudes val och inte bekräftat.
+Status: **faserna 1–11 byggda**, resten plan. Allt märkt *(förslag)* är Claudes val och inte bekräftat.
 
 Bakgrund: efter första provspelet av stadsländerna (`town-lands-plan.md`) frågade användaren:
 1. Varför ska man gå dit? Finns det saker som bara säljs där?
@@ -178,6 +178,8 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Watch Badge efter 3 nätter. Bäraren larmas som en vakt.
 - Gametester: `town_defence_reward`, `town_watch_badge`.
 - Advancements: `town_defender` "Held the Line", `town_watch_badge` "One of the Watch".
+
+- **Byggt (v0.490.3):** `village/TownDefence.java`. Ett monster (Enemy eller `TownAlarm.isFoe`) som en spelare dödar på en stads mark medan larmet går (`TownAlarm.alarmed`) eller under Blood Moon räknas per spelare och stad och dygn (SavedData `town_defence`). Från gryningen dagen efter betalar **vilken vakt som helst** i staden (ingen egen sergeant): 4 copper per monster, 30 copper till för en Blood Moon-natt, och rykte (1 + kills/3, högst 5). Pratar man med en vakt utan något att få gör han som förut. En natt med minst 3 dödade räknas som försvarad, även om man aldrig hämtar lönen (då försvinner lönen men natten räknas). Efter 3 försvarade nätter i samma stad ger vakten **Watch Badge** (Neck-plats). Med den gör vakterna som för Town Tabard (sätter på det som slår bäraren och det bäraren slåss mot), och bäraren hör klockan: inom 400 block från en stad som larmar kommer ett rött meddelande och klockljud. Antalet Blood Moon-nätter sparas för lordens kedja (fas 12). Inte byggt: lönen gäller bara stadsländer (inte gamla städer eller byar), och badgen ger ingen egen stat.
 
 ### Fas 12: Lordens kedja (3d)
 - 4 nya steg efter `signet`, bara när `Ruler.who()` är lorden eller damen *(förslag)*:

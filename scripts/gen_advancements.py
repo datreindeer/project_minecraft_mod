@@ -1477,6 +1477,11 @@ TABS["wilderness"][1].extend([
      "Ask a resident \"Can I help?\" when the store is short of what they work with, and bring it. Their prices are kinder to you after", by_code()),
     ("town_harvest", "town_request", "minecraft:wheat", T, "Many Hands",
      "Help a town's farmer bring in the harvest: cut and sow sixteen ripe crops on the fields", by_code()),
+    # the town's defence (village/TownDefence, docs/town-life-plan.md phase 11)
+    ("town_defender", "town_alarm", "minecraft:iron_sword", T, "Held the Line",
+     "Cut down monsters on a town's land while its bell rings or the Blood Moon is up, and take the watch's pay at dawn", by_code()),
+    ("town_watch_badge", "town_defender", "watch_badge", G, "One of the Watch",
+     "Stand with a town through three nights of attack and be given the Watch Badge", by_code()),
     ("tribe_guests", "tribe_visit", "minecraft:campfire", T, "A Night by the Fire",
      "When the leader asks at dusk, let the band stay the night. At dawn they leave you a gift", by_code()),
     ("tribe_neighbours", "tribe_guests", "hide_tent_slope", G, "Neighbours",
