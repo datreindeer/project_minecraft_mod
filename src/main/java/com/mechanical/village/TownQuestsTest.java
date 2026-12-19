@@ -41,7 +41,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * else's. town_request_harvest: helping the farmer, crops round the fields may be cut and sown, nothing else, and only there.
  * town_defence_reward: a night's kills are paid from the next dawn, once, with more for a Blood Moon; a night of too few is paid
  * but not counted defended. town_watch_badge: the third night defended brings the Watch Badge, and worn on the neck it makes one
- * of the watch.
+ * of the watch. town_lord_chain: an old town's line ends at the signet, a town land's goes on: the barrow's master slain near the
+ * town (not far off), a Blood Moon paid by the watch, ten gold for the tithe (the town's banner back), and the oath only for its
+ * best friend, then the Letters Patent and the title; a second player cannot swear to the same town. town_lord_title: the title
+ * in the name, one holder to a town, the letters switching Baron and Baroness. town_lord_house: building inside one's own house
+ * and not outside it nor in another's, its doors shut to others, /town rebuild leaving it, nobody moving into its beds.
  */
 @EventBusSubscriber(modid = MODID)
 public final class TownQuestsTest {
@@ -59,6 +63,9 @@ public final class TownQuestsTest {
         TESTS.put("town_request_harvest", TownQuestsTest::requestHarvest);
         TESTS.put("town_defence_reward", TownQuestsTest::defenceReward);
         TESTS.put("town_watch_badge", TownQuestsTest::watchBadge);
+        TESTS.put("town_lord_chain", TownQuestsTest::lordChain);
+        TESTS.put("town_lord_title", TownQuestsTest::lordTitle);
+        TESTS.put("town_lord_house", TownQuestsTest::lordHouse);
         TESTS.forEach((n, f) -> TEST_FUNCTIONS.register(n, () -> f));
     }
 
@@ -404,5 +411,127 @@ public final class TownQuestsTest {
         TownDefence.pay(p, town, night + 6 * day, null);
         check(h, p.getInventory().countItem(TownDefence.WATCH_BADGE.get()) == 1, "one badge only");
         h.succeed();
+    }
+
+    /** A town of its own for a lord test, its people at the test (the town's chunk), not disliking the player. */
+    private static com.mechanical.people.Tribe lordsTown(GameTestHelper h, ServerPlayer p, long seed, int @org.jspecify.annotations.Nullable [] house) {
+        com.mechanical.people.Tribe town = com.mechanical.people.Tribe.of(Towns.id(net.minecraft.world.level.ChunkPos.containing(h.absolutePos(BlockPos.ZERO))));
+        if (town.reputation(p) < 0) town.addReputation(p, -town.reputation(p));
+        TownTitles.TESTED.put(town.id, new TownTitles.Tested(seed, house));
+        TownTitles.data(h.getLevel()).seats.remove(seed);
+        return town;
+    }
+
+    private static void lordChain(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = TownLifeTest.player(level, "lord-chain"), q = TownLifeTest.player(level, "lord-chain-2");
+        long seed = System.nanoTime();
+        com.mechanical.people.Tribe town = lordsTown(h, p, seed, null), old = com.mechanical.people.Tribe.of(java.util.UUID.randomUUID());
+        check(h, MayorQuests.end(p, old) == MayorQuests.LORDS_FROM && MayorQuests.end(p, town) == MayorQuests.QUESTS.size(), "only a town land's lord goes on past the signet");
+        MayorQuests.set(p, town, new MayorQuests.Progress(MayorQuests.LORDS_FROM, 0));
+        check(h, MayorQuests.handIn(p, town) == 0 && MayorQuests.of(p, town).stage() == MayorQuests.LORDS_FROM, "the barrow's master not slain yet");
+        BlockPos middle = h.absolutePos(BlockPos.ZERO);
+        MayorQuests.slain(p, middle.offset(MayorQuests.BARROW_REACH + 100, 0, 0), Task.BOSS, MayorQuests.BARROW_REACH);
+        check(h, MayorQuests.of(p, town).delivered() == 0, "slain too far off");
+        MayorQuests.slain(p, middle.offset(200, 0, 0), Task.BOSS, MayorQuests.BARROW_REACH);
+        MayorQuests.handIn(p, town);
+        check(h, MayorQuests.of(p, town).stage() == MayorQuests.LORDS_FROM + 1 && p.getInventory().countItem(Coins.GOLD_COIN.get()) == 5, "the barrow done: " + MayorQuests.of(p, town));
+        long day = com.mechanical.Calendar.CLOCK_DAY, night = 95 * day + 15000;
+        MayorQuests.handIn(p, town);
+        check(h, MayorQuests.of(p, town).stage() == MayorQuests.LORDS_FROM + 1, "no Blood Moon stood through yet");
+        for (int k = 0; k < TownDefence.NIGHT_KILLS; k++) TownDefence.kill(level, p, seed, night, true);
+        TownDefence.pay(p, seed, night + day, town);
+        MayorQuests.handIn(p, town);
+        check(h, MayorQuests.of(p, town).stage() == MayorQuests.LORDS_FROM + 2, "the Blood Moon done: " + MayorQuests.of(p, town));
+        int before = Coins.worth(p);
+        if (before >= 10 * Coins.GOLD) Coins.pay(p, before - 9 * Coins.GOLD);
+        MayorQuests.handIn(p, town);
+        check(h, MayorQuests.of(p, town).stage() == MayorQuests.LORDS_FROM + 2, "nine gold is no tithe: " + Coins.worth(p));
+        Coins.give(p, Coins.GOLD + 5);
+        MayorQuests.handIn(p, town);
+        check(h, MayorQuests.of(p, town).stage() == MayorQuests.LORDS_FROM + 3 && Coins.worth(p) < Coins.GOLD, "the tithe paid: " + Coins.worth(p));
+        boolean banner = false;
+        for (ItemStack st : p.getInventory()) banner |= st.getItem() instanceof net.minecraft.world.item.BannerItem;
+        check(h, banner, "the town's banner for the tithe");
+        town.addReputation(p, -town.reputation(p) + 60);
+        MayorQuests.handIn(p, town);
+        check(h, MayorQuests.of(p, town).stage() == MayorQuests.LORDS_FROM + 3 && TownTitles.holder(level, seed) == null, "the oath only for the town's best friend");
+        town.addReputation(p, com.mechanical.people.Tribe.BEST_FRIENDS);
+        MayorQuests.handIn(p, town);
+        check(h, MayorQuests.of(p, town).stage() == MayorQuests.QUESTS.size() && p.getUUID().equals(TownTitles.holder(level, seed))
+                && p.getInventory().countItem(TownTitles.LETTERS_PATENT.get()) == 1, "sworn: Baron with the letters");
+        town.addReputation(q, com.mechanical.people.Tribe.BEST_FRIENDS - town.reputation(q));
+        MayorQuests.set(q, town, new MayorQuests.Progress(MayorQuests.QUESTS.size() - 1, 0));
+        MayorQuests.handIn(q, town);
+        check(h, MayorQuests.of(q, town).stage() == MayorQuests.QUESTS.size() - 1 && p.getUUID().equals(TownTitles.holder(level, seed)), "one Baron to a town");
+        TownTitles.TESTED.remove(town.id);
+        h.succeed();
+    }
+
+    private static void lordTitle(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = TownLifeTest.player(level, "lord-title"), q = TownLifeTest.player(level, "lord-title-2");
+        long seed = System.nanoTime();
+        check(h, TownTitles.grant(p, seed, "Testholt", null), "the title given");
+        check(h, !TownTitles.grant(q, seed, "Testholt", null), "only one to a town");
+        p.refreshDisplayName();
+        check(h, titled(p).equals("title.mechanical.baron"), "the title in the name: " + p.getDisplayName());
+        check(h, titled(q).isEmpty(), "no title, no change: " + q.getDisplayName());
+        ItemStack letters = new ItemStack(TownTitles.LETTERS_PATENT.get());
+        TownTitles.seal(letters, seed);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, letters);
+        letters.use(level, p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        p.refreshDisplayName();
+        check(h, titled(p).equals("title.mechanical.baroness"), "the letters make her Baroness: " + p.getDisplayName());
+        check(h, TownTitles.titles(level.getServer()).titles().stream().anyMatch(e -> e.player().equals(p.getUUID()) && e.lady() && e.town().equals("Testholt")),
+                "the clients are told");
+        q.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, letters.copy());
+        letters.copy().use(level, q, net.minecraft.world.InteractionHand.MAIN_HAND);
+        q.refreshDisplayName();
+        check(h, titled(q).isEmpty(), "another's letters give no title");
+        TownTitles.data(level).seats.remove(seed);
+        h.succeed();
+    }
+
+    /** The title's lang key in a player's shown name, or "" (the server need not know the mod's lang). */
+    private static String titled(ServerPlayer p) {
+        java.util.ArrayDeque<net.minecraft.network.chat.Component> todo = new java.util.ArrayDeque<>(List.of(p.getDisplayName())); // the team's wrapping holds it as a sibling
+        while (!todo.isEmpty()) {
+            net.minecraft.network.chat.Component c = todo.pop();
+            if (c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().startsWith("title.mechanical.")) return t.getKey();
+            todo.addAll(c.getSiblings());
+        }
+        return "";
+    }
+
+    private static void lordHouse(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        long[] clock = {96 * com.mechanical.Calendar.CLOCK_DAY + 2500};
+        TownResidents.Town town = town(h, clock, "baker");
+        ServerPlayer p = TownLifeTest.player(level, "lord-house"), q = TownLifeTest.player(level, "lord-house-2");
+        int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+        for (TownResidents.Person r : town.people()) {
+            x0 = Math.min(x0, r.bed().getX());
+            z0 = Math.min(z0, r.bed().getZ());
+            x1 = Math.max(x1, r.bed().getX());
+            z1 = Math.max(z1, r.bed().getZ());
+        }
+        int[] house = {x0 - 1, z0 - 1, x1 + 1, z1 + 1};
+        check(h, TownTitles.grant(p, town.key(), "Testholt", house), "the title with its house");
+        BlockPos in = new BlockPos(x0, h.absolutePos(BlockPos.ZERO).getY() + 1, z0), out = in.offset(house[2] - x0 + 3, 0, 0);
+        check(h, TownTitles.mine(p, in) && !TownTitles.mine(p, out) && !TownTitles.mine(q, in), "his to build in, only there, only his");
+        net.minecraft.world.level.block.state.BlockState door = net.minecraft.world.level.block.Blocks.OAK_DOOR.defaultBlockState();
+        check(h, TownTitles.shut(q, in, door) && !TownTitles.shut(p, in, door) && !TownTitles.shut(q, out, door), "its doors shut to others");
+        check(h, TownTitles.keep(level, town.key()).test(in.getX(), in.getZ()) && !TownTitles.keep(level, town.key()).test(out.getX(), out.getZ()), "/town rebuild leaves it");
+        TownResident.watched = true;
+        h.startSequence()
+                .thenExecute(() -> TownResidents.tick(level, town, true))
+                .thenExecuteAfter(5, () -> {
+                    check(h, level.getEntitiesOfClass(TownResident.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(64), r -> r.town == town).isEmpty(),
+                            "nobody moves into the lord's house");
+                    TownTitles.data(level).seats.remove(town.key());
+                    gone(h, town);
+                })
+                .thenExecute(h::succeed);
     }
 }

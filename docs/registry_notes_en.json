@@ -12218,5 +12218,9 @@
   "watch_badge": {
     "text": "Neck slot. A cast brass badge with a bell on it, on a red cord. Given by a town's watch after three nights defending the town (at least three monsters a night during an alarm or a Blood Moon). The guards help its wearer as with the Town Tabard, and the wearer hears when a town within 400 blocks raises the alarm.",
     "category": "tools"
+  },
+  "letters_patent": {
+    "text": "Given by a town's lord or lady for the oath of fealty, the last step of the lord's chain. It makes you Baron or Baroness of the town (one to a town) and gives you a house by the square. Right-click to switch between Baron and Baroness and to go by this town's title.",
+    "category": "misc"
   }
 }

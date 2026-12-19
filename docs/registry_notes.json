@@ -12212,5 +12212,9 @@
   "watch_badge": {
     "text": "Neck-plats. Ett gjutet mässingsmärke med en klocka på, i ett rött snöre. Ges av en stads vakt efter tre nätter då man försvarat staden (minst tre monster per natt under larm eller Blood Moon). Vakterna hjälper bäraren som med Town Tabard, och bäraren hör när en stad inom 400 block larmar.",
     "category": "tools"
+  },
+  "letters_patent": {
+    "text": "Ges av en stads lord eller lady när man svurit trohet, sista steget i lordens kedja. Med den blir man Baron eller Baroness av staden (en per stad) och får ett hus vid torget. Högerklick växlar mellan Baron och Baroness och gör den här staden till den man kallas efter.",
+    "category": "misc"
   }
 }

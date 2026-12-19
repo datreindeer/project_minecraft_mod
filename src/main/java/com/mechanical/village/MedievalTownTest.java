@@ -310,7 +310,7 @@ public final class MedievalTownTest {
         check(h, p.getInventory().countItem(MayorQuests.TOWN_TABARD.get()) == 1, "Melee 25 should give the Town Tabard");
         for (var q : MayorQuests.QUESTS) {
             check(h, q.item().get() != net.minecraft.world.item.Items.AIR && !q.rewards().get(0).get().isEmpty(), "quest " + q.id() + " has no icon or reward");
-            check(h, (q.task() == com.mechanical.people.OakQuests.Task.SKILL) == MayorQuests.SKILLS.containsKey(q.id()), "quest " + q.id() + " and its skill disagree");
+            check(h, q.id().equals("fealty") || (q.task() == com.mechanical.people.OakQuests.Task.SKILL) == MayorQuests.SKILLS.containsKey(q.id()), "quest " + q.id() + " and its skill disagree"); // the oath counts standing, not a skill
         }
         MayorQuests.set(p, town, new MayorQuests.Progress(MayorQuests.FRIEND_QUEST, 0));
         p.getInventory().add(new net.minecraft.world.item.ItemStack(com.mechanical.people.StoneWatchers.item("flawless_ruby")));

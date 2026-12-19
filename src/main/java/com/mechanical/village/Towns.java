@@ -186,6 +186,10 @@ public final class Towns {
     @SubscribeEvent
     static void onPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player)) return;
+        if (TownTitles.mine(player, event.getPos())) {
+            TownTitles.built(player);
+            return;
+        }
         if (!player.isCreative() && protectedLand(level, event.getPos()) && !TownRequests.sowing(player, event.getPos(), event.getPlacedBlock(), net.minecraft.world.item.ItemStack.EMPTY)) {
             event.setCanceled(true);
             refuse(player);
@@ -211,6 +215,7 @@ public final class Towns {
     static void onBreak(BreakBlockEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getPlayer() instanceof ServerPlayer player) || player.isCreative()) return;
         if (TownRequests.harvest(player, event.getPos(), event.getState())) return; // helping a farmer with the harvest
+        if (TownTitles.mine(player, event.getPos())) return; // a lord's own house
         if (protectedLand(level, event.getPos())) {
             event.setCanceled(true);
             refuse(player);
@@ -236,7 +241,11 @@ public final class Towns {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player)) return;
         // in a village nothing in the hand is used on its ground (a pail of water over the crops, a hoe, a flint); doors still open
         if (!player.isCreative() && (protectedLand(level, event.getPos()) || protectedLand(level, event.getPos().relative(event.getFace())))
-                && !TownRequests.sowing(player, event.getPos(), null, event.getItemStack())) event.setUseItem(net.minecraft.util.TriState.FALSE);
+                && !TownRequests.sowing(player, event.getPos(), null, event.getItemStack()) && !TownTitles.mine(player, event.getPos().relative(event.getFace()))) event.setUseItem(net.minecraft.util.TriState.FALSE);
+        if (TownTitles.shut(player, event.getPos(), level.getBlockState(event.getPos()))) { // another's house: its doors stay shut
+            event.setCanceled(true);
+            return;
+        }
         if (!(level.getBlockEntity(event.getPos()) instanceof Container) || Placed.get(level).blocks.contains(event.getPos().asLong())) return;
         Tribe town = tribeAt(level, event.getPos());
         if (town != null) OPEN.put(player.getUUID(), new Object[] {town, -1});

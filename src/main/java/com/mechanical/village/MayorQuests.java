@@ -52,7 +52,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * your own signet; some ask for goods, one for the monsters round the town to be cut down, some for a skill level. Each town keeps its own line for each player tribe (clan.Clans#sharerOf, or the lone player); every
  * quest raises the standing with that town. The unique rewards: the Town Tabard (guards fight beside you), the Writ of the
  * Mayor's Stable (a fine horse) and the Town Signet (better prices in every town, guards greet you); the last asks to be
- * counted a friend of the town first. Shown in the quest screen the Oak Folk use (client.people.OakQuestScreen).
+ * counted a friend of the town first. A town land's lord or lady then asks four more, the lord's chain (docs/town-life-plan.md
+ * phase 12): the barrow's master slain, a Blood Moon stood through (TownDefence), a tithe of gold and the oath of fealty, which
+ * makes the player Baron of the town with a house of his own (TownTitles). Shown in the quest screen the Oak Folk use (client.people.OakQuestScreen).
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class MayorQuests extends SavedData {
@@ -91,7 +93,15 @@ public final class MayorQuests extends SavedData {
             bring("spears", () -> Items.IRON_SPEAR, 6, give(Coins.GOLD_COIN, 4)),
             skill("captain", Skill.MELEE, 25, give(TOWN_TABARD, 1)),
             skill("charger", Skill.HUSBANDRY, 15, give(STABLE_WRIT, 1)),
-            bring("signet", () -> com.mechanical.people.StoneWatchers.item("flawless_ruby"), 1, give(TOWN_SIGNET, 1)));
+            bring("signet", () -> com.mechanical.people.StoneWatchers.item("flawless_ruby"), 1, give(TOWN_SIGNET, 1)),
+            // the lord's chain (docs/town-life-plan.md phase 12): only a town land's lord or lady asks these; an old town's mayor ends at the signet
+            new OakQuests.Quest("barrow", OakQuests.Task.BOSS, () -> Items.SKELETON_SKULL, 1, List.of(give(Coins.GOLD_COIN, 5))),
+            new OakQuests.Quest("bloodmoon", OakQuests.Task.DEFEND, () -> Items.BELL, 1, List.of(give(Coins.GOLD_COIN, 4))),
+            new OakQuests.Quest("tithe", OakQuests.Task.FEE, Coins.GOLD_COIN, 10, List.of(give(() -> Items.BANNER.white(), 1))),
+            new OakQuests.Quest("fealty", OakQuests.Task.SKILL, () -> Items.GOLDEN_HELMET, Tribe.BEST_FRIENDS, List.of(give(TownTitles.LETTERS_PATENT, 1))));
+
+    /** Where an old town's mayor's line ends (the signet), and how far from a town a barrow's master may be slain for it. */
+    static final int LORDS_FROM = 8, BARROW_REACH = 600;
 
     /** Quests done for any one town before every mayor will tell the way to the Capital. */
     static final int CAPITAL_AT = 5;
@@ -140,8 +150,13 @@ public final class MayorQuests extends SavedData {
                 : Component.translatable("talk.mechanical." + who(mayor) + ".capital", com.mechanical.worldgen.EldrinHouse.way(mayor.blockPosition(), at)), 0);
     }
 
-    /** The last quest is only for friends of the town. */
-    static final int FRIEND_QUEST = QUESTS.size() - 1;
+    /** The signet is only for friends of the town. */
+    static final int FRIEND_QUEST = 7;
+
+    /** How long the player's line with this town is: the lord's chain only in a town land. */
+    static int end(Player player, Tribe town) {
+        return player.level() instanceof ServerLevel level && TownTitles.lordly(level, town) ? QUESTS.size() : LORDS_FROM;
+    }
 
     record Progress(int stage, int delivered) {
         static final Codec<Progress> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.INT.fieldOf("stage").forGetter(Progress::stage),
@@ -202,7 +217,7 @@ public final class MayorQuests extends SavedData {
      */
     static int handIn(Player player, Tribe town) {
         Progress p = of(player, town);
-        if (closed(player, town) || p.stage() >= QUESTS.size()) return 0;
+        if (closed(player, town) || p.stage() >= end(player, town)) return 0;
         if (p.stage() == FRIEND_QUEST && town.reputation(player) < Tribe.FRIENDLY) {
             player.sendSystemMessage(Component.translatable("message.mechanical.mayor.friends_only", town.name()));
             return 0;
@@ -210,18 +225,25 @@ public final class MayorQuests extends SavedData {
         OakQuests.Quest q = QUESTS.get(p.stage());
         boolean bring = q.task() == OakQuests.Task.BRING;
         int taken = bring ? take(player.getInventory(), q.item().get(), q.count() - p.delivered()) : 0;
-        int delivered = bring ? p.delivered() + taken : done(q, p, player);
+        int delivered = bring ? p.delivered() + taken : done(q, p, player, town);
         if (bring && taken == 0) return 0;
         if (delivered < q.count()) {
             if (bring) set(player, town, new Progress(p.stage(), delivered));
             return taken;
+        }
+        if (q.task() == OakQuests.Task.FEE && !Coins.pay(player, q.count() * Coins.GOLD)) return 0;
+        if (q.id().equals("fealty") && (!(player instanceof ServerPlayer sp) || !TownTitles.swear(sp, town))) { // one Baron to a town
+            player.sendSystemMessage(Component.translatable("message.mechanical.title.taken", town.name()));
+            return 0;
         }
         if (!bring) taken = q.count();
         set(player, town, new Progress(p.stage() + 1, 0));
         if (player instanceof ServerPlayer sp) knowsTheWay(sp);
         for (Supplier<ItemStack> r : q.rewards()) {
             ItemStack reward = r.get();
+            if (reward.is(Items.BANNER.white())) reward = Heraldry.of(town.id).banner(player.level().registryAccess(), town.name()); // the tithe: the town's own banner
             if (reward.getItem() instanceof TownReward named) named.forTown(reward, town);
+            if (reward.is(TownTitles.LETTERS_PATENT.get()) && player.level() instanceof ServerLevel level) TownTitles.seal(reward, TownTitles.seed(level, town));
             player.getInventory().placeItemBackInInventory(reward, net.minecraft.util.Prediction.SERVER_ONLY);
         }
         town.addReputation(player, STANDING_PER_QUEST);
@@ -231,13 +253,20 @@ public final class MayorQuests extends SavedData {
         return taken;
     }
 
-    /** How far the player has come: their own skill level, else what has been brought or slain. */
-    private static int done(OakQuests.Quest q, Progress p, Player player) {
+    /** How far the player has come: their own skill level, their standing (the oath), the gold they carry (the tithe), else what has been brought or slain. */
+    private static int done(OakQuests.Quest q, Progress p, Player player, Tribe town) {
+        if (q.id().equals("fealty")) return Math.clamp(town.reputation(player), 0, q.count());
+        if (q.task() == OakQuests.Task.FEE) return Math.min(q.count(), Coins.worth(player) / Coins.GOLD);
         return q.task() == OakQuests.Task.SKILL ? Math.min(q.count(), Skills.level(player, SKILLS.get(q.id()))) : p.delivered();
     }
 
     /** A monster the player slew at {@code pos}: counts for every town near it whose mayor has asked for the roads cleared. */
     static void slain(Player player, BlockPos pos) {
+        slain(player, pos, OakQuests.Task.SLAY, HUNT_REACH);
+    }
+
+    /** {@code task} done once more for each town within {@code reach} of pos whose line is at a quest of it. */
+    static void slain(Player player, BlockPos pos, OakQuests.Task task, int reach) {
         if (!(player.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         MayorQuests data = get(level.getServer());
         String mine = com.mechanical.clan.Clans.sharerOf(player) + "/";
@@ -245,9 +274,9 @@ public final class MayorQuests extends SavedData {
             Progress p = e.getValue();
             if (!e.getKey().startsWith(mine) || p.stage() >= QUESTS.size()) continue;
             OakQuests.Quest q = QUESTS.get(p.stage());
-            if (q.task() != OakQuests.Task.SLAY || p.delivered() >= q.count()) continue;
+            if (q.task() != task || p.delivered() >= q.count()) continue;
             ChunkPos town = ChunkPos.unpack(java.util.UUID.fromString(e.getKey().substring(mine.length())).getLeastSignificantBits());
-            if (Math.hypot(town.getMiddleBlockX() - pos.getX(), town.getMiddleBlockZ() - pos.getZ()) > HUNT_REACH) continue;
+            if (Math.hypot(town.getMiddleBlockX() - pos.getX(), town.getMiddleBlockZ() - pos.getZ()) > reach) continue;
             e.setValue(new Progress(p.stage(), p.delivered() + 1));
             data.setDirty();
             player.sendOverlayMessage(Component.translatable("message.mechanical.mayor.slain", p.delivered() + 1, q.count()));
@@ -256,7 +285,17 @@ public final class MayorQuests extends SavedData {
 
     @SubscribeEvent
     static void onDeath(LivingDeathEvent event) {
-        if (event.getEntity() instanceof Enemy && event.getSource().getEntity() instanceof ServerPlayer player) slain(player, event.getEntity().blockPosition());
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
+        if (event.getEntity() instanceof Enemy) slain(player, event.getEntity().blockPosition());
+        // the barrow's master: a Necromancer or a Runic Draugr, out in the ruins round the town
+        if (event.getEntity() instanceof com.mechanical.hostile.Necromancer || event.getEntity() instanceof com.mechanical.hostile.RunicDraugr)
+            slain(player, event.getEntity().blockPosition(), OakQuests.Task.BOSS, BARROW_REACH);
+    }
+
+    /** A Blood Moon night stood through for {@code town} and paid by its watch (TownDefence): the lord's chain's second step. */
+    static void defended(Player player, Tribe town) {
+        Progress p = of(player, town);
+        if (p.stage() < QUESTS.size() && QUESTS.get(p.stage()).task() == OakQuests.Task.DEFEND && p.delivered() == 0) set(player, town, new Progress(p.stage(), 1));
     }
 
     private static int take(Inventory inv, Item item, int max) {
@@ -327,11 +366,11 @@ public final class MayorQuests extends SavedData {
         Towns.award(player, who(mayor).equals("mayor") ? "town_mayor" : "town_lord");
         Progress p = known(player, town);
         Component words;
-        if (p.stage() >= QUESTS.size()) words = Component.translatable("talk.mechanical.mayor.quest.finished");
+        if (p.stage() >= end(player, town)) words = Component.translatable("talk.mechanical.mayor.quest.finished");
         else {
             OakQuests.Quest q = QUESTS.get(p.stage());
             String state = p.stage() == FRIEND_QUEST && town.reputation(player) < Tribe.FRIENDLY ? "friends"
-                    : NpcTalk.state(q, p.stage(), done(q, p, player), player);
+                    : NpcTalk.state(q, p.stage(), done(q, p, player, town), player);
             words = NpcTalk.quest("mayor", state, "quest.mechanical.mayor." + q.id());
         }
         boolean coins = ((Ruler) mayor).exchanges();
@@ -355,7 +394,7 @@ public final class MayorQuests extends SavedData {
             if (!e.getKey().startsWith(mine)) continue;
             Tribe town = Tribe.of(java.util.UUID.fromString(e.getKey().substring(mine.length())));
             Progress p = e.getValue();
-            out.add(new OakQuests.Open(-1, town.name(), p.stage(), p.stage() < QUESTS.size() ? done(QUESTS.get(p.stage()), p, player) : 0,
+            out.add(new OakQuests.Open(-1, town.name(), p.stage(), p.stage() < end(player, town) ? done(QUESTS.get(p.stage()), p, player, town) : 0,
                     closed(player, town), town.reputation(player), OakQuests.Line.OAK));
         }
         return out;
@@ -371,7 +410,7 @@ public final class MayorQuests extends SavedData {
             return;
         }
         Progress p = known(player, town);
-        int delivered = p.stage() < QUESTS.size() ? done(QUESTS.get(p.stage()), p, player) : 0;
+        int delivered = p.stage() < end(player, town) ? done(QUESTS.get(p.stage()), p, player, town) : 0;
         PacketDistributor.sendToPlayer(player, new Open(new OakQuests.Open(mayor.getId(), mayor.getDisplayName(), p.stage(), delivered, false,
                 town.reputation(player), OakQuests.Line.OAK)));
     }

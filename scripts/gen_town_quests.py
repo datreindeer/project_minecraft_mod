@@ -88,6 +88,31 @@ BADGE = sprite([
 })
 item("watch_badge", BADGE)
 
+# ---- the Letters Patent: a broad sheet of vellum rolled at its head and foot, a line of gold at its heading, the clerk's hand
+# beneath, and the town's great seal of red wax hanging from it on a purple cord
+LETTERS = sprite([
+    "................",
+    ".ooooooooooooo..",
+    "oWwwwwwwwwwwwWo.",
+    ".ooooooooooooo..",
+    "..oVVVVVVVVVVo..",
+    "..oVGGGGGGGGVo..",
+    "..oVVVVVVVVVVo..",
+    "..oVllllllllVo..",
+    "..oVVVVVVVVVVo..",
+    "..oVllllllVVVo..",
+    ".ooooooopoooooo.",
+    "oWwwwwwwpwwwwwWo",
+    ".oooooooRoooooo.",
+    "......rRRRr.....",
+    "......rRYRr.....",
+    ".......rrr......",
+], {
+    "o": rgb("7a6040"), "W": rgb("b8a47c"), "w": rgb("efe4c6"), "V": rgb("f3ead2"), "G": rgb("d4a32c"), "l": rgb("8f8068"),
+    "p": rgb("5b2a73"), "r": rgb("7a1616"), "R": rgb("b52a22"), "Y": rgb("e0b84a"),
+})
+item("letters_patent", LETTERS)
+
 lang = {
     "item.mechanical.posted_notice": "Posted Notice",
     "container.mechanical.notice_board": "Notice Board of %s",
@@ -138,6 +163,26 @@ lang = {
     "talk.mechanical.watch.paid": "%s of them, and the town still standing. Here's the watch's pay: %s.",
     "talk.mechanical.watch.badge": "%s more, and that's three nights you've stood with us. Here's %s, and wear this. You're one of the watch now.",
     "message.mechanical.watch.alarm": "The bell of %s rings: the town is attacked",
+    # phase 12: the lord's chain
+    "item.mechanical.letters_patent": "Letters Patent",
+    "title.mechanical.baron": "%s, Baron of %s",
+    "title.mechanical.baroness": "%s, Baroness of %s",
+    "message.mechanical.title.taken": "%s already has a Baron. The oath is not yours to swear",
+    "message.mechanical.title.locked": "The house of the Baron of %s. Its doors are shut to you",
+    "message.mechanical.title.not_yours": "These letters name another",
+    "message.mechanical.title.styled": "You are now styled %s",
+    "quest.mechanical.mayor.barrow": "The Barrow's Master",
+    "quest.mechanical.mayor.barrow.story": "\"Something keeps the dead walking in the old ruins out past our fields. A Necromancer, or one of the rune-marked Draugr. Put an end to it.\"",
+    "quest.mechanical.mayor.barrow.task": "Slay a Necromancer or a Runic Draugr within 600 blocks of the town",
+    "quest.mechanical.mayor.bloodmoon": "Under the Red Moon",
+    "quest.mechanical.mayor.bloodmoon.story": "\"When the moon turns red the dead come to our wall in hundreds. Stand with the watch through such a night, and I will know what you are.\"",
+    "quest.mechanical.mayor.bloodmoon.task": "Defend the town through a Blood Moon (three or more kills) and take the watch's pay at dawn",
+    "quest.mechanical.mayor.tithe": "The Tithe",
+    "quest.mechanical.mayor.tithe.story": "\"A lord's men must be paid and his walls kept. Those who would stand among the town's nobles give their tithe to the castle first.\"",
+    "quest.mechanical.mayor.tithe.task": "Pay ten Gold Coins to the castle",
+    "quest.mechanical.mayor.fealty": "The Oath of Fealty",
+    "quest.mechanical.mayor.fealty.story": "\"Kneel, friend of this town. Swear to hold it as I do, and rise its Baron, with a house of your own by the square.\"",
+    "quest.mechanical.mayor.fealty.task": "Be the town's best friend (standing 80) and swear fealty",
     "message.mechanical.request.harvested": "%s sheaves cut: the farmer thanks you",
 }
 for job, name in {"miller": "Miller", "baker": "Baker", "smith_help": "Smelter", "smith": "Smith", "sawyer": "Sawyer",

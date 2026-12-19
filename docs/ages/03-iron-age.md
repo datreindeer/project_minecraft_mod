@@ -1086,3 +1086,13 @@ Monster man dödar på en stads mark medan klockan larmar eller under Blood Moon
 **Watch Badge** (Neck-plats, inget recept): vakterna hjälper bäraren som med Town Tabard, och bäraren hör när en stad inom
 400 block larmar. Advancements: *Held the Line*, *One of the Watch*. Kod: `village/TownDefence.java`. Gametester
 `town_defence_reward`, `town_watch_badge`.
+
+### Lordens kedja (byggt, v0.490.4, town-life-plan fas 12)
+
+Efter Town Signet har en stads lord eller lady fyra steg till: döda en Necromancer eller Runic Draugr inom 600 block (5 Gold),
+försvara staden en Blood Moon-natt (4 Gold), betala 10 Gold i tionde (stadens banderoll tillbaka) och svära trohet som stadens
+bästa vän (rykte 80). Eden ger **Letters Patent** (inget recept) och titeln *Baron/Baroness of <stad>* i namnet, en titel per
+stad. Letters Patent växlar Baron och Baroness och vilken stad man kallas efter. Med titeln kommer ett hus vid torget: ägaren
+får bygga och bryta där, andra spelare kommer inte in genom dörrarna, och ingen invånare flyttar in. Advancements:
+*Baron of the Town*, *A House of One's Own*. Kod: `village/MayorQuests.java`, `village/TownTitles.java`. Gametester
+`town_lord_chain`, `town_lord_title`, `town_lord_house`.

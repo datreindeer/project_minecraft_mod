@@ -587,7 +587,7 @@ public final class TownResidents {
     }
 
     /** Whom the roster has living in each bed, by town: the entity standing for them while it is loaded. */
-    private static final Map<Long, Map<Integer, UUID>> LIVE = new ConcurrentHashMap<>();
+    static final Map<Long, Map<Integer, UUID>> LIVE = new ConcurrentHashMap<>();
     private static final Map<Long, CompletableFuture<Town>> TOWNS = new ConcurrentHashMap<>();
 
     static void died(ServerLevel level, Town town, int slot) {
@@ -612,6 +612,7 @@ public final class TownResidents {
         Map<Integer, UUID> live = LIVE.computeIfAbsent(town.key(), k -> new ConcurrentHashMap<>());
         int made = 0;
         for (Person p : town.people()) {
+            if (TownTitles.housed(level, town.key(), p.bed())) continue; // the house is a lord's now (TownTitles)
             long st = r.get(town.key(), p.slot());
             if (deadSince(st) >= 0) {
                 if (day - deadSince(st) < REPLACE_DAYS) continue;

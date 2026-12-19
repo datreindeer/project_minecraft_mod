@@ -139,6 +139,7 @@ public final class TownDefence {
         if (tribe != null) tribe.addReputation(p, Math.min(5, 1 + kills / 3));
         p.level().playSound(null, p.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.0F, 1.0F);
         Towns.award(p, "town_defender");
+        if (r.blood && tribe != null) MayorQuests.defended(p, tribe);
         if (before < BADGE_NIGHTS && r.nights >= BADGE_NIGHTS) {
             Coins.hand(p, new ItemStack(WATCH_BADGE.get()));
             Towns.award(p, "town_watch_badge");

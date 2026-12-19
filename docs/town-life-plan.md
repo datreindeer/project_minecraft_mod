@@ -1,6 +1,6 @@
 # Livet i staden: varför man går dit (TODO, plan 2026-12-19)
 
-Status: **faserna 1–11 byggda**, resten plan. Allt märkt *(förslag)* är Claudes val och inte bekräftat.
+Status: **faserna 1–12 byggda**, resten plan. Allt märkt *(förslag)* är Claudes val och inte bekräftat.
 
 Bakgrund: efter första provspelet av stadsländerna (`town-lands-plan.md`) frågade användaren:
 1. Varför ska man gå dit? Finns det saker som bara säljs där?
@@ -190,6 +190,8 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Huset: ett hem nära torget tas ur rullan (ingen invånare bor där längre). Tomten blir spelarens: bygga och bryta får man där, dörren är låst för andra spelare. `/town rebuild` rör inte spelarens hus.
 - Gametester: `town_lord_chain` (stegen i ordning, bara i stadsländer), `town_lord_title` (titeln i namnet), `town_lord_house` (bygga inne på tomten men inte utanför, ingen invånare flyttar in).
 - Advancements: `town_baron` "Baron of the Town", `town_house` "A House of One's Own".
+
+- **Byggt (v0.490.4):** `village/MayorQuests.java` och `village/TownTitles.java`. Fyra steg efter `signet` i samma rad och samma skärm, men bara i ett stadsland (`TownTitles.lordly`: stammens stad är ett stadsland). En gammal stads borgmästare slutar efter 8 steg som förut (`FRIEND_QUEST` är nu fast 7). 1. `barrow` (BOSS): döda en Necromancer eller Runic Draugr inom 600 block från staden, 5 Gold. 2. `bloodmoon` (DEFEND): klaras när stadens vakt betalar ut en Blood Moon-natt med minst 3 dödade (fas 11) medan man står på steget, 4 Gold. 3. `tithe` (FEE): 10 Gold betalas med växel (`Coins.pay`), stapeln visar hur mycket guld man bär; belöningen är stadens egen banderoll (`Heraldry.banner`). 4. `fealty`: stapeln är ryktet upp till 80 (bästa vän). Eden ger **Letters Patent** och titeln. **Titeln:** en per stad (SavedData `town_titles`), ”Namn, Baron of Stad” på namnskylten, i chatten och i Tab-listan (`PlayerEvent.NameFormat` på servern, klienten får titlarna i paketet `town_titles` och gör om namnen). Har någon annan titeln vägrar eden och man står kvar på steget. Letters Patent: högerklick växlar Baron/Baroness och gör den staden till den man kallas efter (man kan vara baron i flera städer). **Huset:** det bebodda `home`-huset närmast torget, tomten plus ett block. De som bor där försvinner, och ingen ny flyttar in (`TownResidents.tick` hoppar över sängar i huset). Ägaren får bygga och bryta inom tomten (alla höjder), dörrar, grindar och luckor där är stängda för andra spelare, och `/town rebuild` hoppar över husets kolumner (`TownLandFeature.build` med `keep`). Inte byggt: dörren låser inte för monster eller invånare, huset följer titeln och inte klanen, och en gammal stads skärm visar 12 steg fast raden slutar vid 8.
 
 ### Fas 13: Putsning och prov
 - En klientkörning (tyst) med bilder av tavlan, de nya sakerna i handen och på kroppen, gillets prov och marknaden.

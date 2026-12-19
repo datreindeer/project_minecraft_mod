@@ -179,6 +179,11 @@ public final class TownLandFeature implements Feature {
 
     /** Writes the town's share of chunk c, into a chunk being generated or one already loaded. */
     static void build(WorldGenLevel level, TownLand t, ChunkPos c) {
+        build(level, t, c, (x, z) -> false);
+    }
+
+    /** The same, leaving alone the columns {@code keep} names (world x, z): a lord's own house on /town rebuild (TownTitles). */
+    static void build(WorldGenLevel level, TownLand t, ChunkPos c, java.util.function.BiPredicate<Integer, Integer> keep) {
         int x0 = c.getMinBlockX() - t.cx, z0 = c.getMinBlockZ() - t.cz;
         boolean live = level.getChunk(c.x(), c.z()) instanceof LevelChunk;
         Heightmap.Types floorMap = live ? Heightmap.Types.OCEAN_FLOOR : Heightmap.Types.OCEAN_FLOOR_WG, skyMap = live ? Heightmap.Types.WORLD_SURFACE : Heightmap.Types.WORLD_SURFACE_WG;
@@ -191,7 +196,7 @@ public final class TownLandFeature implements Feature {
         for (int[] g : t.gates()) if (com.mechanical.worldgen.Trails.leavesBy(level, t.site, g[0], g[1])) taken.add(new int[] {g[0] - t.cx, g[1] - t.cz});
         for (int x = x0; x < x0 + 16; x++)
             for (int z = z0; z < z0 + 16; z++) {
-                if (!t.holds(x, z)) continue;
+                if (!t.holds(x, z) || keep.test(t.cx + x, t.cz + z)) continue;
                 int X = t.cx + x, Z = t.cz + z;
                 boolean wild = t.kind(x, z) == TownLand.WILD;
                 if (t.half(x, z) == Short.MIN_VALUE) { // the land's own ground: only dressed where nothing of the wild was let grow
@@ -259,6 +264,7 @@ public final class TownLandFeature implements Feature {
             drawn.add(d);
             if (mine == null) continue;
             for (var e : mine) {
+                if (keep.test(e.getKey().getX(), e.getKey().getZ())) continue;
                 level.setBlock(e.getKey(), e.getValue(), FLAGS);
                 set.add(e.getKey());
             }
@@ -268,7 +274,7 @@ public final class TownLandFeature implements Feature {
         for (int[] tree : t.trees) {
             if (tree[0] < x0 - 9 || tree[0] > x0 + 24 || tree[1] < z0 - 9 || tree[1] > z0 + 24) continue;
             t.tree(tree, (x, y, z, s) -> {
-                if (x >> 4 != c.x() || z >> 4 != c.z()) return;
+                if (x >> 4 != c.x() || z >> 4 != c.z() || keep.test(x, z)) return;
                 BlockState old = level.getBlockState(p.set(x, y, z));
                 if (s.getBlock() instanceof LeavesBlock ? old.isAir() : old.isAir() || old.canBeReplaced() || old.getBlock() instanceof LeavesBlock || y <= t.ground(tree[0], tree[1])) level.setBlock(p, s, FLAGS);
             });
@@ -278,7 +284,7 @@ public final class TownLandFeature implements Feature {
             BlockState old = level.getBlockState(at), shaped = Block.updateFromNeighbourShapes(old, level, at);
             if (shaped != old && !shaped.isAir()) level.setBlock(at, shaped, FLAGS);
         }
-        java.util.function.Predicate<BlockPos> inChunk = at -> at.getX() >> 4 == c.x() && at.getZ() >> 4 == c.z();
+        java.util.function.Predicate<BlockPos> inChunk = at -> at.getX() >> 4 == c.x() && at.getZ() >> 4 == c.z() && !keep.test(at.getX(), at.getZ());
         if (wall != null) for (TownWall.Gate g : wall.gates())
             if (inChunk.test(g.winch()) && level.getBlockEntity(g.winch()) instanceof GateWinchBlockEntity winch) winch.configure(g.foot(), g.along(), g.width(), g.height(), g.height());
         if (wall != null) Medieval.dress(level, t.arms, wall.banners(), inChunk);
