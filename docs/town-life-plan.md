@@ -197,6 +197,8 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - En klientkörning (tyst) med bilder av tavlan, de nya sakerna i handen och på kroppen, gillets prov och marknaden.
 - Hela gametest-sviten en gång.
 
+- **Byggt (v0.491.1):** en tyst klientkörning (seed 12345, Oakhollow vid -5662,-4165, harnesset `TownShots` på grenen `feat/tl-p13`, inte för main) med bilder av tavlan och dess skärm, baronens namnskylt ("Dev, Baron of Oakhollow"), de nya sakerna i inventariet, vävda mattor, möbler på nära håll, magikerns tornbutik och studerkammare med Novice Staff Maker's Bench, en portvakt med det upprätta spjutet, och borgens porthus, portik och burspråk. Två fel rättade: **(1)** z-fight-fixen (`scripts/model_zfix.py`) växte lådor förbi modellens gräns (-16..32), så Bank Ledger Shelf, Great Throne och Stables Carriage laddades inte (saknad modell). Nu viker den tidigare lådan inåt i stället vid gränsen (v0.491.0). **(2)** Anslagstavlans skärm fick kistornas Sort-knapp, som låg över titeln och kunde blanda om dagens lappar på servern. Tavlan har ingen Sort-knapp längre (v0.491.1). Inte kollat: gillets prov och marknaden i bild, och om möbler flimrar i rörelse (en stillbild visar bara att inga lager syns igenom).
+
 ## 5. Öppna frågor (Claude bestämde natten 2026-12-19/20, användaren kan ändra)
 
 1. **Marknadsdag:** var 4:e dag, inte var 7:e, så den hinner komma under en kväll. Den står på torget från morgon till kväll.
