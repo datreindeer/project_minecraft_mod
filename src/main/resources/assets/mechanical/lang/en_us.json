@@ -11191,5 +11191,7 @@
   "block.mechanical.ritual_drift": "Ritual Drift",
   "block.mechanical.ritual_ruin": "Ritual Ruin Stone",
   "block.mechanical.ritual_relic": "Ritual Relic",
-  "block.mechanical.ritual_floor": "Ritual Floor"
+  "block.mechanical.ritual_floor": "Ritual Floor",
+  "gui.mechanical.map.place.ritual_circle": "Ritual Circle",
+  "gui.mechanical.map.places.ritual_circle": "Ritual Circles"
 }

@@ -647,7 +647,7 @@ public final class MapScreen extends Screen {
             if (!inMap(x, y) || inside(p) && zoom < 0.3F) continue; // from far off the Capital is its emblem alone
             boolean lit = p == hoverPlace;
             if (lit) icon(g, x, y, Math.round(36 * k), MapArt.GLOW, -1);
-            icon(g, x, y, Math.round((lit ? 26 : 21) * k), MapArt.icon(p.kind()), p.heard() ? 0x90FFFFFF : -1); // a place only heard of: pale
+            icon(g, x, y, Math.round((lit ? 26 : 21) * k), MapArt.icon(p), p.heard() ? 0x90FFFFFF : -1); // a place only heard of: pale
         }
     }
 
@@ -745,7 +745,7 @@ public final class MapScreen extends Screen {
         section(out, "tribe_villages", marks.lands().stream().filter(l -> l.kind() == MapMarks.Kind.TRIBE_VILLAGE || l.kind() == MapMarks.Kind.TRIBE_CAMP).toList());
         section(out, "villages", marks.lands().stream().filter(l -> l.kind() == MapMarks.Kind.VILLAGE).toList());
         List<Row> found = new ArrayList<>();
-        for (String kind : new String[] {"capital", "world_spawn", "eldrin", "lindholt", "ashford", "ancient_oak", "waystone", "corrupt_waystone", "meteor_crater", "ember_vent", "dawn_stones", "moonwood"}) {
+        for (String kind : new String[] {"capital", "world_spawn", "eldrin", "lindholt", "ashford", "ancient_oak", "waystone", "corrupt_waystone", "meteor_crater", "ember_vent", "dawn_stones", "ritual_circle", "moonwood"}) {
             long n = marks.places().stream().filter(p -> p.kind().equals(kind)).count();
             if (n > 0) found.add(new Row(Component.translatable("gui.mechanical.map.places." + kind), Component.literal(Long.toString(n)), null, MapArt.icon(kind), -1));
         }

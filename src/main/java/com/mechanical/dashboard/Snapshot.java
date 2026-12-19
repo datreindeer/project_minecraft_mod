@@ -611,7 +611,9 @@ public final class Snapshot {
             }
             if (seen != null && !seen.at(m.x(), m.z())) continue;
             if (seen != null && m.kind().equals("tribe_village") && !seen.been(circle(new BlockPos(m.x(), 0, m.z()), TribeVillageStructure.WALL_R + 2))) continue;
-            landmarks.add(mark(m.kind(), m.x(), m.z()));
+            JsonObject j = mark(m.kind(), m.x(), m.z());
+            if (!m.name().isEmpty()) j.addProperty("name", m.name());
+            landmarks.add(j);
         }
         // the admin map shows every stone, been to or not; shortcut: 2 regions (8-12k blocks) round 0,0, widen for a bigger world
         if (seen == null) com.mechanical.map.MapNetwork.addStones(overworld, landmarks, 0, 0, 2);

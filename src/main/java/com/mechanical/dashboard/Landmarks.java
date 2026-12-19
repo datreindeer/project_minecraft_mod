@@ -34,12 +34,25 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class Landmarks extends SavedData {
-    /** One place: kind (tribe_village, ancient_oak, waystone, town, world_spawn, capital, meteor_crater, ember_vent, dawn_stones, eldrin, moonwood) and block x, z. */
-    public record Mark(String kind, int x, int z) {
-        static final Codec<Mark> CODEC = RecordCodecBuilder.create(i -> i.group(
+    /** One place: kind (tribe_village, ancient_oak, waystone, town, world_spawn, capital, meteor_crater, ember_vent, dawn_stones, ritual_circle, eldrin, moonwood) and block x, z. */
+    public record Mark(String kind, int x, int z, String name) {
+        /** name: shown instead of the kind's own name ("Ritual Circle III (Cold)"); "" for none, then left out of the save (old marks load). */
+        public static final Codec<Mark> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("kind").forGetter(Mark::kind),
                 Codec.INT.fieldOf("x").forGetter(Mark::x),
-                Codec.INT.fieldOf("z").forGetter(Mark::z)).apply(i, Mark::new));
+                Codec.INT.fieldOf("z").forGetter(Mark::z),
+                Codec.STRING.optionalFieldOf("name", "").forGetter(Mark::name)).apply(i, Mark::new));
+
+        public Mark(String kind, int x, int z) {
+            this(kind, x, z, "");
+        }
+    }
+
+    private static final String[] ROMAN = {"I", "II", "III", "IV", "V"};
+
+    /** A ritual circle's map name: its level in Roman numerals and its group, "Ritual Circle III (Cold)". */
+    public static String ritualName(int level, String group) {
+        return "Ritual Circle " + ROMAN[Math.clamp(level, 1, 5) - 1] + " (" + Character.toUpperCase(group.charAt(0)) + group.substring(1) + ")";
     }
 
     private static final Codec<Landmarks> CODEC = Mark.CODEC.listOf().xmap(Landmarks::new, d -> List.copyOf(d.marks));
@@ -105,6 +118,8 @@ public final class Landmarks extends SavedData {
                 if (piece instanceof com.mechanical.worldgen.MeteorCrater.Piece crater) FOUND.add(new Mark("meteor_crater", crater.centre().getX(), crater.centre().getZ()));
                 if (piece instanceof com.mechanical.worldgen.EmberVent.Piece vent) FOUND.add(new Mark("ember_vent", vent.centre().getX(), vent.centre().getZ()));
                 if (piece instanceof com.mechanical.worldgen.DawnStones.Piece ring) FOUND.add(new Mark("dawn_stones", ring.centre().getX(), ring.centre().getZ()));
+                if (piece instanceof com.mechanical.ritual.worldgen.RitualCircleStructure.Piece circle) FOUND.add(new Mark("ritual_circle", circle.feet().getX(), circle.feet().getZ(),
+                        ritualName(circle.level(), circle.group().key())));
                 if (piece instanceof AncientOakStructure.Piece oak) FOUND.add(new Mark("ancient_oak", oak.foot().getX(), oak.foot().getZ()));
                 if (piece instanceof com.mechanical.worldgen.MedievalTownStructure.Piece) { // a town: its sign in the middle of its outline (Villages)
                     BlockPos c = start.getBoundingBox().getCenter();
@@ -148,7 +163,7 @@ public final class Landmarks extends SavedData {
     static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         Dashboard.guard("landmarks", () -> {
-            for (Mark m; (m = FOUND.poll()) != null;) add(level, m.kind, m.x, m.z);
+            for (Mark m; (m = FOUND.poll()) != null;) if (get(level).marks.add(m)) get(level).setDirty();
             for (Moonwoods t; (t = MOONWOODS.poll()) != null;) {
                 Landmarks data = get(level);
                 ChunkPos c = t.chunk;

@@ -997,6 +997,13 @@ const map = (() => {
       ["M-12 11 L-12 5 C-7 1.5 7 1.5 12 5 L12 11 Z", "#7d776c"],
       ["M-10.4 5.4 L-10.4 -3 L-7 -3.8 L-7 4.2 Z M-5.4 3.6 L-5.4 -0.8 L-2.8 -1.2 L-2.8 3.2 Z M2.8 3.2 L2.8 -1.2 L5.4 -0.8 L5.4 3.6 Z M7 4.2 L7 -3.8 L10.4 -3 L10.4 5.4 Z", "#57524a"],
       ["M-1.4 3 L-1.4 0.6 L0 -0.4 L1.4 0.6 L1.4 3 Z", "#ffd76a"]] },
+    ritual_circle: { name: "Ritual Circle", plural: "Ritual Circles", parts: [
+      ["M-11 0 C-11 -6.08 -6.08 -11 0 -11 C6.08 -11 11 -6.08 11 0 C11 6.08 6.08 11 0 11 C-6.08 11 -11 6.08 -11 0 Z", "#4a3f55"],
+      ["M-7.6 0 C-7.6 -4.2 -4.2 -7.6 0 -7.6 C4.2 -7.6 7.6 -4.2 7.6 0 C7.6 4.2 4.2 7.6 0 7.6 C-4.2 7.6 -7.6 4.2 -7.6 0 Z", "#17111d"],
+      ["M0 -10.6 L0.9 -9.3 L0 -8 L-0.9 -9.3 Z M10.6 0 L9.3 0.9 L8 0 L9.3 -0.9 Z M0 10.6 L-0.9 9.3 L0 8 L0.9 9.3 Z M-10.6 0 L-9.3 -0.9 L-8 0 L-9.3 0.9 Z", "#e0642a"],
+      ["M-5.8 0 C-3 -4.2 3 -4.2 5.8 0 C3 4.2 -3 4.2 -5.8 0 Z", "#d2561c"],
+      ["M-2.5 0 C-2.5 -1.38 -1.38 -2.5 0 -2.5 C1.38 -2.5 2.5 -1.38 2.5 0 C2.5 1.38 1.38 2.5 0 2.5 C-1.38 2.5 -2.5 1.38 -2.5 0 Z", "#ffc861"],
+      ["M0 -2.3 C0.9 -1 0.9 1 0 2.3 C-0.9 1 -0.9 -1 0 -2.3 Z", "#1f0d08"]] },
     moonwood: { name: "Moonwood", plural: "Moonwoods", parts: [
       ["M-1.6 11 L-1.2 2 L-5.5 -1.5 L-4.4 -2.6 L-0.6 0 L0.6 0 L4.4 -2.6 L5.5 -1.5 L1.2 2 L1.6 11 L5 12 L-5 12 Z", "#d8d4e4"],
       ["M-4 2.5 C-9.5 3.5 -12 -1.5 -9 -4.5 C-11 -8.5 -6.5 -11.5 -3.5 -9.5 C-2.5 -13.5 3.5 -13.5 4.5 -9.5 C8 -11.5 12 -8 9.5 -4.5 C12 -1 9 3.5 4.5 2 C2.5 3.5 -2.5 3.5 -4 2.5 Z", "#8a5fd6"],
@@ -1007,12 +1014,18 @@ const map = (() => {
       ["M-4 10 L0 1 L4 10 Z", "#3b2a1c"],
       ["M0 -9 L-4 -13 L-2.8 -13.6 L0 -10.5 L2.8 -13.6 L4 -13 Z", "#e8dcc0"]] },
   };
-  for (const m of Object.values(MARKS)) m.paths = m.parts.map(([d, fill]) => [new Path2D(d), fill]);
+  /* A ritual circle's runes, Eye and iris in its group's colour (client/map/MapArt RITUAL_EYES), picked by the group its name ends in: "Ritual Circle III (Cold)". */
+  const RITUAL = Object.fromEntries(Object.entries({ cold: ["#3a8fd8", "#3a8fd8", "#bfe8ff"], sand: ["#c8921c", "#c8921c", "#ffe08a"],
+    forest: ["#8fb02a", "#8fb02a", "#e0f27a"], swamp: ["#3f7a3a", "#3f7a3a", "#9fd08a"], mountain: ["#e0642a", "#d2561c", "#ffc861"],
+    plains: ["#9bb894", "#9bb894", "#e6f2dc"] }).map(([g, c]) => [g, { ...MARKS.ritual_circle, parts: MARKS.ritual_circle.parts.map(([d, fill], i) => [d, i >= 2 && i <= 4 ? c[i - 2] : fill]) }]));
+  for (const m of [...Object.values(MARKS), ...Object.values(RITUAL)]) m.paths = m.parts.map(([d, fill]) => [new Path2D(d), fill]);
+  /** The picture a landmark is drawn with. */
+  const markOf = l => { const g = l.kind === "ritual_circle" && /\((\w+)\)$/.exec(l.name || ""); return (g && RITUAL[g[1].toLowerCase()]) || MARKS[l.kind]; };
 
   function landmarks() {
     const k = Math.min(1.25, Math.max(.7, Math.sqrt(s)));
     for (const l of mapData.landmarks || []) {
-      const m = MARKS[l.kind];
+      const m = markOf(l);
       const [x, y] = toScreen(l.x + .5, l.z + .5);
       if (!m || x < -30 || y < -30 || x > w + 30 || y > h + 30) continue;
       ctx.save();
@@ -1034,7 +1047,8 @@ const map = (() => {
     }) || null;
   }
 
-  const markIcon = kind => `<svg class="mark" viewBox="-14 -14 28 28" aria-hidden="true">${MARKS[kind].parts.map(([d, fill]) => `<path d="${d}" fill="${fill}"/>`).join("")}</svg>`;
+  const markIcon = kind => markSvg(MARKS[kind]);
+  const markSvg = m => `<svg class="mark" viewBox="-14 -14 28 28" aria-hidden="true">${m.parts.map(([d, fill]) => `<path d="${d}" fill="${fill}"/>`).join("")}</svg>`;
 
   function flame(x, y, r) {
     ctx.beginPath();
@@ -1176,7 +1190,7 @@ const map = (() => {
     const t = tribeAt(bx + .5, bz + .5), v = t ? null : villageAt(bx + .5, bz + .5);
     const kept = t && loadedPaths.has(t.id) && hit.isPointInPath(loadedPaths.get(t.id), bx + .5, bz + .5) ? `<span class="kept">kept loaded</span>` : "";
     const l = landmarkAt(mouse[0], mouse[1]);
-    setHTML($("ro-land"), l ? `${markIcon(l.kind)}<b>${MARKS[l.kind].name}</b><span class="kept">${fmt(l.x)}, ${fmt(l.z)}</span>` : t ? `<span class="swatch" style="background:${esc(t.colour)}"></span><b>${esc(t.name)}</b>${t.id.startsWith("npc:") ? `<span class="kept">tribe village</span>` : t.id.startsWith("camp:") ? `<span class="kept">tribe camp</span>` : kept}`
+    setHTML($("ro-land"), l ? `${markSvg(markOf(l))}<b>${esc(l.name || MARKS[l.kind].name)}</b><span class="kept">${fmt(l.x)}, ${fmt(l.z)}</span>` : t ? `<span class="swatch" style="background:${esc(t.colour)}"></span><b>${esc(t.name)}</b>${t.id.startsWith("npc:") ? `<span class="kept">tribe village</span>` : t.id.startsWith("camp:") ? `<span class="kept">tribe camp</span>` : kept}`
       : v ? `<span class="swatch village"></span><b>${esc(v.name)}</b><span class="kept">village</span>` : "Unclaimed");
   }
 
