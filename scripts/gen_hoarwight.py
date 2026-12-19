@@ -34,16 +34,17 @@ A = ROOT / "src/main/resources/assets/mechanical"
 D = ROOT / "src/main/resources/data"
 SIZE, K = (256, 128), 2
 
-STEEL = ["1c222c", "2a323e", "3a4452", "4e5a6a", "667486", "8292a4", "a4b4c4", "c6d4e0", "e4eef6"]
-RIME = ["a6b8c8", "c2d2e0", "dae6f0", "eef5fa", "ffffff"]
+STEEL = ["0c1018", "141a26", "1c2434", "263044", "303c54", "3e4c66", "52627c", "6c7e96", "90a2b8"]
+RIME = ["8ea4b8", "aabed0", "c6d6e4", "e0eaf2", "f4f8fb"]
 RUST = ["24140e", "3e2216", "5c301c", "7a4022", "96522a", "b06a34", "c88648"]
-FACE = ["2e3640", "56626e", "7e8a96", "a2aeb8", "c2ccd4", "dbe2e8", "eef2f5"]
+FACE = ["161c26", "2a3442", "44505e", "5e6a78", "7c8894", "9aa4ae", "b8c0c8", "d2d8de"]
 CLOTH = ["0a0e18", "121a2a", "1a263c", "24344e", "324664", "48607e"]
-FUR = ["6e7c8a", "8e9cab", "aebac6", "cbd5de", "e2e9ef", "f6f9fb"]
+FUR = ["3a4452", "4e5a6a", "687686", "8492a2", "a6b4c2", "c8d4de"]
 LEATHER = ["1a1412", "2a201c", "3a2c26", "4c3a30"]
 ICE = ["1e4a78", "2c64a0", "407ec0", "5e9ad6", "84b8e8", "acd4f4", "d2ecfc", "f0faff"]
 BLUE = ["1a5cc8", "2e86ff", "5cb0ff", "9ad4ff", "d8f2ff", "ffffff"]
 CHAIN = ["14161a", "262a30", "3c424a", "5a626c", "7e8892", "a8b2bc"]
+IRON = ["0e1014", "181b21", "23272f", "30353e", "40464f", "565d67"]
 
 GLOW = {"glow": {}, "breath": {}, "core": {}}
 
@@ -79,8 +80,8 @@ def face_t(q, top=.16, bottom=-.18):
 # ---------------------------------------------------------------- materials (q: box_paint's texel; k = 2: q.i/j in half pixels)
 def frost(q, c, amount):
     """Rime settles on what faces up and on upper edges."""
-    up = q.face == "top" or (q.face != "bottom" and q.j < 2 and noise(q.X, q.Z, 7) < .7)
-    if up and noise(q.X * 2, q.Y * 2, q.Z * 2) < amount:
+    up = q.face == "top" or (q.face != "bottom" and q.j == 0 and noise(q.X, q.Z, 7) < .6)
+    if up and noise(q.X * 2, q.Y * 2, q.Z * 2) < amount * (1.4 if q.face == "top" else .9):
         return ramp(RIME, .3 + .7 * noise(q.X, q.Z, 3))
     return c
 
@@ -93,7 +94,7 @@ def crack(q, salt, every=5):
 
 def plate(q, base=.5, rime=.3, cracks=True, salt=0):
     """Frost-rimed steel: darker in the seams, a bright rim on edges, rivets, rime."""
-    t = base + face_t(q) + (noise(q.X, q.Y, q.Z, salt) - .5) * .12
+    t = base + face_t(q) + (noise(q.X, q.Y, q.Z, salt) - .5) * .05
     edge = q.i in (0, q.fw - 1) or q.j in (0, q.fh - 1)
     if edge:
         t += .14 if q.face != "bottom" else -.1
@@ -114,11 +115,11 @@ def chest(q):
             return ramp(STEEL, .14)                                   # the seams between the lames
         if (abs(y - 6) < .3 or abs(y - 9) < .3) and abs(x - 4.5) < .3:
             return ramp(RUST, .5)                                     # rivets, rusted
-        c = plate(q, .5 - y * .022, .45 - y * .03, salt=1)
+        c = plate(q, .42 - y * .022, .35 - y * .03, salt=1)
         return c
     if q.face == "back":
-        return plate(q, .32, .2, salt=2)
-    return plate(q, .42 - y * .015, .35, salt=3)
+        return plate(q, .26, .15, salt=2)
+    return plate(q, .34 - y * .015, .28, salt=3)
 
 
 def core(q):
@@ -126,7 +127,7 @@ def core(q):
     if q.face == "front" and 1 <= q.i < q.fw - 1 and 1 <= q.j < q.fh - 1:
         u, v = (q.i - q.fw / 2 + .5) / (q.fw / 2), (q.j - q.fh / 2 + .5) / (q.fh / 2)
         d = abs(u) + abs(v)
-        c = ramp(ICE, .95 - d * .55)
+        c = ramp(ICE, .4 - d * .35)
         mark("breath", q, ramp(BLUE, .95 - d * .5))
         GLOW["core"][(q.tx, q.ty)] = ramp(BLUE, .6 - d * .3)
         return c
@@ -143,32 +144,39 @@ def fur(q):
     return ramp(FUR, t)
 
 
+def frayed(q, x, y, period, depth):
+    """A tattered hem: strips of cloth of uneven length with gaps between them; None where nothing hangs."""
+    strip = math.floor(x / period)
+    hem = q.box[4] - .5 - depth * noise(strip, 31)
+    if y > hem:
+        return True
+    return y > q.box[4] - depth - 1.5 and (x % period) < .5
+
+
 def cape(q):
-    """Torn navy cape: folds running down, frost along the top, a ragged hem with holes."""
+    """Torn navy cape: folds running down, frost along the top, frayed strips and holes at the bottom."""
     y, x = q.y - q.box[1], q.x - q.box[0]
-    hem = q.box[4] - 1.5 - 2.5 * noise(x * .7, 1) - (1.5 if noise(x * .35, 2) < .3 else 0)
-    if y > hem or (y > hem - 5 and noise(x, y * .7, 3) < .06):
+    if frayed(q, x, y, 2, 6) or (y > 9 and noise(x, y * .7, 3) < .04):
         return None
     fold = math.sin(x * 1.3) * .5 + .5
-    t = .25 + .4 * fold - y * .01 + (noise(x, y, 6) - .5) * .1
-    if y < 2.5 and noise(x * 2, y * 2, 8) < .7 - y * .25:
-        return ramp(RIME, .2 + .4 * noise(x, y))
-    if y > hem - 1:
-        return ramp(CLOTH, .05)
+    t = .2 + .35 * fold - y * .012 + (noise(x, y, 6) - .5) * .08
+    if y < 2 and noise(x * 2, y * 2, 8) < .6 - y * .25:
+        return ramp(RIME, .1 + .3 * noise(x, y))
+    if noise(x, y, 40) < .05:
+        return ramp(CLOTH, .02)
     return ramp(CLOTH, t)
 
 
 def tabard(q):
-    """A torn tabard under the belt: the faded crest of a king, a crown in old silver."""
+    """A torn tabard under the belt: the faded crest of a king, frayed into strips below."""
     y, x = q.y - q.box[1], q.x
-    hem = q.box[4] - 1 - 2 * noise(x * 2, 4)
-    if y > hem:
+    if frayed(q, x - q.box[0], y, 1.5, 4):
         return None
     if 1.5 < y < 5 and abs(x) < 2:
         crest = (y < 2.5 and int(x * 2) % 2 == 0) or (2.5 <= y < 4.5 and abs(x) < 1.6)
         if crest:
-            return ramp(STEEL, .62 - y * .04)
-    return ramp(CLOTH, .45 - y * .03 + (.08 if abs(x) > 2.8 else 0))
+            return ramp(STEEL, .5 - y * .04)
+    return ramp(CLOTH, .38 - y * .025 + (.06 if abs(x) > 2.8 else 0))
 
 
 def belt(q):
@@ -214,67 +222,125 @@ def chain(q):
 
 
 def stake(q):
-    return frost(q, ramp(CHAIN, .35 + face_t(q) + noise(q.X, q.Y, q.Z) * .2), .4)
+    return frost(q, ramp(IRON, .45 + face_t(q) + noise(q.X, q.Y, q.Z) * .2), .4)
+
+
+def post(q):
+    """An iron stake driven into the floor: rust down its sides, a ring at the top, rime on the head."""
+    y = q.y - q.box[1]
+    if q.face == "top":
+        return ramp(RIME, .5)
+    c = ramp(RUST if noise(q.X * 2, q.Y * 2, 5) < .3 else IRON, .5 + face_t(q) - y * .04 + (.15 if q.i == 0 else 0))
+    return frost(q, c, .3)
+
+
+def plate_floor(q):
+    """The stake's iron collar on the floor, cracked into it."""
+    return ramp(IRON, .3 + face_t(q, .1, 0) + noise(q.X * 2, q.Z * 2, 6) * .25)
+
+
+def face_crack(x, y):
+    """Frost cracks over the dead face: one down from the brow on the left, a shorter one on the right."""
+    a = abs(x - (-3.4 + .45 * (y - 1.5) + .3 * math.sin(y * 4.1))) < .26 and 1.5 <= y < 6
+    b = abs(x - (2.6 - .35 * (y - 4.6) + .25 * math.sin(y * 5.3))) < .26 and 4.6 <= y < 6.6
+    return a or b
 
 
 def skull(q):
-    """The dead king's face (front: y down from the top of the head, x across): a pale brow, deep sockets with burning
-    blue eyes, a black nose hole, hollow cheeks, a row of square teeth at the bottom; frost in the hair at the back."""
+    """The dead king's skull-face (front: y down from the top of the head, x across). A scowling brow over deep black
+    sockets with small burning blue pupils, a dark triangular nasal cavity, gaunt blue-grey hollows under the cheekbones,
+    frost cracks; the long teeth are their own boxes below. Frozen white hair at the back."""
     y, x = q.y - q.box[1], q.x
     ax = abs(x)
     if q.face == "front":
-        if 2.5 <= y < 4.5 and .5 <= ax < 3.5:                         # the sockets
-            if 3 <= y < 4 and 1 <= ax < 3:                            # the eye: a bright bar with a white core
-                c = rgb(BLUE[4]) if 1.5 <= ax < 2.5 else rgb(BLUE[2])
-                return mark("glow", q, c)
-            GLOW["core"][(q.tx, q.ty)] = rgb(BLUE[0])
-            return mark("glow", q, rgb("0e1a30")) if y >= 4 else rgb("06080e")
-        if 2 <= y < 2.5 and .5 <= ax < 3.5:
-            return ramp(FACE, .95)                                    # the brow's edge over the sockets
-        if 4.5 <= y < 5.5 and ax < .75:
-            return rgb("0a0c12")                                      # the nose hole
-        if y >= 5.5:                                                  # upper teeth: square, with black between
-            col = int(math.floor((x + 3.5) * 2))
-            if ax < 3.25 and y < 6.75:
-                return ramp(FACE, .9 - (y - 5.5) * .15) if col % 3 else rgb("06080e")
-            return ramp(FACE, .45)
-        t = .72 - abs(y - 2) * .04 - (.12 if 4.5 <= y < 5.5 and 1.5 < ax < 3.5 else 0)   # cheeks hollow under the eyes
-        return frost(q, ramp(FACE, t + (noise(q.X, q.Y, 1) - .5) * .08), .05)
+        top = 2.25 + (.5 if ax < 1.75 else 0)                          # the brow comes down at the middle: a scowl
+        if top <= y < 5 and .5 <= ax < 4 and not (ax >= 3.5 and y >= 4.5):
+            if 3.5 <= y < 4.5 and 2.25 <= ax < 2.75:                   # the pupil: a small burning point
+                return mark("glow", q, rgb(BLUE[5]) if y < 4 else rgb(BLUE[3]))
+            if 3.5 <= y < 4.5 and 1.75 <= ax < 3.25 or 3 <= y < 3.5 and 2.25 <= ax < 2.75:
+                return mark("glow", q, rgb(BLUE[0]))                   # its light on the bone round it
+            return rgb("040508")
+        if top - .5 <= y < top and .5 <= ax < 4:
+            return ramp(FACE, .82)                                     # the brow's edge
+        if 4.75 <= y < 6.5 and ax < (y - 4.75) * .5 + .25:
+            return rgb("040508")                                       # the nasal cavity, a dark triangle
+        if face_crack(x, y):
+            GLOW["core"][(q.tx, q.ty)] = rgb(BLUE[1])
+            return ramp(FACE, .1)
+        if 5 <= y < 7 and 2.5 <= ax < 4.5:
+            return ramp(FACE, .25 - (y - 5) * .03)                     # gaunt hollows under the cheekbones
+        if 4.75 <= y < 5.25 and 1.5 <= ax < 4.25:
+            return ramp(FACE, .72)                                     # the cheekbone's ridge
+        if y >= 6.5:
+            return ramp(FACE, .3)                                      # the gum over the teeth
+        t = .6 - abs(y - 2) * .03 + (noise(q.X, q.Y, 1) - .5) * .06
+        return frost(q, ramp(FACE, t), .04)
     if q.face == "bottom":
         mark("breath", q, ramp(BLUE, .3))
-        return rgb("0c1018")                                          # the roof of the open mouth
-    if q.face == "back" or (q.face in ("left", "right") and (q.z - q.box[2]) > 3):
+        return rgb("080b12")                                           # the roof of the open mouth
+    z = q.z - q.box[2]
+    if q.face == "back" or (q.face in ("left", "right") and z > 3.5):
         strand = noise(int(q.X * 2 if q.face == "back" else q.Z * 2), 11)
-        return ramp(RIME, .2 + .6 * strand - y * .03)                 # long white frozen hair
+        return ramp(RIME, .1 + .55 * strand - y * .04)                 # long frozen hair
     if q.face in ("left", "right"):
-        if 2.5 <= y < 4.5 and (q.z - q.box[2]) < 1:
-            return rgb("06080e")                                      # the socket seen from the side
-        return ramp(FACE, .62 - .02 * y)
-    return frost(q, ramp(FACE, .6), .5)
+        if 2.5 <= y < 5 and z < 1:
+            return rgb("040508")                                       # the socket seen from the side
+        if 3 <= y < 6.5 and z < 3:
+            return ramp(FACE, .28)                                     # the sunken temple
+        return ramp(FACE, .5 - .02 * y)
+    return frost(q, ramp(FACE, .5), .5)
+
+
+def teeth(q):
+    """Long uneven teeth on a strip (upper: hanging from the gum; lower: standing up from the jaw), ice at the tips.
+    One tooth a pixel with a half-pixel gap; the canines longest."""
+    lower = q.key == "lowteeth"
+    x = q.x - q.box[0]
+    n = math.floor(x / 1.5)
+    if x - n * 1.5 >= 1:
+        return None
+    long = 1 if n in (1, 3) else 0
+    length = min(q.box[4], .75 + .5 * noise(n, 21) + long * (.75 if not lower else .5))
+    d = (q.box[1] + q.box[4] - q.y) if lower else (q.y - q.box[1])     # from the root
+    if d > length:
+        return None
+    if d > length - .5 and (x - n * 1.5) >= .5:
+        return None                                                    # a point, not a square
+    u = d / length
+    return ramp(ICE, .7 + .2 * u) if u > .7 else ramp(FACE, .8 - .25 * (1 - u))
+
+
+def mouth(q):
+    """Inside the open mouth: black, lit blue down the throat when the breath comes."""
+    d = (q.z - q.box[2]) / q.box[5]
+    mark("breath", q, ramp(BLUE, .8 - d * .5))
+    return rgb("05070c")
 
 
 def jaw(q):
+    """The long lower jaw: a gaunt chin, dark under the teeth, the throat inside lit when the breath comes."""
     y = q.y - q.box[1]
     if q.face == "front":
-        if y < 1.25 and abs(q.x) < 3.25:                              # lower teeth
-            col = int(math.floor((q.x + 3.5) * 2))
-            return ramp(FACE, .85) if (col + 1) % 3 else rgb("06080e")
-        return frost(q, ramp(FACE, .6 - y * .08), .1)
+        if y < .5:
+            return ramp(FACE, .15)
+        if face_crack(q.x * .8 + .5, y + 4.6):
+            return ramp(FACE, .12)
+        return frost(q, ramp(FACE, .55 - y * .07 + (noise(q.X, q.Y, 2) - .5) * .06), .06)
     if q.face == "top":
         d = (q.z - q.box[2]) / q.box[5]
         mark("breath", q, ramp(BLUE, .9 - d * .5))
-        return rgb("101826")                                          # the throat: glows as the breath comes
+        return rgb("0a0e18")                                           # the throat: glows as the breath comes
     if q.face == "bottom":
-        return ramp(FACE, .3)
-    return ramp(FACE, .55 - y * .06)
+        return ramp(FACE, .18)
+    return ramp(FACE, .38 - y * .05)
 
 
 def icicle(q):
     """Hanging ice: tapers to a point (cut from the sides lower down), bright edges, glows at V."""
     u = (q.y - q.box[1]) / q.box[4]
-    if q.face not in ("top", "bottom") and u > .55 and (q.i == 0 if u < .8 else q.i != q.fw // 2):
+    if q.face not in ("top", "bottom") and u > .6 and q.i == q.fw - 1:
         return None
-    c = ramp(ICE, .9 - u * .5 + (.08 if q.i == 0 else 0))
+    c = ramp(ICE, .75 - u * .45 + (.12 if q.i == 0 else 0))
     GLOW["core"][(q.tx, q.ty)] = ramp(BLUE, .5 - u * .3)
     return c
 
@@ -301,49 +367,51 @@ def spike(q):
 
 
 def crown_band(q):
-    """The rusted iron circlet: a raised rim, a dull gem at the front, rust eating it."""
-    t = .45 + face_t(q) + (noise(q.X, q.Y, q.Z, 5) - .5) * .3
-    if q.face != "top" and q.j == 0:
-        t += .2
-    if q.face == "front" and abs(q.X) < .75:
-        return mark("glow", q, rgb(BLUE[2])) if q.j >= 1 else ramp(RUST, .8)
-    return frost(q, ramp(RUST, t), .15)
+    """The rusted iron circlet: black iron eaten by rust, a raised rim, a dull blue stone at the front."""
+    t = .45 + face_t(q) + (noise(q.X, q.Y, q.Z, 5) - .5) * .2
+    if q.face != "top" and q.j in (0, q.fh - 1):
+        t += .25
+    if q.face == "front" and abs(q.X) < .75 and 1 <= q.j < q.fh - 1:
+        return mark("glow", q, rgb(BLUE[1]))
+    rust = noise(q.X * 1.3, q.Y * 2, q.Z * 1.3, 8) < .35
+    return frost(q, ramp(RUST, t - .1) if rust else ramp(IRON, t), .12)
 
 
-def crown_points(q):
-    """The crown's points: tall at the front and corners, shorter between (y down; the box's top half is points)."""
-    if q.face in ("top", "bottom"):
+def crown_point(q):
+    """A tall jagged iron point (y from the tip down): tapered, nicked, rust at the root, frost on the tip."""
+    d = q.y - q.box[1]
+    u = d / q.box[4]
+    half = q.fw / 2
+    reach = half * (.15 + .85 * u ** .7)                               # a sharp point, wider towards the root
+    if q.face not in ("top", "bottom") and abs(q.i + .5 - half) > reach:
         return None
-    y = q.y - q.box[1]
-    w = q.fw / 2
-    pos = (q.i + .5) / w                                              # 0..2 across the face in pixels
-    phase = (pos * 2) % 2                                             # two points a face
-    height = 3 - abs(phase - 1) * 3.2
-    if y < 3 - height:
-        return None
-    t = .5 + (.25 if abs(phase - 1) < .3 else 0) + (noise(q.X, q.Y, q.Z) - .5) * .25 - y * .05
-    return ramp(RUST, t)
+    if q.face == "top":
+        return ramp(IRON, .3)
+    if d < .5 and q.face != "back" and noise(q.X, q.Z, 17) < .6:
+        return ramp(RIME, .35)
+    rust = u > .6 and noise(q.X * 2, q.Y * 2, q.Z * 2, 9) < .5
+    return ramp(RUST, .3 + .2 * (1 - u)) if rust else ramp(IRON, .45 + face_t(q) + (.15 if q.i == 0 else 0))
 
 
 def pauldron(q):
-    """Layered shoulder plates (lames running down), each with a bright upper edge, heavy rime on top."""
+    """Layered shoulder plates (lames running down), each with a bright upper edge, rime on top."""
     y = q.y - q.box[1]
     if q.face == "top":
-        return ramp(RIME, .3 + .6 * noise(q.X * 2, q.Z * 2, 2))
+        return ramp(RIME, .15 + .5 * noise(q.X * 2, q.Z * 2, 2)) if noise(q.X, q.Z, 13) < .75 else ramp(STEEL, .5)
     lame = int(math.floor(y * 2)) % 3
-    t = .55 - y * .05 + (.18 if lame == 0 else -.08 if lame == 2 else 0) + face_t(q)
+    t = .45 - y * .05 + (.18 if lame == 0 else -.1 if lame == 2 else 0) + face_t(q)
     return plate(q, t, .25, salt=4) if lame != 0 else frost(q, ramp(STEEL, t), .4)
 
 
 def mail(q):
-    """Mail under the plate: rings in rows, rimed."""
-    a, b = int(math.floor(q.X * 2 + q.Z * 2)), int(math.floor(q.Y * 2))
-    t = .42 + (.07 if (a + b) % 2 == 0 else -.03) + (.06 if b % 2 else 0) + face_t(q)
-    return frost(q, ramp(STEEL, t), .12)
+    """Dark mail under the plate: fine rows, no checker."""
+    b = int(math.floor(q.Y * 2))
+    t = .3 + (.06 if b % 2 else 0) + face_t(q) + (noise(q.X, q.Y, q.Z, 12) - .5) * .04
+    return frost(q, ramp(STEEL, t), .08)
 
 
 def vambrace(q):
-    return plate(q, .5, .3, salt=5)
+    return plate(q, .4, .25, salt=5)
 
 
 def gauntlet(q):
@@ -365,7 +433,7 @@ def manacle(q):
 
 def cuisse(q):
     if q.face == "front" and q.j < 6:
-        return plate(q, .52, .2, salt=6)
+        return plate(q, .42, .18, salt=6)
     return mail(q)
 
 
@@ -373,7 +441,7 @@ def greave(q):
     y = q.y - q.box[1]
     if q.face == "front" and abs(q.x - (q.box[0] + q.box[3] / 2)) < .5:
         return ramp(STEEL, .7 - y * .03)
-    return plate(q, .5 - y * .03, .25, salt=7)
+    return plate(q, .42 - y * .03, .22, salt=7)
 
 
 def sabaton(q):
@@ -393,7 +461,10 @@ ICE_CROWN = [((0, 0, -4), (.3, 0, 0), 9), ((2.6, 0, -3.6), (.25, 0, .2), 7), ((4
              ((-4, 0, -.6), (0, 0, -.42), 6), ((-2.6, 0, -3.6), (.25, 0, -.2), 7)]
 BACK_SPIKES = [((-4, -11, 3), (-.55, 0, -.35), 9), ((4, -11, 3), (-.55, 0, .35), 9), ((0, -9, 3.5), (-.75, 0, 0), 8),
                ((-2.5, -5, 3.5), (-.9, 0, -.2), 6), ((2.5, -5, 3.5), (-.9, 0, .2), 6)]
-BEARD = [(-3, 4), (-1.75, 5.5), (-.5, 7), (.75, 5.5), (2, 4)]
+BEARD = [(-3.5, 2.5), (-2, 4.5), (-.5, 3.5), (1, 5), (2.5, 3)]
+CROWN = [((0, -4.75), (.18, 0, 0), 6), ((3.75, -4.25), (.2, 0, -.25), 4.5), ((-3.75, -4.25), (.2, 0, .25), 4.5),
+         ((4.75, .5), (0, 0, -.3), 3.5), ((-4.75, -.5), (0, 0, .3), 4), ((3, 4.75), (-.2, 0, -.2), 3),
+         ((-3, 4.75), (-.2, 0, .2), 3.5)]
 
 
 def model():
@@ -403,19 +474,23 @@ def model():
         part("waist_chain", "hips", (0, 0, 0), (0, 0, 0), ("waistchain", (-6, 0, -4, 12, 1, 8), chainring, False)),
         part("tabard", "hips", (0, 2, -3.75), (0, 0, 0), ("tabard", (-3.5, 0, 0, 7, 9, 0), tabard, False)),
         part("torso", "hips", (0, -1, 0), (0, 0, 0), ("chest", (-6, -12, -3.5, 12, 12, 7), chest, False),
-             ("core", (-2.5, -5.5, -4.25, 5, 4.5, 1), core, False),
+             ("core", (-1.5, -5, -4, 3, 3.5, .5), core, False),
              ("mantle", (-7, -13, -4, 14, 3, 8), fur, False)),
         part("cape", "torso", (0, -11, 3.75), (.06, 0, 0), ("cape", (-6.5, 0, 0, 13, 20, 0), cape, False)),
-        part("head", "torso", (0, -12.5, -1), (0, 0, 0), ("skull", (-4, -7, -4, 8, 7, 8), skull, False),
-             ("crownband", (-4.5, -8, -4.5, 9, 1.5, 9), crown_band, False)),
-        part("crown_points", "head", (0, -8, 0), (0, 0, 0), ("crownpts", (-4.5, -3, -4.5, 9, 3, 9), crown_points, False)),
-        part("jaw", "head", (0, -2, -.5), (.05, 0, 0), ("jaw", (-3.5, 0, -3.5, 7, 2.5, 7), jaw, False)),
-        part("beard", "jaw", (0, 2.5, -3), (.05, 0, 0),
-             *[(f"icicle{i}", (x, 0, -.5, 1, h, 1), icicle, False) for i, (x, h) in enumerate(BEARD)],
-             ("icicle5", (-2.5, 0, .5, 1, 3, 1), icicle, False), ("icicle6", (1.5, 0, .5, 1, 3, 1), icicle, False)),
-        part("ice_crown", "head", (0, -8, 0), (0, 0, 0)),
+        part("head", "torso", (0, -10.5, -1.5), (.1, 0, 0), ("skull", (-4.5, -7, -4.5, 9, 7, 9), skull, False),
+             ("crownband", (-5, -7.5, -5, 10, 2, 10), crown_band, False),
+             ("mouth", (-3.5, 0, -4.25, 7, 1.5, 7), mouth, False),
+             ("upteeth", (-3.75, 0, -4.6, 7.5, 2, 0), teeth, False)),
+        part("crown_points", "head", (0, -7.5, 0), (0, 0, 0)),
+        part("jaw", "head", (0, 1.25, -.5), (.22, 0, 0), ("jaw", (-4, 0, -4, 8, 3, 7.5), jaw, False),
+             ("lowteeth", (-3, -1.5, -4.15, 7, 1.5, 0), teeth, False)),
+        part("beard", "jaw", (0, 3, -3.5), (.08, 0, 0),
+             *[(f"icicle{i}", (x, 0, -.5, 1, h, .5), icicle, False) for i, (x, h) in enumerate(BEARD)]),
+        part("ice_crown", "head", (0, -7.5, 0), (0, 0, 0)),
         part("back_spikes", "torso", (0, 0, 0), (0, 0, 0)),
     ]
+    for i, ((x, z), rot, h) in enumerate(CROWN):
+        P.append(part(f"crown_point_{i}", "crown_points", (x, 0, z), rot, (f"crownpt{h}", (-.75, -h, -.5, 1.5, h, 1), crown_point, False)))
     for i, (pivot, rot, h) in enumerate(ICE_CROWN):
         P.append(part(f"crown_spike_{i}", "ice_crown", pivot, rot, (f"crown{h}spike", (-.75, -h, -.75, 1.5, h, 1.5), spike, False)))
     for i, (pivot, rot, h) in enumerate(BACK_SPIKES):
@@ -427,8 +502,7 @@ def model():
             return (x if s > 0 else -x - w, y, z, w, h, d)
 
         P += [
-            part(n + "_tether", "hips", (s * 5, 1, 2), (.62, 0, s * -.32), ("tether", (-1, 0, 0, 2, 15, 0), chain, m),
-                 ("tetherstake", (-1.25, 13.5, -1.25, 2.5, 2.5, 2.5), stake, m)),
+            part(n + "_tether", "hips", (s * 5, 1, 2), (.62, 0, s * -.32), ("tether", (-1, 0, 0, 2, 12.5, 0), chain, m)),
             part(n + "_thigh", "hips", (s * 2.75, 2, 0), (0, 0, 0), ("thigh", (-2.5, 0, -2.5, 5, 6.5, 5), cuisse, m)),
             part(n + "_shin", n + "_thigh", (0, 6.5, 0), (0, 0, 0), ("greave", (-2.75, 0, -2.75, 5.5, 4.5, 5.5), greave, m),
                  ("sabaton", (-2.5, 3, -4.5, 5, 1.5, 2), sabaton, m)),
@@ -440,16 +514,31 @@ def model():
             part(n + "_pspike_c", n + "_frost_pauldron", (s * 3.5, -1, 2), (.4, 0, s * .85), ("pspike4spike", (-.5, -4, -.5, 1, 4, 1), spike, m)),
             part(n + "_forearm", n + "_arm", (0, 6.5, 0), (-.1, 0, 0), ("vambrace", (-2.5, 0, -2.5, 5, 4.5, 5), vambrace, m),
                  ("gauntlet", (-3, 4, -3, 6, 4.5, 6), gauntlet, m), ("manacle", (-3.25, 2.5, -3.25, 6.5, 1.5, 6.5), manacle, m)),
-            part(n + "_chain", n + "_forearm", (s * 3.25, 3.25, 0), (.08, 0, s * -.5), ("armchain", (-1, 0, 0, 2, 16, 0), chain, m),
-                 ("armstake", (-1.25, 14.5, -1.25, 2.5, 2.5, 2.5), stake, m)),
+            part(n + "_chain", n + "_forearm", (s * 3.25, 3.25, 0), (.08, 0, s * -.5), ("armchain", (-1, 0, 0, 2, 13.5, 0), chain, m)),
             part(n + "_stub", n + "_forearm", (s * 3.25, 3.25, 0), (0, 0, s * -.15), ("stub", (-1, 0, 0, 2, 6, 0), chain, m),
                  ("stublink", (-.75, 5.5, -.75, 1.5, 1.5, 1.5), stake, m)),
-            part(n + "_antler", "head", (s * 3.5, -7.5, -.5), (-.15, 0, s * .55), ("antler", (-.75, -10, -.75, 1.5, 10, 1.5), ice, m)),
+            part(n + "_antler", "head", (s * 4, -7.5, -.5), (-.15, 0, s * .55), ("antler", (-.75, -10, -.75, 1.5, 10, 1.5), ice, m)),
             part(n + "_tine_a", n + "_antler", (0, -4, 0), (-.7, 0, s * -.75), ("tinea", (-.5, -5, -.5, 1, 5, 1), spike, m)),
             part(n + "_tine_b", n + "_antler", (0, -7, 0), (.5, 0, s * -.7), ("tineb", (-.5, -4, -.5, 1, 4, 1), spike, m)),
             part(n + "_tine_c", n + "_antler", (0, -10, 0), (-.25, 0, s * -.45), ("tinec", (-.5, -3.5, -.5, 1, 3.5, 1), spike, m)),
         ]
+    stakes(P)
     return P
+
+
+def stakes(P):
+    """An iron stake on the floor (y 24) under the end of each chain, its ring where the chain ends."""
+    from critter_paint import world, mv
+    for n in ("left_chain", "right_chain", "left_tether", "right_tether"):
+        R, t = world(P, n)
+        L = next(p for p in P if p["name"] == n)["cubes"][0]["box"][4]
+        x, y, z = (a + b for a, b in zip(mv(R, (0, L, 0)), t))
+        h = max(2.0, round((24 - y) * 2) / 2)
+        kind = "arm" if n.endswith("chain") else "tether"
+        P.append(part(n + "_stake", None, (round(x * 2) / 2, 24, round(z * 2) / 2), (0, 0, 0),
+                      (f"{kind}post", (-.75, -h, -.75, 1.5, h, 1.5), post, n.startswith("right")),
+                      (f"{kind}ring", (-1, -h - 1, -.25, 2, 1.5, .5), stake, n.startswith("right")),
+                      ("stakeplate", (-1.75, -.5, -1.75, 3.5, .5, 3.5), plate_floor, n.startswith("right"))))
 
 
 def for_paint(parts):
@@ -509,7 +598,8 @@ def data():
 
 
 # which parts each level shows (kept in step with HoarwightClient.Model.show)
-CHAINED = ("waist_chain", "left_tether", "right_tether", "left_chain", "right_chain")
+CHAINED = ("waist_chain", "left_tether", "right_tether", "left_chain", "right_chain",
+           "left_chain_stake", "right_chain_stake", "left_tether_stake", "right_tether_stake")
 AWAKE = ("left_stub", "right_stub", "left_antler", "right_antler", "left_frost_pauldron", "right_frost_pauldron")
 TRUE = ("ice_crown", "back_spikes")
 

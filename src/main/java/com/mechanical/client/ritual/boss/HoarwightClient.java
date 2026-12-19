@@ -54,7 +54,7 @@ public final class HoarwightClient {
     static class Model extends EntityModel<State> {
         private final ModelPart hips, torso, head, jaw, cape, tabard, crownPoints, iceCrown, backSpikes, waistChain;
         private final ModelPart[] arm = new ModelPart[2], forearm = new ModelPart[2], thigh = new ModelPart[2], shin = new ModelPart[2],
-                chain = new ModelPart[2], tether = new ModelPart[2], stub = new ModelPart[2], antler = new ModelPart[2], frost = new ModelPart[2];
+                chain = new ModelPart[2], tether = new ModelPart[2], chainStake = new ModelPart[2], tetherStake = new ModelPart[2], stub = new ModelPart[2], antler = new ModelPart[2], frost = new ModelPart[2];
 
         Model(ModelPart root) {
             super(root);
@@ -77,6 +77,8 @@ public final class HoarwightClient {
                 shin[i] = p.apply(s + "shin");
                 chain[i] = p.apply(s + "chain");
                 tether[i] = p.apply(s + "tether");
+                chainStake[i] = p.apply(s + "chain_stake");
+                tetherStake[i] = p.apply(s + "tether_stake");
                 stub[i] = p.apply(s + "stub");
                 antler[i] = p.apply(s + "antler");
                 frost[i] = p.apply(s + "frost_pauldron");
@@ -88,7 +90,7 @@ public final class HoarwightClient {
             boolean bound = level < 4, truth = level >= 5;
             waistChain.visible = bound;
             for (int i = 0; i < 2; i++) {
-                chain[i].visible = tether[i].visible = bound;
+                chain[i].visible = tether[i].visible = chainStake[i].visible = tetherStake[i].visible = bound;
                 stub[i].visible = antler[i].visible = frost[i].visible = !bound;
             }
             crownPoints.visible = !truth;
