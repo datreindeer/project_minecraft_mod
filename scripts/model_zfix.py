@@ -8,7 +8,8 @@ where they were first, so it looks the same. Used by the model generators before
 """
 import copy
 import json
-import math
+
+from check_zfight import NORMALS, face_quad, overlap, rot_point
 
 STEP = 0.02
 EPS = 0.001
@@ -60,44 +61,37 @@ def _overlap(ra, rb):
     return w > EPS and h > EPS
 
 
-def _turn(e):
-    """(axis index, degrees, origin) of an element turned about one axis, (None, 0, None) if not turned, None if more."""
+def _world(e, face):
+    """The face as drawn: (normal, corner points) after its element's turn."""
+    n, pts = NORMALS[face], face_quad(e["from"], e["to"], face)
     r = e.get("rotation")
-    if not r:
-        return None, 0, None
-    turns = [("xyz".index(r["axis"]), r.get("angle", 0))] if "axis" in r else \
-        [(i, r.get(a, 0)) for i, a in enumerate("xyz") if r.get(a, 0)]
-    turns = [t for t in turns if t[1]]
-    if not turns:
-        return None, 0, None
-    return (turns[0][0], turns[0][1], r.get("origin", [8, 8, 8])) if len(turns) == 1 else None
-
-
-def _turned_rect(e, face, turn):
-    """The face's extent in its own plane after its element's turn about the face's axis: a bounding box."""
-    ax = FACE_AXIS[face][0]
-    (a0, a1), (b0, b1) = _rect(e, face)
-    if turn[0] is None:
-        return [(a0, a1), (b0, b1)]
-    o = [turn[2][i] for i in range(3) if i != ax]
-    c, s = math.cos(math.radians(turn[1])), math.sin(math.radians(turn[1]))
-    pts = [(o[0] + (u - o[0]) * c - (v - o[1]) * s, o[1] + (u - o[0]) * s + (v - o[1]) * c)
-           for u in (a0, a1) for v in (b0, b1)]
-    return [(min(p[0] for p in pts), max(p[0] for p in pts)), (min(p[1] for p in pts), max(p[1] for p in pts))]
+    turns = ([(r["axis"], r.get("angle", 0))] if "axis" in r else [(a, r.get(a, 0)) for a in "xyz"]) if r else []
+    for axis, ang in turns:
+        if ang:
+            o = r.get("origin", [8, 8, 8])
+            pts = [rot_point(q, o, axis, ang) for q in pts]
+            n = rot_point(n, (0, 0, 0), axis, ang)
+    return n, pts
 
 
 def _fights(a, b, face, same_turn):
-    if face not in a["faces"] or abs(_plane(a, face) - _plane(b, face)) >= EPS:
-        return False
     if same_turn:
-        return _overlap(_rect(a, face), _rect(b, face)) and _look(a, face) != _look(b, face)
-    # turned differently, but only about the face's own axis, so the plane is shared and the texture lies turned:
-    # a fight wherever they overlap (bounding boxes: a near miss is nudged too, which costs nothing)
-    ax = FACE_AXIS[face][0]
-    ta, tb = _turn(a), _turn(b)
-    if ta is None or tb is None or any(t[0] not in (None, ax) for t in (ta, tb)):
-        return False
-    return _overlap(_turned_rect(a, face, ta), _turned_rect(b, face, tb))
+        if face not in a["faces"] or abs(_plane(a, face) - _plane(b, face)) >= EPS:
+            return False
+        ra, rb = _rect(a, face), _rect(b, face)
+        if all(abs(x - y) < EPS for pa, pb in zip(ra, rb) for x, y in zip(pa, pb)):
+            return False  # the very same quad (an overlay, like vanilla grass): equal depths, the later one always wins
+        return _overlap(ra, rb) and _look(a, face) != _look(b, face)
+    # turned differently (or about another origin): compare where the faces are drawn, against every face of a (a
+    # face of a turned box may lie where another face name of a differently turned one does); the texture lies
+    # turned, so any overlap is a fight
+    nb, pb = _world(b, face)
+    for fa in a["faces"]:
+        na, pa = _world(a, fa)
+        if sum(x * y for x, y in zip(na, nb)) > 0.9999 and abs(sum(na[k] * (pa[0][k] - pb[0][k]) for k in range(3))) < EPS \
+                and overlap((na, pa), (nb, pb)) > 0.05:
+            return True
+    return False
 
 
 def _pin_uvs(e):
@@ -146,8 +140,16 @@ if __name__ == "__main__":
     assert out[1]["faces"]["north"]["uv"] == [0, 12, 16, 14], out[1]["faces"]["north"]
     assert out[2] == same  # same texture, same mapping: no fight to fix
     assert out[0] == base
+    overlay = dict(copy.deepcopy(base), faces={"north": {"texture": "#o", "tintindex": 0}})
+    assert defight([base, overlay])[1] == overlay  # same quad drawn twice: no flicker, left alone
     disc = {"from": [4, 0, 4], "to": [12, 2, 12], "faces": {"up": {"texture": "#a"}}}
     disc45 = dict(copy.deepcopy(disc), rotation={"origin": [8, 8, 8], "axis": "y", "angle": 45})
     out = defight([disc, disc45])
     assert out[1]["to"][1] == 2.02 and out[0] == disc, out
+    flame = {"from": [6, 0, 8], "to": [10, 8, 8], "rotation": {"origin": [8, 0, 8], "axis": "y", "angle": 45},
+             "faces": {"north": {"texture": "#f", "uv": [0, 0, 16, 16]}}}
+    tip = dict(copy.deepcopy(flame), **{"from": [7, 4, 8], "to": [9, 10, 8]})
+    tip["rotation"]["origin"] = [8, 4, 8]   # the same turn about another point of its axis: the very same plane
+    out = defight([flame, tip])
+    assert out[1]["from"][2] == 7.98, out[1]
     print("ok")

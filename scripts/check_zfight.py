@@ -4,7 +4,9 @@ Usage: python scripts/check_zfight.py [--boundary] [--top N] [--json out.json]
 
 Checks, per resolved model (parents followed) and per multipart blockstate
 (parts that can show together, same rotation), every pair of faces that lie
-in one plane (within EPS px), overlap in area, and both render.
+in one plane (within EPS px), overlap in area, and both render. The very same quad drawn twice (an overlay, like
+vanilla grass) does not flicker (equal depths, the later one wins) and the same texture laid the same way shows no
+fight: both are skipped.
 --boundary also lists faces flush with the block edge with no cullface
 (fight with a neighbouring full block); low priority.
 Results ranked by how often the block id appears in town/Capital/castle code.
@@ -231,6 +233,8 @@ def fights(faces, tag):
                     continue  # same texture drawn the same way: fight is invisible
                 if not compatible(fa[8], fb[8]):
                     continue
+                if sorted(tuple(round(c, 3) for c in q) for q in fa[1]) == sorted(tuple(round(c, 3) for c in q) for q in fb[1]):
+                    continue  # the very same quad (an overlay, like vanilla grass): equal depths, the later one always wins
                 if sa != sb:
                     # opposite faces: only both visible if they are on a thin
                     # sheet, i.e. their elements are not solid behind each
