@@ -96,7 +96,7 @@ public final class SunKingTest {
         k.setTarget(p);
         h.runAfterDelay(80, () -> {
             h.assertTrue(k.position().distanceTo(at) < 0.05, "sealed, he does not walk: " + k.position().distanceTo(at));
-            h.assertTrue(Math.abs(k.getYRot() - yaw) < 0.5 && Math.abs(k.yBodyRot - yaw) < 0.5, "nor turn: " + k.yBodyRot);
+            h.assertTrue(Math.abs(k.getYRot() - k.homeYaw()) < 0.5 && Math.abs(k.yBodyRot - k.homeYaw()) < 0.5, "nor turn: " + k.yBodyRot + " / spawned " + yaw);
             k.discard();
             h.succeed();
         });

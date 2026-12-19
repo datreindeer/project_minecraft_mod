@@ -553,8 +553,14 @@ public class SunScouredKing extends Monster {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide()) return;
         int lvl = ritualLevel();
+        if (!level().isClientSide()) {
+            if (lvl == 1) { // sealed: undo any turn the move control or a shared goal made this tick
+                setYRot(homeYaw());
+                yBodyRot = homeYaw();
+            }
+            return;
+        }
         float s = sizeFor(lvl);
         if (lvl >= 5 && tickCount % 2 == 0) { // the true form sheds light
             double a = random.nextDouble() * Mth.TWO_PI;
