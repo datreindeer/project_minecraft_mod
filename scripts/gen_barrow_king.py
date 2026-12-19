@@ -19,12 +19,14 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from types import SimpleNamespace
+
 from box_paint import Model, h, java_method, lerp, lit, pack, paint, shade, write_java  # noqa: E402
 
 ROOT = HERE.parent
 A = ROOT / "src/main/resources/assets/mechanical"
 TEX = A / "textures/entity/ritual"
-SIZE = (256, 128)
+SIZE, K = (256, 256), 2                                            # painted at k = 2: half-pixel boxes, finer detail
 SLAB_SIZE = (64, 32)
 
 
@@ -36,9 +38,9 @@ GLOW, PALE, GLOW_DIM = c("8dffb0"), c("d9ffe0"), c("3f9a64")
 BONE, BONE_DARK, BONE_DEEP = c("b4b3a0"), c("6c6c5e"), c("3c3d36")    # cold grave bone, not ivory
 GOLD, GOLD_LIGHT, GOLD_DARK, VERDIGRIS = c("947d38"), c("c0a957"), c("534a24"), c("3f7458")
 CLOTH, CLOTH_DARK = c("6f7a68"), c("3d4639")
-CLOAK, CLOAK_DARK, CLOAK_EDGE = c("1f2e28"), c("0c1411"), c("6c8274")
+CLOAK, CLOAK_DARK, CLOAK_EDGE = c("34503f"), c("142019"), c("7f9c88")
 LEG, LEATHER = c("444c3e"), c("2e261e")
-STONE, STONE_DARK, CHALK, MOSS = c("4b5254"), c("2c3234"), c("cfd0c4"), c("3c5a3a")
+STONE, STONE_DARK, CHALK, MOSS = c("444c52"), c("23282d"), c("cfd0c4"), c("3c5a3a")
 DARK, HOLLOW = c("060908"), c("101813")
 HOOF = c("1a1d1c")
 
@@ -51,33 +53,55 @@ def side(q):
     return q.face in ("front", "back", "left", "right")
 
 
+FINE = {"spike_gold", "spike_bone", "heart", "rib", "blade", "cloak", "cloakside", "barding", "gold", "stone", "throneback", "pillar",
+        "plinth", "skull"}
+
+
+def coarse(q):
+    """The texel seen a whole pixel at a time (k = 1 indices), for materials drawn pixel by pixel."""
+    k = q.k
+    return SimpleNamespace(**{**vars(q), "i": q.i // k, "j": q.j // k, "fw": max(1, q.fw // k), "fh": max(1, q.fh // k),
+                              "tx": q.tx // k, "ty": q.ty // k, "k": 1})
+
+
+def steps_u(q):
+    """0 at a stepped spike's point, 1 at its root (key name~i~n, i = 0 the root step)."""
+    _, i, n = q.key.split("~")
+    i, n = int(i), int(n)
+    return ((n - 1 - i) + (q.y - q.box[1]) / q.box[4]) / n
+
+
 def colour(m, q):
     """(rgb or rgba or None, shines)"""
+    if q.k > 1 and m not in FINE:
+        q = coarse(q)
     last = q.fh - 1 - q.j
     if m == "skull":                                               # the face: deep sockets, the light in them, the nose gone
-        if q.face == "front":                                      # 8 x 8: crown over rows 0-1, sockets 3-5, nose cavity 5-6
-            i, j = q.i, q.j
-            sock = i in (1, 2, 5, 6)
-            if j == 4 and i in (2, 5):
-                return PALE, True                                  # one small burning point deep in each socket, by the nose: a glare
-            if j == 3 and i in (2, 5):
-                return GLOW_DIM, True                              # its faint glow above it, under the brow
-            if sock and j in (2, 3, 4):
+        if q.face == "front":                                      # 8 x 8 px, drawn in half pixels: x across from the middle, y down
+            x, y = (q.i + .5) / q.k - 4, (q.j + .5) / q.k
+            ax = abs(x)
+            top = 2 + (.75 if ax < 1.25 else .35 if ax < 1.75 else 0)  # the sockets' upper edge drops to the nose: a scowl
+            if top <= y < 5.25 and .5 <= ax < 3.5 and not (ax > 3 and y > 4.5):
+                if 3.5 <= y < 4.5 and 1.5 <= ax < 2.5:
+                    return (PALE if y < 4 and ax < 2 else GLOW), True  # a small burning point deep in each socket
+                if 3 <= y < 5 and 1 <= ax < 3:
+                    return GLOW_DIM, True                          # its light on the inside of the socket
                 return DARK, False                                 # the sockets: deep, wide, black
-            if j == 5 and i in (3, 4) or j == 6 and i == 3:
+            if 5.25 <= y < 6.75 and ax < .25 + (y - 5.25) * .4:
                 return DARK, False                                 # the nose rotted away: a ragged hole
-            if j == 5 and i in (1, 6):
-                return shade(BONE_DEEP, .8), False                 # the shadow under the sockets
-            if j in (5, 6, 7) and i in (0, 7):
-                return shade(BONE_DEEP, .9), False                 # sunken cheeks
-            if j == 6 and i in (1, 6):
-                return shade(BONE, 1.05), False                    # the cheekbones standing out
-            if j == 7:
-                return shade(BONE_DARK, .75), False
+            if 2.5 <= y < 6.5 and abs(x - (-3 + .5 * (y - 2.5) + .3 * math.sin(y * 3))) < .3:
+                return shade(BONE_DEEP, .7), False                 # a crack down from the brow
+            if 5.25 <= y < 5.75 and 1 <= ax < 3.75:
+                return shade(BONE, 1.1), False                     # the cheekbones standing out
+            if 5.75 <= y < 7.5 and ax >= 2.5:
+                return shade(BONE_DEEP, .95 - .05 * (y - 5.75)), False  # sunken cheeks
+            if y >= 7.25:
+                return shade(BONE_DARK, .7), False
+            return lerp(BONE_DARK, BONE, .95 - .06 * y - .04 * ax), False
         if q.face == "bottom":
             return c("1a1210"), False
-        col = lerp(BONE_DARK, BONE, .55 + .45 * noise(q, 3))
-        if noise(q, 5) > .93:
+        col = lerp(BONE_DARK, BONE, .95 - .35 * q.j / q.fh + .06 * h(q.tx // 2, q.ty // 2, 3))
+        if h(q.tx // 2, q.ty // 2, 5) > .95:
             col = shade(col, .55)                                  # cracks
         return col, False
     if m == "brow":
@@ -97,9 +121,9 @@ def colour(m, q):
             return (shade(BONE, 1.05) if q.i % 2 else DARK), False  # the lower teeth, gaps between
         return lerp(BONE_DEEP, BONE_DARK, .5 + .5 * noise(q, 9)), False
     if m == "hair":                                                # thin white wisps from under the crown
-        if side(q) and last < int(6 * h(q.i, 0, 11)) or q.i % 2 == 1 and h(q.i, q.j // 3, 12) > .55:
-            return None, False
-        return shade(c("c9c9bc"), .75 + .35 * noise(q, 13)), False
+        if last < int(7 * h(q.i, 0, 11)) or q.i % 3 == 2 and q.j > 2:
+            return None, False                                     # strands of uneven length, gaps between
+        return shade(c("c9c9bc"), 1.05 - .45 * q.j / q.fh - .15 * h(q.i, 0, 13)), False
     if m == "crown":                                               # the band: worn gold, a green stone in front
         if q.face == "front" and q.i == (q.fw - 1) // 2:
             return (PALE if q.j == 0 else GLOW), True
@@ -115,10 +139,28 @@ def colour(m, q):
         return shade(col, .9 + .2 * noise(q, 16)), False
     if m in ("spike_gold", "spike_bone"):                          # tapering: dark at the root, pale at the point
         base = GOLD if m == "spike_gold" else BONE
-        t = q.j / max(1, q.fh - 1) if side(q) else (0 if q.face == "top" else 1)
-        col = lerp(shade(base, 1.18), shade(base, .62), t)
+        u = steps_u(q)
+        col = lerp(shade(base, 1.3), shade(base, .55), u)
         if q.face in ("left", "back"):
-            col = shade(col, .85)
+            col = shade(col, .82)
+        if side(q) and q.i == 0:
+            col = shade(col, 1.12)                                 # the lit edge
+        if q.face == "top":
+            col = shade(col, 1.15)
+        return col, False
+    if m == "hollow":
+        return HOLLOW, False
+    if m == "heart":                                               # the grave light in the cage: bright core, dimmer rim
+        if q.face in ("top", "bottom"):
+            return GLOW, True
+        d = max(abs(q.i - (q.fw - 1) / 2) / (q.fw / 2), abs(q.j - (q.fh - 1) / 2) / (q.fh / 2))
+        return (PALE if d < .45 else GLOW if d < .8 else GLOW_DIM), True
+    if m == "rib":                                                 # a rib: pale on top, shadowed beneath, darker towards the spine
+        if q.face == "bottom":
+            return shade(BONE_DARK, .6), False
+        col = lerp(BONE_DARK, BONE, .85 - .5 * (q.j + .5) / q.fh)
+        if q.face == "top":
+            col = shade(BONE, 1.08)
         return col, False
     if m == "ribcage":                                             # the open chest: a cage of ribs, the grave light in it
         if q.face == "front":
@@ -171,30 +213,36 @@ def colour(m, q):
         if last < 3 and noise(q, 29, 2) > .5:
             col = lerp(col, c("3a3426"), .4)                       # grave earth along the hem
         return col, False
-    if m == "cloak":                                               # dark green, in rags, a pale edge
-        if q.face in ("front", "back") and (last < int(8 * h(q.i // 2, 0, 31)) or h(q.i, q.j // 2, 32) > .985):
+    if m in ("cloak", "cloakside"):                                # dark green, in long rags, the grave light along the edges
+        strip = q.i // 3
+        ragged = int((16 if m == "cloak" else 12) * h(strip, 0, 31 + (m == "cloakside")) ** 1.5)
+        if q.face in ("front", "back") and (last < ragged or h(q.i, q.j // 3, 32) > .992):
             return None, False
         t = q.j / max(1, q.fh - 1)
-        col = lerp(CLOAK, CLOAK_DARK, t * .8)
-        col = shade(col, (.85, 1.0, 1.12, .95)[(q.i // 2) % 4] * (.9 + .15 * noise(q, 33)))
-        if q.i in (0, q.fw - 1):
-            col = lerp(col, CLOAK_EDGE, .55)
+        col = lerp(CLOAK, CLOAK_DARK, .15 + t * .75)
+        col = shade(col, .8 + .35 * (.5 + .5 * math.sin(q.i * .7)))     # the folds
+        if last <= ragged and h(q.i, q.j, 30) > .35:
+            return shade(GLOW_DIM, .75), True                      # a faint ghost-light where it frays
         return col, False
     if m == "cloakfold":
         return shade(lerp(CLOAK, CLOAK_EDGE, .25), .85 + .25 * noise(q, 34)), False
     if m == "sleeve":
         return shade(CLOTH_DARK, (1.1, .9, .65)[(q.j + q.i // 2) % 3] * (.9 + .2 * noise(q, 35))), False
     if m == "gold":                                                # pauldrons, bracers: gold gone green in the barrow
-        col = GOLD_LIGHT if q.face == "top" or side(q) and q.j == 0 else GOLD
+        if q.face == "bottom":
+            return GOLD_DARK, False
+        col = lerp(GOLD_LIGHT, GOLD, (q.j + .5) / q.fh) if side(q) else GOLD_LIGHT
+        if side(q) and q.j == 0:
+            col = shade(GOLD_LIGHT, 1.15)                          # the rolled edge, worn bright
         if side(q) and last == 0:
             col = GOLD_DARK
-        if side(q) and q.j == 1 and q.i % 2 == 1:
+        if side(q) and q.j == 2 and q.i % 4 == 1:
             col = GOLD_DARK                                        # rivets
-        if noise(q, 37, 2) > .7:
-            col = lerp(col, VERDIGRIS, .6)
-        return shade(col, .85 + .25 * noise(q, 38)), False
+        if h(q.tx // 3, q.ty // 3, 37) > .78 and q.j > 1:
+            col = lerp(col, VERDIGRIS, .5)
+        return col, False
     if m == "bone":
-        col = lerp(BONE_DARK, BONE, .5 + .5 * noise(q, 39))
+        col = lerp(BONE_DARK, BONE, .9 - .45 * (q.j + .5) / q.fh + .1 * noise(q, 39)) if side(q) else lerp(BONE_DARK, BONE, .85)
         if side(q) and (q.j == 0 or last == 0) and q.fh > 2:
             col = shade(col, .78)                                  # the knuckle, the joint
         return col, False
@@ -210,23 +258,45 @@ def colour(m, q):
             return PALE, True
         if q.face in ("front", "back"):
             return GLOW, True
-        return (PALE if q.j == 0 or q.j == q.fh - 1 else lerp(GLOW, PALE, .4 + .3 * noise(q, 43))), True
+        mid = abs(q.j - (q.fh - 1) / 2) < q.fh / 4
+        return (lerp(GLOW_DIM, GLOW, .6) if mid else PALE), True
     if m == "grip":
         return shade(LEATHER, (1.2, .75)[(q.i + q.j) % 2]), False
-    if m in ("stone", "throneback", "plinth"):                     # dark barrow stone, chalk-streaked, moss in the joints
-        col = lerp(STONE_DARK, STONE, .55 + .45 * noise(q, 45, 2))
-        if side(q) and (q.j % 5 == 4 or (q.i + (q.j // 5) * 3) % 7 == 0):
-            col = shade(STONE_DARK, .8)                            # the joints between the stones
-        if noise(q, 46, 3) > .82:
-            col = lerp(col, CHALK, .45)
-        if noise(q, 47, 2) > .9 and q.face != "bottom":
-            col = lerp(col, MOSS, .6)
-        if m == "throneback" and q.face == "front":
-            x, y = q.i - (q.fw - 1) / 2, q.j
-            if y == 4 + abs(int(x)) % 3 and abs(x) < 6:
-                return shade(GOLD, .9 + .2 * noise(q, 48)), False  # the crown carved into it, gilded
-            if (abs(x) < .6 and 8 <= y <= 15) or (y == 11 and abs(x) < 3):
-                return (GLOW_DIM if y in (11,) or y % 3 == 0 else c("0d1311")), y == 11 or y % 3 == 0   # the cross, lit in places
+    if m in ("stone", "pillar", "plinth") or m == "throneback" and q.face != "front":
+        if q.face == "bottom":
+            return STONE_DARK, False
+        row = q.j // 8
+        col = lerp(STONE, STONE_DARK, .2 + .5 * (q.j % 8) / 8 + .25 * h(q.i // 10 + row, row, 45))
+        if side(q) and (q.j % 8 == 7 or (q.i + row * 5) % 10 == 0):
+            col = shade(STONE_DARK, .7)                            # the joints between the blocks
+        if q.face == "top" or side(q) and q.j == 0:
+            col = lerp(col, CHALK, .25)
+        if h(q.tx // 2, q.ty // 2, 46) > .96:
+            col = lerp(col, CHALK, .3)
+        if h(q.tx // 3, q.ty // 3, 47) > .96 and q.face != "bottom":
+            col = lerp(col, MOSS, .55)
+        if m == "pillar" and q.face == "top":
+            return GLOW_DIM, True
+        return col, False
+    if m == "throneback":                                          # the face of the throne: dark slate, a gilded crown, two runes lit
+        x, y = (q.i + .5) / q.k - q.fw / q.k / 2, (q.j + .5) / q.k    # pixels from the middle, from the top
+        col = lerp(shade(STONE_DARK, .8), STONE_DARK, .3 + .5 * y / (q.fh / q.k) + .1 * h(q.tx // 4, q.ty // 4, 45))
+        if abs(y - (3.5 + abs(x) % 3)) < .5 and abs(x) < 6.5:
+            return shade(GOLD_LIGHT if y < 4.5 else GOLD, .95), False   # the crown carved in, gilded
+        if abs(y - 2.5) < .5 and abs(x) < 6.5:
+            return GOLD_DARK, False
+        for cx, rune in ((-3, "M"), (3, "N")):                     # the runes of the mound, cut deep and lit from inside
+            u, v = x - cx, y - 9                                   # 4 wide, 7 high
+            if -2 <= u < 2 and 0 <= v < 7:
+                stem = abs(u + 1.75) < .3 or abs(u - 1.75) < .3
+                if rune == "M":                                     # two stems, two strokes meeting in the middle
+                    diag = v < 3.5 and (abs(u - (-1.75 + v * .5)) < .35 or abs(u - (1.75 - v * .5)) < .35)
+                else:                                              # two stems, one stroke across
+                    diag = abs(u - (-1.75 + v * .5)) < .35
+                if stem or diag:
+                    return (PALE if q.j % 4 == 0 else GLOW), True
+        if (q.i // 3 + q.j // 5) % 9 == 0 and h(q.tx, q.ty, 49) > .5:
+            col = shade(col, .7)                                   # hairline cracks
         return col, False
     if m == "skullknob":                                           # a small skull on each armrest
         if q.face == "front" and q.j == 1 and q.i in (0, 2):
@@ -307,19 +377,22 @@ def skin(m, q):
 
 
 def spike(P, B, name, parent, at, length, mat, rot=(0, 0, 0), big=False, mirror=False, key=None):
-    """A tall tapering spike: a thick root and a thin point."""
+    """A tall tapering spike of four stacked steps, a thick root to a fine point (length: the old tip length; the
+    whole spike is a root longer)."""
     P(name, parent, at, rot)
     k = key or name
-    if big:
-        B(name, mat, -1, -3, -1, 2, 3, 2, mirror, key=k + ".root")
-        B(name, mat, -.5, -3 - length, -.5, 1, length, 1, mirror, key=k + ".tip")
-    else:
-        B(name, mat, -1, -2, -1, 2, 2, 2, mirror, key=k + ".root")
-        B(name, mat, -.5, -2 - length, -.5, 1, length, 1, mirror, key=k + ".tip")
+    total = length + (3 if big else 2)
+    w0 = 2.5 if big else 2
+    y = 0
+    for i, (wf, hf) in enumerate(((1, .3), (.7, .28), (.45, .24), (.2, .18))):
+        w = max(.5, round(w0 * wf * 2) / 2)
+        hh = max(.5, round(total * hf * 2) / 2) if i < 3 else max(.5, total + y)
+        y -= hh
+        B(name, mat, -w / 2, y, -w / 2, w, hh, w, mirror, key=f"{k}~{i}~4")
 
 
 def king_model():
-    M = Model("barrow_king", SIZE, 1, skin)
+    M = Model("barrow_king", SIZE, K, skin)
     P, B, L = M.part, M.box, M.limb
 
     # ---- the king
@@ -328,21 +401,32 @@ def king_model():
     B("body", "bone", -3, -1, -2, 6, 2, 4, key="pelvis")
     B("body", "waist", -2.5, -4, -1.5, 5, 3, 3)
     B("body", "belt", -3, -2, -2, 6, 1, 4)
-    B("body", "ribcage", -4, -13, -2.5, 8, 9, 5)
-    B("body", "collar", -4.5, -14, -3, 9, 2, 6)
-    B("body", "bone", -1, -15, -1.2, 2, 2, 2, key="neck")
+    # the open chest: a spine, a breastbone, ribs curving round a hollow with the grave light in it
+    B("body", "bone", -1, -13, 1, 2, 9, 1.5, key="spine")
+    B("body", "bone", -.5, -12.5, -2.5, 1, 3, .5, key="sternum")
+    B("body", "hollow", -3.5, -12.5, 1, 7, 8, 0)
+    B("body", "heart", -1.5, -11, -1, 3, 3, 2)
+    for i, (y, front) in enumerate(((-12, 2.5), (-10, 2.5), (-8, 2), (-6, 1))):
+        for s in (-1, 1):
+            B("body", "rib", -4 if s < 0 else 3, y, -2.5, 1, 1, 4, s > 0, key=f"rib_side{i}")
+            B("body", "rib", -3 if s < 0 else 3 - front, y, -2.5, front, 1, .5, s > 0, key=f"rib_front{i}")
+            B("body", "rib", -3 if s < 0 else 1, y, 1.5, 2, 1, .5, s > 0, key=f"rib_back{i}")
+    B("body", "collar", -4.5, -14.5, -3, 9, 2, 6)
+    B("body", "bone", -1, -15.5, -1.2, 2, 2, 2, key="neck")
     P("tabard", "body", (0, -1, -2.3), (-.05, 0, 0))
-    B("tabard", "tabard", -3, 0, 0, 6, 11, 0)
+    B("tabard", "tabard", -3, 0, 0, 6, 12, 0)
     P("skirt_back", "body", (0, -1, 2.2), (.08, 0, 0))
-    B("skirt_back", "skirt", -4, 0, 0, 8, 10, 0)
+    B("skirt_back", "skirt", -4, 0, 0, 8, 11, 0)
     for n, s in (("right", -1), ("left", 1)):
-        P(f"skirt_{n}", "body", (s * 3.4, -1, 0), (0, 0, s * -.06))
-        B(f"skirt_{n}", "skirt", 0, 0, -2, 0, 9, 4, s > 0, key="skirt_side")
+        P(f"skirt_{n}", "body", (s * 3.4, -1, 0), (0, 0, s * -.08))
+        B(f"skirt_{n}", "skirt", 0, 0, -2, 0, 10, 4, s > 0, key="skirt_side")
 
     # head: the skull, the hanging jaw, the crown of spikes
-    P("head", "body", (0, -13.5, -.6), (.08, 0, 0))                # set low between the shoulders, a little bowed
+    P("head", "body", (0, -14, -.8), (.08, 0, 0))                  # set low between the shoulders, a little bowed
     B("head", "skull", -4, -8, -3.5, 8, 8, 7)
     B("head", "brow", -4, -6, -4.5, 8, 1, 1)
+    B("head", "brow", -4.5, -2.5, -4, 1.5, 1, 2, key="cheek")
+    B("head", "brow", 3, -2.5, -4, 1.5, 1, 2, True, key="cheek")
     B("head", "teeth", -3, -.5, -4.2, 6, 3, 1)
     P("jaw", "head", (0, -.2, -.4), (.3, 0, 0))
     B("jaw", "jaw", -3, 0, -3.6, 6, 2, 4)
@@ -350,63 +434,75 @@ def king_model():
     B("hair", "hair", -4, 0, 0, 8, 10, 0)
     B("head", "crown", -4.5, -9, -4.5, 9, 2, 9)
     P("crown", "head", (0, -9, 0))
-    spike(P, B, "spike_front", "crown", (0, 0, -4), 6, "spike_bone", (-.12, 0, 0))
-    spike(P, B, "spike_back", "crown", (0, 0, 4), 7, "spike_bone", (.12, 0, 0))
+    spike(P, B, "spike_front", "crown", (0, 0, -4), 9, "spike_bone", (.1, 0, 0))
+    spike(P, B, "spike_back", "crown", (0, 0, 4), 10, "spike_bone", (-.12, 0, 0))
     for n, s in (("right", -1), ("left", 1)):
-        spike(P, B, f"spike_{n}_side", "crown", (s * 4, 0, 0), 5, "spike_gold", (0, 0, s * .15), mirror=s > 0, key="spike_side")
-        spike(P, B, f"spike_{n}_front", "crown", (s * 3.7, 0, -3.7), 3, "spike_bone", (-.1, 0, s * .12), mirror=s > 0, key="spike_corner")
-        spike(P, B, f"spike_{n}_back", "crown", (s * 3.7, 0, 3.7), 4, "spike_bone", (.1, 0, s * .12), mirror=s > 0, key="spike_corner_b")
-        spike(P, B, f"spike_{n}_fmid", "crown", (s * 2, 0, -4), 3, "spike_gold", (-.12, 0, 0), mirror=s > 0, key="spike_mid")
-        spike(P, B, f"spike_{n}_bmid", "crown", (s * 2, 0, 4), 3, "spike_gold", (.12, 0, 0), mirror=s > 0, key="spike_mid_b")
+        spike(P, B, f"spike_{n}_side", "crown", (s * 4, 0, 0), 7, "spike_gold", (0, 0, s * .22), mirror=s > 0, key="spike_side")
+        spike(P, B, f"spike_{n}_front", "crown", (s * 3.7, 0, -3.7), 5, "spike_bone", (.12, 0, s * .15), mirror=s > 0, key="spike_corner")
+        spike(P, B, f"spike_{n}_back", "crown", (s * 3.7, 0, 3.7), 6, "spike_bone", (-.12, 0, s * .15), mirror=s > 0, key="spike_corner_b")
+        spike(P, B, f"spike_{n}_fmid", "crown", (s * 2, 0, -4), 6.5, "spike_gold", (.12, 0, s * .06), mirror=s > 0, key="spike_mid")
+        spike(P, B, f"spike_{n}_bmid", "crown", (s * 2, 0, 4), 5, "spike_gold", (-.12, 0, s * .06), mirror=s > 0, key="spike_mid_b")
 
-    # arms: bone, a sleeve rag, gold pauldron and bracer, long fingers
+    # arms: bone, a sleeve rag, layered gold pauldrons and a bracer, long fingers
     for n, s in (("right", -1), ("left", 1)):
         arm, fore, hand = f"{n}_arm", f"{n}_forearm", f"{n}_hand"
-        P(arm, "body", (s * 5.2, -12.5, 0))
-        L(arm, s, (-1, -1, -1, 2, 7, 2), (-1.5, -1, -1.5, 3, 3, 3), (-3, -3.5, -2.5, 5, 4, 5), mat=["bone", "sleeve", "gold"])
-        spike(P, B, f"{n}_pauldron_spike", arm, (s * .5, -3.5, 0), 3, "spike_gold", (0, 0, s * .35), mirror=s > 0, key="pauldron_spike")
+        P(arm, "body", (s * 5.5, -12.5, 0))
+        L(arm, s, (-1, -1, -1, 2, 7, 2), (-1.5, -1, -1.5, 3, 3, 3), (-4, -3.5, -3, 6, 2, 6), (-4.5, -2, -2.75, 5, 1.5, 5.5),
+          (-4.5, -.5, -2.5, 4, 1.5, 5), mat=["bone", "sleeve", "gold", "gold", "gold"])
+        spike(P, B, f"{n}_pauldron_spike", arm, (s * 1.5, -3.5, 0), 4, "spike_gold", (0, 0, s * .45), mirror=s > 0, key="pauldron_spike")
+        spike(P, B, f"{n}_pauldron_spike2", arm, (s * 3.2, -3, -1.5), 2.5, "spike_bone", (-.2, 0, s * .8), mirror=s > 0, key="pauldron_spike2")
         P(fore, arm, (0, 6, 0), (-.15, 0, 0))
-        L(fore, s, (-1, 0, -1, 2, 6, 2), (-1.5, 2, -1.5, 3, 2, 3), mat=["bone", "gold"])
+        L(fore, s, (-1, 0, -1, 2, 6, 2), (-1.5, 2, -1.5, 3, 2.5, 3), (-1.25, -.5, -1.25, 2.5, 1, 2.5), mat=["bone", "gold", "bone"])
         P(hand, fore, (0, 6, 0))
         L(hand, s, (-1.5, -.5, -1, 3, 2, 2), mat="bone")
         for i, (x, r) in enumerate(((-1.4, -.1), (-.4, 0), (.6, .1))):
-            P(f"{n}_finger{i}", hand, (-s * x, 1.2, -.3), (0, 0, r * s * -1))
-            L(f"{n}_finger{i}", s, (-.5, 0, -.5, 1, 3, 1), mat="claw")
+            P(f"{n}_finger{i}", hand, (-s * x, 1.2, -.3), (-.2, 0, r * s * -1))
+            L(f"{n}_finger{i}", s, (-.5, 0, -.5, 1, 4, 1), mat="claw")
 
-    # the sword of the barrow, in the right hand
-    P("sword", "right_hand", (0, 1, -.2), (0, 0, 0))
+    # the sword of the barrow, in the right hand, angled away from the body
+    P("sword", "right_hand", (0, 1, -.2), (.35, .35, 0))
     B("sword", "grip", -.5, -.5, -1, 1, 1, 4)
     B("sword", "gold", -1, -1, 3, 2, 2, 1, key="pommel")
-    B("sword", "gold", -2.5, -1, -2, 5, 2, 1, key="guard")
-    B("sword", "blade", -.5, -1, -19, 1, 2, 17)
+    B("sword", "gold", -3, -1, -2, 6, 2, 1, key="guard")
+    B("sword", "gold", -1, -1.5, -2.5, 2, 3, .5, key="guard_boss")
+    B("sword", "blade", -.5, -1, -17, 1, 2, 15)
+    B("sword", "blade", -.5, -.5, -19, 1, 1, 2, key="blade_tip")
 
-    # legs: thigh bones bound in dark cloth, bare shins, bone feet
+    # legs: thigh bones bound in dark cloth, bare shins with a gold greave band, bone feet with claws
     for n, s in (("right", -1), ("left", 1)):
         leg, shin, foot = f"{n}_leg", f"{n}_shin", f"{n}_foot"
         P(leg, "king", (s * 2, 11, 0))
-        L(leg, s, (-1.5, -.5, -1.5, 3, 7, 3), mat="legwrap")
+        L(leg, s, (-1.5, -.5, -1.5, 3, 4, 3), (-1.25, 3.5, -1.25, 2.5, 3, 2.5), mat="legwrap")
         P(shin, leg, (0, 6, 0))
-        L(shin, s, (-1, 0, -1, 2, 6, 2), (-1.5, 0, -1.5, 3, 2, 3), mat=["bone", "gold"])
+        L(shin, s, (-1, 0, -1, 2, 6, 2), (-1.5, 0, -1.5, 3, 2, 3), (-1.25, -.5, -1.75, 2.5, 1.5, 1), mat=["bone", "gold", "bone"])
         P(foot, shin, (0, 6, 0))
-        L(foot, s, (-1.5, 0, -3.5, 3, 1, 5), mat="bone")
+        L(foot, s, (-1.5, 0, -3, 3, 1, 4.5), (-1.5, .5, -4.5, .5, .5, 1.5), (-.5, .5, -4.5, .5, .5, 1.5), (.5, .5, -4.5, .5, .5, 1.5),
+          mat=["bone", "claw", "claw", "claw"])
 
-    # the burial cloak
-    P("cloak", "body", (0, -14, 2.8), (.1, 0, 0))
-    B("cloak", "cloakfold", -6.5, -1, -1, 13, 2, 2)
-    B("cloak", "cloak", -6.5, 0, 0, 13, 24, 0)
+    # the burial cloak, flaring out in rags at the sides
+    P("cloak", "body", (0, -14, 3), (.1, 0, 0))
+    B("cloak", "cloakfold", -7, -1, -1, 14, 2, 2)
+    B("cloak", "cloak", -7, 0, 0, 14, 24, 0)
+    for n, s in (("right", -1), ("left", 1)):
+        P(f"cloak_{n}", "cloak", (s * 6, .5, .25), (.04, 0, s * -.2))
+        B(f"cloak_{n}", "cloakside", -2.5, 0, 0, 5, 22, 0, s > 0, key="cloak_side")
 
-    # ---- the barrow throne
+    # ---- the barrow throne: a stepped plinth, a tall back rising to a point, pillars at its shoulders
     P("throne", None, (0, 24, 0))
-    B("throne", "plinth", -9, -3, -9, 18, 3, 16)
-    B("throne", "stone", -7, -9, -7, 14, 7, 12, key="seat")
-    B("throne", "throneback", -8, -34, 4, 16, 25, 3)
+    B("throne", "plinth", -10, -2, -10, 20, 2, 18)
+    B("throne", "plinth", -8.5, -3.5, -8.5, 17, 1.5, 15.5, key="plinth2")
+    B("throne", "stone", -7, -9, -7, 14, 5.5, 12, key="seat")
+    B("throne", "throneback", -8, -34, 4, 16, 30, 3)
+    B("throne", "stone", -6, -39, 4.5, 12, 5, 2.5, key="back_step")
+    B("throne", "stone", -3, -42, 5, 6, 3, 2, key="back_peak")
     for n, s in (("right", -1), ("left", 1)):
         B("throne", "stone", -9 if s < 0 else 6, -14, -6, 3, 5, 10, s > 0, key="armrest")
         B("throne", "skullknob", -9 if s < 0 else 6, -16, -7, 3, 3, 3, s > 0, key="knob")
-    spike(P, B, "throne_spike", "throne", (0, -34, 5.5), 7, "spike_gold", big=True)
+        B("throne", "pillar", -11 if s < 0 else 8, -36, 3.5, 3, 34, 4, s > 0, key="pillar")
+    spike(P, B, "throne_spike", "throne", (0, -42, 6), 9, "spike_gold", big=True)
     for n, s in (("right", -1), ("left", 1)):
-        spike(P, B, f"throne_spike_{n}", "throne", (s * 6.8, -34, 5.5), 4, "spike_bone", (0, 0, s * .12), big=True, mirror=s > 0, key="throne_spike_side")
-        spike(P, B, f"throne_spike_{n}2", "throne", (s * 3.4, -34, 5.5), 3, "spike_gold", (0, 0, s * .06), mirror=s > 0, key="throne_spike_mid")
+        spike(P, B, f"throne_spike_{n}", "throne", (s * 9.5, -36, 5.5), 6, "spike_bone", (0, 0, s * .12), big=True, mirror=s > 0, key="throne_spike_side")
+        spike(P, B, f"throne_spike_{n}2", "throne", (s * 4.5, -39, 5.75), 4, "spike_gold", (0, 0, s * .1), mirror=s > 0, key="throne_spike_mid")
 
     # ---- the skeletal horse, in bone barding
     P("horse", None, (0, 24, 0))
@@ -414,6 +510,7 @@ def king_model():
     B("horse", "barding", -4.5, -21, -10, 9, 6, 6, key="barding_chest")
     B("horse", "barding", -4.5, -21, 4, 9, 6, 7, key="barding_haunch")
     B("horse", "saddle", -4.5, -21.5, -4, 9, 1, 8)
+    B("horse", "bone", -1, -22, -9, 2, 1.5, 19, key="horse_spine")
     P("horse_neck", "horse", (0, -18, -8), (.6, 0, 0))
     B("horse_neck", "bone", -1.5, -10, -2, 3, 11, 3, key="horse_neck")
     B("horse_neck", "barding", -2, -9, -2.5, 4, 5, 4, key="crinet")
@@ -423,7 +520,7 @@ def king_model():
     P("horse_jaw", "horse_head", (0, 1, -1), (.15, 0, 0))
     B("horse_jaw", "bone", -1.5, 0, -8, 3, 1, 8, key="horse_jaw")
     for n, s in (("right", -1), ("left", 1)):
-        spike(P, B, f"horse_horn_{n}", "horse_head", (s * 1.5, -3, 0), 2, "spike_bone", (-.4, 0, s * .3), mirror=s > 0, key="horse_horn")
+        spike(P, B, f"horse_horn_{n}", "horse_head", (s * 1.5, -3, 0), 3, "spike_bone", (-.5, 0, s * .3), mirror=s > 0, key="horse_horn")
     for n, s in (("right", -1), ("left", 1)):
         for end, z in (("front", -6.5), ("back", 7)):
             up, low = f"horse_{n}_{end}_leg", f"horse_{n}_{end}_shin"
@@ -470,10 +567,11 @@ def main():
     TEX.mkdir(parents=True, exist_ok=True)
     out = []
     for M, name, size in ((king_model(), "barrow_king", SIZE), (slab_model(), "barrow_king_slab", SLAB_SIZE)):
+        k = M.k
         uv = pack(M.parts, *size)
-        sk = paint(M.parts, uv, size)
+        sk = paint(M.parts, uv, size, k)
         M.colour = lambda m, q: (lambda r: r[0] if r[1] else None)(colour(m, q))
-        gl = paint(M.parts, uv, size)
+        gl = paint(M.parts, uv, size, k)
         sk.save(TEX / f"{name}.png")
         gl.save(TEX / f"{name}_glow.png")
         out.append((M, uv, sk, gl, size))
