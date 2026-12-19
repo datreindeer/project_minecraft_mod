@@ -36,6 +36,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * paid once; two notices at a time. town_board_cull: only the notice's own wolves count, and their deaths pay at the herder.
  * town_board_escort: the cart walks its legs to the village and is paid there; its leader killed, the notice fails and its paper
  * goes. town_board_missing: the lost one is set down out there, waits until found, follows the player and is paid for at home.
+ * town_request_baker: the baker asks for wheat only while the store is short of flour, and what is brought goes into it.
+ * town_request_favour: each request done takes a twentieth off that resident's prices, never more than a quarter, and no one
+ * else's. town_request_harvest: helping the farmer, crops round the fields may be cut and sown, nothing else, and only there.
  */
 @EventBusSubscriber(modid = MODID)
 public final class TownQuestsTest {
@@ -48,6 +51,9 @@ public final class TownQuestsTest {
         TESTS.put("town_board_cull", TownQuestsTest::cull);
         TESTS.put("town_board_escort", TownQuestsTest::escort);
         TESTS.put("town_board_missing", TownQuestsTest::missing);
+        TESTS.put("town_request_baker", TownQuestsTest::requestBaker);
+        TESTS.put("town_request_favour", TownQuestsTest::requestFavour);
+        TESTS.put("town_request_harvest", TownQuestsTest::requestHarvest);
         TESTS.forEach((n, f) -> TEST_FUNCTIONS.register(n, () -> f));
     }
 
@@ -231,6 +237,90 @@ public final class TownQuestsTest {
                 })
                 .thenWaitUntil(() -> check(h, Coins.worth(p) == 120, "brought home, paid: " + Coins.worth(p)))
                 .thenExecute(() -> check(h, level.getEntity(t.who) == null, "home, the lost one goes in"))
+                .thenExecute(h::succeed);
+    }
+
+    private static void requestBaker(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        long[] clock = {70 * com.mechanical.Calendar.CLOCK_DAY + 2500};
+        TownResidents.Town town = town(h, clock, "baker");
+        ServerPlayer p = TownLifeTest.player(level, "request-baker");
+        TownResident.watched = true;
+        h.startSequence()
+                .thenExecute(() -> TownResidents.tick(level, town, true))
+                .thenExecuteAfter(5, () -> {
+                    TownResident baker = resident(h, "baker");
+                    TownWork.Stock s = TownWork.stock(level, town.key());
+                    s.add("flour", 100);
+                    check(h, TownRequests.buttons(baker, p) == 0, "flour in store: the baker asks nothing");
+                    s.add("flour", -1000);
+                    check(h, TownRequests.buttons(baker, p) != 0, "no flour: the baker asks for help");
+                    TownRequests.help(p, baker);
+                    check(h, TownRequests.favour(p, baker) == 0, "nothing brought, no favour");
+                    p.getInventory().add(new ItemStack(Items.WHEAT, 12));
+                    TownRequests.help(p, baker);
+                    check(h, p.getInventory().countItem(Items.WHEAT) == 0 && s.get("flour") == 12 && TownRequests.favour(p, baker) == 1, "the wheat goes to her flour, her favour won");
+                    gone(h, town);
+                })
+                .thenExecute(h::succeed);
+    }
+
+    private static void requestFavour(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        long[] clock = {71 * com.mechanical.Calendar.CLOCK_DAY + 2500};
+        TownResidents.Town town = town(h, clock, "baker", "weaver");
+        ServerPlayer p = TownLifeTest.player(level, "request-favour");
+        TownResident.watched = true;
+        h.startSequence()
+                .thenExecute(() -> TownResidents.tick(level, town, true))
+                .thenExecuteAfter(5, () -> {
+                    TownResident baker = resident(h, "baker"), weaver = resident(h, "weaver");
+                    TownWork.Stock s = TownWork.stock(level, town.key());
+                    for (int i = 0; i < 8; i++) {
+                        s.add("flour", -1000);
+                        p.getInventory().add(new ItemStack(Items.WHEAT, 12));
+                        TownRequests.help(p, baker);
+                    }
+                    check(h, TownRequests.favour(p, baker) == TownRequests.MAX_FAVOUR, "favour stops at " + TownRequests.MAX_FAVOUR + ": " + TownRequests.favour(p, baker));
+                    check(h, TownRequests.discount(p, baker, 20) == 5 && TownRequests.discount(p, weaver, 20) == 0, "a quarter off the baker's prices, nothing off the weaver's");
+                    s.add("bread", 100);
+                    p.snapTo(baker.getX(), baker.getY(), baker.getZ() - 1.5, 0, 0);
+                    check(h, baker.openTrade(p), "the baker trades");
+                    var o = baker.getOffers().stream().filter(x -> TownWork.coin(x.getBaseCostA()) && x.getBaseCostA().getCount() >= 4).findFirst().orElse(null);
+                    check(h, o == null || o.getSpecialPriceDiff() <= -(o.getBaseCostA().getCount() / 4) + 0, "her prices are lower: " + (o == null ? "-" : o.getSpecialPriceDiff()));
+                    baker.setTradingPlayer(null);
+                    gone(h, town);
+                })
+                .thenExecute(h::succeed);
+    }
+
+    private static void requestHarvest(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        long[] clock = {72 * com.mechanical.Calendar.CLOCK_DAY + 2500};
+        TownResidents.Town town = town(h, clock, "farmer");
+        ServerPlayer p = TownLifeTest.player(level, "request-harvest");
+        TownResident.watched = true;
+        h.startSequence()
+                .thenExecute(() -> TownResidents.tick(level, town, true))
+                .thenExecuteAfter(5, () -> {
+                    TownResident farmer = resident(h, "farmer");
+                    BlockPos field = h.absolutePos(new BlockPos(10, 1, 12));
+                    net.minecraft.world.level.block.state.BlockState ripe = net.minecraft.world.level.block.Blocks.WHEAT.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.CropBlock.AGE, 7);
+                    check(h, !TownRequests.harvest(p, field, ripe), "not helping: no cutting");
+                    check(h, TownRequests.buttons(farmer, p) != 0, "the farmer asks for help");
+                    TownRequests.help(p, farmer);
+                    check(h, TownRequests.buttons(farmer, p) == 0, "and asks no more while you help");
+                    check(h, TownRequests.harvest(p, field, ripe), "helping: the wheat may be cut");
+                    check(h, !TownRequests.harvest(p, field, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()), "but nothing else");
+                    check(h, !TownRequests.harvest(p, field.offset(TownRequests.FIELDS + 10, 0, 0), ripe), "and not far from the farmer's fields");
+                    level.setBlock(field.below(), net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState(), 3);
+                    check(h, TownRequests.sowing(p, field.below(), null, new ItemStack(Items.WHEAT_SEEDS)), "seeds may be sown on its farmland");
+                    check(h, !TownRequests.sowing(p, field.below(), null, new ItemStack(Items.OAK_SAPLING)), "but not a sapling");
+                    for (int i = 1; i < TownRequests.SHEAVES; i++) TownRequests.harvest(p, field, ripe);
+                    check(h, !TownRequests.harvest(p, field, ripe) && TownRequests.favour(p, farmer) == 1, "sixteen sheaves: thanked, the fields closed again");
+                    gone(h, town);
+                })
                 .thenExecute(h::succeed);
     }
 

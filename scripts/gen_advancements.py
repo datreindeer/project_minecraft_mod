@@ -1472,6 +1472,11 @@ TABS["wilderness"][1].extend([
      "See a town's cart safe along the road to a poor village, wolves or the dead in its way", by_code()),
     ("town_missing", "town_notice", "minecraft:lantern", T, "Found and Brought Home",
      "Find someone lost out on the land around a town and bring them back inside its walls", by_code()),
+    # the residents' own requests (village/TownRequests, docs/town-life-plan.md phase 10)
+    ("town_request", "town_neighbour", "minecraft:bundle", T, "A Neighbour's Favour",
+     "Ask a resident \"Can I help?\" when the store is short of what they work with, and bring it. Their prices are kinder to you after", by_code()),
+    ("town_harvest", "town_request", "minecraft:wheat", T, "Many Hands",
+     "Help a town's farmer bring in the harvest: cut and sow sixteen ripe crops on the fields", by_code()),
     ("tribe_guests", "tribe_visit", "minecraft:campfire", T, "A Night by the Fire",
      "When the leader asks at dusk, let the band stay the night. At dawn they leave you a gift", by_code()),
     ("tribe_neighbours", "tribe_guests", "hide_tent_slope", G, "Neighbours",

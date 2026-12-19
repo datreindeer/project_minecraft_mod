@@ -101,6 +101,12 @@ lang = {
     "message.mechanical.notice.cart": "The cart for %s waits outside the wall. Stay with it on the road",
     "talk.mechanical.notice.found": "Oh, thank the stars! I lost the path and then my nerve. Take me home, I'll stay close behind you.",
     "talk.mechanical.notice.lost": "I can't find my way home. If you're going to the town, tell them where I am?",
+    # phase 10: the residents' requests
+    "talk.mechanical.request.none": "That's kind of you, but I've all I need just now.",
+    "talk.mechanical.request.ask": "The store's run dry of what I work with. If you could bring me %s %s, I'd not forget it.",
+    "talk.mechanical.request.thanks": "%s! Just what I needed. You'll find my prices kinder from now on.",
+    "talk.mechanical.request.harvest": "The grain won't wait and my back's not what it was. Cut what's ripe on my fields and sow it again, %s sheaves or so. Nobody will stop you.",
+    "message.mechanical.request.harvested": "%s sheaves cut: the farmer thanks you",
 }
 for job, name in {"miller": "Miller", "baker": "Baker", "smith_help": "Smelter", "smith": "Smith", "sawyer": "Sawyer",
                   "carpenter": "Carpenter", "weaver": "Weaver", "tanner": "Tanner", "innkeeper": "Innkeeper", "fisher": "Fisher",

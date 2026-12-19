@@ -1069,3 +1069,12 @@ Varje lapp ger också +2 rykte med staden. Lappen kan inte tillverkas. Advanceme
 *Posted on the Square* (ta en lapp), *Odd Jobs* (lämna in 10), *Safe Arrival* (eskort), *Found and Brought Home* (den försvunna).
 Kod: `village/TownNotices.java`, `TownEscorts.java`. Gametester `town_board_daily`, `town_board_deliver`, `town_board_cull`,
 `town_board_escort`, `town_board_missing`.
+
+### Folkets egna önskemål (byggt, v0.490.2, town-life-plan fas 10)
+
+När lagret har under 8 av det en invånare arbetar med får hen knappen **Can I help?**: mjölnaren vill ha 16 Wheat, bagaren 12 Wheat,
+smeden 6 Raw Iron, smältaren 12 Charcoal, väveren 8 White Wool, garvaren 6 Leather, sågaren 12 Oak Log och snickaren 24 Oak Planks.
+Det man lämnar går in i lagret och ger +1 rykte och **gunst** hos personen: 5 % lägre priser hos just hen per gång, högst 25 %.
+Bonden ber om hjälp med skörden: i 5 minuter får man skörda och så på åkrarna runt hen, och efter 16 mogna grödor tackar hen.
+Advancements: *A Neighbour's Favour*, *Many Hands*. Kod: `village/TownRequests.java`. Gametester `town_request_baker`,
+`town_request_favour`, `town_request_harvest`.

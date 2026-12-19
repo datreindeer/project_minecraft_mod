@@ -10895,5 +10895,14 @@
   "advancements.mechanical.wilderness.town_escort.title": "Safe Arrival",
   "advancements.mechanical.wilderness.town_escort.description": "See a town's cart safe along the road to a poor village, wolves or the dead in its way",
   "advancements.mechanical.wilderness.town_missing.title": "Found and Brought Home",
-  "advancements.mechanical.wilderness.town_missing.description": "Find someone lost out on the land around a town and bring them back inside its walls"
+  "advancements.mechanical.wilderness.town_missing.description": "Find someone lost out on the land around a town and bring them back inside its walls",
+  "talk.mechanical.request.none": "That's kind of you, but I've all I need just now.",
+  "talk.mechanical.request.ask": "The store's run dry of what I work with. If you could bring me %s %s, I'd not forget it.",
+  "talk.mechanical.request.thanks": "%s! Just what I needed. You'll find my prices kinder from now on.",
+  "talk.mechanical.request.harvest": "The grain won't wait and my back's not what it was. Cut what's ripe on my fields and sow it again, %s sheaves or so. Nobody will stop you.",
+  "message.mechanical.request.harvested": "%s sheaves cut: the farmer thanks you",
+  "advancements.mechanical.wilderness.town_request.title": "A Neighbour's Favour",
+  "advancements.mechanical.wilderness.town_request.description": "Ask a resident \"Can I help?\" when the store is short of what they work with, and bring it. Their prices are kinder to you after",
+  "advancements.mechanical.wilderness.town_harvest.title": "Many Hands",
+  "advancements.mechanical.wilderness.town_harvest.description": "Help a town's farmer bring in the harvest: cut and sow sixteen ripe crops on the fields"
 }

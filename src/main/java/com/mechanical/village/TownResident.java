@@ -470,7 +470,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
             if (trades && !atWork()) line = com.mechanical.people.NpcTalk.join(line, Component.translatable("entity.mechanical.town_resident.come_by"));
             Component fair = TownFair.news(sp.level(), this);
             if (fair != null) line = com.mechanical.people.NpcTalk.join(line, fair);
-            com.mechanical.people.TribeDialog.open(sp, this, line, (trades && atWork() ? com.mechanical.people.TribeDialog.TRADE : 0) | TownServices.buttons(this, sp) | TownNotices.buttons(this, sp));
+            com.mechanical.people.TribeDialog.open(sp, this, line, (trades && atWork() ? com.mechanical.people.TribeDialog.TRADE : 0) | TownServices.buttons(this, sp) | TownNotices.buttons(this, sp) | TownRequests.buttons(this, sp));
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
@@ -488,6 +488,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
         if (choice == com.mechanical.people.TribeDialog.CHOOSE_TRADE) openTrade(player);
         else if (TownServices.answer(this, player, choice)) return;
         else if (TownNotices.answer(this, player, choice)) return;
+        else if (TownRequests.answer(this, player, choice)) return;
         else if (!rules()) return;
         else if (choice == com.mechanical.people.TribeDialog.CHOOSE_QUEST) MayorQuests.open(player, this);
         else if (choice == com.mechanical.people.TribeDialog.CHOOSE_CAPITAL) MayorQuests.capital(player, this);
@@ -507,6 +508,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
             if (!TownWork.coin(o.getBaseCostA()) || person.job().equals("steward")) continue; // what it buys from the player; the steward's exchange is fixed
             int n = o.getBaseCostA().getCount();
             if (side != null) o.addToSpecialPriceDiff(side.priceDiff(player, n));
+            o.addToSpecialPriceDiff(-TownRequests.discount(player, this, n)); // phase 10 of town-life-plan: their favour
             if (stock < TownWork.SHORT) o.addToSpecialPriceDiff((n + 1) / 2); // little in store: dearer
             if (stock < 1 && o.getUses() < o.getMaxUses()) o.setToOutOfStock(); // nothing in store: sold out
         }

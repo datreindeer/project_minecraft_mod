@@ -1,6 +1,6 @@
 # Livet i staden: varför man går dit (TODO, plan 2026-12-19)
 
-Status: **faserna 1–9 byggda**, resten plan. Allt märkt *(förslag)* är Claudes val och inte bekräftat.
+Status: **faserna 1–10 byggda**, resten plan. Allt märkt *(förslag)* är Claudes val och inte bekräftat.
 
 Bakgrund: efter första provspelet av stadsländerna (`town-lands-plan.md`) frågade användaren:
 1. Varför ska man gå dit? Finns det saker som bara säljs där?
@@ -170,6 +170,8 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Skördehjälp: man får skörda och så om på bondens åker så länge uppdraget pågår (undantag i `Towns.onBreak`).
 - Gametester: `town_request_baker` (bagaren ber om vete bara när lagret saknar det), `town_request_favour` (rabatten), `town_request_harvest` (man får skörda, men inte bryta något annat).
 - Advancements: `town_request` "A Neighbour's Favour", `town_harvest` "Many Hands".
+
+- **Byggt (v0.490.2):** `village/TownRequests.java`. Knappen **Can I help?** syns hos den vars vara lagret har under 8 av (`TownWork.SHORT`): mjölnaren 16 Wheat (vete), bagaren 12 Wheat (mjöl), smeden 6 Raw Iron (järn), smältaren 12 Charcoal, väveren 8 White Wool, garvaren 6 Leather (hudar), sågaren 12 Oak Log, snickaren 24 Oak Planks. Har man varan lämnas den direkt och går in i lagret, annars säger personen vad hen behöver. Varje gång ger +1 rykte och 1 **gunst** hos just den personen (SavedData `town_favour`, per spelare och säng): 5 % rabatt per poäng i hens handel, högst 5 poäng (−25 %). **Skördehjälp:** bonden frågar alltid. Efter ja får spelaren i 5 minuter bryta grödor och så frön på åkermark inom 48 block från bondens post (undantag i `Towns.onBreak`, `onPlace` och `onRightClick`; allt annat är skyddat som förut). Efter 16 mogna grödor tackar bonden: gunst, +2 rykte och advancementet. Inte byggt: gunsten följer inte med till den som flyttar in efter, och bonden har ingen egen gunstrabatt att visa (bönder handlar inte).
 
 ### Fas 11: Stadens försvar (3c)
 - Räkna monster man dödar på stadens mark under Blood Moon eller larm. En sergeant vid baracken betalar i gryningen.
