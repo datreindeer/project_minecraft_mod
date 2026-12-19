@@ -1,0 +1,179 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "m": "mechanical:block/ritual/hanging_moss",
+    "u": "minecraft:block/mud",
+    "o": "mechanical:block/ritual/mossy_stone_0",
+    "particle": "mechanical:block/ritual/obelisk"
+  },
+  "elements": [
+    {
+      "from": [
+        -1,
+        0,
+        -1
+      ],
+      "to": [
+        17,
+        2,
+        17
+      ],
+      "faces": {
+        "down": {
+          "texture": "#u",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#u",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#u",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#u",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#u",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#u",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        6.9,
+        1
+      ],
+      "to": [
+        15,
+        7.5,
+        15
+      ],
+      "faces": {
+        "down": {
+          "texture": "#o",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#o",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "north": {
+          "texture": "#o",
+          "uv": [
+            1,
+            8.5,
+            15,
+            9.1
+          ]
+        },
+        "south": {
+          "texture": "#o",
+          "uv": [
+            1,
+            8.5,
+            15,
+            9.1
+          ]
+        },
+        "east": {
+          "texture": "#o",
+          "uv": [
+            1,
+            8.5,
+            15,
+            9.1
+          ]
+        },
+        "west": {
+          "texture": "#o",
+          "uv": [
+            1,
+            8.5,
+            15,
+            9.1
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        -2,
+        0.8
+      ],
+      "to": [
+        15,
+        7,
+        0.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#m",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#m",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

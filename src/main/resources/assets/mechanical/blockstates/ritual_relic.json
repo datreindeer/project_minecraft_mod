@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "facing=south,kind=0": {
+      "model": "mechanical:block/ritual_relic_0"
+    },
+    "facing=west,kind=0": {
+      "model": "mechanical:block/ritual_relic_0",
+      "y": 90
+    },
+    "facing=north,kind=0": {
+      "model": "mechanical:block/ritual_relic_0",
+      "y": 180
+    },
+    "facing=east,kind=0": {
+      "model": "mechanical:block/ritual_relic_0",
+      "y": 270
+    },
+    "facing=south,kind=1": {
+      "model": "mechanical:block/ritual_relic_1"
+    },
+    "facing=west,kind=1": {
+      "model": "mechanical:block/ritual_relic_1",
+      "y": 90
+    },
+    "facing=north,kind=1": {
+      "model": "mechanical:block/ritual_relic_1",
+      "y": 180
+    },
+    "facing=east,kind=1": {
+      "model": "mechanical:block/ritual_relic_1",
+      "y": 270
+    },
+    "facing=south,kind=2": {
+      "model": "mechanical:block/ritual_relic_2"
+    },
+    "facing=west,kind=2": {
+      "model": "mechanical:block/ritual_relic_2",
+      "y": 90
+    },
+    "facing=north,kind=2": {
+      "model": "mechanical:block/ritual_relic_2",
+      "y": 180
+    },
+    "facing=east,kind=2": {
+      "model": "mechanical:block/ritual_relic_2",
+      "y": 270
+    },
+    "facing=south,kind=3": {
+      "model": "mechanical:block/ritual_relic_3"
+    },
+    "facing=west,kind=3": {
+      "model": "mechanical:block/ritual_relic_3",
+      "y": 90
+    },
+    "facing=north,kind=3": {
+      "model": "mechanical:block/ritual_relic_3",
+      "y": 180
+    },
+    "facing=east,kind=3": {
+      "model": "mechanical:block/ritual_relic_3",
+      "y": 270
+    },
+    "facing=south,kind=4": {
+      "model": "mechanical:block/ritual_relic_4"
+    },
+    "facing=west,kind=4": {
+      "model": "mechanical:block/ritual_relic_4",
+      "y": 90
+    },
+    "facing=north,kind=4": {
+      "model": "mechanical:block/ritual_relic_4",
+      "y": 180
+    },
+    "facing=east,kind=4": {
+      "model": "mechanical:block/ritual_relic_4",
+      "y": 270
+    },
+    "facing=south,kind=5": {
+      "model": "mechanical:block/ritual_relic_5"
+    },
+    "facing=west,kind=5": {
+      "model": "mechanical:block/ritual_relic_5",
+      "y": 90
+    },
+    "facing=north,kind=5": {
+      "model": "mechanical:block/ritual_relic_5",
+      "y": 180
+    },
+    "facing=east,kind=5": {
+      "model": "mechanical:block/ritual_relic_5",
+      "y": 270
+    },
+    "facing=south,kind=6": {
+      "model": "mechanical:block/ritual_relic_6"
+    },
+    "facing=west,kind=6": {
+      "model": "mechanical:block/ritual_relic_6",
+      "y": 90
+    },
+    "facing=north,kind=6": {
+      "model": "mechanical:block/ritual_relic_6",
+      "y": 180
+    },
+    "facing=east,kind=6": {
+      "model": "mechanical:block/ritual_relic_6",
+      "y": 270
+    },
+    "facing=south,kind=7": {
+      "model": "mechanical:block/ritual_relic_7"
+    },
+    "facing=west,kind=7": {
+      "model": "mechanical:block/ritual_relic_7",
+      "y": 90
+    },
+    "facing=north,kind=7": {
+      "model": "mechanical:block/ritual_relic_7",
+      "y": 180
+    },
+    "facing=east,kind=7": {
+      "model": "mechanical:block/ritual_relic_7",
+      "y": 270
+    },
+    "facing=south,kind=8": {
+      "model": "mechanical:block/ritual_relic_8"
+    },
+    "facing=west,kind=8": {
+      "model": "mechanical:block/ritual_relic_8",
+      "y": 90
+    },
+    "facing=north,kind=8": {
+      "model": "mechanical:block/ritual_relic_8",
+      "y": 180
+    },
+    "facing=east,kind=8": {
+      "model": "mechanical:block/ritual_relic_8",
+      "y": 270
+    },
+    "facing=south,kind=9": {
+      "model": "mechanical:block/ritual_relic_9"
+    },
+    "facing=west,kind=9": {
+      "model": "mechanical:block/ritual_relic_9",
+      "y": 90
+    },
+    "facing=north,kind=9": {
+      "model": "mechanical:block/ritual_relic_9",
+      "y": 180
+    },
+    "facing=east,kind=9": {
+      "model": "mechanical:block/ritual_relic_9",
+      "y": 270
+    },
+    "facing=south,kind=10": {
+      "model": "mechanical:block/ritual_relic_10"
+    },
+    "facing=west,kind=10": {
+      "model": "mechanical:block/ritual_relic_10",
+      "y": 90
+    },
+    "facing=north,kind=10": {
+      "model": "mechanical:block/ritual_relic_10",
+      "y": 180
+    },
+    "facing=east,kind=10": {
+      "model": "mechanical:block/ritual_relic_10",
+      "y": 270
+    },
+    "facing=south,kind=11": {
+      "model": "mechanical:block/ritual_relic_11"
+    },
+    "facing=west,kind=11": {
+      "model": "mechanical:block/ritual_relic_11",
+      "y": 90
+    },
+    "facing=north,kind=11": {
+      "model": "mechanical:block/ritual_relic_11",
+      "y": 180
+    },
+    "facing=east,kind=11": {
+      "model": "mechanical:block/ritual_relic_11",
+      "y": 270
+    },
+    "facing=south,kind=12": {
+      "model": "mechanical:block/ritual_relic_12"
+    },
+    "facing=west,kind=12": {
+      "model": "mechanical:block/ritual_relic_12",
+      "y": 90
+    },
+    "facing=north,kind=12": {
+      "model": "mechanical:block/ritual_relic_12",
+      "y": 180
+    },
+    "facing=east,kind=12": {
+      "model": "mechanical:block/ritual_relic_12",
+      "y": 270
+    },
+    "facing=south,kind=13": {
+      "model": "mechanical:block/ritual_relic_13"
+    },
+    "facing=west,kind=13": {
+      "model": "mechanical:block/ritual_relic_13",
+      "y": 90
+    },
+    "facing=north,kind=13": {
+      "model": "mechanical:block/ritual_relic_13",
+      "y": 180
+    },
+    "facing=east,kind=13": {
+      "model": "mechanical:block/ritual_relic_13",
+      "y": 270
+    },
+    "facing=south,kind=14": {
+      "model": "mechanical:block/ritual_relic_14"
+    },
+    "facing=west,kind=14": {
+      "model": "mechanical:block/ritual_relic_14",
+      "y": 90
+    },
+    "facing=north,kind=14": {
+      "model": "mechanical:block/ritual_relic_14",
+      "y": 180
+    },
+    "facing=east,kind=14": {
+      "model": "mechanical:block/ritual_relic_14",
+      "y": 270
+    },
+    "facing=south,kind=15": {
+      "model": "mechanical:block/ritual_relic_15"
+    },
+    "facing=west,kind=15": {
+      "model": "mechanical:block/ritual_relic_15",
+      "y": 90
+    },
+    "facing=north,kind=15": {
+      "model": "mechanical:block/ritual_relic_15",
+      "y": 180
+    },
+    "facing=east,kind=15": {
+      "model": "mechanical:block/ritual_relic_15",
+      "y": 270
+    }
+  }
+}

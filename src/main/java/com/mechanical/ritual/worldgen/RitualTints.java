@@ -1,7 +1,5 @@
 package com.mechanical.ritual.worldgen;
 
-import java.util.function.Consumer;
-
 import com.mechanical.Mechanical;
 import com.mechanical.ritual.Ritual;
 import com.mechanical.ritual.RitualBlocks;
@@ -10,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 /**
  * Each biome group's touch on the Rift-black circle (docs/ritual-circles-plan.md "Look", phase 8): two variant floor stones
  * mixed into the black stone (about a fifth and a tenth of it), and the ragged ash edge partly turned to the land's own
- * ground, with snow or moss lying on it. The dark base stays; the theme is an accent. Art: scripts/gen_ritual_blocks.py.
+ * ground; past it the ash frays out mixed with the land's own drift (RitualCircle). The dark base stays; the theme is an accent. Art: scripts/gen_ritual_blocks.py.
  */
 public final class RitualTints {
     private static DeferredBlock<Block> stone(String name, MapColor colour, int light) {
@@ -82,12 +79,16 @@ public final class RitualTints {
         }).defaultBlockState();
     }
 
-    /** What lies on the edge at {@code above}: drifted snow (cold), moss (forest), else nothing. */
-    public static void dust(Ritual.Group group, BlockPos above, Consumer<BlockState> set) {
-        float r = roll(above, 3);
-        if (group == Ritual.Group.COLD && r < 0.5F)
-            set.accept(Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + (int) (r * 6)));
-        else if (group == Ritual.Group.FOREST && r < 0.3F) set.accept(Blocks.MOSS_CARPET.defaultBlockState());
+    /** The land's own drift mixed into the ash that frays off the circle's edge, or null: ash only. */
+    public static com.mechanical.ritual.RitualProps.Drift.@org.jspecify.annotations.Nullable Look drift(Ritual.Group group) {
+        return switch (group) {
+            case COLD -> com.mechanical.ritual.RitualProps.Drift.Look.SNOW;
+            case SAND -> com.mechanical.ritual.RitualProps.Drift.Look.SAND;
+            case FOREST -> null;
+            case SWAMP -> com.mechanical.ritual.RitualProps.Drift.Look.MUD;
+            case MOUNTAIN -> com.mechanical.ritual.RitualProps.Drift.Look.SCREE;
+            case PLAINS -> com.mechanical.ritual.RitualProps.Drift.Look.CHALK;
+        };
     }
 
     private RitualTints() {}

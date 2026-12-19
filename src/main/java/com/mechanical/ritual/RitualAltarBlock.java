@@ -17,9 +17,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** The circle's altar: a step, a pillar and a bowl of blood, the Eye over it. Right-click opens the ritual's screen. */
+/** The circle's altar in the middle of its dais: a pillar and a wide basin of blood, the Eye over it. Right-click opens the ritual's screen. */
 public class RitualAltarBlock extends Block implements EntityBlock {
-    private static final VoxelShape SHAPE = Shapes.or(box(0, 0, 0, 16, 4, 16), box(4, 4, 4, 12, 12, 12), box(1, 12, 1, 15, 16, 15));
+    /** The dais top it stands flush with, the pillar, the bowl (which reaches up into the block over it). */
+    private static final VoxelShape SHAPE = Shapes.or(box(0, 0, 0, 16, 12, 16), box(3.5, 12, 3.5, 12.5, 26, 12.5), box(0, 26, 0, 16, 32, 16));
 
     public RitualAltarBlock(Properties p) {
         super(p);

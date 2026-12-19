@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "p": "mechanical:block/ritual/pool",
+    "particle": "mechanical:block/ritual/pool"
+  },
+  "elements": [
+    {
+      "from": [
+        -2,
+        0,
+        -2
+      ],
+      "to": [
+        18,
+        0.3,
+        18
+      ],
+      "faces": {
+        "up": {
+          "texture": "#p",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

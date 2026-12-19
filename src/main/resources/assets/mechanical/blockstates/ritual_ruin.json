@@ -1,0 +1,424 @@
+{
+  "variants": {
+    "facing=south,look=0,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_rift"
+    },
+    "facing=west,look=0,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_rift",
+      "y": 90
+    },
+    "facing=north,look=0,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_rift",
+      "y": 180
+    },
+    "facing=east,look=0,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_rift",
+      "y": 270
+    },
+    "facing=south,look=1,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_rime"
+    },
+    "facing=west,look=1,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_rime",
+      "y": 90
+    },
+    "facing=north,look=1,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_rime",
+      "y": 180
+    },
+    "facing=east,look=1,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_rime",
+      "y": 270
+    },
+    "facing=south,look=2,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_sandstone"
+    },
+    "facing=west,look=2,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_sandstone",
+      "y": 90
+    },
+    "facing=north,look=2,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_sandstone",
+      "y": 180
+    },
+    "facing=east,look=2,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_sandstone",
+      "y": 270
+    },
+    "facing=south,look=3,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_mossy"
+    },
+    "facing=west,look=3,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_mossy",
+      "y": 90
+    },
+    "facing=north,look=3,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_mossy",
+      "y": 180
+    },
+    "facing=east,look=3,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_mossy",
+      "y": 270
+    },
+    "facing=south,look=4,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_mud"
+    },
+    "facing=west,look=4,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_mud",
+      "y": 90
+    },
+    "facing=north,look=4,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_mud",
+      "y": 180
+    },
+    "facing=east,look=4,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_mud",
+      "y": 270
+    },
+    "facing=south,look=5,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_slate"
+    },
+    "facing=west,look=5,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_slate",
+      "y": 90
+    },
+    "facing=north,look=5,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_slate",
+      "y": 180
+    },
+    "facing=east,look=5,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_slate",
+      "y": 270
+    },
+    "facing=south,look=6,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_chalk"
+    },
+    "facing=west,look=6,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_chalk",
+      "y": 90
+    },
+    "facing=north,look=6,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_chalk",
+      "y": 180
+    },
+    "facing=east,look=6,shape=0": {
+      "model": "mechanical:block/ritual_ruin_0_chalk",
+      "y": 270
+    },
+    "facing=south,look=0,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_rift"
+    },
+    "facing=west,look=0,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_rift",
+      "y": 90
+    },
+    "facing=north,look=0,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_rift",
+      "y": 180
+    },
+    "facing=east,look=0,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_rift",
+      "y": 270
+    },
+    "facing=south,look=1,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_rime"
+    },
+    "facing=west,look=1,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_rime",
+      "y": 90
+    },
+    "facing=north,look=1,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_rime",
+      "y": 180
+    },
+    "facing=east,look=1,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_rime",
+      "y": 270
+    },
+    "facing=south,look=2,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_sandstone"
+    },
+    "facing=west,look=2,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_sandstone",
+      "y": 90
+    },
+    "facing=north,look=2,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_sandstone",
+      "y": 180
+    },
+    "facing=east,look=2,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_sandstone",
+      "y": 270
+    },
+    "facing=south,look=3,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_mossy"
+    },
+    "facing=west,look=3,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_mossy",
+      "y": 90
+    },
+    "facing=north,look=3,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_mossy",
+      "y": 180
+    },
+    "facing=east,look=3,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_mossy",
+      "y": 270
+    },
+    "facing=south,look=4,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_mud"
+    },
+    "facing=west,look=4,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_mud",
+      "y": 90
+    },
+    "facing=north,look=4,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_mud",
+      "y": 180
+    },
+    "facing=east,look=4,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_mud",
+      "y": 270
+    },
+    "facing=south,look=5,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_slate"
+    },
+    "facing=west,look=5,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_slate",
+      "y": 90
+    },
+    "facing=north,look=5,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_slate",
+      "y": 180
+    },
+    "facing=east,look=5,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_slate",
+      "y": 270
+    },
+    "facing=south,look=6,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_chalk"
+    },
+    "facing=west,look=6,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_chalk",
+      "y": 90
+    },
+    "facing=north,look=6,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_chalk",
+      "y": 180
+    },
+    "facing=east,look=6,shape=1": {
+      "model": "mechanical:block/ritual_ruin_1_chalk",
+      "y": 270
+    },
+    "facing=south,look=0,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_rift"
+    },
+    "facing=west,look=0,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_rift",
+      "y": 90
+    },
+    "facing=north,look=0,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_rift",
+      "y": 180
+    },
+    "facing=east,look=0,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_rift",
+      "y": 270
+    },
+    "facing=south,look=1,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_rime"
+    },
+    "facing=west,look=1,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_rime",
+      "y": 90
+    },
+    "facing=north,look=1,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_rime",
+      "y": 180
+    },
+    "facing=east,look=1,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_rime",
+      "y": 270
+    },
+    "facing=south,look=2,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_sandstone"
+    },
+    "facing=west,look=2,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_sandstone",
+      "y": 90
+    },
+    "facing=north,look=2,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_sandstone",
+      "y": 180
+    },
+    "facing=east,look=2,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_sandstone",
+      "y": 270
+    },
+    "facing=south,look=3,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_mossy"
+    },
+    "facing=west,look=3,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_mossy",
+      "y": 90
+    },
+    "facing=north,look=3,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_mossy",
+      "y": 180
+    },
+    "facing=east,look=3,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_mossy",
+      "y": 270
+    },
+    "facing=south,look=4,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_mud"
+    },
+    "facing=west,look=4,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_mud",
+      "y": 90
+    },
+    "facing=north,look=4,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_mud",
+      "y": 180
+    },
+    "facing=east,look=4,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_mud",
+      "y": 270
+    },
+    "facing=south,look=5,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_slate"
+    },
+    "facing=west,look=5,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_slate",
+      "y": 90
+    },
+    "facing=north,look=5,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_slate",
+      "y": 180
+    },
+    "facing=east,look=5,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_slate",
+      "y": 270
+    },
+    "facing=south,look=6,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_chalk"
+    },
+    "facing=west,look=6,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_chalk",
+      "y": 90
+    },
+    "facing=north,look=6,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_chalk",
+      "y": 180
+    },
+    "facing=east,look=6,shape=2": {
+      "model": "mechanical:block/ritual_ruin_2_chalk",
+      "y": 270
+    },
+    "facing=south,look=0,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_rift"
+    },
+    "facing=west,look=0,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_rift",
+      "y": 90
+    },
+    "facing=north,look=0,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_rift",
+      "y": 180
+    },
+    "facing=east,look=0,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_rift",
+      "y": 270
+    },
+    "facing=south,look=1,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_rime"
+    },
+    "facing=west,look=1,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_rime",
+      "y": 90
+    },
+    "facing=north,look=1,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_rime",
+      "y": 180
+    },
+    "facing=east,look=1,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_rime",
+      "y": 270
+    },
+    "facing=south,look=2,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_sandstone"
+    },
+    "facing=west,look=2,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_sandstone",
+      "y": 90
+    },
+    "facing=north,look=2,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_sandstone",
+      "y": 180
+    },
+    "facing=east,look=2,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_sandstone",
+      "y": 270
+    },
+    "facing=south,look=3,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_mossy"
+    },
+    "facing=west,look=3,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_mossy",
+      "y": 90
+    },
+    "facing=north,look=3,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_mossy",
+      "y": 180
+    },
+    "facing=east,look=3,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_mossy",
+      "y": 270
+    },
+    "facing=south,look=4,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_mud"
+    },
+    "facing=west,look=4,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_mud",
+      "y": 90
+    },
+    "facing=north,look=4,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_mud",
+      "y": 180
+    },
+    "facing=east,look=4,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_mud",
+      "y": 270
+    },
+    "facing=south,look=5,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_slate"
+    },
+    "facing=west,look=5,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_slate",
+      "y": 90
+    },
+    "facing=north,look=5,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_slate",
+      "y": 180
+    },
+    "facing=east,look=5,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_slate",
+      "y": 270
+    },
+    "facing=south,look=6,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_chalk"
+    },
+    "facing=west,look=6,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_chalk",
+      "y": 90
+    },
+    "facing=north,look=6,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_chalk",
+      "y": 180
+    },
+    "facing=east,look=6,shape=3": {
+      "model": "mechanical:block/ritual_ruin_3_chalk",
+      "y": 270
+    }
+  }
+}

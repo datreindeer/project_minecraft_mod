@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "mechanical:block/ritual_dais_step_corner"
+    },
+    "facing=west": {
+      "model": "mechanical:block/ritual_dais_step_corner",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "mechanical:block/ritual_dais_step_corner",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "mechanical:block/ritual_dais_step_corner",
+      "y": 270
+    }
+  }
+}

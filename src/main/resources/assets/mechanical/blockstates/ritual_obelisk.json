@@ -1,16 +1,234 @@
 {
-  "variants": {
-    "part=base": {
-      "model": "mechanical:block/ritual_obelisk_base"
+  "multipart": [
+    {
+      "when": {
+        "part": "base"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base"
+      }
     },
-    "part=shaft": {
-      "model": "mechanical:block/ritual_obelisk_shaft"
+    {
+      "when": {
+        "part": "shaft"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft"
+      }
     },
-    "part=eye": {
-      "model": "mechanical:block/ritual_obelisk_eye"
+    {
+      "when": {
+        "part": "eye"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_eye"
+      }
     },
-    "part=spike": {
-      "model": "mechanical:block/ritual_obelisk_spike"
+    {
+      "when": {
+        "part": "spike"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike"
+      }
+    },
+    {
+      "when": {
+        "part": "base",
+        "look": "1"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base_rime"
+      }
+    },
+    {
+      "when": {
+        "part": "shaft",
+        "look": "1"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft_rime"
+      }
+    },
+    {
+      "when": {
+        "part": "eye",
+        "look": "1"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_eye_rime"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "1"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike_rime"
+      }
+    },
+    {
+      "when": {
+        "part": "base",
+        "look": "2"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base_sandstone"
+      }
+    },
+    {
+      "when": {
+        "part": "shaft",
+        "look": "2"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft_sandstone"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "2"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike_sandstone"
+      }
+    },
+    {
+      "when": {
+        "part": "base",
+        "look": "3"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base_mossy"
+      }
+    },
+    {
+      "when": {
+        "part": "shaft",
+        "look": "3"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft_mossy"
+      }
+    },
+    {
+      "when": {
+        "part": "eye",
+        "look": "3"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_eye_mossy"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "3"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike_mossy"
+      }
+    },
+    {
+      "when": {
+        "part": "base",
+        "look": "4"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base_mud"
+      }
+    },
+    {
+      "when": {
+        "part": "shaft",
+        "look": "4"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft_mud"
+      }
+    },
+    {
+      "when": {
+        "part": "eye",
+        "look": "4"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_eye_mud"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "4"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike_mud"
+      }
+    },
+    {
+      "when": {
+        "part": "base",
+        "look": "5"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base_slate"
+      }
+    },
+    {
+      "when": {
+        "part": "shaft",
+        "look": "5"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft_slate"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "5"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike_slate"
+      }
+    },
+    {
+      "when": {
+        "part": "base",
+        "look": "6"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_base_chalk"
+      }
+    },
+    {
+      "when": {
+        "part": "shaft",
+        "look": "6"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_shaft_chalk"
+      }
+    },
+    {
+      "when": {
+        "part": "eye",
+        "look": "6"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_eye_chalk"
+      }
+    },
+    {
+      "when": {
+        "part": "spike",
+        "look": "6"
+      },
+      "apply": {
+        "model": "mechanical:block/ritual_obelisk_spike_chalk"
+      }
     }
-  }
+  ]
 }

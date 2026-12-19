@@ -54,6 +54,21 @@ public final class RitualBlocks {
     public static final Supplier<BlockEntityType<RitualCacheBlockEntity>> CACHE_ENTITY = Mechanical.BLOCK_ENTITIES.register("ritual_cache",
             () -> new BlockEntityType<>(RitualCacheBlockEntity::new, CACHE.get()));
 
+    // the look pass: the stepped dais round the altar (risers and rounded corners, facing out), and the dressing (RitualProps)
+    private static DeferredBlock<RiftShapes.DecorBlock> dais(String name, int height) {
+        return Mechanical.BLOCKS.registerBlock(name, p -> new RiftShapes.DecorBlock(p, 0, 0, 0, 16, height, 16),
+                p -> stone(MapColor.COLOR_BLACK, 0).get().noOcclusion());
+    }
+
+    public static final DeferredBlock<RiftShapes.DecorBlock> DAIS_STEP = dais("ritual_dais_step", 6), DAIS_STEP_CORNER = dais("ritual_dais_step_corner", 6),
+            DAIS = dais("ritual_dais", 12), DAIS_CORNER = dais("ritual_dais_corner", 12);
+    public static final DeferredBlock<RitualProps.Drift> DRIFT = Mechanical.BLOCKS.registerBlock("ritual_drift", RitualProps.Drift::new,
+            p -> Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.4F).sound(SoundType.SAND).noLootTable().noOcclusion());
+    public static final DeferredBlock<RitualProps.Ruin> RUIN = Mechanical.BLOCKS.registerBlock("ritual_ruin", RitualProps.Ruin::new,
+            p -> stone(MapColor.COLOR_BLACK, 0).get().noOcclusion());
+    public static final DeferredBlock<RitualProps.Relic> RELIC = Mechanical.BLOCKS.registerBlock("ritual_relic", RitualProps.Relic::new,
+            p -> stone(MapColor.COLOR_GRAY, 0).get().noOcclusion());
+
     public static void init() {} // loads the class, so the blocks are registered in time
 
     private RitualBlocks() {}

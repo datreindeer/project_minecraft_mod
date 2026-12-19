@@ -1,0 +1,991 @@
+{
+  "variants": {
+    "layers=1,look=ash": [
+      {
+        "model": "mechanical:block/ritual_drift_ash_1_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_1_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_1_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_1_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_1_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_1_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_1_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_1_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_1_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_1_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_1_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_1_2",
+        "y": 270
+      }
+    ],
+    "layers=2,look=ash": [
+      {
+        "model": "mechanical:block/ritual_drift_ash_2_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_2_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_2_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_2_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_2_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_2_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_2_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_2_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_2_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_2_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_2_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_2_2",
+        "y": 270
+      }
+    ],
+    "layers=3,look=ash": [
+      {
+        "model": "mechanical:block/ritual_drift_ash_3_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_3_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_3_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_3_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_3_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_3_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_3_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_3_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_3_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_3_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_3_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_ash_3_2",
+        "y": 270
+      }
+    ],
+    "layers=1,look=soot": [
+      {
+        "model": "mechanical:block/ritual_drift_soot_1_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_1_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_1_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_1_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_1_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_1_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_1_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_1_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_1_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_1_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_1_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_1_2",
+        "y": 270
+      }
+    ],
+    "layers=2,look=soot": [
+      {
+        "model": "mechanical:block/ritual_drift_soot_2_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_2_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_2_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_2_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_2_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_2_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_2_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_2_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_2_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_2_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_2_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_2_2",
+        "y": 270
+      }
+    ],
+    "layers=3,look=soot": [
+      {
+        "model": "mechanical:block/ritual_drift_soot_3_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_3_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_3_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_3_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_3_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_3_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_3_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_3_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_3_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_3_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_3_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_soot_3_2",
+        "y": 270
+      }
+    ],
+    "layers=1,look=sand": [
+      {
+        "model": "mechanical:block/ritual_drift_sand_1_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_1_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_1_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_1_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_1_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_1_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_1_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_1_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_1_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_1_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_1_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_1_2",
+        "y": 270
+      }
+    ],
+    "layers=2,look=sand": [
+      {
+        "model": "mechanical:block/ritual_drift_sand_2_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_2_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_2_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_2_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_2_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_2_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_2_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_2_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_2_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_2_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_2_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_2_2",
+        "y": 270
+      }
+    ],
+    "layers=3,look=sand": [
+      {
+        "model": "mechanical:block/ritual_drift_sand_3_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_3_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_3_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_3_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_3_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_3_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_3_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_3_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_3_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_3_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_3_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_sand_3_2",
+        "y": 270
+      }
+    ],
+    "layers=1,look=scree": [
+      {
+        "model": "mechanical:block/ritual_drift_scree_1_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_1_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_1_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_1_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_1_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_1_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_1_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_1_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_1_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_1_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_1_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_1_2",
+        "y": 270
+      }
+    ],
+    "layers=2,look=scree": [
+      {
+        "model": "mechanical:block/ritual_drift_scree_2_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_2_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_2_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_2_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_2_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_2_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_2_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_2_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_2_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_2_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_2_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_2_2",
+        "y": 270
+      }
+    ],
+    "layers=3,look=scree": [
+      {
+        "model": "mechanical:block/ritual_drift_scree_3_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_3_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_3_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_3_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_3_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_3_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_3_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_3_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_3_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_3_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_3_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_scree_3_2",
+        "y": 270
+      }
+    ],
+    "layers=1,look=mud": [
+      {
+        "model": "mechanical:block/ritual_drift_mud_1_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_1_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_1_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_1_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_1_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_1_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_1_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_1_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_1_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_1_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_1_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_1_2",
+        "y": 270
+      }
+    ],
+    "layers=2,look=mud": [
+      {
+        "model": "mechanical:block/ritual_drift_mud_2_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_2_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_2_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_2_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_2_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_2_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_2_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_2_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_2_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_2_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_2_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_2_2",
+        "y": 270
+      }
+    ],
+    "layers=3,look=mud": [
+      {
+        "model": "mechanical:block/ritual_drift_mud_3_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_3_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_3_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_3_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_3_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_3_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_3_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_3_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_3_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_3_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_3_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_mud_3_2",
+        "y": 270
+      }
+    ],
+    "layers=1,look=chalk": [
+      {
+        "model": "mechanical:block/ritual_drift_chalk_1_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_1_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_1_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_1_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_1_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_1_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_1_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_1_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_1_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_1_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_1_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_1_2",
+        "y": 270
+      }
+    ],
+    "layers=2,look=chalk": [
+      {
+        "model": "mechanical:block/ritual_drift_chalk_2_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_2_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_2_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_2_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_2_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_2_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_2_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_2_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_2_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_2_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_2_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_2_2",
+        "y": 270
+      }
+    ],
+    "layers=3,look=chalk": [
+      {
+        "model": "mechanical:block/ritual_drift_chalk_3_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_3_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_3_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_3_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_3_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_3_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_3_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_3_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_3_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_3_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_3_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_chalk_3_2",
+        "y": 270
+      }
+    ],
+    "layers=1,look=snow": [
+      {
+        "model": "mechanical:block/ritual_drift_snow_1_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_1_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_1_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_1_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_1_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_1_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_1_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_1_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_1_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_1_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_1_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_1_2",
+        "y": 270
+      }
+    ],
+    "layers=2,look=snow": [
+      {
+        "model": "mechanical:block/ritual_drift_snow_2_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_2_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_2_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_2_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_2_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_2_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_2_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_2_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_2_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_2_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_2_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_2_2",
+        "y": 270
+      }
+    ],
+    "layers=3,look=snow": [
+      {
+        "model": "mechanical:block/ritual_drift_snow_3_0"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_3_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_3_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_3_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_3_1"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_3_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_3_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_3_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_3_2"
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_3_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_3_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_drift_snow_3_2",
+        "y": 270
+      }
+    ]
+  }
+}

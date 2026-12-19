@@ -20,6 +20,18 @@ Random Ritual Circles in the world, themed by biome. Right-click the central alt
 ## Look (mockup approved 2026-12-19)
 Mockup: https://claude.ai/artifact/2KT4tps55iApzjcbjCe4DJ. Rift-inspired, NOT friendly: black stone + bloodstone, glowing ember fissures radiating from the altar, blood/soot decals, jagged rubble spikes, spiked obelisks with slit eyes at the four diagonals, four braziers, blood bowl on the altar with an **Eye** above it. States: waiting (Eye shut, faint glow), running (Eye open, beam, barrier wall, enemies with red eyes), used up (dark, cracked, Eye shut and broken). Each biome group tints this base (frost rime, glass/sand, rot/fungus, ...). Big chains need a renderer, skipped.
 
+**Look pass (2026-12-19, after the first in-game shots):** the edge no longer reads square: past the band the circle frays
+into the land (Ritual Drift: ash/soot plus the land's snow, sand, mud, scree or chalk in ragged 1-3 layer patches that thin
+out to a reach wandering with the angle; floor fragments out in the ground). A broken outer ring of standing stones at 9.6
+(Ritual Ruin: tall leaning, stub, fallen, shard; in the land's stone, a fifth Rift-black) replaces the loose wall cubes.
+The altar is a wide octagonal blood basin on a pillar with an ember slot, on a two-step dais with rounded corners and an
+ember groove (Ritual Dais blocks). The shut Eye is a heavy veined lid with lashes and light leaking from its seam, tied to
+the bowl by a haze and rising embers; the spent Eye is grey, cracked through, sunk and askew, shedding ash. Each group has
+crusted obelisks (LOOK) and one big relic that reads from far off (Ritual Relic): cold ice spires, sand a half-buried beast
+(row of giant ribs and skull) plus bones and sarcophagus lids, forest blighted root arches over the rim and pale fungus,
+swamp drowned snags hung with moss, black pools and reeds, mountain slate spires, slate shards and fallen gargoyles,
+plains two barrows with dolmen doors and grave slabs. Art: scripts/gen_ritual_blocks.py polish().
+
 ## Materials per level (agreed 2026-12-19; amounts are starting guesses, tune in play)
 Per surviving player. Rift materials and Umbrite are NOT used here.
 
