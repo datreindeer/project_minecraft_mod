@@ -68,7 +68,7 @@ public class TownWatch extends TownGuard {
     /** Times one of the watch got nowhere for three tries and was set down on his next waypoint (the tests count them). */
     static int stuck;
     private Vec3 lastPos = Vec3.ZERO;
-    private boolean near = true;
+    private boolean near = true, fought;
     /** When the gatekeeper last spoke to each player. */
     private final Map<UUID, Long> spoke = new HashMap<>();
 
@@ -192,6 +192,18 @@ public class TownWatch extends TownGuard {
         return w;
     }
 
+    /** A reserve the barracks turns out in an alarm (TownAlarm): from its door, till {@code until}; never saved. */
+    static @Nullable TownWatch reserve(ServerLevel level, TownResidents.Town town, BlockPos door, boolean bow, long until) {
+        TownWatch w = TYPE.get().create(level, EntitySpawnReason.EVENT);
+        if (w == null) return null;
+        w.home = town; // answers his town's calls; with no person he keeps no watch
+        w.entityData.set(FACE, level.getRandom().nextInt(FACES));
+        w.snapTo(door.getX() + 0.5, door.getY(), door.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
+        w.setup(door, bow);
+        w.reserve(until);
+        return level.addFreshEntity(w) ? w : null;
+    }
+
     @Override
     protected boolean free() {
         return person == null || posted && going == null && !isSleeping();
@@ -204,7 +216,7 @@ public class TownWatch extends TownGuard {
 
     @Override
     public boolean shouldBeSaved() {
-        return person == null && super.shouldBeSaved();
+        return person == null && until == 0 && super.shouldBeSaved();
     }
 
     @Override
@@ -237,7 +249,17 @@ public class TownWatch extends TownGuard {
             if (!duty) return;
             stopSleeping();
         }
-        if (getTarget() != null) return; // the fight first, then on his way again
+        if (getTarget() != null) { // the fight first, then on his way again
+            fought = true;
+            return;
+        }
+        if (fought) { // called away from his post or his way: back along the roads from where he stands
+            fought = false;
+            if (going != null || posted && distanceToSqr(Vec3.atCenterOf(person.post())) > 16 * 16) {
+                if (going == null) going = duty;
+                start(level, going);
+            }
+        }
         if (going == null ? posted != duty : going != duty) start(level, duty);
         if (going != null) walk(level);
         else if (posted && person.job().equals("gatekeeper") && tickCount % 10 == 0) keepGate(level, null);

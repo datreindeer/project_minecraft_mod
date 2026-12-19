@@ -56,7 +56,7 @@ public class Puma extends CaveLion {
     @Override
     protected boolean isPrey(LivingEntity e) {
         return !e.isBaby() && (e instanceof BighornSheep || e instanceof DesertHare || e instanceof Onager || e instanceof Mouflon
-                || e instanceof WildBoar || e instanceof DesertLizard || e instanceof FennecFox || e instanceof com.mechanical.people.Tribesperson)
+                || e instanceof WildBoar || e instanceof DesertLizard || e instanceof FennecFox || com.mechanical.people.MonstersHuntPeople.person(e))
                 || e instanceof WildCamel && e.isBaby();
     }
 

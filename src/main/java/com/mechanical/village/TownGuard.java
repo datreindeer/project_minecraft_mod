@@ -45,6 +45,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A town guard (docs/villages-plan.md phase 2): a villager in a kettle helmet and the town's tabard, with a sword or a bow.
@@ -72,7 +74,7 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     java.util.UUID town;
     private int greeted = -100000;
     /** A reserve called out by the alarm leaves at this game time; 0 for the standing watch. */
-    private long until;
+    long until;
 
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> ARMS =
             net.minecraft.network.syncher.SynchedEntityData.defineId(TownGuard.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
@@ -181,6 +183,26 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         this.until = until;
     }
 
+    /**
+     * Whether a call for help at {@code at} may take him from his post: a sentry only while another free sentry stays at his
+     * gate (each gate keeps a man), a man on the wall only for a foe in reach of his crossbow from up there.
+     */
+    boolean mayLeave(BlockPos at) {
+        if (isSleeping() || post == null) return !isSleeping();
+        return switch (duty) {
+            case WATCH -> true;
+            case WALL -> at.closerThan(blockPosition(), 28);
+            case SENTRY -> !level().getEntitiesOfClass(TownGuard.class, new AABB(post).inflate(8, 3, 8),
+                    g -> g != this && g.isAlive() && g.duty == Duty.SENTRY && g.getTarget() == null && !g.isSleeping()).isEmpty();
+        };
+    }
+
+    /** With a foe he follows it past his beat (vanilla's fighting stops at the edge of it); back to his post after. */
+    @Override
+    public boolean isWithinHome(BlockPos pos) {
+        return getTarget() != null && getTarget().isAlive() || super.isWithinHome(pos);
+    }
+
     /** Free to keep his post (a town's watchman is not while he walks to it or lies abed). */
     protected boolean free() {
         return true;
@@ -231,7 +253,12 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         });
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this, TownGuard.class, com.mechanical.people.Wizard.class).setAlertOthers());
+        targetSelector.addGoal(1, new HurtByTargetGoal(this, TownGuard.class, com.mechanical.people.Wizard.class) {
+            @Override
+            protected void alertOther(Mob other, LivingEntity by) {
+                if (!(other instanceof TownGuard g) || g.mayLeave(blockPosition())) super.alertOther(other, by);
+            }
+        }.setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (t, l) -> hostileTo((Player) t)));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false, null) {
             @Override
@@ -291,10 +318,15 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     @Override
     public void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        if (getTarget() != null && (!getTarget().isAlive() || distanceToSqr(getTarget()) > 64 * 64)) setTarget(null);
-        if (until > 0 && level.getGameTime() > until && (getTarget() == null || level.getGameTime() > until + 1200)) {
-            discard();
-            return;
+        if (getTarget() != null && (!getTarget().isAlive() || distanceToSqr(getTarget()) > TownAlarm.CALLS * TownAlarm.CALLS)) setTarget(null);
+        long now = level.getGameTime();
+        if (until > 0 && now > until && (getTarget() == null || now > until + 1200)) { // a reserve's alarm is over: back in, and gone
+            if (post == null || distanceToSqr(Vec3.atCenterOf(post)) < 9 || now > until + 2400 || !level.hasNearbyAlivePlayer(getX(), getY(), getZ(), 24)) {
+                discard();
+                return;
+            }
+            setTarget(null);
+            if (getNavigation().isDone()) getNavigation().moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 0.8);
         }
         if (entityData.get(ARMS) < 0 && tickCount % 40 == 7) { // wear the town's colours once its arms are known
             Tribe t = town();

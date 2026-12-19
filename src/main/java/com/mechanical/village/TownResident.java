@@ -54,6 +54,8 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
     /** Within this of a player it walks every step. */
     static final double NEAR = 64;
     private static final double SPEED = 0.9;
+    /** Running home from a foe: faster than its walk. */
+    private boolean running;
 
     enum Place { BED, HOME, WORK, BREAK, CARRY }
 
@@ -160,8 +162,10 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
         if (tickCount % 20 == 0) near = watched || level.hasNearbyAlivePlayer(getX(), getY(), getZ(), NEAR);
         if (TownNight.fight(this, level)) return; // a village's folk take on a foe themselves
         boolean flee = TownNight.flees(this, level);
-        Place due = flee ? Place.HOME : TownResidents.due(town.clock().applyAsLong(level), person);
-        if (flee && going != null && going != Place.HOME) start(level, due); // turns for home where it stands
+        Place due = TownResidents.due(town.clock().applyAsLong(level), person);
+        if (flee && due != Place.BED) due = Place.HOME; // abed it is home already: nobody is got out of bed
+        running = flee;
+        if (flee && going != null && going != due) start(level, due); // turns for home where it stands
         if (isSleeping()) {
             if (due == Place.BED) return;
             stopSleeping();
@@ -255,7 +259,7 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
 
     private void hop() {
         BlockPos t = way.get(next);
-        getNavigation().moveTo(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, SPEED);
+        getNavigation().moveTo(t.getX() + 0.5, t.getY(), t.getZ() + 0.5, running ? SPEED * 1.4 : SPEED);
     }
 
     private void walk(ServerLevel level) {
