@@ -125,6 +125,8 @@ Namnet "Market Day" är redan taget av `town_market`, så marknadsdagen får ett
 - Gametester: `town_fair_day` (karavanen kommer rätt dag och går i skymningen), `town_fair_goods` (frön från ett annat klimat).
 - Advancement: `town_fair` "The Fair Comes to Town".
 
+- **Byggt (v0.470.1):** marknaden kommer **var 4:e dag** (beslutet i avsnitt 5, inte var 7:e), med en förskjutning efter seeden, och står på torget 08–18 (`village/TownFair.java`). Platsen är en bar torgcell 8–12 block från mitten, bort från borgen, med plats för vagnen (`TownWork.places`, platsen `fair`). Karavanen är stor, alltså vagn och sällsynta varor. Den sätts upp på sin plats och går vid 18 som andra karavaner. SavedData `town_fairs` ser till att det blir en karavan per marknad. Varannan marknad kommer frön och plantor från det andra klimatet: `southern_seeds` till tempererade städer, `northern_seeds` till öken och savann. Mellan dem kommer `maps` (kartor, kompass, papper, penna, bläck) eller `jewelry`, men jewelry aldrig till öknen där den hör hemma. De tre nya sorterna har vikt 0 och kommer bara till marknader. De har egna skins och capes (`gen_tribe_skins.py`, `gen_capes.py`). Värdshusvärden, tapparna och månglarna säger när nästa marknad är och vad som kommer. Advancementet `town_fair` ges vid handel med marknadens karavan. Inte byggt: månglarna får inte dubbelt lager på marknadsdagen, och karavanen går inte in genom porten (den sätts upp direkt på torget).
+
 ### Fas 5: Gillet, medlemskap och grader (2a)
 - `TownGuild.onInteract`: mästaren erbjuder provet när skill-nivån räcker. Proven bygger på gårdens befintliga mål. Sparringen slutar vid halv hälsa, ingen dör.
 - Grad per spelare och gillessort (attachment). Guild Badge vid Journeyman och Guild Cloak vid Master.

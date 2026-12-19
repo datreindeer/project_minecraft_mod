@@ -462,6 +462,8 @@ public class TownResident extends CapitalWorker implements MayorQuests.Ruler, co
             Component line = Component.translatable("entity.mechanical.town_resident." + TownResidents.lines(person.job()) + ".line." + (random.nextBoolean() ? "b" : "a"));
             boolean trades = !TownWork.trades(person.job(), person.slot()).isEmpty();
             if (trades && !atWork()) line = com.mechanical.people.NpcTalk.join(line, Component.translatable("entity.mechanical.town_resident.come_by"));
+            Component fair = TownFair.news(sp.level(), this);
+            if (fair != null) line = com.mechanical.people.NpcTalk.join(line, fair);
             com.mechanical.people.TribeDialog.open(sp, this, line, (trades && atWork() ? com.mechanical.people.TribeDialog.TRADE : 0) | TownServices.buttons(this, sp));
             return InteractionResult.SUCCESS;
         }

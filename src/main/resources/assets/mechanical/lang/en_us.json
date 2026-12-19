@@ -10653,5 +10653,18 @@
   "advancements.mechanical.wilderness.town_map.title": "The Innkeeper's Map",
   "advancements.mechanical.wilderness.town_map.description": "Buy a map from an innkeeper to another town, a tribe village or an old ruin",
   "advancements.mechanical.wilderness.town_rumour.title": "Word on the Street",
-  "advancements.mechanical.wilderness.town_rumour.description": "Hear a rumour from an innkeeper or a resident at rest. The place it tells of goes on your map"
+  "advancements.mechanical.wilderness.town_rumour.description": "Hear a rumour from an innkeeper or a resident at rest. The place it tells of goes on your map",
+  "trader_kind.mechanical.northern_seeds": "Seeds & Saplings of the North",
+  "dialog.mechanical.tribe.caravan.northern_seeds": "Good day to you! We have come a long way south with what grows in the green north: apple and pear, cherry and plum, walnut and chestnut, wheat and flax to sow. Plant them where the rain falls. We buy the fruits of your sun.",
+  "trader_kind.mechanical.southern_seeds": "Seeds & Saplings of the South",
+  "dialog.mechanical.tribe.caravan.southern_seeds": "Peace to your house! We bring the south in our baskets: date palms and olives, figs and almonds, peach and apricot, sesame and saffron. Some want the sun of our lands to take, some grow anywhere. We buy your northern fruit and nuts.",
+  "trader_kind.mechanical.maps": "Maps & Charts",
+  "dialog.mechanical.tribe.caravan.maps": "Ah, a traveller! You have the look of one who wants to know what lies past the next hill. Maps, compasses, good paper and a swan's quill to draw your own. Bring me leather and feathers, I always run short.",
+  "talk.mechanical.town.fair.today": "\"It is fair day! A caravan has set up on the square: %s. Go and see before they pack up at six.\"",
+  "talk.mechanical.town.fair.this_morning": "\"The fair is today, from eight. They say it will be %s.\"",
+  "talk.mechanical.town.fair.over": "\"You missed the fair, I am afraid: %s, and gone again at six.\"",
+  "talk.mechanical.town.fair.tomorrow": "\"The fair is tomorrow, from eight till six. They say it will be %s.\"",
+  "talk.mechanical.town.fair.days": "\"The next fair is in %s days. They say it will be %s.\"",
+  "advancements.mechanical.wilderness.town_fair.title": "The Fair Comes to Town",
+  "advancements.mechanical.wilderness.town_fair.description": "Trade with the caravan from far away that sets up on a town's square on fair day, one day in four"
 }

@@ -1,0 +1,143 @@
+{
+  "animal": "camel",
+  "cargo": [
+    "minecraft:decorated_pot",
+    "minecraft:decorated_pot",
+    "mechanical:date_palm_sapling",
+    "mechanical:dates",
+    "minecraft:decorated_pot",
+    "mechanical:olive_sapling",
+    "mechanical:figs",
+    "mechanical:almonds",
+    "minecraft:barrel",
+    "mechanical:saffron",
+    "mechanical:fig_sapling",
+    "mechanical:pistachios"
+  ],
+  "purse": [
+    220,
+    380
+  ],
+  "sells": [
+    {
+      "item": "mechanical:almond_sapling",
+      "price": 20,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:peach_sapling",
+      "price": 20,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:apricot_sapling",
+      "price": 20,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:date_palm_sapling",
+      "price": 30,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:olive_sapling",
+      "price": 30,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:fig_sapling",
+      "price": 30,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:carob_sapling",
+      "price": 30,
+      "stock": 1
+    },
+    {
+      "item": "mechanical:pistachio_sapling",
+      "price": 30,
+      "stock": 1
+    },
+    {
+      "item": "mechanical:persimmon_sapling",
+      "price": 30,
+      "stock": 1
+    },
+    {
+      "item": "mechanical:sesame_seeds",
+      "price": 4,
+      "count": 4
+    },
+    {
+      "item": "mechanical:saffron_corm",
+      "price": 20,
+      "count": 2,
+      "stock": 2,
+      "age": 1
+    },
+    {
+      "item": "mechanical:dates",
+      "price": 5,
+      "count": 4
+    },
+    {
+      "item": "mechanical:olives",
+      "price": 5,
+      "count": 6,
+      "stock": 3
+    },
+    {
+      "item": "mechanical:mango_sapling",
+      "price": 50,
+      "stock": 1,
+      "rare": true
+    },
+    {
+      "item": "mechanical:avocado_sapling",
+      "price": 50,
+      "stock": 1,
+      "rare": true
+    },
+    {
+      "item": "mechanical:lime_sapling",
+      "price": 40,
+      "stock": 1,
+      "rare": true
+    }
+  ],
+  "buys": [
+    {
+      "item": "mechanical:walnuts",
+      "price": 4,
+      "count": 6
+    },
+    {
+      "item": "mechanical:chestnuts",
+      "price": 4,
+      "count": 6
+    },
+    {
+      "item": "mechanical:pears",
+      "price": 4,
+      "count": 4
+    },
+    {
+      "item": "minecraft:apple",
+      "price": 4,
+      "count": 4,
+      "stock": 6
+    },
+    {
+      "item": "mechanical:rowan_berries",
+      "price": 3,
+      "count": 8
+    },
+    {
+      "item": "mechanical:quinces",
+      "price": 4,
+      "count": 2
+    }
+  ],
+  "weight": 0
+}

@@ -372,6 +372,9 @@ public final class TownWork {
         Map<String, List<BlockPos>> out = new HashMap<>();
         for (TownLand.Building b : t.buildings)
             if (!b.name.equals("home")) out.computeIfAbsent(b.name, k -> new ArrayList<>()).add(b.name.equals("castle") ? castleGate(t) : TownResidents.doorOf(t, b));
+        BlockPos fair = TownFair.stop(t);
+        double[] sq = t.square();
+        if (fair != null) out.put(TownFair.STOP, List.of(fair, new BlockPos(t.cx + (int) sq[0], t.ground((int) sq[0], (int) sq[1]), t.cz + (int) sq[1])));
         PLACES.put(town, out);
     }
 
@@ -395,6 +398,12 @@ public final class TownWork {
             return best;
         }
         return null;
+    }
+
+    /** All of the town's places called {@code name}, in the order they were found (empty if none). */
+    static List<BlockPos> all(long town, String name) {
+        Map<String, List<BlockPos>> p = PLACES.get(town);
+        return p == null ? List.of() : p.getOrDefault(name, List.of());
     }
 
     /** The tests: a building's door in a made-up town. */

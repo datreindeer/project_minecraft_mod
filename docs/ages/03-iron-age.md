@@ -976,3 +976,16 @@ Tjänsterna nås som knappar i samtalet med den som har yrket, när den står p�
 - **Saddlebags:** högerklicka på en tämjd, sadlad häst för att spänna på dem. Smyg och högerklicka med tom hand för att öppna de nio facken. Faller av med allt i om hästen dör.
 
 Advancements (vildmarksfliken): **Good as New**, **Built to Last**, **Packed for the Road**, **A Horse for Hire**, **A Room for the Night**, **Safe Keeping**, **The Innkeeper's Map**, **Word on the Street**. Test: `town_smith_mend`, `town_smith_reinforce`, `town_saddlebags`, `town_stable_hire`, `town_inn_rent`, `town_vault`, `town_maps`, `town_rumour`.
+
+## Marknadsdag (byggt, town-life-plan fas 4)
+
+Var 4:e dag (förskjutet efter stadens seed) ställer en stor karavan upp sig på torget 08–18 (`village/TownFair.java`). Varannan gång kommer frön och plantor från det andra klimatet, annars kartor eller smycken. Sorterna kommer bara till marknader.
+
+| Sort | Till | Säljer |
+|---|---|---|
+| Seeds & Saplings of the South | tempererade städer | Almond, Peach, Apricot, Date Palm, Olive, Fig, Carob, Pistachio, Persimmon Sapling, Sesame Seeds, Saffron Corm, Dates, Olives; sällsynt Mango, Avocado, Lime Sapling |
+| Seeds & Saplings of the North | öken och savann | Apple, Pear, Plum, Sweet/Sour Cherry, Walnut, Chestnut, Quince, Rowan, Beech, Linden Sapling, Wheat/Beetroot Seeds, Potato, Carrot, Flax/Mustard/Dill Seeds; sällsynt Medlar, Mulberry Sapling |
+| Maps & Charts | alla | Map, Compass, Paper, Book, Book and Quill, Swan Quill, Soot Ink, Clock, Spyglass, Item Frame; sällsynt Recovery Compass, Lodestone |
+| Jewelry & Gemstones | alla utom öken | som karavanen |
+
+Värdshusvärden, tapparna och månglarna säger när nästa marknad är. Advancement: **The Fair Comes to Town** (handla med marknadens karavan). Test: `town_fair_day`, `town_fair_goods`.

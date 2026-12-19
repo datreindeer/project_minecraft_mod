@@ -681,6 +681,7 @@ public final class TownResidents {
             if (town == null) continue;
             TownWork.advance(level, town);
             tick(level, town, ALWAYS.containsKey(s.seed()));
+            TownFair.tick(level, town);
         }
     }
 

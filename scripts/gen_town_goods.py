@@ -405,6 +405,12 @@ LANG = {
     "container.mechanical.town_vault": "Your Vault (1 Copper for each thing put in)",
     "talk.mechanical.town.inn.full": "\"Every bed is taken, I am sorry. Try again tomorrow.\"",
     "talk.mechanical.town.inn.rented": "\"The bed upstairs is yours for %s days. Sleep sound: if the worst befalls you out there, you will wake up here.\"",
+    # the fair (village/TownFair, phase 4): what the innkeeper, the tapsters and the stallkeepers say of it; %s is the caravan's kind
+    "talk.mechanical.town.fair.today": "\"It is fair day! A caravan has set up on the square: %s. Go and see before they pack up at six.\"",
+    "talk.mechanical.town.fair.this_morning": "\"The fair is today, from eight. They say it will be %s.\"",
+    "talk.mechanical.town.fair.over": "\"You missed the fair, I am afraid: %s, and gone again at six.\"",
+    "talk.mechanical.town.fair.tomorrow": "\"The fair is tomorrow, from eight till six. They say it will be %s.\"",
+    "talk.mechanical.town.fair.days": "\"The next fair is in %s days. They say it will be %s.\"",
     "message.mechanical.town.inn.out": "Your room at the inn has run out: you no longer wake there",
     "talk.mechanical.town.rumour.none": "\"Nothing new, I am afraid. Ask me another day.\"",
     "talk.mechanical.town.rumour.town": "\"They say there is a walled town called %s, %3$s %2$s of here. Fine markets, they say.\"",

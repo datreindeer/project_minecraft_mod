@@ -1433,6 +1433,9 @@ TABS["wilderness"][1].extend([
      "Put Saddlebags from a town's saddler on your saddled horse. Sneak and right-click it with an empty hand to open them", by_code()),
     ("town_hired_horse", "town_neighbour", "minecraft:saddle", T, "A Horse for Hire",
      "Hire a horse from a town's stablemaster. Leave it with any stablemaster to get the deposit back; after three days it goes home on its own", by_code()),
+    # the fair (village/TownFair, docs/town-life-plan.md phase 4)
+    ("town_fair", "town_market", "mechanical:coin_purse", T, "The Fair Comes to Town",
+     "Trade with the caravan from far away that sets up on a town's square on fair day, one day in four", by_code()),
     # the inn and the steward (village/TownInn, TownVault, docs/town-life-plan.md phase 3)
     ("town_inn_room", "town_neighbour", "minecraft:white_bed", T, "A Room for the Night",
      "Rent a guest bed from a town's innkeeper for a silver. For three days you wake there after a death", by_code()),

@@ -40,6 +40,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * town_vault: what is put in costs a copper, is there from any town, and comes back whole from the saved data (as after a
  * restart), whatever the player loses. town_maps: a map marks the place it is sold for. town_rumour: a rumoured place goes on
  * the player's map pale, turns whole once they have been there, and a resident tells one a day.
+ * town_fair_day: one day in four by the town's seed, the fair's caravan sets up on the square from 08, once, leaving at 18; the
+ * stallkeeper says so. town_fair_goods: the fair brings the other climate's seeds every other time, never a kind at home in the
+ * town's own climate, and its kinds come only to fairs.
  */
 @EventBusSubscriber(modid = MODID)
 public final class TownServicesTest {
@@ -55,6 +58,8 @@ public final class TownServicesTest {
         TESTS.put("town_vault", TownServicesTest::vault);
         TESTS.put("town_maps", TownServicesTest::maps);
         TESTS.put("town_rumour", TownServicesTest::rumour);
+        TESTS.put("town_fair_day", TownServicesTest::fairDay);
+        TESTS.put("town_fair_goods", TownServicesTest::fairGoods);
         TESTS.forEach((n, f) -> TEST_FUNCTIONS.register(n, () -> f));
     }
 
@@ -284,6 +289,84 @@ public final class TownServicesTest {
                     keeper.discard();
                 })
                 .thenExecute(h::succeed);
+    }
+
+    private static void fairDay(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        long[] clock = {2500};
+        TownResidents.Town town = TownLifeTest.town(h, clock, "stallkeeper", h.absolutePos(new BlockPos(4, 1, 4)));
+        long key = town.key();
+        int d = 20;
+        while (!TownFair.fairDay(key, d)) d++;
+        for (int k = 1; k < TownFair.EVERY; k++) check(h, !TownFair.fairDay(key, d + k) && TownFair.untilFair(key, d + k) == TownFair.EVERY - k, "one day in " + TownFair.EVERY);
+        check(h, TownFair.fairDay(key, d + TownFair.EVERY), "every " + TownFair.EVERY + "th day");
+        BlockPos stop = h.absolutePos(new BlockPos(16, 1, 14)), middle = h.absolutePos(new BlockPos(16, 1, 26));
+        TownWork.place(key, TownFair.STOP, stop);
+        TownWork.place(key, TownFair.STOP, middle);
+        long day = d;
+        TownResident.watched = true;
+        h.startSequence()
+                .thenExecute(() -> {
+                    check(h, TownResidents.tick(level, town, true) == 1, "the stallkeeper should be set down");
+                    clock[0] = (day - 1) * com.mechanical.Calendar.CLOCK_DAY + 4000;
+                    check(h, TownFair.tick(level, town) == null, "no fair the day before");
+                    clock[0] = day * com.mechanical.Calendar.CLOCK_DAY + 1000;
+                    check(h, TownFair.tick(level, town) == null, "not before 08");
+                })
+                .thenExecuteAfter(5, () -> {
+                    TownResident keeper = TownLifeTest.one(h);
+                    var before = TownFair.news(level, keeper);
+                    check(h, before != null && before.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                            && t.getKey().endsWith("fair.this_morning"), "the stallkeeper tells of the fair this morning: " + before);
+                    clock[0] = day * com.mechanical.Calendar.CLOCK_DAY + 3000;
+                    var leader = TownFair.tick(level, town);
+                    check(h, leader != null && leader.entityTags().contains(com.mechanical.people.Caravans.FAIR), "the fair's caravan comes at 09");
+                    check(h, leader.blockPosition().distSqr(stop) < 36, "on the square, at its stop: " + leader.blockPosition() + " " + stop);
+                    long dusk = level.getGameTime() + TownFair.CLOSE - 3000;
+                    check(h, com.mechanical.people.Caravans.leavesAt(leader) == dusk, "it leaves at 18: " + com.mechanical.people.Caravans.leavesAt(leader) + " " + dusk);
+                    check(h, level.getEntitiesOfClass(com.mechanical.people.Tribesperson.class, leader.getBoundingBox().inflate(16))
+                            .stream().allMatch(t -> com.mechanical.people.Caravans.leavesAt(t) == dusk), "the whole caravan leaves together");
+                    check(h, TownFair.tick(level, town) == null, "one caravan a fair");
+                    var news = TownFair.news(level, keeper);
+                    check(h, news != null && news.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                            && t.getKey().endsWith("fair.today"), "the stallkeeper tells of the fair: " + news);
+                    clock[0] = (day + 1) * com.mechanical.Calendar.CLOCK_DAY + 3000;
+                    var next = TownFair.news(level, keeper);
+                    check(h, next != null && next.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                            && t.getKey().endsWith("fair.days") && t.getArgs()[0].equals(TownFair.EVERY - 1), "and when the next one is: " + next);
+                    com.mechanical.people.Caravans.leaveAllNow(leader);
+                    keeper.discard();
+                })
+                .thenExecute(h::succeed);
+    }
+
+    private static void fairGoods(GameTestHelper h) {
+        long key = h.getLevel().getRandom().nextLong();
+        for (Medieval.Style style : Medieval.Style.values()) {
+            int seeds = 0;
+            for (long day = 0; day < 80; day++) {
+                if (!TownFair.fairDay(key, day)) continue;
+                String kind = TownFair.kind(key, day, style);
+                check(h, !TownFair.KINDS.get(kind).contains(style), kind + " is at home in a " + style + " town");
+                if (TownFair.SEEDS.contains(kind)) {
+                    seeds++;
+                    check(h, kind.equals(style == Medieval.Style.TEMPERATE ? "southern_seeds" : "northern_seeds"), "the other climate's seeds: " + kind + " in " + style);
+                }
+            }
+            check(h, seeds >= 8, "seeds every other fair in a " + style + " town: " + seeds);
+        }
+        java.util.function.Function<String, List<String>> sells = k -> {
+            var kind = com.mechanical.people.TraderKinds.get(Identifier.fromNamespaceAndPath(MODID, k));
+            if (kind == null) throw h.assertionException("no trader kind " + k);
+            check(h, kind.weight() == 0, k + " comes only to fairs");
+            for (var g : kind.sells()) check(h, net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(Identifier.parse(g.item())), k + ": no item " + g.item());
+            return kind.sells().stream().map(com.mechanical.people.TraderKinds.Good::item).toList();
+        };
+        List<String> south = sells.apply("southern_seeds"), north = sells.apply("northern_seeds");
+        sells.apply("maps");
+        check(h, south.contains("mechanical:date_palm_sapling") && south.contains("mechanical:olive_sapling") && !south.contains("mechanical:apple_sapling"), "the south's trees: " + south);
+        check(h, north.contains("mechanical:apple_sapling") && north.contains("minecraft:wheat_seeds") && !north.contains("mechanical:date_palm_sapling"), "the north's: " + north);
+        h.succeed();
     }
 
     private TownServicesTest() {}
