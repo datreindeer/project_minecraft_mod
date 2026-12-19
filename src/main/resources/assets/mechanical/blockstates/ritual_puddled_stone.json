@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/ritual_puddled_stone"
+      },
+      {
+        "model": "mechanical:block/ritual_puddled_stone",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ritual_puddled_stone",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ritual_puddled_stone",
+        "y": 270
+      }
+    ]
+  }
+}

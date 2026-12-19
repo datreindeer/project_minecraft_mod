@@ -1,0 +1,6 @@
+{
+  "type": "mechanical:ritual_circle",
+  "biomes": "#mechanical:has_structure/ritual_circle",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

@@ -479,6 +479,7 @@ public class Mechanical {
         com.mechanical.ritual.boss.BarrowKingMobs.init(modEventBus);
         com.mechanical.ritual.boss.StonehewnSetup.init(modEventBus);
         com.mechanical.ritual.boss.SunKingEntities.init(modEventBus);
+        com.mechanical.ritual.worldgen.RitualCircleStructure.init(); com.mechanical.ritual.worldgen.RitualWorldgenTest.init(modEventBus);
         com.mechanical.ritual.RitualWiring.init();
         com.mechanical.rift.RiftQuests.init();
         com.mechanical.rift.RiftVictory.init();

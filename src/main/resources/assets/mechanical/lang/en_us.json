@@ -11122,5 +11122,17 @@
   "entity.mechanical.sun_king_mummy": "Mummy",
   "entity.mechanical.sun_king_shard": "Glass Shard",
   "entity.mechanical.sun_king_hazard": "Drifting Sand",
-  "item.mechanical.sun_scoured_king_spawn_egg": "Sun-Scoured King Spawn Egg"
+  "item.mechanical.sun_scoured_king_spawn_egg": "Sun-Scoured King Spawn Egg",
+  "block.mechanical.ritual_rimed_stone": "Rimed Ritual Stone",
+  "block.mechanical.ritual_ice_cracked_stone": "Ice-Cracked Ritual Stone",
+  "block.mechanical.ritual_sanded_stone": "Sand-Drifted Ritual Stone",
+  "block.mechanical.ritual_glass_fissure": "Glassy Ritual Fissure",
+  "block.mechanical.ritual_mossy_stone": "Mossy Ritual Stone",
+  "block.mechanical.ritual_fungal_stone": "Fungal Ritual Stone",
+  "block.mechanical.ritual_mud_stained_stone": "Mud-Stained Ritual Stone",
+  "block.mechanical.ritual_puddled_stone": "Puddled Ritual Stone",
+  "block.mechanical.ritual_slate": "Ritual Slate",
+  "block.mechanical.ritual_mossy_slate": "Mossy Ritual Slate",
+  "block.mechanical.ritual_chalked_stone": "Chalk-Dusted Ritual Stone",
+  "block.mechanical.ritual_bone_strewn_stone": "Bone-Strewn Ritual Stone"
 }

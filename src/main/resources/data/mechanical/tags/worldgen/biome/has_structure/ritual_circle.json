@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#mechanical:ritual_cold",
+    "#mechanical:ritual_sand",
+    "#mechanical:ritual_forest",
+    "#mechanical:ritual_swamp",
+    "#mechanical:ritual_mountain",
+    "#mechanical:ritual_plains"
+  ]
+}

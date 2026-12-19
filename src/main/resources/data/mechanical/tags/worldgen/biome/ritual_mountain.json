@@ -1,0 +1,16 @@
+{
+  "values": [
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest",
+    "minecraft:stony_peaks",
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks",
+    "minecraft:stony_shore",
+    "mechanical:slate_highlands",
+    "mechanical:marble_gorge",
+    "mechanical:limestone_karst",
+    "mechanical:basalt_coast",
+    "mechanical:soapstone_valley"
+  ]
+}

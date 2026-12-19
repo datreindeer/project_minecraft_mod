@@ -177,7 +177,7 @@ Cold, Sand/Desert, Forest, Swamp, Mountain/Stone, Plains/Downs (Scorched Barrens
 - **Peaceful:** circles stay asleep (screen shows "The circle sleeps").
 - **Group size:** no cap. Each circle runs one ritual at a time; others see "A ritual is under way".
 - **Used up** is stored per player UUID in the altar's block entity and synced to clients so each player sees their own look (eye shut / cracked).
-- **Distance to level:** Level I under 800 blocks from 0,0, II 800-1600, III 1600-2600, IV 2600-4000, V beyond 4000. Never inside the Old Ward, Capital, towns or World Spawn.
+- **Distance to level:** counted outward from the Old Ward wall (from 0,0 in worlds without one): Level I under 800 blocks, II 800-1600, III 1600-2600, IV 2600-4000, V beyond 4000. Never inside the Old Ward, Capital, towns or World Spawn. (Changed at merge 2026-12-19: from 0,0 most of Levels I-III lay inside the Ward.)
 - **Frequency:** about one circle per 40x40 chunks (rare, a landmark), placed on flat-ish ground, biome group from the biome tag `mechanical:ritual_<group>`.
 - **Advancements** go in the Folklore tab: "The Circle Wakes" (first start), one per boss kill, "True Form" (any Level V win), "Bound to None" (all six bosses), one per signature item.
 
@@ -191,6 +191,7 @@ Cold, Sand/Desert, Forest, Swamp, Mountain/Stone, Plains/Downs (Scorched Barrens
 6. **Unique items + boss materials:** the 18 uniques with a `ritual_level` data component (I-V scaling, rarity, tooltip), 1 gem slot on weapons, boss materials/misc/trophies, art via a `scripts/gen_ritual_items.py`.
 7. **Bosses**, one at a time, each its own sub-phase with model, animations, the per-level move set (B), sounds, advancement and gametest: 7a Hoarwight, 7b Barrow King, 7c Stonehewn, 7d Sun-Scoured King, 7e Rootmother, 7f Drowned Mother. Visual references: the boss mockups in the artifact.
 8. **Worldgen:** the circle as a structure (placement, flat ground, distance -> level, biome group tags), per-group block tints/variants (frost rime, glass/sand, rot, moss, chalk, slate), the used-up look.
+   *Built (feat/ritual-worldgen):* `ritual.worldgen.RitualCircleStructure` (structure + set `mechanical:ritual_circle`, random_spread 40/16, step top_layer_modification so it clears the trees; dry ground within 2 blocks under the circle and 4 at radius 12; ground filled under it and eased into a skirt to radius 12; never within 400 of 0,0 or 24 of the Old Ward line; Capital and town lands via StructureCapitalMixin). Biome tags `mechanical:ritual_<group>` (vanilla + mod surface biomes, no Scorched Barrens, oceans or rivers). `RitualTints`: two variant floor stones per group (~20 % / 10 % of the black stone) and the ash edge partly the land's own ground (snow, sand, rooted dirt, mud, gravel, calcite) with snow layers (cold) or moss (forest); `/ritual place` gets them too. Commands: `/ritual generate [radius]` (op, builds one near you by the worldgen rules), `/ritual find` (nearest generated one, with level/group/block count when loaded). The used-up look stays the per-player cracked Eye of phase 3.
 9. **Wrap-up:** advancements, registry.html + notes, docs/ages, progression.json guide, version bump, full gametest suite, push.
 
 ## Open

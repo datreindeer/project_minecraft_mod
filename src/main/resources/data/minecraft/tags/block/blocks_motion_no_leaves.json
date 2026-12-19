@@ -2436,6 +2436,18 @@
     "mechanical:ritual_obelisk",
     "mechanical:ritual_brazier",
     "mechanical:ritual_altar",
-    "mechanical:ritual_cache"
+    "mechanical:ritual_cache",
+    "mechanical:ritual_rimed_stone",
+    "mechanical:ritual_ice_cracked_stone",
+    "mechanical:ritual_sanded_stone",
+    "mechanical:ritual_glass_fissure",
+    "mechanical:ritual_mossy_stone",
+    "mechanical:ritual_fungal_stone",
+    "mechanical:ritual_mud_stained_stone",
+    "mechanical:ritual_puddled_stone",
+    "mechanical:ritual_slate",
+    "mechanical:ritual_mossy_slate",
+    "mechanical:ritual_chalked_stone",
+    "mechanical:ritual_bone_strewn_stone"
   ]
 }
