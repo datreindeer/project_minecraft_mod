@@ -97,6 +97,7 @@ Uniques: Glasswind Blade / Mirage Cloak / **Scarab Signet**. Materials: Fused Gl
 | IV | Awakened: uproots and walks. **Bramble Slam**. Elites: Thornwardens. |
 | V | True form: huge, glowing heartwood. 3rd phase **Bloom** (spores heal her unless two players cut two root-hearts at the same moment). |
 Uniques: Rootbite Axe / Sapling Cloak / **Heartwood Charm**. Materials: Blighted Sap, Heartwood Splinter. Misc: Thorn Bundle, Rotleaf Wreath. Trophy: The Rootmother's Heartknot.
+**Built (feat/ritual-rootmother):** ritual.boss.Rootmother (+ RootmotherRoot lash/snare, RootmotherHeart, RootmotherThornSpirit = vex, RootmotherThornwarden = zombie, Blighted Root Wall block), client.ritual.boss.RootmotherClient, scripts/gen_rootmother.py. Numbers: lash 5+L (1 s tell), snare holds 2 s (1.5 s tell), slam ring 7+2L (1 s tell, jump it), spores poison cloud (1.5 s tell), walls 12 s, Bloom heals 2 %/s; Root-Hearts are entities (arena blocks can't be broken): co-op two hearts open 3 s of 5, struck within 1 s; solo one heart open 1 s of 4. Wired by `RitualBosses.register("forest", Rootmother::spawnForRitual)` at the merge.
 
 ### Swamp: The Drowned Mother
 | Level | Moves |

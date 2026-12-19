@@ -2448,6 +2448,7 @@
     "mechanical:ritual_slate",
     "mechanical:ritual_mossy_slate",
     "mechanical:ritual_chalked_stone",
-    "mechanical:ritual_bone_strewn_stone"
+    "mechanical:ritual_bone_strewn_stone",
+    "mechanical:blighted_root_wall"
   ]
 }

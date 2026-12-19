@@ -15,6 +15,7 @@
     {"id": "mechanical:barrow_king", "required": false},
     {"id": "mechanical:stonehewn", "required": false},
     {"id": "mechanical:sun_scoured_king", "required": false},
+    {"id": "mechanical:rootmother", "required": false},
     "minecraft:ender_dragon",
     "minecraft:wither"
   ]

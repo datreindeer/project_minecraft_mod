@@ -11134,5 +11134,16 @@
   "block.mechanical.ritual_slate": "Ritual Slate",
   "block.mechanical.ritual_mossy_slate": "Mossy Ritual Slate",
   "block.mechanical.ritual_chalked_stone": "Chalk-Dusted Ritual Stone",
-  "block.mechanical.ritual_bone_strewn_stone": "Bone-Strewn Ritual Stone"
+  "block.mechanical.ritual_bone_strewn_stone": "Bone-Strewn Ritual Stone",
+  "entity.mechanical.rootmother": "The Rootmother",
+  "entity.mechanical.rootmother_root": "Lashing Root",
+  "entity.mechanical.rootmother_heart": "Root-Heart",
+  "entity.mechanical.thorn_spirit": "Thorn Spirit",
+  "entity.mechanical.thornwarden": "Thornwarden",
+  "item.mechanical.rootmother_spawn_egg": "Rootmother Spawn Egg",
+  "block.mechanical.blighted_root_wall": "Blighted Root Wall",
+  "message.mechanical.rootmother.bloom": "The Rootmother blooms: her spores heal her. Cut the Root-Hearts!",
+  "message.mechanical.rootmother.bloom_solo": "The Rootmother blooms: strike the Root-Heart while it glows!",
+  "message.mechanical.rootmother.cut": "The Root-Hearts burst: the Bloom withers.",
+  "message.mechanical.rootmother.uproots": "The Rootmother tears herself out of the ground!"
 }
