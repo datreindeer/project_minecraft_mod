@@ -25,7 +25,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * {@code /ritual generate [radius]}: builds a circle near you on the first spot within the radius that the worldgen rules
+ * {@code /ritual regen [radius]}: every missing circle in explored land round you. {@code /ritual generate [radius]}: builds a circle near you on the first spot within the radius that the worldgen rules
  * take (level by distance, group by biome, flat-ish, not in the Old Ward, Capital, a town or the spawn ground): the regen
  * command for old and test worlds. {@code /ritual find}: the nearest generated one (as /locate structure
  * mechanical:ritual_circle), with its level and group. Brigadier merges both into Ritual's {@code /ritual}.
@@ -38,7 +38,64 @@ final class RitualWorldgenCommands {
                 .then(Commands.literal("generate").executes(ctx -> generate(ctx, 64))
                         .then(Commands.argument("radius", IntegerArgumentType.integer(0, 256))
                                 .executes(ctx -> generate(ctx, IntegerArgumentType.getInteger(ctx, "radius")))))
-                .then(Commands.literal("find").executes(RitualWorldgenCommands::find)));
+                .then(Commands.literal("find").executes(RitualWorldgenCommands::find))
+                .then(Commands.literal("regen").executes(ctx -> regen(ctx.getSource(), 2000))
+                        .then(Commands.argument("radius", IntegerArgumentType.integer(64, 6000))
+                                .executes(ctx -> regen(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "radius"))))));
+    }
+
+    /**
+     * /ritual regen [radius]: in land already explored round you, builds a circle at every site of the worldgen grid that
+     * has none, by the worldgen rules (a spot within 24 blocks of the site's middle). Land not generated yet is left to worldgen.
+     */
+    static int regen(CommandSourceStack source, int radius) {
+        ServerLevel level = source.getLevel();
+        var set = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)
+                .get(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE_SET, net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "ritual_circle"))).orElse(null);
+        if (set == null || !(set.value().placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement spread)) {
+            source.sendFailure(Component.literal("No ritual_circle structure set"));
+            return 0;
+        }
+        var regions = level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
+        var folder = net.minecraft.world.level.dimension.DimensionType.getStorageFolder(level.dimension(), regions).resolve("region");
+        BlockPos at = BlockPos.containing(source.getPosition());
+        int sp = spread.spacing(), cr = (radius >> 4) + sp;
+        int built = 0, had = 0, unfit = 0;
+        for (int gx = Math.floorDiv((at.getX() >> 4) - cr, sp); gx <= Math.floorDiv((at.getX() >> 4) + cr, sp); gx++)
+            for (int gz = Math.floorDiv((at.getZ() >> 4) - cr, sp); gz <= Math.floorDiv((at.getZ() >> 4) + cr, sp); gz++) {
+                var c = spread.getPotentialStructureChunk(level.getSeed(), gx * sp, gz * sp);
+                int x = c.getMiddleBlockX(), z = c.getMiddleBlockZ();
+                if (Math.hypot(x - at.getX(), z - at.getZ()) > radius || Math.abs(x) < 400 && Math.abs(z) < 400) continue;
+                // only explored land: unexplored chunks get theirs from worldgen
+                if (!java.nio.file.Files.exists(folder.resolve("r." + (c.x() >> 5) + "." + (c.z() >> 5) + ".mca"))) continue;
+                if (!level.getChunk(c.x(), c.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getPersistedStatus()
+                        .isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.FULL)) continue;
+                if (altarNear(level, x, z)) { had++; continue; }
+                BlockPos feet = null;
+                for (int r = 0; r <= 24 && feet == null; r += 4)
+                    for (int i = 0, n = Math.max(1, (int) (r * Math.PI / 2)); i < n && feet == null; i++) {
+                        double a = i * Math.PI * 2 / n;
+                        feet = spot(level, x + (int) Math.round(Math.cos(a) * r), z + (int) Math.round(Math.sin(a) * r));
+                    }
+                if (feet == null) { unfit++; continue; }
+                RitualCircleStructure.draw(level, feet, RitualCircleStructure.levelAt(feet.getX(), feet.getZ(), WardLine.of(level)),
+                        RitualCircleStructure.group(level.getBiome(feet)), null);
+                built++;
+            }
+        int b = built, h = had, u = unfit;
+        source.sendSuccess(() -> Component.literal("Ritual regen within " + radius + ": " + b + " circles built, " + h
+                + " already there, " + u + " sites unfit (water, steep, wrong biome, wall, Capital, town or spawn)"), true);
+        return built;
+    }
+
+    /** A ritual altar within 24 blocks of x, z near the ground. */
+    private static boolean altarNear(ServerLevel level, int x, int z) {
+        for (int cx = (x - 24) >> 4; cx <= (x + 24) >> 4; cx++)
+            for (int cz = (z - 24) >> 4; cz <= (z + 24) >> 4; cz++)
+                for (var be : level.getChunk(cx, cz).getBlockEntities().values())
+                    if (be instanceof com.mechanical.ritual.RitualAltarBlockEntity
+                            && Math.abs(be.getBlockPos().getX() - x) <= 24 && Math.abs(be.getBlockPos().getZ() - z) <= 24) return true;
+        return false;
     }
 
     private static int generate(CommandContext<CommandSourceStack> ctx, int radius) {
