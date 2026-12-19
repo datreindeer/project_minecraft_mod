@@ -647,7 +647,7 @@ public final class MapScreen extends Screen {
             if (!inMap(x, y) || inside(p) && zoom < 0.3F) continue; // from far off the Capital is its emblem alone
             boolean lit = p == hoverPlace;
             if (lit) icon(g, x, y, Math.round(36 * k), MapArt.GLOW, -1);
-            icon(g, x, y, Math.round((lit ? 26 : 21) * k), MapArt.icon(p.kind()), p.heard() ? 0x90FFFFFF : -1); // a place only heard of: pale
+            icon(g, x, y, Math.round((lit ? 26 : 21) * k), MapArt.icon(p), p.heard() ? 0x90FFFFFF : -1); // a place only heard of: pale
         }
     }
 

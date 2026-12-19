@@ -76,6 +76,20 @@ final class MapArt {
         return id("icon_" + kind);
     }
 
+    /** {group, runes, eye, iris}; "" is the plain icon (legend, a mark without a name). */
+    private static final String[][] RITUAL_EYES = {
+            {"", "e0642a", "d2561c", "ffc861"}, {"cold", "3a8fd8", "3a8fd8", "bfe8ff"}, {"sand", "c8921c", "c8921c", "ffe08a"},
+            {"forest", "8fb02a", "8fb02a", "e0f27a"}, {"swamp", "3f7a3a", "3f7a3a", "9fd08a"}, {"mountain", "e0642a", "d2561c", "ffc861"},
+            {"plains", "9bb894", "9bb894", "e6f2dc"}};
+
+    /** A place's icon: a ritual circle by the group its name ends in ("Ritual Circle III (Cold)"), every other place by its kind. */
+    static Identifier icon(MapMarks.Place p) {
+        if (!p.kind().equals("ritual_circle") || p.name() == null || !p.name().endsWith(")")) return icon(p.kind());
+        String group = p.name().substring(p.name().lastIndexOf('(') + 1, p.name().length() - 1).toLowerCase(java.util.Locale.ROOT);
+        for (String[] g : RITUAL_EYES) if (g[0].equals(group)) return icon("ritual_circle_" + group);
+        return icon(p.kind());
+    }
+
     /** The same shapes the web dashboard draws (dashboard/app.js MARKS and fires). */
     private static void icons() {
         shapes("ancient_oak", new String[][] {
@@ -152,12 +166,14 @@ final class MapArt {
                 {"M-1.5 1 C-4 0 -3.5 -3.5 -1 -3.5 C-1.5 -6 2 -7 3 -5 C5.5 -5.5 6 -2 3.5 -1.5 C3.5 0.5 0 1.5 -1.5 1 Z", "8d8781"},
                 {"M2 -7.5 C0.5 -8 0.8 -10.5 2.8 -10.5 C3.5 -12.5 6.5 -12 6.3 -10 C8 -9.6 7.5 -7.4 5.8 -7.2 C5 -6.3 3 -6.6 2 -7.5 Z", "aaa49d"}});
         // a ritual circle: a dark ring of rune stones round a black pit, the ember Eye open in it
-        shapes("ritual_circle", new String[][] {
+        // one picture per group, runes and Eye in the group's colour (dashboard/app.js RITUAL_EYES); plain ritual_circle is the mountain ember
+        for (String[] g : RITUAL_EYES)
+            shapes(g[0].isEmpty() ? "ritual_circle" : "ritual_circle_" + g[0], new String[][] {
                 {"M-11 0 C-11 -6.08 -6.08 -11 0 -11 C6.08 -11 11 -6.08 11 0 C11 6.08 6.08 11 0 11 C-6.08 11 -11 6.08 -11 0 Z", "4a3f55"},
                 {"M-7.6 0 C-7.6 -4.2 -4.2 -7.6 0 -7.6 C4.2 -7.6 7.6 -4.2 7.6 0 C7.6 4.2 4.2 7.6 0 7.6 C-4.2 7.6 -7.6 4.2 -7.6 0 Z", "17111d"},
-                {"M0 -10.6 L0.9 -9.3 L0 -8 L-0.9 -9.3 Z M10.6 0 L9.3 0.9 L8 0 L9.3 -0.9 Z M0 10.6 L-0.9 9.3 L0 8 L0.9 9.3 Z M-10.6 0 L-9.3 -0.9 L-8 0 L-9.3 0.9 Z", "e0642a"},
-                {"M-5.8 0 C-3 -4.2 3 -4.2 5.8 0 C3 4.2 -3 4.2 -5.8 0 Z", "d2561c"},
-                {"M-2.5 0 C-2.5 -1.38 -1.38 -2.5 0 -2.5 C1.38 -2.5 2.5 -1.38 2.5 0 C2.5 1.38 1.38 2.5 0 2.5 C-1.38 2.5 -2.5 1.38 -2.5 0 Z", "ffc861"},
+                {"M0 -10.6 L0.9 -9.3 L0 -8 L-0.9 -9.3 Z M10.6 0 L9.3 0.9 L8 0 L9.3 -0.9 Z M0 10.6 L-0.9 9.3 L0 8 L0.9 9.3 Z M-10.6 0 L-9.3 -0.9 L-8 0 L-9.3 0.9 Z", g[1]},
+                {"M-5.8 0 C-3 -4.2 3 -4.2 5.8 0 C3 4.2 -3 4.2 -5.8 0 Z", g[2]},
+                {"M-2.5 0 C-2.5 -1.38 -1.38 -2.5 0 -2.5 C1.38 -2.5 2.5 -1.38 2.5 0 C2.5 1.38 1.38 2.5 0 2.5 C-1.38 2.5 -2.5 1.38 -2.5 0 Z", g[3]},
                 {"M0 -2.3 C0.9 -1 0.9 1 0 2.3 C-0.9 1 -0.9 -1 0 -2.3 Z", "1f0d08"}});
         // a moonwood: a silver bole under a violet crown, pale blossom and motes of light
         shapes("moonwood", new String[][] {

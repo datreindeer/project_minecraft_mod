@@ -86,6 +86,16 @@ public final class MapTest {
         }
         h.assertTrue(sees(server, me, far).equals(List.of(true, false, false, false)), "leaving the tribe takes its knowledge away");
 
+        // a ritual circle's mark carries its name; a mark saved before names existed still loads, and a nameless one saves as before
+        var codec = com.mechanical.dashboard.Landmarks.Mark.CODEC;
+        var json = com.mojang.serialization.JsonOps.INSTANCE;
+        h.assertTrue(com.mechanical.dashboard.Landmarks.ritualName(3, "cold").equals("Ritual Circle III (Cold)"), "ritual circle name");
+        h.assertTrue(codec.parse(json, com.google.gson.JsonParser.parseString("{\"kind\":\"ember_vent\",\"x\":1,\"z\":2}")).getOrThrow()
+                .equals(new com.mechanical.dashboard.Landmarks.Mark("ember_vent", 1, 2)), "an old mark loads");
+        h.assertTrue(!codec.encodeStart(json, new com.mechanical.dashboard.Landmarks.Mark("ember_vent", 1, 2)).getOrThrow().toString().contains("name")
+                && codec.encodeStart(json, new com.mechanical.dashboard.Landmarks.Mark("ritual_circle", 1, 2, "Ritual Circle I (Sand)")).getOrThrow().toString().contains("(Sand)"),
+                "only a named mark saves a name");
+
         com.mechanical.dashboard.Landmarks.add(server.overworld(), "ancient_oak", far * 512 + 256, 256);
         com.mechanical.dashboard.Landmarks.add(server.overworld(), "ancient_oak", (far + 3) * 512 + 256, 256);
         String marked = MapNetwork.features(server, me.getUUID());

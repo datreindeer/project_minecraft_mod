@@ -1014,12 +1014,18 @@ const map = (() => {
       ["M-4 10 L0 1 L4 10 Z", "#3b2a1c"],
       ["M0 -9 L-4 -13 L-2.8 -13.6 L0 -10.5 L2.8 -13.6 L4 -13 Z", "#e8dcc0"]] },
   };
-  for (const m of Object.values(MARKS)) m.paths = m.parts.map(([d, fill]) => [new Path2D(d), fill]);
+  /* A ritual circle's runes, Eye and iris in its group's colour (client/map/MapArt RITUAL_EYES), picked by the group its name ends in: "Ritual Circle III (Cold)". */
+  const RITUAL = Object.fromEntries(Object.entries({ cold: ["#3a8fd8", "#3a8fd8", "#bfe8ff"], sand: ["#c8921c", "#c8921c", "#ffe08a"],
+    forest: ["#8fb02a", "#8fb02a", "#e0f27a"], swamp: ["#3f7a3a", "#3f7a3a", "#9fd08a"], mountain: ["#e0642a", "#d2561c", "#ffc861"],
+    plains: ["#9bb894", "#9bb894", "#e6f2dc"] }).map(([g, c]) => [g, { ...MARKS.ritual_circle, parts: MARKS.ritual_circle.parts.map(([d, fill], i) => [d, i >= 2 && i <= 4 ? c[i - 2] : fill]) }]));
+  for (const m of [...Object.values(MARKS), ...Object.values(RITUAL)]) m.paths = m.parts.map(([d, fill]) => [new Path2D(d), fill]);
+  /** The picture a landmark is drawn with. */
+  const markOf = l => { const g = l.kind === "ritual_circle" && /\((\w+)\)$/.exec(l.name || ""); return (g && RITUAL[g[1].toLowerCase()]) || MARKS[l.kind]; };
 
   function landmarks() {
     const k = Math.min(1.25, Math.max(.7, Math.sqrt(s)));
     for (const l of mapData.landmarks || []) {
-      const m = MARKS[l.kind];
+      const m = markOf(l);
       const [x, y] = toScreen(l.x + .5, l.z + .5);
       if (!m || x < -30 || y < -30 || x > w + 30 || y > h + 30) continue;
       ctx.save();
@@ -1041,7 +1047,8 @@ const map = (() => {
     }) || null;
   }
 
-  const markIcon = kind => `<svg class="mark" viewBox="-14 -14 28 28" aria-hidden="true">${MARKS[kind].parts.map(([d, fill]) => `<path d="${d}" fill="${fill}"/>`).join("")}</svg>`;
+  const markIcon = kind => markSvg(MARKS[kind]);
+  const markSvg = m => `<svg class="mark" viewBox="-14 -14 28 28" aria-hidden="true">${m.parts.map(([d, fill]) => `<path d="${d}" fill="${fill}"/>`).join("")}</svg>`;
 
   function flame(x, y, r) {
     ctx.beginPath();
@@ -1183,7 +1190,7 @@ const map = (() => {
     const t = tribeAt(bx + .5, bz + .5), v = t ? null : villageAt(bx + .5, bz + .5);
     const kept = t && loadedPaths.has(t.id) && hit.isPointInPath(loadedPaths.get(t.id), bx + .5, bz + .5) ? `<span class="kept">kept loaded</span>` : "";
     const l = landmarkAt(mouse[0], mouse[1]);
-    setHTML($("ro-land"), l ? `${markIcon(l.kind)}<b>${MARKS[l.kind].name}</b><span class="kept">${fmt(l.x)}, ${fmt(l.z)}</span>` : t ? `<span class="swatch" style="background:${esc(t.colour)}"></span><b>${esc(t.name)}</b>${t.id.startsWith("npc:") ? `<span class="kept">tribe village</span>` : t.id.startsWith("camp:") ? `<span class="kept">tribe camp</span>` : kept}`
+    setHTML($("ro-land"), l ? `${markSvg(markOf(l))}<b>${esc(l.name || MARKS[l.kind].name)}</b><span class="kept">${fmt(l.x)}, ${fmt(l.z)}</span>` : t ? `<span class="swatch" style="background:${esc(t.colour)}"></span><b>${esc(t.name)}</b>${t.id.startsWith("npc:") ? `<span class="kept">tribe village</span>` : t.id.startsWith("camp:") ? `<span class="kept">tribe camp</span>` : kept}`
       : v ? `<span class="swatch village"></span><b>${esc(v.name)}</b><span class="kept">village</span>` : "Unclaimed");
   }
 
