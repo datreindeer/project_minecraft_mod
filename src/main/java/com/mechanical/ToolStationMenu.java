@@ -65,6 +65,7 @@ public class ToolStationMenu extends AbstractContainerMenu {
                     Skills.addXp(sp, Skill.SMITHING, head.contains("steel") || head.contains("umbrite") ? 100 : head.contains("iron") ? 60 : 30);
                     com.mechanical.skills.SkillPerks.sturdy(carried, com.mechanical.skills.SkillPerks.SMITH_STURDY.value(sp), com.mechanical.skills.SkillPerks.SMITH_MASTER.roll(sp));
                     if (METAL_RODS.contains(inputs.getItem(ROD).getItem())) Skills.award(sp, "bronze_age/better_haft");
+                    if (carried.has(com.mechanical.village.TownGoods.TOWN_FORGED.get())) com.mechanical.village.Towns.award(sp, "town_forged");
                 }
                 current().ifPresent(r -> {
                     for (int i = 0; i < 3; i++) inputs.removeItem(i, r.need(i, inputs.getItem(i).getItem()));
@@ -89,7 +90,7 @@ public class ToolStationMenu extends AbstractContainerMenu {
     @Override
     public void slotsChanged(Container container) {
         ItemStack out = current()
-                .map(r -> Bronze.inheritPoor(build(r, inputs.getItem(HEAD), inputs.getItem(BINDING), inputs.getItem(ROD)), inputs))
+                .map(r -> com.mechanical.village.TownGoods.inherit(Bronze.inheritPoor(build(r, inputs.getItem(HEAD), inputs.getItem(BINDING), inputs.getItem(ROD)), inputs), inputs))
                 .orElse(ItemStack.EMPTY);
         result.setItem(0, out);
         broadcastChanges();

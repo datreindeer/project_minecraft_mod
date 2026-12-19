@@ -210,6 +210,7 @@ public final class MapNetwork {
                 clan == null ? null : clan.id()));
         ServerPlayer player = server.getPlayerList().getPlayer(viewer);
         json = Areas.withAreas(server, viewer, json);
+        json = com.mechanical.village.TownInn.withRumours(player, json); // places heard of in the towns (town-life-plan phase 3)
         return player != null && wearsAmulet(player) ? withStones(server, player, json) : json;
     }
 

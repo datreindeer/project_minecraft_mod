@@ -1123,7 +1123,8 @@ ARMOUR = {
 }
 MOSS, BARK_BROWN, SOOT_GREY, ROYAL, PLUM, SAND, SAGE, HERB_GREEN, WHEAT = (hexc("4e6a32"), hexc("6a4e30"), hexc("5c5a56"),
     hexc("2c3c8a"), hexc("5a2a5e"), hexc("c8b088"), hexc("8a9a6a"), hexc("5a7a3a"), hexc("c8a860"))
-CARAVAN_KINDS = ["woodsman", "mining", "jewelry", "hunting", "herbs", "foraging", "eastern"]
+CARAVAN_KINDS = ["woodsman", "mining", "jewelry", "hunting", "herbs", "foraging", "eastern",
+                 "northern_seeds", "southern_seeds", "maps"]  # the last three: the towns' fair (village/TownFair)
 INDIGO, CRIMSON, SAFFRON, EMERALD, SILK_CREAM = (hexc("2a3478"), hexc("a41e2e"), hexc("e2a224"), hexc("1e7a4c"),
     hexc("ece0c4"))
 CARAVAN_KIND_ROLES = ["trader", "handler", "guard"]
@@ -1258,6 +1259,48 @@ def kind_person(kind, role, i):
         if leader:
             L.collar = (GOLD, CRIMSON if L.ikat[0][0] != CRIMSON else INDIGO)
             L.cap_trim = pick(r, [FUR_WHITE, FUR_GREY, None])
+    elif kind == "northern_seeds":  # growers from the green north: undyed wool, moss and sage aprons, padded straw caps,
+        # a seed satchel at the hip and a sapling bundle in the belt
+        L.top, L.top_mat = pick(r, [hexc("8a7a5a"), hexc("6a5a3e"), MOSS]), "weave"
+        L.apron, L.apron_mat, L.apron_to = pick(r, [HERB_GREEN, SAGE, MOSS]), "weave", 17
+        L.cap = pick(r, [STRAW, WHEAT])
+        L.hips = ("satchel", "bundle")
+        L.belt_bundles = hexc("6a8a3a")
+        L.legs = hexc("5a4a34") if L.legs else None
+        if leader:
+            L.top = hexc("5a4a32")  # a long brown wool coat, a moss apron over it
+            L.fur, L.fur_kind = FUR_BROWN, "collar"
+            L.apron_to = 19
+        elif guard:
+            L.armour, L.cloak = ARMOUR["bronze_scale"], MOSS
+            L.apron, L.belt_bundles, L.cap = None, None, None
+    elif kind == "southern_seeds":  # growers from the sun: pale linen robes, a saffron or green sash, head wraps, sandals
+        L.skin = SKIN[pick(r, ["olive", "tan", "brown", "olive"])]
+        if not leader:
+            L.hair = HAIR[pick(r, ["black", "darkbrown", "black"])]
+        L.top, L.top_mat = pick(r, [LINEN, SAND, hexc("e8dcc0")]), "weave"
+        L.top_kind, L.skirt_to = "robe", 21 if leader else 18
+        L.sash = pick(r, [SAFFRON, EMERALD, hexc("b0862e")])
+        L.belt = None
+        L.headwrap = pick(r, [SAND, hexc("f0e6cc"), SAFFRON, EMERALD])
+        L.hips = ("satchel",)
+        L.trim = pick(r, [SAFFRON, EMERALD])
+        if not guard:
+            L.legs, L.boots, L.wraps, L.legs_to = LINEN, None, CORD, 20  # sandals
+        else:
+            L.armour, L.cloak = ARMOUR["bronze_lamellar"], SAND
+            L.top_kind, L.skirt_to = "tunic", 14
+    elif kind == "maps":  # map makers: deep blue and slate coats with a cream trim, dark caps, satchels of rolled charts
+        L.top, L.top_mat = pick(r, [hexc("2e3e5e"), hexc("3a3a4a"), hexc("2a4650")]), "weave"
+        L.trim = pick(r, [SILK_CREAM, LINEN])
+        L.cap = pick(r, [hexc("2a2a36"), hexc("3a2a22")])
+        L.hips = ("satchel",)
+        L.legs = hexc("3a3630") if L.legs else None
+        if leader:
+            L.necklace = "amber"  # a brass loupe on a cord
+        elif guard:
+            L.armour, L.cloak = ARMOUR["iron_scale"], hexc("2e3e5e")
+            L.trim, L.cap = None, None
         elif handler:
             L.skirt_to = 17
             L.strap, L.satchel = LEATHER, hexc("6e4a2a")

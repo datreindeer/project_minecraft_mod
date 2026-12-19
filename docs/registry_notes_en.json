@@ -12158,5 +12158,33 @@
   },
   "entity:zombie": {
     "text": "Draugr: Norse walking dead in place of zombies, eight bodies. They dig themselves up out of earth, sand and snow, scent players through walls and **throw themselves** at you (step aside when they crouch). There are no children. **Brute:** slams its fist into the ground, everyone within 3.4 blocks is hurt and thrown back: jump or back off. **Gaunt:** runs on all fours and leaps farther. **Warrior:** the shield takes everything from the front; go round it, wait for its blow, or hit it with an axe (breaks at once) or four times. **Crawler:** a Draugr at half health may lose its legs and comes on crawling. A third fewer on ordinary nights, as many as ever under a Blood Moon."
+  },
+  "fine_wool_cloak": {
+    "text": "Cloak slot. Sold only by the weaver of a temperate town, dyed in the colour of the town's field. Keeps the cold out like fur.",
+    "category": "tools"
+  },
+  "woven_rug": {
+    "text": "A flat-woven rug, two blocks long like a bed, in three patterns (diamonds, bands, crosses). Sold only by the weaver of a desert town.",
+    "category": "blocks"
+  },
+  "beaded_necklace": {
+    "text": "Neck slot: **+1 Trading**. Glass and clay beads on a sinew cord. Sold only by the stallkeepers of a savanna town.",
+    "category": "tools"
+  },
+  "journey_bread": {
+    "text": "A town baker's bread for the road: fills like a meal (8), stacks to 64 and is eaten in under a second.",
+    "category": "food"
+  },
+  "warming_draught": {
+    "text": "The herbalist's draught in temperate towns: for 10 minutes the cold does not reach you.",
+    "category": "food"
+  },
+  "cooling_draught": {
+    "text": "The herbalist's draught in desert and savanna towns: for 10 minutes the heat does not reach you (the body stays just above comfortable, even in the Magma Vents).",
+    "category": "food"
+  },
+  "saddlebags": {
+    "text": "Sold by the saddler in a town's stable (1 Silver 5 Copper). Right-click a tamed, saddled horse to strap them on; sneak and right-click with an empty hand to open their nine slots. They fall off with everything in them if the horse dies.",
+    "category": "tools"
   }
 }

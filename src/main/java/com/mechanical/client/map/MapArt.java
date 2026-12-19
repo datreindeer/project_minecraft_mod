@@ -129,6 +129,12 @@ final class MapArt {
                 {"M-2.6 1 L-2.6 -6.5 L2.6 -6.5 L2.6 1 Z", "a59d8f"},
                 {"M-11 11 L-11 0 L-8 0 L-8 2 L-5 2 L-5 0 L-2 0 L-2 2 L2 2 L2 0 L5 0 L5 2 L8 2 L8 0 L11 0 L11 11 Z", "c9c1b0"},
                 {"M-2.5 11 L-2.5 7 C-2.5 4.5 2.5 4.5 2.5 7 L2.5 11 Z", "3b2a1c"}});
+        // a ruin (village.TownInn's maps and rumours): a broken arch on its footing, a fallen block before it
+        shapes("ruin", new String[][] {
+                {"M-11 12 L-11 9 L11 9 L11 12 Z", "6f675b"},
+                {"M-9 9 L-9 -4 C-9 -10 -2 -12 1 -10 L-1 -7 C-4 -7 -5 -5 -5 -3 L-5 9 Z M5 9 L5 -1 L7 -4 L9 -2 L9 9 Z", "a59d8f"},
+                {"M-9 -4 L-9 -2 L-5 -2 L-5 -3 Z M5 3 L9 3 L9 4 L5 4 Z", "7d7466"},
+                {"M0 9 L1 5.5 L4 6 L3.5 9 Z", "8c8476"}});
         // a meteor crater: a raised rim round a dark bowl, the fallen star glowing in it and its trail
         shapes("meteor_crater", new String[][] {
                 {"M-11.5 4 C-11.5 -3.5 11.5 -3.5 11.5 4 C11.5 11.5 -11.5 11.5 -11.5 4 Z", "7a6650"},

@@ -45,6 +45,8 @@ public final class Temperature {
     public static final float MAX = 20, COMFORT = 12, HUNGRY_BELOW = 8, FREEZING_BELOW = 3;
     /** Overheating: hungry above OVERHEAT, burning above SCORCHING (one heart every 2 s). */
     public static final float OVERHEAT = 17, SCORCHING = 19;
+    /** A Cooling Draught keeps the body at most this warm. */
+    public static final float COOLED_MAX = COMFORT + 2;
     /** The air of the Ice Caves (any depth) and of the Magma Vents. */
     public static final float ICE_CAVE_AIR = 2, MAGMA_VENT_AIR = 30;
     /** Granted from code: cooling off in water in the Magma Vents. */
@@ -235,9 +237,11 @@ public final class Temperature {
             if (warmBedrollUntil(player) > level.getGameTime()) insulation += FURRED_BED_WARMTH;
             if (player.hasEffect(Kitchen.TIPSY)) insulation += Kitchen.TIPSY_WARMTH; // a warm belly
             if (player.hasEffect(Kitchen.FROST_WARD)) insulation += Kitchen.FROST_WARD_WARMTH;
+            if (player.hasEffect(com.mechanical.village.TownGoods.WARMED)) insulation = 1; // a Warming Draught: the cold does not reach you
             insulation = Math.min(insulation, 1);
             t = COMFORT - (COMFORT - t) * (1 - insulation);
         }
+        if (player.hasEffect(com.mechanical.village.TownGoods.COOLED)) t = Math.min(t, COOLED_MAX); // a Cooling Draught: the heat does not reach you
         return Math.clamp(heatCap(t, air, player.isInWaterOrRain()), 0, MAX);
     }
 

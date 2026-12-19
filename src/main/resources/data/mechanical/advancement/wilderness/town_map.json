@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/town_inn_room",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.town_map.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.town_map.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

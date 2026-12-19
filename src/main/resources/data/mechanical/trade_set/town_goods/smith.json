@@ -1,0 +1,5 @@
+{
+  "amount": 9,
+  "random_sequence": "mechanical:trade_set/town_goods/smith",
+  "trades": "#mechanical:town_goods/smith"
+}

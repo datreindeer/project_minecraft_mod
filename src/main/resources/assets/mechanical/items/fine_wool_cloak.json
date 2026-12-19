@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mechanical:item/fine_wool_cloak",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -7455948
+      }
+    ]
+  }
+}

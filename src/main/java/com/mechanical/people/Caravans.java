@@ -127,6 +127,32 @@ public final class Caravans {
         return leader;
     }
 
+    /** The leader's tag: a town's fair (trading with it earns town_fair). */
+    public static final String FAIR = "mechanical_fair";
+
+    /**
+     * A town's fair (village/TownFair): a big caravan of {@code kind} set up at {@code stop}, the team facing {@code yaw},
+     * staying until game time {@code leaveAt}. Returns the leader (null if it could not be made).
+     */
+    public static Tribesperson fair(ServerLevel level, BlockPos stop, Identifier kind, float yaw, long leaveAt) {
+        Tribesperson leader = spawn(level, stop, kind, true, yaw);
+        if (leader == null) return null;
+        for (Tribesperson t : leader.groupNearby(16)) t.leaveAt = leaveAt;
+        leader.leaveAt = leaveAt;
+        leader.addTag(FAIR);
+        return leader;
+    }
+
+    /** The game time {@code t}'s caravan sets off at (-1: it is not a caravan's). */
+    public static long leavesAt(Tribesperson t) {
+        return t.leaveAt;
+    }
+
+    /** The whole caravan with {@code leader} goes now (the tests). */
+    public static void leaveAllNow(Tribesperson leader) {
+        leaveAll(leader);
+    }
+
     /** Path ground under {@code surface}: a trodden trail, a dirt path, gravel, packed mud or coarse dirt. */
     static boolean onPath(ServerLevel level, BlockPos surface) {
         return pathGround(level.getBlockState(surface.below()));

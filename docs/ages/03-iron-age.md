@@ -932,3 +932,60 @@ Städerna är möblerade med **Storage Barrel** i stället för vanliga Barrel, 
 | 8 | A Seal of Your Own | 1 Flawless Ruby, och staden räknar dig som vän | Town Signet |
 
 Skill-nivåerna räknas utan bonus från smycken. Varje stad har sin egen rad. Raden börjar om från början sedan v0.267.0.
+
+## Stadens specialvaror (byggt, town-life-plan fas 1)
+
+Varje stadsland säljer högst 3 sorters varor som inte finns någon annanstans: inte hos karavaner, stammar eller vanliga villagers. Vilka väljs ur stadens seed bland de yrken staden har, klimatets egna först (`village/TownGoods.java`, data `scripts/gen_town_goods.py`, handelslistorna `trade_set/town_goods/<sort>`). De säljs av hantverkaren själv, ur stadens lager.
+
+| Sort | Säljs av | Klimat | Varor |
+|---|---|---|---|
+| smith | smeden | alla | **Town-forged** verktygsdelar: Bronze Pickaxe/Axe Head (3 Silver), Bronze Sword Blade (4), Iron Pickaxe/Axe Head (6), Iron Sword Blade (8), Iron Tool Rod (3), Steel Pickaxe Head, Steel Sword Blade (2 Gold). Bara metaller spelaren har nått (åldersfliken root) visas |
+| baker | bagaren | alla | **Journey Bread** ×4 (6 Copper) |
+| weaver | väveren | tempererat | **Fine Wool Cloak** (4 Silver), i stadens fältfärg |
+| herbalist | örtkvinnan | tempererat | **Warming Draught** (1 Silver) |
+| desert | väveren | öken | **Woven Rug** i tre mönster (3 Silver) |
+| desert_market | månglarna | öken | Dried Dates, Sweet Spice, Golden Spice, Pickling Spice |
+| savanna | månglarna | savann | **Beaded Necklace** (5 Silver), Jerky |
+| hot_herbalist | örtkvinnan | öken, savann | **Cooling Draught** (1 Silver) |
+
+- **Town-forged:** ett verktyg som sätts ihop vid Tool Station av en town-forged del blir town-forged: +10 % hållbarhet och brytfart (raden "Town-forged" i tooltipen).
+- **Fine Wool Cloak:** Cloak-platsen, värmer som päls (`#mechanical:fur_insulation`), armor 1.
+- **Beaded Necklace:** Neck-platsen, +1 Trading.
+- **Journey Bread:** 8 mat, 0,9 mättnad, äts på 0,8 s.
+- **Warming Draught / Cooling Draught:** effekten Warmed / Cooled i 10 minuter: kylan respektive hettan når dig inte (Cooled håller kroppen på högst 14).
+- **Woven Rug:** två block lång, som en säng. Den del man sätter är huvudet, foten hamnar dit man tittar.
+
+Advancements (vildmarksfliken, efter *Market Day*): **Made in Town** (köp en specialvara) och **Town Steel** (sätt ihop ett verktyg av en town-forged del). Test: `town_goods_unique`, `town_goods_climate`, `town_goods_store`.
+
+## Stadens tjänster (byggt, town-life-plan fas 2 och 3)
+
+Tjänsterna nås som knappar i samtalet med den som har yrket, när den står på sin arbetsplats (`village/TownServices.java`, `TownInn.java`, `TownVault.java`).
+
+| Vem | Knapp | Vad |
+|---|---|---|
+| smeden (och verktygs-, rustnings- och vapensmeden) | **Mend this** | lagar verktyget i handen helt. Pris: metallens värde (10 + 10 per metallsteg, Copper) gånger hur slitet det är |
+| smeden | **Reinforce this** | +25 % hållbarhet, en gång per verktyg (raden "Reinforced" i tooltipen). Pris: 2 × metallvärdet + 20 |
+| sadelmakaren (ny post i stallet) | handel | Saddle (3 Silver), **Saddlebags** (4 Silver), Leather Horse Armor (5 Silver), Lead ×2 (4 Copper) |
+| stallmästaren (ny post i stallet) | **Hire a horse** | en sadlad häst för 3 Silver + 2 Gold i deposition, i 3 dagar. Lämnas den oberiden hos en stallmästare (vilken stad som helst) kommer depositionen tillbaka; går tiden ut går hästen hem och depositionen är borta |
+| värdshusvärden | **Rent a bed** | en gästsäng (ingen invånares) för 1 Silver: man vaknar där efter döden i 3 dagar |
+| värdshusvärden | handel | kartor (2 Silver) till närmaste andra stad, fattiga by och Elkwight-ruin |
+| värdshusvärden, tapparna, alla på rast | **Any news?** | ett rykte om dagen per person: en plats som hamnar blek på kartan tills man varit där |
+| förvaltaren | **My vault** | 27 fack, samma i alla städer, kvar efter döden. 1 Copper per insättning |
+| förvaltaren | **Change coins** | myntväxling utan avgift |
+
+- **Saddlebags:** högerklicka på en tämjd, sadlad häst för att spänna på dem. Smyg och högerklicka med tom hand för att öppna de nio facken. Faller av med allt i om hästen dör.
+
+Advancements (vildmarksfliken): **Good as New**, **Built to Last**, **Packed for the Road**, **A Horse for Hire**, **A Room for the Night**, **Safe Keeping**, **The Innkeeper's Map**, **Word on the Street**. Test: `town_smith_mend`, `town_smith_reinforce`, `town_saddlebags`, `town_stable_hire`, `town_inn_rent`, `town_vault`, `town_maps`, `town_rumour`.
+
+## Marknadsdag (byggt, town-life-plan fas 4)
+
+Var 4:e dag (förskjutet efter stadens seed) ställer en stor karavan upp sig på torget 08–18 (`village/TownFair.java`). Varannan gång kommer frön och plantor från det andra klimatet, annars kartor eller smycken. Sorterna kommer bara till marknader.
+
+| Sort | Till | Säljer |
+|---|---|---|
+| Seeds & Saplings of the South | tempererade städer | Almond, Peach, Apricot, Date Palm, Olive, Fig, Carob, Pistachio, Persimmon Sapling, Sesame Seeds, Saffron Corm, Dates, Olives; sällsynt Mango, Avocado, Lime Sapling |
+| Seeds & Saplings of the North | öken och savann | Apple, Pear, Plum, Sweet/Sour Cherry, Walnut, Chestnut, Quince, Rowan, Beech, Linden Sapling, Wheat/Beetroot Seeds, Potato, Carrot, Flax/Mustard/Dill Seeds; sällsynt Medlar, Mulberry Sapling |
+| Maps & Charts | alla | Map, Compass, Paper, Book, Book and Quill, Swan Quill, Soot Ink, Clock, Spyglass, Item Frame; sällsynt Recovery Compass, Lodestone |
+| Jewelry & Gemstones | alla utom öken | som karavanen |
+
+Värdshusvärden, tapparna och månglarna säger när nästa marknad är. Advancement: **The Fair Comes to Town** (handla med marknadens karavan). Test: `town_fair_day`, `town_fair_goods`.

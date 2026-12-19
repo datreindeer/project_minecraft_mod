@@ -12152,5 +12152,33 @@
   },
   "entity:zombie": {
     "text": "Draugr: nordiska gengångare i stället för zombies, åtta kroppar. De gräver sig upp ur jord, sand och snö, vädrar spelare genom väggar och **kastar sig fram** (ta ett steg åt sidan när de kurar ihop sig). Barn finns inte. **Brute:** slår näven i marken, alla inom 3,4 block skadas och kastas undan: hoppa eller backa. **Gaunt:** springer på alla fyra och hoppar längre. **Warrior:** skölden tar allt framifrån; gå runt, vänta på hugget eller slå med en yxa (bryts direkt) eller fyra gånger. **Crawler:** en Draugr på halva livet kan tappa benen och fortsätter krypande. En tredjedel färre vanliga nätter, oförändrat under Blood Moon."
+  },
+  "fine_wool_cloak": {
+    "text": "Cloak-plats. Säljs bara av väveren i en tempererad stad, färgad i stadens fältfärg. Värmer som päls mot kylan.",
+    "category": "tools"
+  },
+  "woven_rug": {
+    "text": "Platt vävd matta, två block lång som en säng, i tre mönster (romber, ränder, kors). Säljs bara av väveren i en ökenstad.",
+    "category": "blocks"
+  },
+  "beaded_necklace": {
+    "text": "Neck-plats: **+1 Trading**. Pärlor av glas och lera på en senetråd. Säljs bara av månglarna i en savannstad.",
+    "category": "tools"
+  },
+  "journey_bread": {
+    "text": "Bagarens resbröd i städerna: mättar som ett mål mat (8), stackas till 64 och äts på mindre än en sekund.",
+    "category": "food"
+  },
+  "warming_draught": {
+    "text": "Örtkvinnans dryck i tempererade städer: i 10 minuter når kylan dig inte.",
+    "category": "food"
+  },
+  "cooling_draught": {
+    "text": "Örtkvinnans dryck i öken- och savannstäder: i 10 minuter når hettan dig inte (kroppen hålls strax över behaglig, också vid Magma Vents).",
+    "category": "food"
+  },
+  "saddlebags": {
+    "text": "Säljs av sadelmakaren i stadens stall (4 Silver). Högerklicka på en tämjd, sadlad häst för att spänna på dem; smyg och högerklicka med tom hand för att öppna de nio facken. Faller av med innehållet om hästen dör.",
+    "category": "tools"
   }
 }

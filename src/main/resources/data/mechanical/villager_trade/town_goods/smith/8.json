@@ -1,0 +1,15 @@
+{
+  "wants": {
+    "id": "mechanical:gold_coin",
+    "count": 2
+  },
+  "gives": {
+    "id": "mechanical:steel_sword_blade",
+    "components": {
+      "mechanical:town_forged": {}
+    }
+  },
+  "max_uses": 1,
+  "xp": 5,
+  "reputation_discount": 0.05
+}

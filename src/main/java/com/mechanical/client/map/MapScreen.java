@@ -647,7 +647,7 @@ public final class MapScreen extends Screen {
             if (!inMap(x, y) || inside(p) && zoom < 0.3F) continue; // from far off the Capital is its emblem alone
             boolean lit = p == hoverPlace;
             if (lit) icon(g, x, y, Math.round(36 * k), MapArt.GLOW, -1);
-            icon(g, x, y, Math.round((lit ? 26 : 21) * k), MapArt.icon(p.kind()), -1);
+            icon(g, x, y, Math.round((lit ? 26 : 21) * k), MapArt.icon(p.kind()), p.heard() ? 0x90FFFFFF : -1); // a place only heard of: pale
         }
     }
 
@@ -828,8 +828,9 @@ public final class MapScreen extends Screen {
         int swatch = -1;
         if (hoverPlace != null) {
             String kind = hoverPlace.kind();
-            what = Component.translatable(kind.equals("tribe_village") ? "gui.mechanical.map.tribe_village" : "gui.mechanical.map.place." + kind);
-            note = Component.translatable("gui.mechanical.map.coords", hoverPlace.x(), hoverPlace.z());
+            what = hoverPlace.name() != null ? Component.literal(hoverPlace.name())
+                    : Component.translatable(kind.equals("tribe_village") ? "gui.mechanical.map.tribe_village" : "gui.mechanical.map.place." + kind);
+            note = hoverPlace.heard() ? Component.translatable("gui.mechanical.map.heard_of") : Component.translatable("gui.mechanical.map.coords", hoverPlace.x(), hoverPlace.z());
         } else if (hoverLand != null) {
             what = Component.literal(hoverLand.name());
             swatch = hoverLand.colour();

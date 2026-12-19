@@ -1,0 +1,116 @@
+{
+  "animal": "horse",
+  "cargo": [
+    "minecraft:barrel",
+    "minecraft:chest",
+    "minecraft:map",
+    "minecraft:paper",
+    "minecraft:compass",
+    "minecraft:book",
+    "mechanical:swan_quill",
+    "minecraft:paper",
+    "minecraft:chest",
+    "minecraft:filled_map",
+    "mechanical:soot_ink",
+    "minecraft:writable_book"
+  ],
+  "purse": [
+    200,
+    360
+  ],
+  "sells": [
+    {
+      "item": "minecraft:map",
+      "price": 6,
+      "stock": 6
+    },
+    {
+      "item": "minecraft:compass",
+      "price": 20,
+      "stock": 2,
+      "age": 1
+    },
+    {
+      "item": "minecraft:paper",
+      "price": 4,
+      "count": 8,
+      "stock": 6
+    },
+    {
+      "item": "minecraft:book",
+      "price": 6
+    },
+    {
+      "item": "minecraft:writable_book",
+      "price": 10,
+      "stock": 3
+    },
+    {
+      "item": "mechanical:swan_quill",
+      "price": 10,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:soot_ink",
+      "price": 5,
+      "count": 4
+    },
+    {
+      "item": "minecraft:clock",
+      "price": 30,
+      "stock": 1,
+      "age": 1
+    },
+    {
+      "item": "minecraft:spyglass",
+      "price": 40,
+      "stock": 1,
+      "age": 2
+    },
+    {
+      "item": "minecraft:item_frame",
+      "price": 6,
+      "count": 2,
+      "stock": 3
+    },
+    {
+      "item": "minecraft:recovery_compass",
+      "price": 200,
+      "stock": 1,
+      "age": 2,
+      "rare": true
+    },
+    {
+      "item": "minecraft:lodestone",
+      "price": 100,
+      "stock": 1,
+      "age": 2,
+      "rare": true
+    }
+  ],
+  "buys": [
+    {
+      "item": "minecraft:leather",
+      "price": 4,
+      "count": 2,
+      "stock": 6
+    },
+    {
+      "item": "minecraft:feather",
+      "price": 3,
+      "count": 8,
+      "stock": 6
+    },
+    {
+      "item": "minecraft:ink_sac",
+      "price": 4,
+      "count": 4
+    },
+    {
+      "item": "minecraft:sugar_cane",
+      "price": 3,
+      "count": 16
+    }
+  ],
+  "weight": 0
+}

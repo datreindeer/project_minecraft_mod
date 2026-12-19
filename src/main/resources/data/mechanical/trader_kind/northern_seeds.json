@@ -1,0 +1,166 @@
+{
+  "animal": "horse",
+  "cargo": [
+    "minecraft:barrel",
+    "mechanical:bark_basket",
+    "minecraft:barrel",
+    "mechanical:apple_sapling",
+    "mechanical:pear_sapling",
+    "minecraft:wheat_seeds",
+    "mechanical:sweet_cherry_sapling",
+    "mechanical:walnuts",
+    "mechanical:bark_basket",
+    "mechanical:chestnuts",
+    "mechanical:rowan_berries",
+    "mechanical:linden_sapling"
+  ],
+  "purse": [
+    200,
+    340
+  ],
+  "sells": [
+    {
+      "item": "mechanical:apple_sapling",
+      "price": 10,
+      "stock": 3
+    },
+    {
+      "item": "mechanical:pear_sapling",
+      "price": 10,
+      "stock": 3
+    },
+    {
+      "item": "mechanical:plum_sapling",
+      "price": 10,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:sweet_cherry_sapling",
+      "price": 10,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:sour_cherry_sapling",
+      "price": 8,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:walnut_sapling",
+      "price": 20,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:chestnut_sapling",
+      "price": 20,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:quince_sapling",
+      "price": 10,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:rowan_sapling",
+      "price": 6,
+      "stock": 2
+    },
+    {
+      "item": "mechanical:beech_sapling",
+      "price": 6,
+      "count": 2
+    },
+    {
+      "item": "mechanical:linden_sapling",
+      "price": 6,
+      "count": 2
+    },
+    {
+      "item": "minecraft:wheat_seeds",
+      "price": 4,
+      "count": 8
+    },
+    {
+      "item": "minecraft:beetroot_seeds",
+      "price": 4,
+      "count": 8
+    },
+    {
+      "item": "minecraft:potato",
+      "price": 6,
+      "count": 4,
+      "stock": 3
+    },
+    {
+      "item": "minecraft:carrot",
+      "price": 6,
+      "count": 4,
+      "stock": 3
+    },
+    {
+      "item": "mechanical:flax_seeds",
+      "price": 8,
+      "count": 4,
+      "stock": 3,
+      "age": 1
+    },
+    {
+      "item": "mechanical:mustard_seeds",
+      "price": 6,
+      "count": 4,
+      "stock": 3
+    },
+    {
+      "item": "mechanical:dill_seeds",
+      "price": 6,
+      "count": 4,
+      "stock": 3
+    },
+    {
+      "item": "mechanical:medlar_sapling",
+      "price": 30,
+      "stock": 1,
+      "rare": true
+    },
+    {
+      "item": "mechanical:mulberry_sapling",
+      "price": 30,
+      "stock": 1,
+      "rare": true
+    }
+  ],
+  "buys": [
+    {
+      "item": "mechanical:dates",
+      "price": 4,
+      "count": 4,
+      "stock": 6
+    },
+    {
+      "item": "mechanical:dried_dates",
+      "price": 5,
+      "count": 4,
+      "stock": 6
+    },
+    {
+      "item": "mechanical:figs",
+      "price": 4,
+      "count": 4
+    },
+    {
+      "item": "mechanical:olives",
+      "price": 4,
+      "count": 6
+    },
+    {
+      "item": "mechanical:pomegranates",
+      "price": 4,
+      "count": 2
+    },
+    {
+      "item": "mechanical:lemons",
+      "price": 4,
+      "count": 2
+    }
+  ],
+  "weight": 0
+}
