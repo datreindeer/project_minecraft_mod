@@ -57,15 +57,31 @@ leaf/knot/tree-rune glyphs; swamp waving cracks and broken ripple rings, carved 
 glyphs, black water and algae in the joints; mountain hard angular faults with spurs, chisel tooling, claw/hammer/chisel
 glyphs; plains burial-spiral and barrow-mound glyphs, chalk spirals in the outer course, chalk-white joints.
 
-**Model prototype (2026-12-20, NOT in the game, waiting for the user's verdict):** scripts/gen_ritual_model.py draws the
-whole circle built from box models instead of blocks (`--shots <dir>`, no client; writes nothing to the mod). One shape
-throughout, the talon: obelisks as fangs hooked in over the circle, claws cupping the blood bowl, braziers on talon legs,
-outer stones leaning in like teeth with a gate of the two tallest, four chains from the obelisks binding a 3D Eye (stepped
-almond lids that part like jaws, a crown of spines). Floor: four rings of flags each turned to its place on the ring
-(some heaved or gone) plus a kerb of bloodstone teeth, carved from one polar picture (cracks, four channels to the
-obelisks, a glyph on every flag of the second ring), over a ground picture that burns in the joints and frays to ash.
-The glow ramp is a parameter (base ember, Plains green shown). Building it in means block entity models over invisible
-collision blocks; not started.
+**Built as models (v0.498.0, 2026-12-20; the user approved the prototype pictures: "Ser jättebra ut"):** the circle's
+own pieces are box models, not block models. scripts/gen_ritual_model.py makes them (run it AFTER gen_ritual_blocks.py:
+it writes RitualGeometry.java, textures/entity/ritual/<piece>_<look>[_glow].png in the seven looks, and the floor
+block's picture floor_<look>[_glow].png; `--shots <dir>` only draws pictures, no client). One shape throughout, the
+talon: obelisks as fangs hooked in over the circle, claws cupping the blood bowl, braziers on talon legs, outer stones
+leaning in like teeth, four chains from the obelisks binding a 3D Eye (stepped almond lids that part like jaws, a crown
+of spines). Floor: four rings of flags each turned to its place on the ring (some heaved or gone) plus a kerb of
+bloodstone teeth, carved from one polar picture (cracks, four channels to the obelisks, a glyph on every flag of the
+second ring).
+- **Who draws it:** RitualAltarRenderer, from the altar's block entity: floor, altar, four obelisks, four braziers, the
+  Eye, and a stone on every Ritual Ruin block within 12 blocks (found by a scan every 100 ticks; tall -> fang or twin,
+  stub, fallen, shard -> small twin). The glow layer is dimmed and breathing while the circle waits, full while a ritual
+  runs, off for a player who has won it.
+- **Blocks stay, unseen:** altar, obelisk, brazier, dais and Ritual Ruin blocks keep their collision, light, particles
+  and loot but have RenderShape.INVISIBLE. Their old block models and the flat Eye textures are unused. Layout,
+  RitualCircle and `/ritual regen` are unchanged; the biome relics are still blocks.
+- **The floor block** still draws one picture across the circle, now the ground under the flags: a black crust that
+  burns in its cracks. The flags stand about 1.5 px over its collision, so feet sink that much into them (raising the
+  collision risks mobs spawned at floor level starting inside the block).
+- **Different from the prototype pictures:** the game's layout rules: braziers at 7 on the axes, obelisks at (+-4, +-4),
+  no gate of two tall stones, outer stones where the Ruin blocks are.
+- **Learned from the client:** daylight shows every texel raw. The land's touch (rime, chalk...) must be thin and
+  blended, bloodstone dark, and the ground's glow only in cracks; brazier flames are glow-only texels so nothing is left
+  of them when the circle is dead.
+- **Not verified in game:** the spent look, z-fighting, cost with many circles in view, view distance 160.
 
 ## Materials per level (agreed 2026-12-19; amounts are starting guesses, tune in play)
 Per surviving player. Rift materials and Umbrite are NOT used here.

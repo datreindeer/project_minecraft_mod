@@ -49,4 +49,9 @@ public class RitualObeliskBlock extends Block {
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPES[state.getValue(PART).ordinal()];
     }
+
+    @Override
+    protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+        return net.minecraft.world.level.block.RenderShape.INVISIBLE; // drawn by the altar's renderer (client/ritual/RitualAltarRenderer)
+    }
 }

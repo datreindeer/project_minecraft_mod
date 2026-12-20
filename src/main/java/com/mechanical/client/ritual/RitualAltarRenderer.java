@@ -1,5 +1,10 @@
 package com.mechanical.client.ritual;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
@@ -10,6 +15,15 @@ import com.mechanical.ritual.RitualBlocks;
 import com.mechanical.ritual.RitualProps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -31,18 +45,24 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
- * Over a Ritual Circle's altar, two blocks over its bowl: the Eye, turned to whoever looks at it and drawn for him alone: shut while the circle
- * waits (a closed eye: a heavy veined upper lid shut down over the lower, lashes hanging off the seam, light leaking from it,
- * tied to the bowl under it by a haze and rising motes), open on the same outline (the lid pulled back, a wet veined ball, a
- * burning iris with a slit pupil, a beam of light up out of the pupil) while a ritual runs, dark, cracked through and sunk askew once he has won it,
- * ash sifting off it. While the
+ * A Ritual Circle, drawn whole from its altar as one sculpture of box models (scripts/gen_ritual_model.py) over the
+ * circle's blocks, which only keep the collision: the floor's rings of flags and its kerb, the altar and the claws that
+ * cup its bowl, the four obelisks hooked in over it with the chains that bind the Eye, the braziers, and a leaning stone
+ * wherever a Ritual Ruin block stands within {@link #REACH} (found by looking, every five seconds). Over the bowl the
+ * Eye, turned to whoever looks at it and drawn for him alone: shut while the circle waits (light leaking from between
+ * its lids, tied to the bowl under it by a haze and rising motes), its lids parted like jaws on a burning iris with a
+ * slit pupil while a ritual runs, a beam of light up out of it; once he has won it, dark, sunk and askew, ash sifting
+ * off it, and nothing in the circle burns for him. While the
  * ritual is sealed, the barrier: a translucent wall in the circle's glow (its boss's colour) round the circle at {@link Ritual#BARRIER}, {@link Ritual#HEIGHT}
  * high, bright at the foot and fading up, with a dashed edge along its top and a faint lid.
  */
 public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlockEntity, RitualAltarRenderer.State> {
-    private static final Identifier SHUT = art("ritual_eye_shut"), OPEN = art("ritual_eye_open"), CRACKED = art("ritual_eye_cracked"), WALL = art("ritual_barrier");
-    /** By the circle's glow (RitualProps.GLOW: 0 the Rift's ember, then Ritual.Group order): the open Eye's burning iris and the shut one's leaking light. */
-    private static final Identifier[] OPEN_GLOW = new Identifier[7], SHUT_GLOW = new Identifier[7];
+    private static final Identifier WALL = art("ritual_barrier");
+    /** The circle's models (scripts/gen_ritual_model.py): the stones are the four last. */
+    private static final String[] PIECES = {"floor", "altar", "eye", "obelisk", "brazier", "stone_fang", "stone_twin", "stone_stub", "stone_fallen"};
+    private static final int FLOOR = 0, ALTAR = 1, EYE = 2, OBELISK = 3, BRAZIER = 4, STONE = 5, REACH = 12;
+    /** By piece and look (RitualProps.GLOW: 0 the Rift's ember, then Ritual.Group order): its skin and what burns on it. */
+    private static final Identifier[][] SKIN = new Identifier[PIECES.length][7], LIT = new Identifier[PIECES.length][7];
     /**
      * The glow's deep and light colour (RGB), each group its boss's: ember; Hoarwight's ice blue; the Sun-Scoured King's
      * amber; the Rootmother's sickly yellow-green; the Drowned Mother's drowned green; the Stonehewn's forge orange; the
@@ -52,10 +72,15 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
             {0x46B030, 0xA6FF78}, {0xFF5A12, 0xFFAA50}, {0x3F9A64, 0xA0FFBE}};
 
     static {
-        for (int i = 0; i < 7; i++) {
-            OPEN_GLOW[i] = art(i == 0 ? "ritual_eye_open_glow" : "ritual_eye_open_glow_" + i);
-            SHUT_GLOW[i] = art(i == 0 ? "ritual_eye_shut_glow" : "ritual_eye_shut_glow_" + i);
-        }
+        for (int p = 0; p < PIECES.length; p++)
+            for (int look = 0; look < 7; look++) {
+                SKIN[p][look] = art("ritual/" + PIECES[p] + "_" + look);
+                LIT[p][look] = art("ritual/" + PIECES[p] + "_" + look + "_glow");
+            }
+    }
+
+    private static ModelLayerLocation layer(int piece) {
+        return new ModelLayerLocation(Identifier.fromNamespaceAndPath(Mechanical.MODID, "ritual_" + PIECES[piece]), "main");
     }
 
     /** The glow colour {@code k} (0 deep, 1 light) of glow {@code look} at alpha {@code a}. */
@@ -63,8 +88,8 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
         return ARGB.color(a, GLOW[look][k]);
     }
     private static final int FULL = 15728880, SIDES = 72;
-    /** The Eye's height over the altar block, and the blood's in its bowl; the pupil's height in the open Eye's quad (its texture's row 15.4 of 32). */
-    private static final float EYE_Y = 3.9F, BOWL_Y = 1.93F, PUPIL = 0.5F - 15.4F / 32;
+    /** The Eye's height over the altar block, and the blood's in its bowl; the Eye's height in its model (62 of its pixels up). */
+    private static final float EYE_Y = 3.9F, BOWL_Y = 1.93F, EYE_IN_MODEL = 62 / 16F;
 
     private static Identifier art(String name) {
         return Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/" + name + ".png");
@@ -76,9 +101,89 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
         boolean sealed;
         float time;
         int look;
+        /** Which way the Eye turns to look at the camera. */
+        float eyeYaw;
+        List<Stone> stones = List.of();
     }
 
-    public RitualAltarRenderer(BlockEntityRendererProvider.Context context) {}
+    /** A leaning stone where a Ritual Ruin block stands: where from the altar block's corner, which model, turned and scaled how. */
+    private record Stone(float x, float y, float z, int piece, float yaw, float scale, int look, int light) {}
+
+    private record Scan(long at, List<Stone> stones) {}
+
+    /** The Eye: its lids part by {@code open} (0 shut, 1 wide). */
+    private static final class EyeModel extends Model<Float> {
+        private final ModelPart up, low;
+
+        EyeModel(ModelPart root) {
+            super(root, RenderTypes::entityCutout);
+            up = root.getChild("eye").getChild("lid_up");
+            low = root.getChild("eye").getChild("lid_low");
+        }
+
+        @Override
+        public void setupAnim(Float open) {
+            super.setupAnim(open);
+            up.xRot = -0.62F * open;
+            low.xRot = 0.42F * open;
+        }
+    }
+
+    private final ModelPart[] parts = new ModelPart[PIECES.length];
+    private final EyeModel eyeModel;
+    private final Map<RitualAltarBlockEntity, Scan> scans = new WeakHashMap<>();
+
+    public RitualAltarRenderer(BlockEntityRendererProvider.Context context) {
+        for (int p = 0; p < PIECES.length; p++) parts[p] = context.bakeLayer(layer(p));
+        eyeModel = new EyeModel(parts[EYE]);
+    }
+
+    /** The stones of its ring: one for every Ritual Ruin block round the altar, looked for again every five seconds. */
+    private List<Stone> stones(RitualAltarBlockEntity altar) {
+        Level level = altar.getLevel();
+        if (level == null) return List.of();
+        Scan scan = scans.get(altar);
+        if (scan != null && Math.abs(level.getGameTime() - scan.at) < 100) return scan.stones;
+        List<Stone> out = new ArrayList<>();
+        BlockPos o = altar.getBlockPos();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int dx = -REACH; dx <= REACH; dx++)
+            for (int dz = -REACH; dz <= REACH; dz++) {
+                double d = Math.hypot(dx, dz);
+                if (d > REACH + 0.5) continue;
+                for (int dy = -7; dy <= 8; dy++) {
+                    BlockState s = level.getBlockState(p.set(o.getX() + dx, o.getY() + dy, o.getZ() + dz));
+                    if (!s.is(RitualBlocks.RUIN.get())) continue;
+                    long seed = Mth.getSeed(p);
+                    float r1 = (seed >> 8 & 255) / 255F, r2 = (seed >> 16 & 255) / 255F;
+                    int shape = s.getValue(RitualProps.Ruin.SHAPE);
+                    // 0 tall leaning: a fang, or two from one foot; 1 stub; 2 fallen; 3 shard: the small twin
+                    int piece = STONE + (shape == 0 ? r1 < 0.7F ? 0 : 1 : shape == 1 ? 2 : shape == 2 ? 3 : 1);
+                    // rubble inside the ring; out on it the tall ones tower
+                    float scale = d < 9 ? 0.4F + 0.3F * r2 : shape == 0 ? 0.95F + 0.5F * r2 : 0.8F + 0.4F * r2;
+                    // where the ground drops beside it a wide foot, loose rubble or a fallen length would hang in the air:
+                    // there it is a lone fang no wider than its block
+                    boolean ledge = false;
+                    for (Direction side : Direction.Plane.HORIZONTAL) ledge |= !ground(level, p.relative(side).below());
+                    if (piece == STONE + 3) // it lies in toward the altar, three blocks long
+                        for (int k = 1; k <= 3 && d > 0; k++)
+                            ledge |= !ground(level, p.offset(-(int) Math.round(dx / d * k), -1, -(int) Math.round(dz / d * k)));
+                    if (ledge) {
+                        piece = STONE;
+                        scale = Math.min(scale, 0.9F);
+                    }
+                    out.add(new Stone(dx + 0.5F, dy, dz + 0.5F, piece, (float) Mth.atan2(dx, dz) + (r1 - 0.5F) * 0.6F, scale,
+                            s.getValue(RitualProps.Ruin.LOOK), LightCoordsUtil.getLightCoords(level, p)));
+                }
+            }
+        scan = new Scan(level.getGameTime(), List.copyOf(out));
+        scans.put(altar, scan);
+        return scan.stones;
+    }
+
+    private static boolean ground(Level level, BlockPos at) {
+        return level.getBlockState(at).isFaceSturdy(level, at, Direction.UP);
+    }
 
     @Override
     public State createRenderState() {
@@ -94,50 +199,61 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
         state.sealed = altar.sealed();
         state.look = RitualProps.look(altar.group());
         state.time = (altar.getLevel() == null ? 0 : altar.getLevel().getGameTime() % 24000) + partialTicks;
+        Vec3 centre = Vec3.atBottomCenterOf(altar.getBlockPos());
+        state.eyeYaw = (float) Mth.atan2(centre.x - camera.x, centre.z - camera.z); // a model's front is -z
+        state.stones = stones(altar);
+    }
+
+    /** One of the circle's models standing at (x, y, z) from the altar block's corner, its front turned by {@code yaw}. */
+    private void piece(PoseStack pose, SubmitNodeCollector collector, int piece, int look, float x, float y, float z, float yaw, float scale,
+            int light, int tint, int lit) {
+        pose.pushPose();
+        pose.translate(x, y, z);
+        pose.rotate(new Quaternionf().rotationY(yaw));
+        pose.scale(-scale, -scale, scale); // as an entity's model: y down, its feet at 24 pixels
+        pose.translate(0, -1.501F, 0);
+        collector.submitModelPart(parts[piece], pose, RenderTypes.entityCutout(SKIN[piece][look]), light, OverlayTexture.NO_OVERLAY, null, tint, 0);
+        if (lit != 0) collector.submitModelPart(parts[piece], pose, RenderTypes.eyes(LIT[piece][look]), FULL, OverlayTexture.NO_OVERLAY, null, lit, 0);
+        pose.popPose();
     }
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         float t = state.time;
-        // the Eye: a billboard facing the camera, bobbing a little; once broken, sunk lower and hanging askew
-        float y = state.eye == 2 ? EYE_Y - 0.35F : EYE_Y + Mth.sin(t * 0.05F) * 0.06F;
+        // what burns: dimmed and breathing while the circle waits, full while a ritual runs, dead once he has won it
+        boolean spent = state.eye == 2, open = state.eye == 1;
+        float burn = spent ? 0 : open ? 0.92F + 0.08F * Mth.sin(t * 0.25F) : 0.62F + 0.12F * Mth.sin(t * 0.06F);
+        int lit = spent ? 0 : ARGB.colorFromFloat(1, burn, burn, burn), tint = spent ? ARGB.color(255, 190, 186, 182) : -1;
+        int look = state.look, light = state.lightCoords;
+        piece(pose, collector, FLOOR, look, 0.5F, 0, 0.5F, 0, 1, light, tint, lit);
+        piece(pose, collector, ALTAR, look, 0.5F, 0, 0.5F, 0, 1, light, tint, lit);
+        for (int k = 0; k < 4; k++) {
+            float a = Mth.PI / 4 + k * Mth.HALF_PI, b = k * Mth.HALF_PI; // obelisks at (+-4, +-4), braziers at 7 on the sides
+            piece(pose, collector, OBELISK, look, 0.5F + Mth.sin(a) * 5.657F, 0, 0.5F + Mth.cos(a) * 5.657F, a, 1, light, tint, lit);
+            piece(pose, collector, BRAZIER, look, 0.5F + Mth.sin(b) * 7, 0, 0.5F + Mth.cos(b) * 7, b, 1, light, tint, lit);
+        }
+        for (Stone s : state.stones) piece(pose, collector, s.piece, s.look, s.x, s.y - 0.06F * s.scale, s.z, s.yaw, s.scale, s.light, tint, lit);
+        // the Eye, turned to the camera, bobbing a little; once broken, sunk lower and hanging askew
+        float y = spent ? EYE_Y - 0.35F : EYE_Y + Mth.sin(t * 0.05F) * 0.06F;
         pose.pushPose();
         pose.translate(0.5F, y, 0.5F);
-        pose.rotate(new Quaternionf(camera.orientation));
-        if (state.eye == 2) pose.rotate(new Quaternionf().rotationZ(0.24F));
-        float w = 1.0F, h = 0.5F; // shut, open and spent alike: two blocks wide, one outline
-        if (state.eye != 2) {
-            // the flesh, solid; then its light (shut: leaking out of the seam, pulsing slowly; open: the iris burning), a hair in front, either side
-            boolean open = state.eye == 1;
-            quad(pose, collector, RenderTypes.entityCutout(open ? OPEN : SHUT), w, h, 0, -1);
-            int glow = open ? (int) (215 + 40 * Mth.sin(t * 0.25F)) : (int) (170 + 85 * Mth.sin(t * 0.06F));
-            for (float z : new float[] {0.015F, -0.015F})
-                quad(pose, collector, RenderTypes.eyes((open ? OPEN_GLOW : SHUT_GLOW)[state.look]), w, h, z, ARGB.color(255, glow, glow, glow));
-        } else quad(pose, collector, RenderTypes.entityCutout(CRACKED), w, h, 0, ARGB.color(255, 170, 165, 160));
+        pose.rotate(new Quaternionf().rotationY(state.eyeYaw));
+        if (spent) pose.rotate(new Quaternionf().rotationZ(0.24F));
+        pose.scale(-1, -1, 1);
+        pose.translate(0, EYE_IN_MODEL - 1.5F, 0); // the Eye's own middle at the origin: the model has it EYE_IN_MODEL over its feet at 1.5
+        Float lids = open ? 0.9F + 0.1F * Mth.sin(t * 0.11F) : 0F;
+        collector.submitModel(eyeModel, lids, pose, RenderTypes.entityCutout(SKIN[EYE][look]), light, OverlayTexture.NO_OVERLAY, tint, null, 0);
+        if (!spent) collector.submitModel(eyeModel, lids, pose, RenderTypes.eyes(LIT[EYE][look]), FULL, OverlayTexture.NO_OVERLAY, lit, null, 0);
         pose.popPose();
         if (state.eye == 0) tether(pose, collector, camera, t, y, state.look);
         if (state.eye == 2) ash(pose, collector, camera, t, y);
-        if (state.eye == 1) beam(pose, collector, t, y + PUPIL, state.look);
+        if (state.eye == 1) beam(pose, collector, t, y + 0.75F, state.look);
         if (state.sealed) wall(pose, collector, t, state.look);
-    }
-
-    private static void quad(PoseStack pose, SubmitNodeCollector collector, net.minecraft.client.renderer.rendertype.RenderType type, float w, float h,
-            float z, int c) {
-        collector.submitCustomGeometry(pose, type, (last, buffer) -> {
-            vertex(last, buffer, -w, -h, z, 0, 1, c);
-            vertex(last, buffer, w, -h, z, 1, 1, c);
-            vertex(last, buffer, w, h, z, 1, 0, c);
-            vertex(last, buffer, -w, h, z, 0, 0, c);
-            vertex(last, buffer, -w, h, z, 0, 0, c); // and the back, whichever way the camera's quad winds
-            vertex(last, buffer, w, h, z, 1, 0, c);
-            vertex(last, buffer, w, -h, z, 1, 1, c);
-            vertex(last, buffer, -w, -h, z, 0, 1, c);
-        });
     }
 
     /** What ties the shut Eye to its bowl: a faint haze rising from the blood, and embers drifting up it into the lid. */
     private static void tether(PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera, float t, float eyeY, int look) {
-        float top = eyeY - 0.25F;
+        float top = eyeY - 0.5F;
         pose.pushPose();
         pose.translate(0.5F, BOWL_Y, 0.5F);
         float pulse = 0.75F + 0.25F * Mth.sin(t * 0.06F);
@@ -185,10 +301,6 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
             });
             pose.popPose();
         }
-    }
-
-    private static void vertex(PoseStack.Pose last, VertexConsumer buffer, float x, float y, float z, float u, float v, int colour) {
-        buffer.addVertex(last, x, y, z).setColor(colour).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL).setNormal(last, 0, 0, 1);
     }
 
     /** A soft beam out of the open Eye's pupil up into the sky, slit-thin at the pupil, widening as it climbs. */
@@ -269,7 +381,12 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
 
     @Override
     public AABB getRenderBoundingBox(RitualAltarBlockEntity altar) {
-        return new AABB(altar.getBlockPos()).inflate(Ritual.BARRIER + 1, 1, Ritual.BARRIER + 1).expandTowards(0, 44, 0);
+        return new AABB(altar.getBlockPos()).inflate(REACH + 2, 9, REACH + 2).expandTowards(0, 44, 0);
+    }
+
+    @Override
+    public int getViewDistance() {
+        return 160; // a circle is a landmark
     }
 
     @Override
@@ -282,6 +399,19 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
         @SubscribeEvent
         static void register(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(RitualBlocks.ALTAR_ENTITY.get(), RitualAltarRenderer::new);
+        }
+
+        @SubscribeEvent
+        static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+            event.registerLayerDefinition(layer(FLOOR), RitualGeometry::floor);
+            event.registerLayerDefinition(layer(ALTAR), RitualGeometry::altar);
+            event.registerLayerDefinition(layer(EYE), RitualGeometry::eye);
+            event.registerLayerDefinition(layer(OBELISK), RitualGeometry::obelisk);
+            event.registerLayerDefinition(layer(BRAZIER), RitualGeometry::brazier);
+            event.registerLayerDefinition(layer(STONE), RitualGeometry::stone_fang);
+            event.registerLayerDefinition(layer(STONE + 1), RitualGeometry::stone_twin);
+            event.registerLayerDefinition(layer(STONE + 2), RitualGeometry::stone_stub);
+            event.registerLayerDefinition(layer(STONE + 3), RitualGeometry::stone_fallen);
         }
     }
 }

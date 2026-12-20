@@ -6,9 +6,15 @@ hangs over the bowl. The floor is rings of flagstones laid round (every flag tur
 heaved, some gone) over ground that burns in the joints, with the cracks, the four channels and the glyph band carved
 across them from one polar picture.
 
-    python scripts/gen_ritual_model.py --shots <dir> [--quick]
+    python scripts/gen_ritual_model.py                      writes the mod's files
+    python scripts/gen_ritual_model.py --shots <dir> [--quick]   only draws pictures
 
-Writes nothing to the mod. Pieces: floor, altar, eye, obelisk (with its chain), brazier, four outer stones.
+Pieces: floor, altar, eye, obelisk (with its chain), brazier, four outer stones; each in seven looks (RitualProps.GLOW: 0
+the Rift's ember, then Ritual.Group order: its boss's glow and its land's touch). Writes textures/entity/ritual/
+<piece>_<look>[_glow].png, client/ritual/RitualGeometry.java, and the ground under the flags, textures/block/ritual/
+floor_<look>[_glow].png (RitualProps.Floor's 15 x 15 block picture; run after gen_ritual_blocks.py). Drawn by
+client/ritual/RitualAltarRenderer over the circle's blocks, which keep the collision and stand where they stood: the
+obelisks at (+-4, +-4), the braziers at (+-7, 0) and (0, +-7), the altar two blocks tall on its 5 x 5 dais.
 """
 import math
 import random
@@ -21,19 +27,29 @@ import numpy as np
 from PIL import Image
 
 import model_scene as ms
-from box_paint import Model, h as hsh, lerp, pack, paint, shade
+from box_paint import Model, h as hsh, java_method, lerp, pack, paint, shade, write_java
 from critter_paint import mv, world
 
 STOPS = [0, .3, .55, .8, 1.0]
-GLOWS = {"rift": [(30, 6, 2), (176, 34, 8), (255, 90, 42), (255, 179, 71), (255, 226, 160)],  # gen_ritual_blocks.GLOWS 0
-         "plains": [(6, 22, 14), (40, 110, 70), (63, 154, 100), (141, 255, 176), (217, 255, 224)]}  # 6, the Barrow King
+GLOWS = [[(30, 6, 2), (176, 34, 8), (255, 90, 42), (255, 179, 71), (255, 226, 160)],  # gen_ritual_blocks.GLOWS, look 0-6
+         [(6, 18, 52), (26, 92, 200), (46, 134, 255), (154, 212, 255), (240, 250, 255)],
+         [(40, 16, 2), (200, 106, 16), (255, 166, 42), (255, 216, 120), (255, 246, 210)],
+         [(18, 28, 4), (85, 124, 12), (138, 184, 20), (196, 236, 48), (251, 255, 224)],
+         [(6, 24, 8), (44, 122, 34), (70, 176, 48), (111, 224, 74), (240, 255, 224)],
+         [(40, 8, 2), (200, 70, 10), (255, 122, 18), (255, 195, 90), (255, 240, 192)],
+         [(6, 22, 14), (40, 110, 70), (63, 154, 100), (141, 255, 176), (217, 255, 224)]]
 STONE = [(15, 14, 20), (27, 25, 34), (41, 38, 51), (58, 54, 70), (80, 75, 95)]  # Rift black, a violet cast
-BLOOD = [(34, 8, 12), (60, 12, 16), (90, 19, 21), (124, 30, 29), (160, 50, 42)]  # bloodstone
+BLOOD = [(24, 6, 9), (40, 9, 12), (58, 13, 16), (78, 19, 20), (102, 30, 27)]  # bloodstone: dried, not painted (daylight shows it raw)
 IRON = [(16, 16, 19), (28, 28, 32), (42, 41, 46), (60, 58, 62), (84, 80, 82)]
 ASH = [(26, 24, 29), (38, 36, 41), (52, 49, 54), (68, 65, 69), (88, 84, 87)]
 GORE = [(30, 2, 5), (58, 4, 8), (92, 9, 12), (132, 20, 18)]
 CHALK = [(120, 122, 112), (158, 160, 148), (196, 197, 184), (226, 226, 214)]
-T = SimpleNamespace(glow=GLOWS["rift"], heat=0.75, chalk=0.0)  # the look being painted
+TOUCH = [None,  # the land's touch on the stone: rime, sand, moss, mud, slate, chalk
+         [(150, 180, 205), (185, 210, 230), (215, 232, 245), (240, 248, 255)], [(150, 120, 74), (180, 150, 98), (205, 178, 124), (226, 204, 154)],
+         [(44, 70, 30), (62, 94, 38), (84, 118, 48), (110, 140, 62)], [(30, 24, 18), (46, 36, 26), (62, 50, 36), (80, 66, 48)],
+         [(58, 66, 80), (76, 86, 102), (98, 108, 124), (122, 132, 146)], CHALK]
+T = SimpleNamespace(glow=GLOWS[0], heat=0.75, touch=None)  # the look being painted
+OUT = ms.ROOT / "src/main/resources/assets/mechanical/textures"
 FACE = {"top": 0, "bottom": 1, "front": 2, "back": 3, "left": 4, "right": 5}
 RUNES = [[r for r in s.split("/")] for s in (
     "..#../.###./#.#.#/..#../..#../..#../..#..", "#...#/#...#/.#.#./..#../.#.#./#...#/#...#",
@@ -76,10 +92,13 @@ class Piece(Model):
         out = mat(q)
         if out is None:
             return None
-        rgb, heat = out if isinstance(out[0], tuple) else (out, 0.0)
+        rgb, heat = out if out[0] is None or isinstance(out[0], tuple) else (out, 0.0)
         heat = min(1.0, heat * T.heat)
         if heat > 0.05:
             self.lit[(q.tx, q.ty)] = (*ramp(heat), 255)
+        if rgb is None:
+            return None  # light alone (a flame): nothing is left of it once the circle is dead
+        if heat > 0.05:
             rgb = lerp(rgb, shade(ramp(heat), .3), min(1.0, heat * 1.5))
         return rgb
 
@@ -89,7 +108,7 @@ class Piece(Model):
         glow = Image.new("RGBA", self.size, (0, 0, 0, 0))
         for at, c in self.lit.items():
             glow.putpixel(at, c)
-        return SimpleNamespace(parts=self.parts, uv=uv, skin=skin, glow=glow, boxes=sum(len(p["cubes"]) for p in self.parts))
+        return SimpleNamespace(parts=self.parts, uv=uv, skin=skin, glow=glow, size=self.size, boxes=sum(len(p["cubes"]) for p in self.parts))
 
 
 # ---------------------------------------------------------------- materials
@@ -111,8 +130,10 @@ def rock(q, r=STONE, tone=.45, grain=3, edges=True, chalk=0.0):
             t += .2
         if q.i in (0, q.fw - 1):
             t -= .1
-    if chalk * T.chalk and hsh(q.i // 2, q.j // 2, s + 91) < chalk * T.chalk * (.4 if top else .3 if q.j < 2 else .03):
-        return pick(CHALK, hsh(q.tx, q.ty, 17))  # the land's touch: chalk and pale lichen where rain leaves it
+    if chalk and T.touch and hsh(q.i // 4, q.j // 4, s + 90) > .45:  # the land's touch: thin, in patches, thickest on the edges
+        rim = top and (q.i < 2 or q.j < 2 or q.i >= q.fw - 2 or q.j >= q.fh - 2)
+        if hsh(q.i, q.j, s + 91) < chalk * (.44 if rim else .14 if top else .4 if q.j < 2 else .04):
+            return lerp(pick(r, t), pick(T.touch, .6 * hsh(q.tx, q.ty, 17)), .55)
     return pick(r, t)
 
 
@@ -201,11 +222,11 @@ def dais(step):
                 return STONE[0], .7  # the ember groove round the pillar
             if step == 1 and (18 <= px < 19 or 20.2 <= px < 21.2):
                 return shade(c, .6)
-            if px > (35 if step == 0 else 26) - 1.3:
+            if px > (40 if step == 0 else 27) - 1.3:
                 return shade(c, 1.25)  # the worn lip of the step
             return c
         c = rock(q, BLOOD if step == 0 else STONE, .4)
-        return (STONE[0], .55) if step == 1 and q.j == 1 else c
+        return (STONE[0], .55) if step == 1 and q.j == 2 else c
     return m
 
 
@@ -335,7 +356,16 @@ def flame(q):
     top = TONGUES[q.i % len(TONGUES)] * q.fh / 13
     if up > top or (up > top - 2 and hsh(q.i, q.j, 2) < .35):
         return None
-    return STONE[0], 1.0 - .75 * up / max(1.0, top)
+    return None, 1.0 - .75 * up / max(1.0, top)
+
+
+def smooth(x, y, s):
+    """Value noise, 0-1."""
+    x0, y0 = math.floor(x), math.floor(y)
+    fx, fy = x - x0, y - y0
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b, c, d = hsh(x0, y0, s), hsh(x0 + 1, y0, s), hsh(x0, y0 + 1, s), hsh(x0 + 1, y0 + 1, s)
+    return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy
 
 
 # ---------------------------------------------------------------- shapes
@@ -344,7 +374,7 @@ def poly(m, name, mat, R, h0, hgt, n, parent=None, pivot=(0, 0)):
     """A regular 2n-sided prism standing on height h0: n bars crossed through its axis."""
     wd = max(1, round(2 * R * math.tan(math.pi / (2 * n))))
     for k in range(n):
-        m.part(f"{name}{k}", parent, (pivot[0], 24 - h0, pivot[1]), (0, k * math.pi / n, 0))
+        m.part(f"{name}{k}", parent, (pivot[0], 24 - h0 + k * .04, pivot[1]), (0, k * math.pi / n, 0))  # each a hair lower: no two tops in one plane
         m.box(f"{name}{k}", mat, -R, -hgt, -wd / 2, 2 * R, hgt, wd)
 
 
@@ -358,7 +388,7 @@ def spine(m, name, parent, pivot, segs, mat, yaw=0.0):
 
 
 RINGS = [(36, 52, 16), (53, 71, 20), (72, 92, 28), (93, 113, 34)]  # inner and outer radius in pixels, flags
-OBELISK, BRAZIER, EYE = 104, 82, 54  # how far out the obelisks and braziers stand (pixels), how high the Eye hangs
+OBELISK, BRAZIER, EYE = 4 * math.sqrt(2) * 16, 112, 62  # how far out the obelisks and braziers stand (pixels), how high the Eye hangs
 
 
 def floor():
@@ -368,23 +398,23 @@ def floor():
         depth, off, t = b - a, rnd.random(), math.tan(math.pi / n)
         for k in range(n):
             phi = (k + off) / n * 2 * math.pi
-            held = (ri == 3 and min(abs(adiff(phi, math.pi / 4 + j * math.pi / 2)) for j in range(4)) < .22
-                    or ri == 2 and min(abs(adiff(phi, j * math.pi / 2)) for j in range(4)) < .2)  # something stands on it
+            held = (ri >= 2 and min(abs(adiff(phi, math.pi / 4 + j * math.pi / 2)) for j in range(4)) < .2
+                    or ri == 3 and min(abs(adiff(phi, j * math.pi / 2)) for j in range(4)) < .16)  # something stands on it
             wild = 0 if held else 1 + ri * .7
             if rnd.random() < (0, .03, .09, .16)[ri] * bool(wild):
                 continue  # gone: the ground burns in the hole
             rm, name = (a + b) / 2, f"f{ri}_{k}"
             heave = wild and rnd.random() < .08
-            m.part(name, None, (math.sin(phi) * rm, 22 - (rnd.choice((0, 0, .5, 1)) if wild else 0) - 2 * heave, math.cos(phi) * rm),
+            m.part(name, None, (math.sin(phi) * rm, 22.5 - (rnd.choice((0, 0, .5, 1)) if wild else 0) - 2 * heave, math.cos(phi) * rm),
                    (rnd.uniform(-1, 1) * (.2 if heave else .045) * wild, phi, rnd.uniform(-1, 1) * (.14 if heave else .045) * wild))
             for half, r0 in ((0, a), (1, rm)):  # two boxes, the outer wider: a flag that widens as its ring does
                 w = max(4, int(2 * r0 * t) - 1)
                 m.box(name, flag(ri, k, depth), -w / 2, 0, -depth / 2 + half * depth / 2, w, 3, depth // 2)
     n = 46
     for k in range(n):  # the kerb: a ragged ring of bloodstone teeth
-        if rnd.random() < .13:
-            continue
         phi, hgt = (k + .5) / n * 2 * math.pi, rnd.choice((4, 5, 5, 6, 7, 9))
+        if rnd.random() < .13 or min(abs(adiff(phi, j * math.pi / 2)) for j in range(4)) < .09:
+            continue  # gone, or a brazier stands in its place
         m.part(f"k{k}", None, (math.sin(phi) * 119, 24, math.cos(phi) * 119),
                (rnd.uniform(-.1, .1), phi + rnd.uniform(-.07, .07), rnd.uniform(-.1, .1)))
         m.box(f"k{k}", kerb, -7, -hgt, -5, 14, hgt + 2, 10)
@@ -396,18 +426,18 @@ def floor():
 
 def altar():
     m = Piece("altar", (512, 512))
-    poly(m, "step_a", dais(0), 35, 0, 3, 6)
-    poly(m, "step_b", dais(1), 26, 3, 3, 6)
-    poly(m, "pillar", pillar, 6, 6, 11, 4)
-    poly(m, "slot", slot, 8, 10, 3, 4)
-    poly(m, "cup", rim, 10, 17, 2, 4)
-    poly(m, "bowl", bowl, 14, 19, 3, 4)
+    poly(m, "step_a", dais(0), 40, 0, 6, 6)  # the dais blocks: 6 and 12 high
+    poly(m, "step_b", dais(1), 27, 6, 6, 6)
+    poly(m, "pillar", pillar, 6, 12, 13, 4)
+    poly(m, "slot", slot, 8, 17, 3, 4)
+    poly(m, "cup", rim, 10, 24, 3, 4)
+    poly(m, "bowl", bowl, 14, 27, 3, 4)
     for k in range(8):  # the lip: the blood lies below it
-        m.part(f"lip{k}", None, (0, 2, 0), (0, k * math.pi / 4, 0))
+        m.part(f"lip{k}", None, (0, -6 + k * .04, 0), (0, k * math.pi / 4, 0))
         m.box(f"lip{k}", rim, -6, -2, 11, 12, 2, 3)
     for k in range(4):  # the claws that cup the bowl and hold the Eye up
-        m.part(f"claw{k}", None, (0, 18, 0), (0, math.pi / 4 + k * math.pi / 2, 0))
-        spine(m, f"c{k}_", f"claw{k}", (0, 0, -22), [(7, 15, 7, .3), (6, 13, 6, -.55), (5, 11, 4, -.6), (3, 8, 3, -.5), (1, 5, 1, -.3)], claw)
+        m.part(f"claw{k}", None, (0, 12, 0), (0, math.pi / 4 + k * math.pi / 2, 0))
+        spine(m, f"c{k}_", f"claw{k}", (0, 0, -22), [(8, 18, 8, .3), (7, 16, 7, -.55), (6, 13, 5, -.6), (4, 10, 4, -.5), (2, 6, 2, -.3)], claw)
     return m
 
 
@@ -428,13 +458,13 @@ def eye():
             m.box(name, lid(up, i), -hw, -y - hh if up else y, z0, 2 * hw, hh, z1 - z0)
             y += hh
         for x in ((-13, -9, -5, -.5, 4, 8, 12) if up else (-11, -7, -2.5, 2, 6, 10)):  # lashes of iron
-            m.part(f"lash{name}{x}", name, (x + .5, -2 if up else 2, -12), (-.6 if up else .6, 0, 0))
-            m.box(f"lash{name}{x}", spike, -.5, -.5, -6, 1, 1, 6, key="lash")
+            m.part(f"lash{name}{int(x * 2 + 30)}", name, (x + .5, -2 if up else 2, -12), (-.6 if up else .6, 0, 0))
+            m.box(f"lash{name}{int(x * 2 + 30)}", spike, -.5, -.5, -6, 1, 1, 6, key="lash")
     for x, ln in ((-7, 7), (0, 10), (7, 7)):  # a crown of spines on its brow
-        m.part(f"crown{x}", "lid_up", (x, -10 if x else -11, 3), (-.55, 0, x * .04))
-        m.box(f"crown{x}", spike, -1.5, -ln, -1.5, 3, ln, 3)
-        m.part(f"crownt{x}", f"crown{x}", (0, -ln + 1, 0), (.6, 0, 0))
-        m.box(f"crownt{x}", spike, -.5, -5, -.5, 1, 5, 1, key="crownt")
+        m.part(f"crown{x + 7}", "lid_up", (x, -10 if x else -11, 3), (-.55, 0, x * .04))
+        m.box(f"crown{x + 7}", spike, -1.5, -ln, -1.5, 3, ln, 3)
+        m.part(f"crownt{x + 7}", f"crown{x + 7}", (0, -ln + 1, 0), (.6, 0, 0))
+        m.box(f"crownt{x + 7}", spike, -.5, -5, -.5, 1, 5, 1, key="crownt")
     return m
 
 
@@ -455,12 +485,12 @@ def obelisk():
             m.part(f"dorsal{i}{j}", f"s{i}", (0, -ln * (.3 + .4 * j), d / 2), (-1.0, 0, 0))
             m.box(f"dorsal{i}{j}", spike, -1, -7 + 2 * i, -1, 2, 7 - 2 * i, 2)
     for sx in (-1, 1):  # horns
-        m.part(f"horn{sx}", "s2", (sx * 3.5, -12, 0), (.45, 0, sx * 1.05))
-        m.box(f"horn{sx}", spike, -2.5, -9, -2, 5, 9, 4)
-        m.part(f"hornt{sx}", f"horn{sx}", (0, -8, 0), (.5, 0, -sx * .35))
-        m.box(f"hornt{sx}", spike, -1.5, -7, -1.5, 3, 7, 3)
-        m.part(f"hornp{sx}", f"hornt{sx}", (0, -6, 0), (.4, 0, -sx * .3))
-        m.box(f"hornp{sx}", spike, -.5, -5, -.5, 1, 5, 1)
+        m.part(f"horn{'lr'[sx > 0]}", "s2", (sx * 3.5, -12, 0), (.45, 0, sx * 1.05))
+        m.box(f"horn{'lr'[sx > 0]}", spike, -2.5, -9, -2, 5, 9, 4)
+        m.part(f"hornt{'lr'[sx > 0]}", f"horn{'lr'[sx > 0]}", (0, -8, 0), (.5, 0, -sx * .35))
+        m.box(f"hornt{'lr'[sx > 0]}", spike, -1.5, -7, -1.5, 3, 7, 3)
+        m.part(f"hornp{'lr'[sx > 0]}", f"hornt{'lr'[sx > 0]}", (0, -6, 0), (.4, 0, -sx * .3))
+        m.box(f"hornp{'lr'[sx > 0]}", spike, -.5, -5, -.5, 1, 5, 1)
     R, t = world(m.parts, tip)  # the chain: from the hooked point down to the Eye's casing
     a = np.array(t) + mv(R, (0, -4, 0))
     b = np.array((0, 24 - EYE, -(OBELISK - 15)))
@@ -479,15 +509,15 @@ def brazier():
     m = Piece("brazier")
     for k in range(3):
         m.part(f"leg{k}", None, (0, 24, 0), (0, k * math.pi * 2 / 3 + .5, 0))
-        spine(m, f"l{k}_", f"leg{k}", (0, 0, -8), [(3, 9, 3, -.4), (2, 8, 2, .55)], lambda i, n: iron)
-    poly(m, "pan", iron, 6, 12, 3, 4)
-    poly(m, "fire", coals, 8, 15, 3, 4)
+        spine(m, f"l{k}_", f"leg{k}", (0, 0, -8), [(3, 7, 3, -.45), (2, 6, 2, .6)], lambda i, n: iron)
+    poly(m, "pan", iron, 6, 9, 3, 4)
+    poly(m, "fire", coals, 8, 12, 3, 4)  # the brazier block is 12 high, its flame particles at 15
     for k in range(4):
-        m.part(f"prong{k}", None, (0, 6, 0), (0, math.pi / 4 + k * math.pi / 2, 0))
+        m.part(f"prong{k}", None, (0, 9, 0), (0, math.pi / 4 + k * math.pi / 2, 0))
         m.part(f"prongt{k}", f"prong{k}", (0, 0, -7), (.45, 0, 0))
         m.box(f"prongt{k}", spike, -1, -6, -1, 2, 6, 2, key="prong")
-    for k, (w, hh) in enumerate(((10, 13), (10, 13), (8, 10))):
-        m.part(f"flame{k}", None, (0, 6, 0), (0, k * math.pi / 2 + (k == 2) * math.pi / 4, 0))
+    for k, (w, hh) in enumerate(((8, 9), (8, 9))):  # low tongues: the block's own flame particles burn over them
+        m.part(f"flame{k}", None, (0, 9, 0), (0, k * math.pi / 2 + math.pi / 4, 0))
         m.box(f"flame{k}", flame, -w / 2, -hh, 0, w, hh, 0)
     return m
 
@@ -495,42 +525,41 @@ def brazier():
 def stone(kind):
     m = Piece("stone_" + kind)
     mat = lambda i=0, n=0: veined  # noqa: E731
-    m.part("root", None, (0, 24, 0))
+    m.part("foot", None, (0, 24, 0))
     if kind == "fang":
-        spine(m, "s", "root", (0, 1, 0), [(15, 24, 11, .1), (12, 21, 9, .16), (8, 17, 7, .25), (4, 10, 4, .3), (2, 6, 2, .2)], mat)
-        spine(m, "t", "root", (9, 1, 2), [(6, 13, 6, .1, .35), (3, 8, 3, .2, -.2)], mat, yaw=.3)
+        spine(m, "s", "foot", (0, 1, 0), [(15, 24, 11, .1), (12, 21, 9, .16), (8, 17, 7, .25), (4, 10, 4, .3), (2, 6, 2, .2)], mat)
+        spine(m, "t", "foot", (9, 1, 2), [(6, 13, 6, .1, .35), (3, 8, 3, .2, -.2)], mat, yaw=.3)
     elif kind == "twin":
-        spine(m, "s", "root", (-5, 1, 0), [(9, 20, 8, .12, -.22), (6, 15, 6, .2, .1), (3, 9, 3, .25)], mat)
-        spine(m, "t", "root", (5, 1, 1), [(8, 14, 7, .2, .25), (5, 11, 5, .2, -.1), (2, 7, 2, .2)], mat, yaw=-.3)
+        spine(m, "s", "foot", (-5, 1, 0), [(9, 20, 8, .12, -.22), (6, 15, 6, .2, .1), (3, 9, 3, .25)], mat)
+        spine(m, "t", "foot", (5, 1, 1), [(8, 14, 7, .2, .25), (5, 11, 5, .2, -.1), (2, 7, 2, .2)], mat, yaw=-.3)
     elif kind == "stub":
-        m.part("stub", "root", (0, 1, 0), (.1, .3, -.08))
+        m.part("stub", "foot", (0, 1, 0), (.1, .3, -.08))
         m.box("stub", veined, -8, -11, -6, 16, 11, 12)
         m.box("stub", veined, -7, -16, -2, 5, 5, 5)
         m.box("stub", veined, 2, -14, -4, 4, 3, 6)
         for i, (x, z, r) in enumerate(((-13, 5, .5), (11, -8, 1.1), (6, 11, 2.0))):
-            m.part(f"rub{i}", "root", (x, 0, z), (.3 * i, r, .2))
+            m.part(f"rub{i}", "foot", (x, 0, z), (.3 * i, r, .2))
             m.box(f"rub{i}", veined, -3, -4 - i, -2.5, 6, 5 + i, 5)
     else:  # fallen, broken in two, half sunk
-        m.part("a", "root", (0, -3, 6), (1.47, .15, 0))
+        m.part("a", "foot", (0, -3, 6), (1.47, .15, 0))
         m.box("a", veined, -6.5, -24, -5, 13, 24, 10)
-        m.part("b", "root", (4, -2, -22), (1.52, -.3, .1))
+        m.part("b", "foot", (4, -2, -22), (1.52, -.3, .1))
         m.box("b", veined, -5, -18, -4, 10, 18, 8)
         m.box("b", veined, -2.5, -27, -2, 5, 9, 4)
-        m.part("c", "root", (-3, 1, 9), (.15, .4, -.1))
+        m.part("c", "foot", (-3, 1, 9), (.15, .4, -.1))
         m.box("c", veined, -7, -7, -5, 14, 7, 11)
     return m
 
 
-def decal():
+def decal(n=352, half=11.0):
     """The ground under and round it, a 22 x 22 block picture: the burning soot under the flags, the ash apron fraying
     into the grass. Returns (rgba, glow) as float arrays."""
-    n = 352
     tex, glow = np.zeros((n, n, 4)), np.zeros((n, n, 4))
     for j in range(n):
         for i in range(n):
-            wx, wz = -11 + (i + .5) / 16, -11 + (j + .5) / 16
+            wx, wz = -half + (i + .5) / 16, -half + (j + .5) / 16
             r, th = math.hypot(wx, wz), math.atan2(wx, wz)
-            edge = 9.9 + .55 * math.sin(3 * th + 1) + .3 * math.sin(7 * th) + .2 * math.sin(13 * th + 2)
+            edge = 99 if half < 9 else 9.9 + .55 * math.sin(3 * th + 1) + .3 * math.sin(7 * th) + .2 * math.sin(13 * th + 2)
             if r > edge:
                 if hsh(i, j, 3) < .3 * max(0.0, 1 - (r - edge) / 1.3):
                     tex[j, i] = (*pick(ASH, .2 + .5 * hsh(i, j, 4)), 255)
@@ -539,14 +568,15 @@ def decal():
                 continue  # the ragged fringe
             heat = 0.0
             if r < 7.3:
-                cell = hsh(i // 2, j // 2, 6)  # coals: a few bright, most dull
-                heat = max(0.0, .8 - r * .075) * (1.0 if cell > .74 else .5 if cell > .42 else .14)
-                c = pick(STONE, .1 + .2 * hsh(i // 2, j // 2, 7))
+                # a black crust, burning only in its cracks and a few embers (the game draws this at full light)
+                crack = abs(smooth(wx * .9 + 40, wz * .9 + 40, 6) - .5) < .03
+                heat = max(0.0, 1 - r * .09) * (.6 if crack else .75 if hsh(i // 2, j // 2, 6) > .96 else 0)
+                c = pick(STONE, .06 + .22 * hsh(i // 2, j // 2, 7))
             else:
                 ray = hsh(int(th * 46), 0, 8)  # soot blown out in rays
                 c = pick(ASH, .34 + .3 * hsh(i // 2, j // 2, 9) + (.22 if ray > .7 else -.16 if ray < .22 else 0) - .25 * max(0.0, 8.4 - r))
-                if T.chalk and hsh(i // 3, j // 3, 10) < .16 * T.chalk and r > 8.2:
-                    c = pick(CHALK, .2 + .5 * hsh(i, j, 11))
+                if T.touch and hsh(i // 3, j // 3, 10) < .1 and r > 8.2:
+                    c = lerp(c, pick(T.touch, .5 * hsh(i, j, 11)), .5)
                 kind, kh = carve(wx, wz)
                 if kind == "core":
                     c, heat = STONE[0], kh
@@ -562,8 +592,8 @@ def decal():
 
 # ---------------------------------------------------------------- the scene
 
-def build(theme="rift", heat=0.75):
-    T.glow, T.heat, T.chalk = GLOWS[theme], heat, 1.0 if theme == "plains" else 0.0
+def build(look=0, heat=0.75):
+    T.glow, T.heat, T.touch = GLOWS[look], heat, TOUCH[look]
     P = {m.name: m.finish() for m in (floor(), altar(), eye(), obelisk(), brazier(), *(stone(k) for k in ("fang", "twin", "stub", "fallen")))}
     P["decal"] = decal()
     return P
@@ -659,13 +689,31 @@ def shots(out, quick=False):
                    take("running, at the gate", (-.6, 1.7, -14.6), (0, 3.6, 0), circle(run, True) + [man, trees], fov=75, **DARK)]
     ms.sheet(detail, out / "sheet_detail.png")
     if not quick:
-        pl = build("plains")
+        pl = build(6)
         ms.sheet([take("plains", *hero, circle(pl) + [man, trees]),
                   take("plains altar", (.9, 3.1, -6.6), (0, 2.7, 0), circle(pl) + [man, trees])], out / "sheet_plains.png")
     print("ritual model ok")
 
 
+def save():
+    (OUT / "entity/ritual").mkdir(parents=True, exist_ok=True)
+    for look in range(7):
+        P = build(look, 1.0)  # at full heat: the renderer dims the glow while the circle waits
+        tex, glow = decal(240, 7.5)
+        Image.fromarray(tex[..., :3].astype(np.uint8), "RGB").save(OUT / f"block/ritual/floor_{look}.png")
+        Image.fromarray(glow.astype(np.uint8), "RGBA").save(OUT / f"block/ritual/floor_{look}_glow.png")
+        for name, p in P.items():
+            if name != "decal":
+                p.skin.save(OUT / f"entity/ritual/{name}_{look}.png")
+                p.glow.save(OUT / f"entity/ritual/{name}_{look}_glow.png")
+        if look == 0:
+            write_java(ms.ROOT / "src/main/java/com/mechanical/client/ritual/RitualGeometry.java", "com.mechanical.client.ritual", "RitualGeometry",
+                       "scripts/gen_ritual_model.py", [java_method(n, p.parts, p.uv, p.size) for n, p in P.items() if n != "decal"])
+    print("ritual model ok")
+
+
 if __name__ == "__main__":
-    if "--shots" not in sys.argv:
-        sys.exit(__doc__)
-    shots(Path(sys.argv[sys.argv.index("--shots") + 1]), "--quick" in sys.argv)
+    if "--shots" in sys.argv:
+        shots(Path(sys.argv[sys.argv.index("--shots") + 1]), "--quick" in sys.argv)
+    else:
+        save()

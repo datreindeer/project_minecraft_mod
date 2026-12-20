@@ -1977,7 +1977,7 @@ if __name__ == "__main__":
     polish()
     obelisk_tall()
     dais_look()
-    floor_pictures()
+    # floor_pictures(): the ground under the flags is gen_ritual_model.py's picture now (it writes floor_<look>.png)
     glow_looks()
     data()
     print("ritual blocks ok:", len(NAMES))

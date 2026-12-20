@@ -55,4 +55,9 @@ public class RitualAltarBlock extends Block implements EntityBlock {
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof RitualAltarBlockEntity altar) Ritual.open(sp, altar);
         return InteractionResult.SUCCESS;
     }
+
+    @Override
+    protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+        return net.minecraft.world.level.block.RenderShape.INVISIBLE; // drawn by the altar's renderer (client/ritual/RitualAltarRenderer)
+    }
 }

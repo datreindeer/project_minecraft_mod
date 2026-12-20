@@ -87,6 +87,11 @@ public final class RitualProps {
             super.createBlockStateDefinition(builder);
             builder.add(SHAPE, LOOK);
         }
+
+        @Override
+        protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+            return net.minecraft.world.level.block.RenderShape.INVISIBLE; // drawn by the altar's renderer (client/ritual/RitualAltarRenderer)
+        }
     }
 
     /**
@@ -186,6 +191,11 @@ public final class RitualProps {
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             super.createBlockStateDefinition(builder);
             builder.add(GLOW);
+        }
+
+        @Override
+        protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+            return net.minecraft.world.level.block.RenderShape.INVISIBLE; // drawn by the altar's renderer (client/ritual/RitualAltarRenderer)
         }
 
         @Override

@@ -252,6 +252,7 @@ def render(actors, eye, look, size=(960, 720), fov=70.0, night=False, ss=2, grou
             if q["glow"] is not None:
                 g = q["glow"][tv, tu]
                 col = np.minimum(255, col + g[:, :3] * (g[:, 3:4] / 255))
+                vis |= g[:, 3] > 0  # the glow layer draws where the skin is cut out too
             ys, xs = np.nonzero(ok)
             ys, xs = ys[vis] + y0, xs[vis] + x0
             if see_through:
