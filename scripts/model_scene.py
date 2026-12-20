@@ -161,8 +161,9 @@ def scenery(seed=7, keep_clear=((0, 0, 4.0),), trees=((-9, 13), (7, 17), (-2, 22
     return dict(faces=faces, at=(0, 0), shadow=0.0)
 
 
-def render(actors, eye, look, size=(960, 720), fov=70.0, night=False, ss=2, ground=True):
-    """The scene from eye looking at look; fov vertical, degrees."""
+def render(actors, eye, look, size=(960, 720), fov=70.0, night=False, ss=2, ground=True, floor=None, sky=None, amb=None):
+    """The scene from eye looking at look; fov vertical, degrees. floor: the ground's texture (default grass), sky: (top,
+    horizon) colours, amb: what the light is multiplied by: for places that are not the overworld by day or night."""
     W, H = size[0] * ss, size[1] * ss
     eye, look = np.array(eye, float), np.array(look, float)
     f = (look - eye) / np.linalg.norm(look - eye)
@@ -172,20 +173,21 @@ def render(actors, eye, look, size=(960, 720), fov=70.0, night=False, ss=2, grou
     focal = H / 2 / math.tan(math.radians(fov) / 2)
     px, py = np.meshgrid(np.arange(W) + .5, np.arange(H) + .5)
     dirs = f + ((px - W / 2) / focal)[..., None] * r - ((py - H / 2) / focal)[..., None] * u  # not normalised: t = depth along f
-    amb = NIGHT if night else np.ones(3)
+    amb = np.array(amb, float) if amb is not None else NIGHT if night else np.ones(3)
 
     # sky and ground
     elev = dirs[..., 1] / np.linalg.norm(dirs, axis=-1)
-    sky, hor = (np.array((6, 8, 18.0)), np.array((14, 18, 34.0))) if night else (SKY, HORIZON)
+    sky, hor = ((np.array(sky[0], float), np.array(sky[1], float)) if sky
+                else (np.array((6, 8, 18.0)), np.array((14, 18, 34.0))) if night else (SKY, HORIZON))
     img = hor + (sky - hor) * np.clip(elev * 2.2, 0, 1)[..., None]
     depth = np.full((H, W), np.inf)
     if ground:
-        top = vanilla("block/grass_block_top.png", GRASS)[..., :3]
+        top = (vanilla("block/grass_block_top.png", GRASS) if floor is None else floor)[..., :3]
         with np.errstate(divide="ignore", invalid="ignore"):
             t = np.where(dirs[..., 1] < -1e-6, -eye[1] / dirs[..., 1], np.inf)
         hit = np.isfinite(t)
         gx, gz = eye[0] + t[hit] * dirs[..., 0][hit], eye[2] + t[hit] * dirs[..., 2][hit]
-        col = top[np.floor(gz * 16).astype(int) % 16, np.floor(gx * 16).astype(int) % 16] * amb
+        col = top[np.floor(gz * 16).astype(int) % top.shape[0], np.floor(gx * 16).astype(int) % top.shape[1]] * amb
         for a in actors:  # the blob shadow under an entity
             if a["shadow"]:
                 dist = np.hypot(gx - a["at"][0], gz - a["at"][1])

@@ -179,6 +179,16 @@ Ett stort monster vars huvud är ett öga som lyser som en sol. Svår, och skala
 2. **Pelarna faller:** han kallar på monster och skyddet minskar.
 3. **Ögat öppnat:** rummet pulserar. Ögat går att träffa bara när det laddar.
 
+**Utseende:** en mager jätte av svart järn och bränt kött som svävar, utan ben under kåpan. Huvudet är ett öga
+som en kula av eld med spaltpupill, mellan två bandade ögonlock av järn och med en krans av lågor som snurrar
+bakom. Under taggiga axelplåtar står revbenen öppna över ett glödande hjärta. Armarna når till knäna och slutar
+i smälta händer med benklor och avslitna bojor. På manteln är förmörkelsen broderad i guldtråd.
+- **Ögonlocken visar när han går att skada:** i fas 3 är ögat stängt (en bepansrad kula med en glödande söm)
+  tills han laddar, då det slås upp. I fas 1 och 2 blinkar han ibland.
+- **Faserna syns på honom:** från fas 2 tar sprickorna i rustningen eld, i fas 3 lyser förmörkelsen på manteln
+  och ögats ådror.
+- Modell, skinn och glödlager: `scripts/gen_rift_boss.py` (`--shots <mapp>` ritar bilder utan klienten).
+
 När han dör reser sig en **stabil waystone** mitt i rummet.
 
 ## Vinst
