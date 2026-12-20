@@ -51,11 +51,11 @@ def cube_faces(x0, y0, z0, w, hh, d, u, v, k, mirror):
     s = 1.0 / k
     x1, y1, z1 = x0 + w, y0 + hh, z0 + d
     W, H, D, U, V = (round(a * k) for a in (w, hh, d, u, v))
-    faces = [((x0, y0, z1), (s, 0, 0), (0, 0, -s), (0, -1, 0), U + D, V, W, D),
+    faces = [((x0, y0, z1), (s, 0, 0), (0, 0, -s), (0, -1, 0), U + D, V, W, D),  # the order ModelPart.Cube draws them in
              ((x0, y1, z1), (s, 0, 0), (0, 0, -s), (0, 1, 0), U + D + W, V, W, D),
              ((x0, y0, z1), (0, 0, -s), (0, s, 0), (-1, 0, 0), U, V + D, D, H),
-             ((x1, y0, z0), (0, 0, s), (0, s, 0), (1, 0, 0), U + D + W, V + D, D, H),
              ((x0, y0, z0), (s, 0, 0), (0, s, 0), (0, 0, -1), U + D, V + D, W, H),
+             ((x1, y0, z0), (0, 0, s), (0, s, 0), (1, 0, 0), U + D + W, V + D, D, H),
              ((x1, y0, z1), (-s, 0, 0), (0, s, 0), (0, 0, 1), U + 2 * D + W, V + D, W, H)]
     for o, du, dv, n, fu, fv, fw, fh in faces:
         if fw and fh:
@@ -64,8 +64,31 @@ def cube_faces(x0, y0, z0, w, hh, d, u, v, k, mirror):
             yield o, du, dv, n, fu, fv, fw, fh
 
 
-def actor(parts, uv, skin, k=1, glow=None, pose=None, scale=1.0, at=(0.0, 0.0), yaw=0.0, root=None, shadow=0.0):
-    """A posed model in the world. root: ((dx, dy, dz), (rx, ry, rz)) of the model's root part (a rearing animal)."""
+def draw_order(parts):
+    """The parts in the order the game draws them: a part, then its children as a Java HashMap of their names iterates
+    (PartDefinition keeps them in one). It decides what shows through what in a translucent model."""
+    def bucket(name, n):
+        h = 0
+        for ch in name:
+            h = (31 * h + ord(ch)) & 0xFFFFFFFF
+        return (h ^ (h >> 16)) & (n - 1)
+
+    def walk(parent):
+        kids = [p for p in parts if p["parent"] == parent]
+        n = 16
+        while len(kids) > n * .75:
+            n *= 2
+        for p in sorted(kids, key=lambda p: bucket(p["name"], n)):
+            yield p
+            yield from walk(p["name"])
+    return list(walk(None))
+
+
+def actor(parts, uv, skin, k=1, glow=None, pose=None, scale=1.0, at=(0.0, 0.0), yaw=0.0, root=None, shadow=0.0,
+          translucent=False, bright=False):
+    """A posed model in the world. root: ((dx, dy, dz), (rx, ry, rz)) of the model's root part (a rearing animal).
+    translucent: drawn like RenderTypes.entityTranslucent (blended, both sides, depth written); bright: lit by its own
+    light whatever the hour (a renderer whose getBlockLightLevel is 15)."""
     tex = np.asarray(skin.convert("RGBA")).astype(float)
     gl = np.asarray(glow.convert("RGBA")).astype(float) if glow is not None else None
     RR, rt = (rot_matrix(*root[1]), root[0]) if root else (rot_matrix(0, 0, 0), (0, 0, 0))
@@ -78,7 +101,7 @@ def actor(parts, uv, skin, k=1, glow=None, pose=None, scale=1.0, at=(0.0, 0.0), 
         return Y @ (F @ (p - (0, 24.016, 0)) / 16.0 * scale) + (at[0], 0, at[1])
 
     faces = []
-    for p in parts:
+    for p in draw_order(parts):
         R, t = world(parts, p["name"], pose)
         for c in p["cubes"]:
             for o, du, dv, n, fu, fv, fw, fh in cube_faces(*c["box"], *uv[c["key"]], k, c["mirror"]):
@@ -86,7 +109,7 @@ def actor(parts, uv, skin, k=1, glow=None, pose=None, scale=1.0, at=(0.0, 0.0), 
                 lin = lambda vec: Y @ (F @ np.array(mv(RR, mv(R, vec))))  # noqa: E731
                 faces.append(dict(o=o_w, du=lin(du) / 16.0 * scale, dv=lin(dv) / 16.0 * scale, uv=(fu, fv), wh=(fw, fh),
                                   tex=tex, glow=gl, light=entity_light(lin(n)), n=lin(n)))
-    return dict(faces=faces, at=at, shadow=shadow)
+    return dict(faces=faces, at=at, shadow=shadow, translucent=translucent, bright=bright)
 
 
 def steve(at=(0.0, 0.0), yaw=0.0):
@@ -196,12 +219,13 @@ def render(actors, eye, look, size=(960, 720), fov=70.0, night=False, ss=2, grou
         img[hit] = col * (1 - fog) + hor * fog
         depth[hit] = t[hit]
 
-    for a in actors:
+    for a in sorted(actors, key=lambda a: bool(a.get("translucent"))):  # what is see-through is drawn last
+        see_through, own = a.get("translucent"), np.ones(3) if a.get("bright") else amb
         for q in a["faces"]:
             o, du, dv = q["o"], q["du"], q["dv"]
             fw, fh = q["wh"]
             n = np.cross(du, dv)
-            if q["n"] is not None and float(q["n"] @ (eye - o)) <= 0:
+            if q["n"] is not None and not see_through and float(q["n"] @ (eye - o)) <= 0:
                 continue  # facing away (plants are drawn from both sides)
             corners = np.array([o, o + du * fw, o + dv * fh, o + du * fw + dv * fh]) - eye
             cz = corners @ f
@@ -224,12 +248,18 @@ def render(actors, eye, look, size=(960, 720), fov=70.0, night=False, ss=2, grou
             tu, tv = q["uv"][0] + ai[ok].astype(int), q["uv"][1] + bi[ok].astype(int)
             tex = q["tex"][tv, tu]
             vis = tex[:, 3] >= 26  # the cutout shader discards alpha below 0.1
-            col = tex[:, :3] * q["light"] * amb
+            col = tex[:, :3] * q["light"] * own
             if q["glow"] is not None:
                 g = q["glow"][tv, tu]
                 col = np.minimum(255, col + g[:, :3] * (g[:, 3:4] / 255))
             ys, xs = np.nonzero(ok)
             ys, xs = ys[vis] + y0, xs[vis] + x0
+            if see_through:
+                al = tex[vis, 3:4] / 255
+                col = img[ys, xs] * (1 - al) + (tex[:, :3] * q["light"] * own)[vis] * al + (col - tex[:, :3] * q["light"] * own)[vis]
+                img[ys, xs] = np.minimum(255, col)
+                depth[ys, xs] = t[ok][vis]
+                continue
             img[ys, xs] = col[vis]
             depth[ys, xs] = t[ok][vis]
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")

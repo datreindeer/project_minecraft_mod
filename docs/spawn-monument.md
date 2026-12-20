@@ -19,8 +19,12 @@ New players arrive inside Highwatch, the Ward's fallen watch tower, with a pale 
 cks sloped down, so it stands in a small open glade.
 
 ## The Spawn Spirit (entity `spawn_spirit`)
-- Translucent, pale blue apparition: long glowing-tipped hair, circlet with a gem, glowing eyes and heart, a robe that
-  thins into a swaying tail of light, three motes circling it. Full-bright (lit by its own light) with an emissive layer.
+- Translucent, pale blue apparition: a nimbus of light behind the head, long hair down the back, a circlet with a star
+  gem, eyes of light, a shawl and a glowing heart, bell sleeves with hanging tails, two ribbons from the sash, a robe in
+  torn tiers (a band of runes on the second) thinning into a swaying tail of light. A tilted wheel of runes turns round
+  its hips with three stars riding on it. Full-bright (lit by its own light) with an emissive layer.
+- Model, both skins and SpawnSpiritGeometry.java come from one table in scripts/gen_spawn_monument.py;
+  `--shots <dir>` only draws pictures of it (scripts/model_scene.py, no client) and writes nothing to the mod.
 - Floats in a slow figure of eight over its post (three north of the sigil, inside the tower, facing south). Players
   spawn facing north, towards it.
 - Cannot be harmed (only damage that bypasses invulnerability, e.g. /kill), does not attack, no knockback, not pushable.
