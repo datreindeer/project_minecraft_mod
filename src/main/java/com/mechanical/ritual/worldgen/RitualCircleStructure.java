@@ -6,6 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
 import com.mechanical.ritual.Ritual;
+import com.mechanical.ritual.RitualBlocks;
 import com.mechanical.ritual.RitualCircle;
 import com.mechanical.worldgen.WardLine;
 import com.mojang.serialization.MapCodec;
@@ -57,8 +58,8 @@ public final class RitualCircleStructure extends Structure {
     /** Distances from 0,0 where Levels II, III, IV and V begin. */
     static final int[] LEVEL_FROM = {800, 1600, 2600, 4000};
     /** Ground eased round the circle out to this radius; the box reaches it. */
-    static final double SKIRT = 12;
-    static final int REACH = 12;
+    static final double SKIRT = RitualCircle.R;
+    static final int REACH = RitualCircle.R;
 
     public RitualCircleStructure(StructureSettings settings) {
         super(settings);
@@ -135,11 +136,11 @@ public final class RitualCircleStructure extends Structure {
         // dry, flat-ish ground under the circle, gentler round it (the skirt eases the rest)
         for (int i = 0; i < 28; i++) {
             boolean inner = i < 16;
-            double a = i * Math.PI * 2 / (inner ? 16 : 12), r = inner ? 8 : SKIRT;
+            double a = i * Math.PI * 2 / (inner ? 16 : 12), r = inner ? RitualCircle.EDGE - 0.5 : SKIRT;
             int px = x + (int) Math.round(Math.cos(a) * r), pz = z + (int) Math.round(Math.sin(a) * r);
             int h = height(context, px, pz);
             if (h != gen.getBaseHeight(px, pz, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState())
-                    || Math.abs(h - g) > (inner ? 2 : 4)) return Optional.empty();
+                    || Math.abs(h - g) > (inner ? 3 : 5)) return Optional.empty();
         }
         Ritual.Group group = group(context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(g), QuartPos.fromBlock(z)));
         if (group == null) return Optional.empty();
@@ -256,7 +257,9 @@ public final class RitualCircleStructure extends Structure {
             if (s.isAir()) continue;
             boolean leaf = s.getBlock() instanceof LeavesBlock ? !s.getValue(LeavesBlock.PERSISTENT) : s.is(BlockTags.LEAVES);
             if (leaf || s.is(BlockTags.LOGS) || s.canBeReplaced() && s.getFluidState().isEmpty()
-                    || s.is(BlockTags.FLOWERS) || s.is(BlockTags.SAPLINGS)) world.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+                    || s.is(BlockTags.FLOWERS) || s.is(BlockTags.SAPLINGS)
+                    // an older circle's dressing, when it is built anew (/ritual regen)
+                    || s.is(RitualBlocks.RUIN.get()) || s.is(RitualBlocks.RELIC.get()) || s.is(RitualBlocks.DRIFT.get())) world.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
             else if (s.isSolid()) return; // the ground
         }
     }

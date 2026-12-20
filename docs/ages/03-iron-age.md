@@ -828,7 +828,7 @@ en per 40x40 chunks) med ett altare i mitten. Biomen ger gruppen (Cold, Sand, Fo
 avståndet ger nivån, räknat utåt från Old Ward-muren (från 0,0 i världar utan mur): I under 800 block, II 800–1600,
 III 1600–2600, IV 2600–4000, V bortom 4000. Aldrig inne i Old Ward, Capital, städernas land eller vid World Spawn. Nivå I–II
 går att klara redan i stenåldern; IV–V är tänkta för järn- och stålåldern. Op-kommandon: `/ritual place <nivå> <grupp>`
-bygger en cirkel där du står, `/ritual generate [radie]` bygger en i närheten efter världsgenereringens regler (nivå och
+bygger en cirkel där du står, `/ritual regen [radie]` bygger cirklar som saknas och gör om gamla små, `/ritual generate [radie]` bygger en i närheten efter världsgenereringens regler (nivå och
 grupp från platsen), `/ritual find` visar närmaste genererade cirkel (med nivå, grupp och block när den är laddad).
 Varje grupp blandar två egna golvstenar i den svarta stenen (en femtedel och en tiondel) och kanten får landets egen mark
 (snö, sand, rotjord, lera, grus, kalcit).

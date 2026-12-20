@@ -204,7 +204,7 @@ public class Hoarwight extends Monster {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        if (home == null) home = position();
+        if (home == null) home = Ritual.middle(this);
         bossEvent.setProgress(getHealth() / getMaxHealth());
         melt(level);
         LivingEntity target = getTarget();

@@ -7,10 +7,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
+import com.mechanical.ritual.items.RitualEffects;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -33,12 +35,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -214,6 +218,7 @@ public class RitualAltarBlockEntity extends BlockEntity {
         }
         if (sl.getGameTime() % 20 == 0) {
             for (LivingEntity e : all()) if (e instanceof Mob m && (m.getTarget() == null || !m.getTarget().isAlive())) m.setTarget(nearest(m));
+            for (Mob m : monsters(sl)) free(m);
         }
         if (sl.getGameTime() % 10 == 0) hudAll();
     }
@@ -241,7 +246,7 @@ public class RitualAltarBlockEntity extends BlockEntity {
             int count = RitualWaves.count(ritualLevel, n, participants.size()), elites = RitualWaves.elites(ritualLevel, count);
             for (int i = 0; i < count; i++) {
                 Vec3 at = Vec3.atBottomCenterOf(RitualCircle.spawnPoint(worldPosition, i % 4))
-                        .add((sl.getRandom().nextDouble() - 0.5) * 1.2, 0, (sl.getRandom().nextDouble() - 0.5) * 1.2);
+                        .add((sl.getRandom().nextDouble() - 0.5) * 2, 0, (sl.getRandom().nextDouble() - 0.5) * 2);
                 pending.add(new Pending(RitualWaves.roll(group, ritualLevel, sl.getRandom()), at, i < elites));
             }
         }
@@ -250,8 +255,9 @@ public class RitualAltarBlockEntity extends BlockEntity {
         hudAll();
     }
 
+    /** On the open floor between the dais and the north brazier. */
     private Vec3 bossSpot() {
-        return centre().add(0, 0, -2.5);
+        return centre().add(0, 0, -4.5);
     }
 
     /** The tell's embers on every spot a monster of the coming wave will stand; at its end they are there. */
@@ -304,9 +310,47 @@ public class RitualAltarBlockEntity extends BlockEntity {
         mobs.add(m);
     }
 
+    /** Every monster of this ritual: the waves', the boss, and what the boss brought itself (tagged, not in {@link #mobs}). */
+    private Set<Mob> monsters(ServerLevel sl) {
+        Set<Mob> out = new HashSet<>(near(sl, m -> m.entityTags().contains(Ritual.MOB_TAG)));
+        for (LivingEntity e : all()) if (e instanceof Mob m) out.add(m);
+        return out;
+    }
+
+    private List<Mob> near(ServerLevel sl, Predicate<Mob> which) {
+        double r = Ritual.BARRIER + 5;
+        return sl.getEntitiesOfClass(Mob.class, new AABB(centre(), centre()).inflate(r, 0, r).expandTowards(0, Ritual.HEIGHT + 4, 0).expandTowards(0, -4, 0),
+                m -> m.isAlive() && which.test(m));
+    }
+
+    /** Moves a monster that stands in a block (an obelisk, the dais, a stone) to the nearest open spot in the arena. */
+    void free(Mob m) {
+        if (m.noPhysics || m.isPassenger() || fits(m, m.position())) return;
+        for (double r = 0; r <= 5; r += 0.5)
+            for (int i = 0, n = r == 0 ? 1 : 12; i < n; i++)
+                for (double up = 0; up <= 1; up += 0.5) {
+                    double a = i * Math.PI * 2 / n;
+                    Vec3 to = m.position().add(Math.cos(a) * r, up, Math.sin(a) * r);
+                    if (across(to.x, to.z) > Ritual.BARRIER - 0.1 - m.getBbWidth() / 2 || !fits(m, to)) continue;
+                    m.teleportTo(to.x, to.y, to.z);
+                    return;
+                }
+    }
+
+    private static boolean fits(Mob m, Vec3 at) {
+        return m.level().noBlockCollision(m, m.getDimensions(m.getPose()).makeBoundingBox(at).deflate(0.02));
+    }
+
+    /** Someone's own that came in with him: his pet, his mount, the guards his Crown of the Mound raised. */
+    private boolean companion(Mob m) {
+        return RitualEffects.isGuard(m) || m instanceof OwnableEntity o && o.getOwnerReference() != null && participants.containsKey(o.getOwnerReference().getUUID())
+                || m.hasExactlyOnePlayerPassenger() || m.getLeashHolder() instanceof ServerPlayer p && participants.containsKey(p.getUUID());
+    }
+
     /**
      * The wall: participants that reach it are pushed back, any that are past it (a teleport, a mount, another
-     * dimension) are put back inside; other players are put outside; the ritual's monsters are kept in.
+     * dimension) are put back inside; other players are put outside; the ritual's monsters are kept in, and any other creature (an animal,
+     * a villager, a monster of the night) out.
      */
     void barrier(ServerLevel sl, Iterable<ServerPlayer> others) {
         Vec3 c = centre();
@@ -317,7 +361,7 @@ public class RitualAltarBlockEntity extends BlockEntity {
                 continue;
             }
             double dx = p.getX() - c.x, dz = p.getZ() - c.z, d = Math.max(1.0E-3, Math.hypot(dx, dz));
-            boolean over = p.getY() + p.getBbHeight() > top + 0.2, under = p.getY() < c.y - 1.5;
+            boolean over = p.getY() + p.getBbHeight() > top + 0.2, under = p.getY() < c.y - 4;
             if (d > Ritual.BARRIER || over || under) {
                 if (p.isPassenger()) p.stopRiding();
                 double k = d > Ritual.BARRIER - 1.2 ? (Ritual.BARRIER - 1.2) / d : 1;
@@ -339,11 +383,21 @@ public class RitualAltarBlockEntity extends BlockEntity {
             if (p.isPassenger()) p.stopRiding();
             Ritual.move(p, sl, c.x + dx * k, p.getY(), c.z + dz * k);
         }
-        for (LivingEntity m : all()) {
-            double dx = m.getX() - c.x, dz = m.getZ() - c.z, d = Math.hypot(dx, dz);
-            if (d > Ritual.BARRIER - 0.5 || m.getY() > top) {
-                double k = d > Ritual.BARRIER - 1.5 ? (Ritual.BARRIER - 1.5) / d : 1;
-                m.teleportTo(c.x + dx * k, Mth.clamp(m.getY(), c.y, top - m.getBbHeight()), c.z + dz * k);
+        for (Mob m : monsters(sl)) {
+            double dx = m.getX() - c.x, dz = m.getZ() - c.z, d = Math.hypot(dx, dz), reach = Ritual.BARRIER - 0.1 - m.getBbWidth() / 2;
+            if (d > reach || m.getY() > top || m.getY() < c.y - 4) {
+                double k = d > reach ? (reach - 0.1) / d : 1;
+                m.teleportTo(c.x + dx * k, Mth.clamp(m.getY(), c.y, Math.max(c.y, top - m.getBbHeight())), c.z + dz * k);
+                free(m);
+            }
+        }
+        for (Mob m : near(sl, m -> !m.entityTags().contains(Ritual.MOB_TAG) && !mobs.contains(m) && m != boss && !m.isPassenger() && !companion(m))) {
+            double dx = m.getX() - c.x, dz = m.getZ() - c.z, d = Math.hypot(dx, dz), reach = Ritual.BARRIER + 0.1 + m.getBbWidth() / 2;
+            if (d >= reach || m.getY() > top + 1) continue;
+            if (d > reach - 1) m.teleportTo(c.x + dx / d * reach, m.getY(), c.z + dz / d * reach); // walked into it
+            else {
+                BlockPos out = Ritual.outside(sl, this, m.getX(), m.getZ()); // stood in the circle as it sealed
+                m.teleportTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5);
             }
         }
     }

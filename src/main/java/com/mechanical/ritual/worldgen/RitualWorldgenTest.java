@@ -107,6 +107,14 @@ public final class RitualWorldgenTest {
             }
         h.assertTrue(floor > 150, "the carved floor fills the circle: " + floor);
         h.assertTrue(h.getBlockState(new BlockPos(1, 5, 8)).getValue(RitualProps.GLOW) == 1, "the brazier burns in the cold's colour");
+        RitualAltarBlockEntity a = (RitualAltarBlockEntity) h.getLevel().getBlockEntity(altar);
+        h.assertFalse(RitualWorldgenCommands.renew(h.getLevel(), a), "a circle of today's size is left alone by /ritual regen");
+        java.util.UUID who = java.util.UUID.randomUUID();
+        a.usedBy().add(who);
+        h.getLevel().setBlock(altar.offset(9, 0, 2), RitualBlocks.RUIN.get().defaultBlockState(), 2); // a stone of the old ring
+        h.assertTrue(RitualWorldgenCommands.renew(h.getLevel(), a), "one of the old size is built anew");
+        h.assertTrue(h.getLevel().getBlockEntity(altar) instanceof RitualAltarBlockEntity now && now.usedBy().contains(who) && now.ritualLevel() == 4
+                && !h.getLevel().getBlockState(altar.offset(9, 0, 2)).is(RitualBlocks.RUIN.get()), "it keeps its level and who used it up; the old stone is gone");
         h.succeed();
     }
 

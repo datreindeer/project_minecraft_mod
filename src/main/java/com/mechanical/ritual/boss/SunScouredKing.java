@@ -103,7 +103,7 @@ public class SunScouredKing extends Monster {
         SunScouredKing k = new SunScouredKing(SunKingEntities.KING.get(), level);
         k.setRitualLevel(ritualLevel);
         k.snapTo(pos.x, pos.y, pos.z, 0, 0);
-        k.home = pos;
+        k.home = Ritual.middle(k);
         k.entityData.set(HOME_YAW, 0F);
         float hp = Ritual.bossHealth(ritualLevel, participants);
         k.getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);

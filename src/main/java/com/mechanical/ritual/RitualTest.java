@@ -136,6 +136,7 @@ public final class RitualTest {
         h.assertTrue(altar.enemiesLeft() == count, "the HUD counts the coming wave");
         tellDone(altar);
         h.assertTrue(altar.mobs.size() == count && altar.pending.isEmpty(), "wave 1 out: " + altar.mobs.size() + " of " + count);
+        for (Mob m : altar.mobs) h.assertTrue(h.getLevel().noBlockCollision(m, m.getBoundingBox().deflate(0.02)), "none of it stands in a block: " + m);
     }
 
     /** Skips to the end of a tell. */
@@ -150,6 +151,7 @@ public final class RitualTest {
         h.assertTrue(altar.boss() == null && altar.bossNext, "the boss shows its tell first");
         tellDone(altar);
         h.assertTrue(altar.boss() != null && altar.boss().isAlive(), "the boss is out (" + altar.group().key() + ")");
+        h.assertTrue(h.getLevel().noBlockCollision(altar.boss(), altar.boss().getBoundingBox().deflate(0.02)), "and stands clear of the dais: " + altar.boss().getBoundingBox());
         return altar.boss();
     }
 
@@ -211,20 +213,46 @@ public final class RitualTest {
             p.setPos(c.x, c.y + 9, c.z + 2); // over the lid
             altar.serverTick();
             h.assertTrue(p.getY() + p.getBbHeight() <= c.y + Ritual.HEIGHT && altar.participants().containsKey(p.getUUID()), "pulled back under the lid: " + p.getY());
-            p.setPos(c.x, c.y, c.z + 10); // past the wall
+            p.setPos(c.x, c.y, c.z + 13); // past the wall
             altar.serverTick();
             double d = Math.hypot(p.getX() - c.x, p.getZ() - c.z);
             h.assertTrue(d < Ritual.BARRIER - 0.5, "put back inside the wall: " + d);
             Mob m = altar.mobs.get(0);
-            m.teleportTo(c.x - 10, c.y, c.z);
+            m.teleportTo(c.x - 13, c.y, c.z);
             altar.serverTick();
             h.assertTrue(Math.hypot(m.getX() - c.x, m.getZ() - c.z) < Ritual.BARRIER, "its monsters are kept in too");
+            ServerLevel level = h.getLevel();
+            Mob add = mob(level, net.minecraft.world.entity.EntityTypes.SKELETON, c.add(5, 0, 0), true);
+            h.assertTrue(!altar.mobs.contains(add), "a boss's own add comes in tagged and is not counted in the wave");
+            add.teleportTo(c.x + 12, c.y, c.z);
+            Mob cow = mob(level, net.minecraft.world.entity.EntityTypes.COW, c.add(0, 0, 12), false), stray = mob(level, net.minecraft.world.entity.EntityTypes.COW, c.add(0, 0, 5), false);
+            cow.teleportTo(c.x, c.y, c.z + 10.8); // walking in
+            altar.serverTick();
+            h.assertTrue(Math.hypot(add.getX() - c.x, add.getZ() - c.z) < Ritual.BARRIER, "but the wall keeps it in");
+            for (Mob out : List.of(cow, stray))
+                h.assertTrue(Math.hypot(out.getX() - c.x, out.getZ() - c.z) > Ritual.BARRIER, "an animal is kept out: " + out.position());
+            cow.discard();
+            stray.discard();
+            for (Vec3 in : List.of(new Vec3(4, 0, 4), new Vec3(0, 0, -2.5), new Vec3(7, 0, 0))) { // an obelisk, the dais, a brazier
+                Mob stuck = mob(level, net.minecraft.world.entity.EntityTypes.ZOMBIE, c.add(in), true);
+                h.assertTrue(level.noBlockCollision(stuck, stuck.getBoundingBox().deflate(0.02)), "comes out beside the block, not in it: " + stuck.position().subtract(c));
+                stuck.discard();
+            }
+            add.discard();
             h.assertTrue(Ritual.arenaAt(h.getLevel(), h.absolutePos(new BlockPos(8, 4, 12))) == altar, "the floor is under the arena's protection");
         } finally {
             done(altar);
         }
         h.assertTrue(Ritual.arenaAt(h.getLevel(), h.absolutePos(new BlockPos(8, 4, 12))) == null, "and free again once it is over");
         h.succeed();
+    }
+
+    private static Mob mob(ServerLevel level, net.minecraft.world.entity.EntityType<? extends Mob> type, Vec3 at, boolean tagged) {
+        Mob m = type.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        m.snapTo(at.x, at.y, at.z, 0, 0);
+        if (tagged) m.addTag(Ritual.MOB_TAG);
+        level.addFreshEntity(m);
+        return m;
     }
 
     private static void win(GameTestHelper h) {

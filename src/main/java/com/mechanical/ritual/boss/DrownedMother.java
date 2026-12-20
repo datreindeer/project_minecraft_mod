@@ -76,7 +76,7 @@ public class DrownedMother extends Monster {
     /** The aim of a pull or grasp is locked this many ticks before it lands: the time to step out. */
     static final int LOCK = 7, DRAG_MAX = 30, GRASP_SOLO = 80, GRASP_MAX = 160, POOL_LIFE = 160;
     static final double POOL_RADIUS = 1.8, CATCH = 1.4;
-    public static final double ARENA = 8.6;
+    public static final double ARENA = Ritual.BARRIER;
     public static final float FLOOD = 0.35F, TIDE_STEP = 0.7F, TIDE_MAX = 2.8F;
     static final int SURGE_EVERY = 240, WINDOW = 200, PAIR = 50;
     public static final String ADD_TAG = "mechanical.drowned_mother_add";

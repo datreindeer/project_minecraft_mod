@@ -9,6 +9,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
+import com.mechanical.ritual.items.RitualEffects;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
@@ -65,7 +66,7 @@ public final class Ritual {
     static final int[] WAVES = {3, 4, 5, 6, 8};
     static final int[] BOSS_HEALTH = {120, 180, 260, 360, 500};
     /** The inner ring (who stands in it at Start takes part), the barrier's radius and height. */
-    public static final double INNER = 6.5, BARRIER = 8.6, HEIGHT = 6.5;
+    public static final double INNER = 6.5, BARRIER = 11, HEIGHT = 6.5;
     public static final int COUNTDOWN = 60, NEXT_WAVE = 100;
     public static final String MOB_TAG = "mechanical_ritual", BOSS_TAG = "mechanical_ritual_boss";
     /** Persistent player data: where the ritual he logged out of stood, to put him outside it on his next login. */
@@ -261,10 +262,12 @@ public final class Ritual {
     /** A monster coming into a sealed arena (a Necromancer's Draugr, a boss's adds, the boss itself) is the ritual's. */
     @SubscribeEvent
     static void onJoin(EntityJoinLevelEvent event) {
-        if (RUNNING.isEmpty() || !(event.getEntity() instanceof Mob m) || !(m instanceof Enemy) || m.entityTags().contains(MOB_TAG)
-                || event.getLevel().isClientSide()) return;
+        if (RUNNING.isEmpty() || !(event.getEntity() instanceof Mob m) || event.getLevel().isClientSide() || RitualEffects.isGuard(m)) return;
         RitualAltarBlockEntity altar = arenaAt(event.getLevel(), m.blockPosition());
-        if (altar != null) altar.takeIn(m);
+        if (altar == null || !altar.sealed()) return;
+        boolean tagged = m.entityTags().contains(MOB_TAG); // a boss's adds come with the tag on; their boss keeps count of them
+        if (tagged || m instanceof Enemy) altar.free(m);
+        if (!tagged && m instanceof Enemy) altar.takeIn(m);
     }
 
     /** Where a participant's grave goes: just outside the barrier, on the ground, on his side of the circle. */
@@ -272,6 +275,12 @@ public final class Ritual {
         RitualAltarBlockEntity altar = ritualOf(p);
         if (altar == null || altar.getLevel() != p.level()) return p.blockPosition();
         return outside(p.level(), altar, p.getX(), p.getZ());
+    }
+
+    /** The middle of the running circle this stands in, else where it stands: what a boss calls its home. */
+    public static Vec3 middle(Entity e) {
+        RitualAltarBlockEntity altar = arenaAt(e.level(), e.blockPosition());
+        return altar != null ? altar.centre() : e.position();
     }
 
     static BlockPos outside(ServerLevel level, RitualAltarBlockEntity altar, double x, double z) {

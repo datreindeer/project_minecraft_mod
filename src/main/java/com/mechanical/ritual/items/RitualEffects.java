@@ -329,7 +329,7 @@ public final class RitualEffects {
         return true;
     }
 
-    static boolean isGuard(@Nullable Entity entity) {
+    public static boolean isGuard(@Nullable Entity entity) {
         return entity != null && entity.entityTags().contains(GUARD);
     }
 

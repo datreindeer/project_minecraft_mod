@@ -12,6 +12,7 @@ import com.mechanical.Mechanical;
 import com.mechanical.ritual.Ritual;
 import com.mechanical.ritual.RitualAltarBlockEntity;
 import com.mechanical.ritual.RitualBlocks;
+import com.mechanical.ritual.RitualCircle;
 import com.mechanical.ritual.RitualProps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -60,7 +61,7 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
     private static final Identifier WALL = art("ritual_barrier");
     /** The circle's models (scripts/gen_ritual_model.py): the stones are the four last. */
     private static final String[] PIECES = {"floor", "altar", "eye", "obelisk", "brazier", "stone_fang", "stone_twin", "stone_stub", "stone_fallen"};
-    private static final int FLOOR = 0, ALTAR = 1, EYE = 2, OBELISK = 3, BRAZIER = 4, STONE = 5, REACH = 12;
+    private static final int FLOOR = 0, ALTAR = 1, EYE = 2, OBELISK = 3, BRAZIER = 4, STONE = 5, REACH = RitualCircle.R;
     /** By piece and look (RitualProps.GLOW: 0 the Rift's ember, then Ritual.Group order): its skin and what burns on it. */
     private static final Identifier[][] SKIN = new Identifier[PIECES.length][7], LIT = new Identifier[PIECES.length][7];
     /**
@@ -160,7 +161,7 @@ public class RitualAltarRenderer implements BlockEntityRenderer<RitualAltarBlock
                     // 0 tall leaning: a fang, or two from one foot; 1 stub; 2 fallen; 3 shard: the small twin
                     int piece = STONE + (shape == 0 ? r1 < 0.7F ? 0 : 1 : shape == 1 ? 2 : shape == 2 ? 3 : 1);
                     // rubble inside the ring; out on it the tall ones tower
-                    float scale = d < 9 ? 0.4F + 0.3F * r2 : shape == 0 ? 0.95F + 0.5F * r2 : 0.8F + 0.4F * r2;
+                    float scale = d < RitualCircle.RING - 0.75 ? 0.4F + 0.3F * r2 : shape == 0 ? 0.95F + 0.5F * r2 : 0.8F + 0.4F * r2;
                     // where the ground drops beside it a wide foot, loose rubble or a fallen length would hang in the air:
                     // there it is a lone fang no wider than its block
                     boolean ledge = false;

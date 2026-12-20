@@ -75,7 +75,7 @@ public class BarrowKing extends Monster {
             CHARGE_MAX = 30, STAGGER_TICKS = 100, RISE_TICKS = 30;
     /** Ticks a player must hold the slab(s) to seal the mound; how long a Call stays open, together and alone. */
     public static final int SEAL_HOLD = 20, CALL_WINDOW = 300, CALL_WINDOW_SOLO = 160, CALL_PULSE = 40, CALL_AGAIN = 500;
-    public static final double SLAB_RADIUS = 4.5, RING_RADIUS = 5.5, ARENA = 7;
+    public static final double SLAB_RADIUS = 4.5, RING_RADIUS = 5.5, ARENA = Ritual.BARRIER - 1.6;
     static final float[] SCALES = {1.3F, 1.6F, 1.9F, 2.2F, 2.5F};
     public static final String DEAD_TAG = "mechanical.barrow_dead";
     static final DustParticleOptions GRAVE_GLOW = new DustParticleOptions(0x8DFFB0, 1.2F), CHALK = new DustParticleOptions(0xE8E6DA, 2.2F),
@@ -216,7 +216,7 @@ public class BarrowKing extends Monster {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        if (home == null) home = position();
+        if (home == null) home = Ritual.middle(this);
         if (!gathered) gather(level);
         bossEvent.setProgress(getHealth() / getMaxHealth());
         keepTheDead(level);

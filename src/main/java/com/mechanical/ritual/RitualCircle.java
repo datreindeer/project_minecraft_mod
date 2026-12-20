@@ -25,13 +25,14 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * four sides, and the altar's blood bowl on a two-step dais. Past the edge the circle frays out into the land: ash
  * drifting in patches that thin out (further in some places than others, so the outline reads round and ragged, never
  * square), fragments of its floor, and the old broken ring of standing stones at {@link #RING} in the land's own stone.
- * Each biome group's own relics lie on the rim (RitualTints and {@link #dress}). The barrier (8.6) stands just inside the
- * stones; everything lies within 12 of the altar (worldgen's skirt). Used by {@code /ritual place} and by worldgen
+ * Each biome group's own relics lie on the rim (RitualTints and {@link #dress}). The barrier (11) stands just inside the
+ * stones; everything lies within 15 of the altar (worldgen's skirt). Used by {@code /ritual place} and by worldgen
  * (ritual.worldgen.RitualCircleStructure).
  */
 public final class RitualCircle {
-    public static final double FLOOR = 6.9, BAND = 7.9, EDGE = 8.5, RING = 9.6;
-    static final int R = 12;
+    public static final double FLOOR = 6.9, BAND = 7.9, EDGE = 11, RING = 12.1;
+    /** How far out everything lies at most. */
+    public static final int R = 15;
     /** Where the obelisks stand, on the diagonals. */
     static final int OB = 4;
     private static final int NONE = Integer.MIN_VALUE;
@@ -85,7 +86,7 @@ public final class RitualCircle {
         // broken black stubs on the ash edge
         for (int i = 0; i < 6; i++) {
             double a = rnd.nextDouble() * Mth.TWO_PI;
-            int x = (int) Math.round(Math.cos(a) * 8.3), z = (int) Math.round(Math.sin(a) * 8.3);
+            int x = (int) Math.round(Math.cos(a) * 10.8), z = (int) Math.round(Math.sin(a) * 10.8);
             Direction facing = Direction.from2DDataValue(rnd.nextInt(4));
             if (Math.hypot(x, z) <= BAND || brazier(x, z)) continue;
             ruin(w, x, z, new int[] {1, 2, 1, 3}[i % 4], 0, facing);
@@ -157,61 +158,61 @@ public final class RitualCircle {
     private static void dress(Writer w, Ritual.Group group, RandomSource rnd) {
         double a0 = rnd.nextDouble() * Mth.TWO_PI; // where the group's big piece lies
         switch (group) {
-            case COLD -> scatter(w, rnd, 0, 8, 8.2, 11); // ice shards
+            case COLD -> scatter(w, rnd, 0, 8, 10.7, 13.5); // ice shards
             case SAND -> { // a great beast half buried across the rim: a row of ribs arching in, its skull at the end
                 double c = Math.cos(a0), s = Math.sin(a0), tx = -s, tz = c;
                 for (int k = -2; k <= 2; k++) {
-                    int x = (int) Math.round(c * 9.6 + tx * k * 1.2), z = (int) Math.round(s * 9.6 + tz * k * 1.2);
+                    int x = (int) Math.round(c * 12.1 + tx * k * 1.2), z = (int) Math.round(s * 12.1 + tz * k * 1.2);
                     relic(w, x, z, 10, toward(-x, -z));
                 }
-                relic(w, (int) Math.round(c * 9.4 + tx * 3.6), (int) Math.round(s * 9.4 + tz * 3.6), 11, toward(tx, tz));
-                scatter(w, rnd, 1, 4, 8.2, 11); // bones
-                scatter(w, rnd, 2, 2, 9, 11); // sarcophagus lids
+                relic(w, (int) Math.round(c * 11.9 + tx * 3.6), (int) Math.round(s * 11.9 + tz * 3.6), 11, toward(tx, tz));
+                scatter(w, rnd, 1, 4, 10.7, 13.5); // bones
+                scatter(w, rnd, 2, 2, 11.5, 13.5); // sarcophagus lids
             }
             case FOREST -> { // blighted roots crawling in over the rim, fungus
                 for (int k = 0; k < 6; k++) {
                     double a = a0 + k / 6.0 * Mth.TWO_PI + (rnd.nextDouble() - 0.5) * 0.6;
-                    int x = (int) Math.round(Math.cos(a) * 8.6), z = (int) Math.round(Math.sin(a) * 8.6);
+                    int x = (int) Math.round(Math.cos(a) * 11.1), z = (int) Math.round(Math.sin(a) * 11.1);
                     relic(w, x, z, 12, toward(-x, -z));
                 }
-                scatter(w, rnd, 3, 5, 7.8, 10.5);
-                scatter(w, rnd, 4, 6, 8.2, 11);
+                scatter(w, rnd, 3, 5, 10.3, 13);
+                scatter(w, rnd, 4, 6, 10.7, 13.5);
             }
             case SWAMP -> { // drowned snags, black pools, reeds
                 for (int k = 0; k < 3; k++) {
                     double a = a0 + k / 3.0 * Mth.TWO_PI;
-                    relic(w, (int) Math.round(Math.cos(a) * 10.6), (int) Math.round(Math.sin(a) * 10.6), 14, Direction.from2DDataValue(rnd.nextInt(4)));
+                    relic(w, (int) Math.round(Math.cos(a) * 13.1), (int) Math.round(Math.sin(a) * 13.1), 14, Direction.from2DDataValue(rnd.nextInt(4)));
                 }
                 int[][] pool = {{0, 0}, {1, 0}, {0, 1}, {1, 1}, {-1, 0}};
                 for (int k = 0; k < 4; k++) {
                     double a = a0 + (k + 0.5) / 4 * Mth.TWO_PI;
-                    int cx = (int) Math.round(Math.cos(a) * 9.4), cz = (int) Math.round(Math.sin(a) * 9.4);
+                    int cx = (int) Math.round(Math.cos(a) * 11.9), cz = (int) Math.round(Math.sin(a) * 11.9);
                     for (int i = 0; i < 3 + k % 3; i++) relic(w, cx + pool[i][0], cz + pool[i][1], 6, Direction.SOUTH);
                 }
-                scatter(w, rnd, 5, 10, 8.4, 11.3);
+                scatter(w, rnd, 5, 10, 10.9, 13.8);
             }
             case MOUNTAIN -> { // slate spires broken out of the ground, slate shards, a fallen gargoyle or two
                 for (int k = 0; k < 4; k++) {
                     double a = a0 + k / 4.0 * Mth.TWO_PI + (rnd.nextDouble() - 0.5) * 0.6;
-                    relic(w, (int) Math.round(Math.cos(a) * 10.3), (int) Math.round(Math.sin(a) * 10.3), 13, Direction.from2DDataValue(rnd.nextInt(4)));
+                    relic(w, (int) Math.round(Math.cos(a) * 12.8), (int) Math.round(Math.sin(a) * 12.8), 13, Direction.from2DDataValue(rnd.nextInt(4)));
                 }
-                scatter(w, rnd, 7, 5, 8.2, 11);
+                scatter(w, rnd, 7, 5, 10.7, 13.5);
                 for (int k = 0; k < 2; k++) {
                     double a = a0 + (k + 0.5) * Math.PI;
-                    int x = (int) Math.round(Math.cos(a) * 8.7), z = (int) Math.round(Math.sin(a) * 8.7);
+                    int x = (int) Math.round(Math.cos(a) * 11.2), z = (int) Math.round(Math.sin(a) * 11.2);
                     relic(w, x, z, 8, toward(-x, -z));
                 }
             }
             case PLAINS -> { // two barrows by the ring, their doors to the circle, on the ground in a notch of the mound; grave slabs
                 for (double a : new double[] {a0, a0 + Math.PI * 0.9}) {
-                    double cx = Math.cos(a) * 10.4, cz = Math.sin(a) * 10.4;
-                    int doorX = (int) Math.round(Math.cos(a) * 8.3), doorZ = (int) Math.round(Math.sin(a) * 8.3);
+                    double cx = Math.cos(a) * 12.9, cz = Math.sin(a) * 12.9;
+                    int doorX = (int) Math.round(Math.cos(a) * 10.8), doorZ = (int) Math.round(Math.sin(a) * 10.8);
                     for (int ox = -3; ox <= 3; ox++)
                         for (int oz = -3; oz <= 3; oz++) {
                             int x = (int) Math.round(cx) + ox, z = (int) Math.round(cz) + oz;
                             double d = Math.hypot(x, z), r = Math.hypot(ox, oz);
                             int h = r <= 1.5 ? 2 : r <= 2.6 ? 1 : 0; // a low dome: a 3x3 crown on a ring, never a lone column
-                            if (d > R || d < 8.6 || h < 1 || x == doorX && z == doorZ || !w.inside(x, z)) continue;
+                            if (d > R || d < EDGE + 0.1 || h < 1 || x == doorX && z == doorZ || !w.inside(x, z)) continue;
                             int y0 = w.top(x, z);
                             if (y0 == NONE) continue;
                             for (int y = 0; y < h; y++)
@@ -219,7 +220,7 @@ public final class RitualCircle {
                         }
                     relic(w, doorX, doorZ, 15, toward(-Math.cos(a), -Math.sin(a)));
                 }
-                scatter(w, rnd, 9, 6, 8.4, 11);
+                scatter(w, rnd, 9, 6, 10.9, 13.5);
             }
         }
     }
@@ -232,7 +233,7 @@ public final class RitualCircle {
     }
 
     private static void relic(Writer w, int x, int z, int kind, Direction facing) {
-        if (Math.hypot(x, z) > 11.5 || brazier(x, z) || !w.inside(x, z) || w.top(x, z) == NONE) return;
+        if (Math.hypot(x, z) > R - 0.5 || brazier(x, z) || !w.inside(x, z) || w.top(x, z) == NONE) return;
         BlockPos at = w.at(x, w.top(x, z), z);
         if (taken(w.level.getBlockState(at)) || onAPillar(w, x, z, at.getY())) return;
         set(w, at, RitualBlocks.RELIC.get().defaultBlockState().setValue(RitualProps.Relic.KIND, kind)
@@ -301,10 +302,10 @@ public final class RitualCircle {
         return (Mth.getSeed(pos.getX(), pos.getY() + salt * 31, pos.getZ()) >>> 20 & 1023) / 1024F;
     }
 
-    /** Where wave {@code i}'s monster comes out: at the foot of an obelisk, on its inner side. */
+    /** Where wave {@code i}'s monster comes out: on the open ash behind an obelisk, two blocks of room all round. */
     static BlockPos spawnPoint(BlockPos altar, int i) {
         int sx = (i & 1) == 0 ? 1 : -1, sz = (i & 2) == 0 ? 1 : -1;
-        return altar.offset(sx * (OB - 1), 0, sz * (OB - 1));
+        return altar.offset(sx * (OB + 2), 0, sz * (OB + 2));
     }
 
     private record Writer(LevelAccessor level, @Nullable BoundingBox clip, BlockPos feet, int fy) {

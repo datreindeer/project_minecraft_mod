@@ -4,6 +4,8 @@ import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
 import com.mechanical.ritual.Ritual;
+import com.mechanical.ritual.RitualAltarBlockEntity;
+import com.mechanical.ritual.RitualBlocks;
 import com.mechanical.village.TownLands;
 import com.mechanical.worldgen.CapitalSite;
 import com.mechanical.worldgen.SpawnGround;
@@ -46,7 +48,7 @@ final class RitualWorldgenCommands {
 
     /**
      * /ritual regen [radius]: in land already explored round you, builds a circle at every site of the worldgen grid that
-     * has none, by the worldgen rules (a spot within 24 blocks of the site's middle). Land not generated yet is left to worldgen.
+     * has none, and builds anew one of the old, smaller kind (its arena ended at 8.6 blocks; who has used it up is kept), by the worldgen rules (a spot within 24 blocks of the site's middle). Land not generated yet is left to worldgen.
      */
     static int regen(CommandSourceStack source, int radius) {
         ServerLevel level = source.getLevel();
@@ -60,7 +62,7 @@ final class RitualWorldgenCommands {
         var folder = net.minecraft.world.level.dimension.DimensionType.getStorageFolder(level.dimension(), regions).resolve("region");
         BlockPos at = BlockPos.containing(source.getPosition());
         int sp = spread.spacing(), cr = (radius >> 4) + sp;
-        int built = 0, had = 0, unfit = 0;
+        int built = 0, renewed = 0, had = 0, unfit = 0;
         for (int gx = Math.floorDiv((at.getX() >> 4) - cr, sp); gx <= Math.floorDiv((at.getX() >> 4) + cr, sp); gx++)
             for (int gz = Math.floorDiv((at.getZ() >> 4) - cr, sp); gz <= Math.floorDiv((at.getZ() >> 4) + cr, sp); gz++) {
                 var c = spread.getPotentialStructureChunk(level.getSeed(), gx * sp, gz * sp);
@@ -70,7 +72,12 @@ final class RitualWorldgenCommands {
                 if (!java.nio.file.Files.exists(folder.resolve("r." + (c.x() >> 5) + "." + (c.z() >> 5) + ".mca"))) continue;
                 if (!level.getChunk(c.x(), c.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getPersistedStatus()
                         .isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.FULL)) continue;
-                if (altarNear(level, x, z)) { had++; continue; }
+                var old = altarNear(level, x, z);
+                if (old != null) {
+                    if (renew(level, old)) renewed++;
+                    else had++;
+                    continue;
+                }
                 BlockPos feet = null;
                 for (int r = 0; r <= 24 && feet == null; r += 4)
                     for (int i = 0, n = Math.max(1, (int) (r * Math.PI / 2)); i < n && feet == null; i++) {
@@ -82,20 +89,40 @@ final class RitualWorldgenCommands {
                         RitualCircleStructure.group(level.getBiome(feet)), null);
                 built++;
             }
-        int b = built, h = had, u = unfit;
-        source.sendSuccess(() -> Component.literal("Ritual regen within " + radius + ": " + b + " circles built, " + h
+        int b = built, n = renewed, h = had, u = unfit;
+        source.sendSuccess(() -> Component.literal("Ritual regen within " + radius + ": " + b + " circles built, " + n + " old ones built anew, " + h
                 + " already there, " + u + " sites unfit (water, steep, wrong biome, wall, Capital, town or spawn)"), true);
-        return built;
+        return built + renewed;
     }
 
-    /** A ritual altar within 24 blocks of x, z near the ground. */
-    private static boolean altarNear(ServerLevel level, int x, int z) {
+    /** Builds a circle of the old size anew where it stands; false if it is new already, running, or holds someone's reward. */
+    static boolean renew(ServerLevel level, RitualAltarBlockEntity altar) {
+        BlockPos at = altar.getBlockPos();
+        if (altar.running() || level.getBlockState(altar.cachePos()).is(RitualBlocks.CACHE.get())) return false;
+        boolean old = false; // its ring of stones stood at 9.6; nothing of a new one's stands between the braziers and 10
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-10, -5, -10), at.offset(10, 5, 10))) {
+            double d = Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ());
+            if (d > 8.8 && d < 10 && level.getBlockState(p).is(RitualBlocks.RUIN.get())) old = true;
+        }
+        if (!old) return false;
+        var used = java.util.Set.copyOf(altar.usedBy());
+        RitualCircleStructure.draw(level, at, altar.ritualLevel(), altar.group(), null);
+        if (level.getBlockEntity(at) instanceof RitualAltarBlockEntity now) {
+            now.usedBy().addAll(used);
+            now.setChanged();
+            level.sendBlockUpdated(at, now.getBlockState(), now.getBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
+        return true;
+    }
+
+    /** The ritual altar within 24 blocks of x, z, or null. */
+    private static @Nullable RitualAltarBlockEntity altarNear(ServerLevel level, int x, int z) {
         for (int cx = (x - 24) >> 4; cx <= (x + 24) >> 4; cx++)
             for (int cz = (z - 24) >> 4; cz <= (z + 24) >> 4; cz++)
                 for (var be : level.getChunk(cx, cz).getBlockEntities().values())
-                    if (be instanceof com.mechanical.ritual.RitualAltarBlockEntity
-                            && Math.abs(be.getBlockPos().getX() - x) <= 24 && Math.abs(be.getBlockPos().getZ() - z) <= 24) return true;
-        return false;
+                    if (be instanceof RitualAltarBlockEntity altar
+                            && Math.abs(be.getBlockPos().getX() - x) <= 24 && Math.abs(be.getBlockPos().getZ() - z) <= 24) return altar;
+        return null;
     }
 
     private static int generate(CommandContext<CommandSourceStack> ctx, int radius) {
@@ -131,10 +158,10 @@ final class RitualWorldgenCommands {
         if (RitualCircleStructure.group(level.getBiome(feet)) == null || !level.getFluidState(feet.below()).isEmpty()) return null;
         for (int i = 0; i < 16; i++) {
             double a = i * Math.PI / 8;
-            int px = x + (int) Math.round(Math.cos(a) * 8), pz = z + (int) Math.round(Math.sin(a) * 8);
+            int px = x + (int) Math.round(Math.cos(a) * 10.5), pz = z + (int) Math.round(Math.sin(a) * 10.5);
             level.getChunk(px >> 4, pz >> 4);
             int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, pz);
-            if (Math.abs(h - g) > 3 || !level.getFluidState(new BlockPos(px, h - 1, pz)).isEmpty()) return null;
+            if (Math.abs(h - g) > 4 || !level.getFluidState(new BlockPos(px, h - 1, pz)).isEmpty()) return null;
         }
         WardLine ward = WardLine.of(level);
         if (ward != null && ward.distance(x, z) < 24) return null;
