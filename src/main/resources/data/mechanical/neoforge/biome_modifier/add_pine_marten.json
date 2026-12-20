@@ -11,7 +11,9 @@
     "minecraft:old_growth_pine_taiga",
     "mechanical:pine_heath",
     "minecraft:snowy_taiga",
-    "mechanical:glacial_moraine"
+    "mechanical:glacial_moraine",
+    "mechanical:elder_grove",
+    "mechanical:troll_wood"
   ],
   "spawners": [
     {

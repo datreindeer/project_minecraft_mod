@@ -3,7 +3,8 @@
   "biomes": [
     "minecraft:savanna",
     "minecraft:savanna_plateau",
-    "minecraft:windswept_savanna"
+    "minecraft:windswept_savanna",
+    "mechanical:marble_gorge"
   ],
   "features": "mechanical:wild_barley",
   "step": "vegetal_decoration"

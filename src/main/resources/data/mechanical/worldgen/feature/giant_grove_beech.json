@@ -1,0 +1,6 @@
+{
+  "type": "mechanical:pocket",
+  "kind": "giant_grove",
+  "log": "mechanical:beech_log",
+  "leaves": "mechanical:beech_leaves"
+}

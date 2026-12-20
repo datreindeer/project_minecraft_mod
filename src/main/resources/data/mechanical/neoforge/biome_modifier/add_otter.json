@@ -11,7 +11,9 @@
     "mechanical:peat_bog",
     "mechanical:basalt_coast",
     "mechanical:shingle_beach",
-    "mechanical:reed_delta"
+    "mechanical:reed_delta",
+    "mechanical:glowing_marsh",
+    "mechanical:sunken_forest"
   ],
   "spawners": [
     {

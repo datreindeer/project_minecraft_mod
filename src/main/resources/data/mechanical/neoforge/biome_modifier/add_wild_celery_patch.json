@@ -3,7 +3,9 @@
   "biomes": [
     "mechanical:reed_delta",
     "mechanical:willow_fen",
-    "minecraft:swamp"
+    "minecraft:swamp",
+    "mechanical:peat_bog",
+    "mechanical:glowing_marsh"
   ],
   "features": "mechanical:wild_celery_patch",
   "step": "vegetal_decoration"

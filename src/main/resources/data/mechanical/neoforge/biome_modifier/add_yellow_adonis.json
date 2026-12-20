@@ -5,7 +5,10 @@
     "mechanical:mammoth_steppe",
     "mechanical:pine_heath",
     "minecraft:plains",
-    "minecraft:sunflower_plains"
+    "minecraft:sunflower_plains",
+    "mechanical:chalk_downs",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:yellow_adonis",
   "step": "vegetal_decoration"

@@ -6,7 +6,8 @@
     "minecraft:forest",
     "minecraft:dark_forest",
     "minecraft:birch_forest",
-    "minecraft:flower_forest"
+    "minecraft:flower_forest",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:wild_garlic_patch",
   "step": "vegetal_decoration"

@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "mechanical:limestone_karst"
+  ],
+  "features": "mechanical:orchard_almond",
+  "step": "underground_decoration"
+}

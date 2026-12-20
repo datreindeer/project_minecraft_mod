@@ -13,6 +13,9 @@
     "minecraft:sparse_jungle",
     "minecraft:bamboo_jungle",
     "mechanical:deciduous_forest",
-    "mechanical:pine_heath"
+    "mechanical:pine_heath",
+    "mechanical:glacial_moraine",
+    "mechanical:elder_grove",
+    "mechanical:troll_wood"
   ]
 }

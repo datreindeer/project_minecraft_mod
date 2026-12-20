@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:dark_forest"
+  ],
+  "features": "mechanical:orchard_chestnut",
+  "step": "underground_decoration"
+}

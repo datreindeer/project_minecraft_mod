@@ -6,7 +6,11 @@
     "minecraft:meadow",
     "minecraft:plains",
     "minecraft:sunflower_plains",
-    "minecraft:windswept_hills"
+    "minecraft:windswept_hills",
+    "mechanical:slate_highlands",
+    "mechanical:limestone_karst",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:root_cellar",
   "step": "vegetal_decoration"

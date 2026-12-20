@@ -7,7 +7,9 @@
     "mechanical:marble_gorge",
     "mechanical:pine_heath",
     "minecraft:plains",
-    "minecraft:sunflower_plains"
+    "minecraft:sunflower_plains",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:great_mullein",
   "step": "vegetal_decoration"

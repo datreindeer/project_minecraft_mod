@@ -7,7 +7,9 @@
     "minecraft:flower_forest",
     "mechanical:hazel_meadow",
     "mechanical:chalk_downs",
-    "mechanical:limestone_karst"
+    "mechanical:limestone_karst",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:wild_carrot",
   "step": "vegetal_decoration"

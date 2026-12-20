@@ -4,6 +4,8 @@
     "minecraft:mangrove_swamp",
     "mechanical:peat_bog",
     "mechanical:reed_delta",
-    "mechanical:willow_fen"
+    "mechanical:willow_fen",
+    "mechanical:glowing_marsh",
+    "mechanical:sunken_forest"
   ]
 }

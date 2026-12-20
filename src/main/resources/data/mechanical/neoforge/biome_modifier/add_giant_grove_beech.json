@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "mechanical:deciduous_forest"
+  ],
+  "features": "mechanical:giant_grove_beech",
+  "step": "underground_decoration"
+}

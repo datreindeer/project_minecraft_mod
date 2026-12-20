@@ -5,7 +5,8 @@
     "minecraft:dark_forest",
     "minecraft:flower_forest",
     "minecraft:dappled_forest",
-    "mechanical:deciduous_forest"
+    "mechanical:deciduous_forest",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:bramble",
   "step": "vegetal_decoration"

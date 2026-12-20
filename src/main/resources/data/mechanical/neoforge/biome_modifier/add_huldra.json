@@ -6,7 +6,8 @@
     "minecraft:dark_forest",
     "minecraft:old_growth_birch_forest",
     "minecraft:flower_forest",
-    "mechanical:deciduous_forest"
+    "mechanical:deciduous_forest",
+    "mechanical:troll_wood"
   ],
   "spawners": [
     {

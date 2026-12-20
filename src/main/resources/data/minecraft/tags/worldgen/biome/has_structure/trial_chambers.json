@@ -24,6 +24,12 @@
     "mechanical:magma_vents",
     "mechanical:crystal_geodes",
     "mechanical:flooded_caves",
-    "mechanical:mammoth_steppe"
+    "mechanical:mammoth_steppe",
+    "mechanical:elder_grove",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field",
+    "mechanical:glowing_marsh",
+    "mechanical:sunken_forest",
+    "mechanical:troll_wood"
   ]
 }

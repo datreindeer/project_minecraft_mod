@@ -7,7 +7,10 @@
     "mechanical:deciduous_forest",
     "mechanical:willow_fen",
     "mechanical:peat_bog",
-    "mechanical:reed_delta"
+    "mechanical:reed_delta",
+    "mechanical:elder_grove",
+    "mechanical:glowing_marsh",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:oyster_mushroom",
   "step": "vegetal_decoration"

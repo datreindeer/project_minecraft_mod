@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:cherry_grove"
+  ],
+  "features": "mechanical:orchard_sour_cherry",
+  "step": "underground_decoration"
+}

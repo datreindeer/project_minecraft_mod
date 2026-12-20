@@ -5,6 +5,8 @@
     "minecraft:meadow",
     "#minecraft:is_jungle",
     "mechanical:chalk_downs",
-    "mechanical:limestone_karst"
+    "mechanical:limestone_karst",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ]
 }

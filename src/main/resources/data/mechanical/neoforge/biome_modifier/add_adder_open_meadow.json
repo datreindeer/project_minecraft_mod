@@ -8,7 +8,9 @@
     "mechanical:hazel_meadow",
     "mechanical:chalk_downs",
     "mechanical:slate_highlands",
-    "mechanical:limestone_karst"
+    "mechanical:limestone_karst",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "spawners": [
     {

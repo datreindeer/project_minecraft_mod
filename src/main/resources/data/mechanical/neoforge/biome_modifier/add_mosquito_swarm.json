@@ -5,7 +5,9 @@
     "minecraft:mangrove_swamp",
     "mechanical:willow_fen",
     "mechanical:peat_bog",
-    "mechanical:reed_delta"
+    "mechanical:reed_delta",
+    "mechanical:glowing_marsh",
+    "mechanical:sunken_forest"
   ],
   "spawners": [
     {

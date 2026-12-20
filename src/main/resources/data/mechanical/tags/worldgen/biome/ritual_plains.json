@@ -7,6 +7,10 @@
     "minecraft:savanna_plateau",
     "minecraft:windswept_savanna",
     "mechanical:chalk_downs",
-    "mechanical:hazel_meadow"
+    "mechanical:hazel_meadow",
+    "mechanical:limestone_karst",
+    "mechanical:marble_gorge",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ]
 }

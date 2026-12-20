@@ -6,7 +6,9 @@
     "minecraft:meadow",
     "minecraft:savanna",
     "mechanical:hazel_meadow",
-    "mechanical:limestone_karst"
+    "mechanical:limestone_karst",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "spawners": [
     {

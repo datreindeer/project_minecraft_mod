@@ -85,7 +85,7 @@ public final class WardensClearing {
     public static double ring(WardLine line, double x, double z) {
         double radial = Math.hypot(x, z) - line.radiusAt(x, z);
         if (radial < -16) return -radial; // deep in the wood
-        if (radial > WIDEST + 48) return radial - WIDEST; // far out
+        if (radial > WIDEST + 160) return radial - WIDEST; // far out; a slanting wall is much nearer than straight along the ray
         double[] at = new double[4];
         double d = Math.copySign(line.nearest(x, z, at), radial);
         return Math.max(-d, d - width(line, at[0], x, z));

@@ -1,0 +1,6 @@
+{
+  "type": "mechanical:pocket",
+  "kind": "hollow_log",
+  "log": "minecraft:spruce_log",
+  "leaves": "minecraft:spruce_leaves"
+}

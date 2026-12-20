@@ -4,7 +4,9 @@
     "mechanical:reed_delta",
     "mechanical:willow_fen",
     "minecraft:swamp",
-    "minecraft:river"
+    "minecraft:river",
+    "mechanical:peat_bog",
+    "mechanical:glowing_marsh"
   ],
   "features": "mechanical:purple_loosestrife",
   "step": "vegetal_decoration"

@@ -21,7 +21,13 @@
     "minecraft:pale_garden",
     "minecraft:plains",
     "minecraft:sunflower_plains",
-    "minecraft:swamp"
+    "minecraft:swamp",
+    "mechanical:peat_bog",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field",
+    "mechanical:glowing_marsh",
+    "mechanical:sunken_forest",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:sorrel_patch",
   "step": "vegetal_decoration"

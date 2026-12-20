@@ -5,6 +5,8 @@
     "#minecraft:is_savanna",
     "mechanical:chalk_downs",
     "mechanical:reed_delta",
-    "mechanical:mammoth_steppe"
+    "mechanical:mammoth_steppe",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ]
 }

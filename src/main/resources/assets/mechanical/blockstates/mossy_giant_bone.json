@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mechanical:block/mossy_giant_bone"
+    },
+    "axis=z": {
+      "model": "mechanical:block/mossy_giant_bone",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mechanical:block/mossy_giant_bone",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

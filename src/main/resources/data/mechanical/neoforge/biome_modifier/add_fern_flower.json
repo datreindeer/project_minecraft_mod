@@ -9,7 +9,9 @@
     "minecraft:old_growth_pine_taiga",
     "minecraft:old_growth_spruce_taiga",
     "minecraft:dappled_forest",
-    "mechanical:deciduous_forest"
+    "mechanical:deciduous_forest",
+    "mechanical:elder_grove",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:fern_flower",
   "step": "vegetal_decoration"

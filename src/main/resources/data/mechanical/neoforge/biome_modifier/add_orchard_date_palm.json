@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:desert",
+    "mechanical:gypsum_flats"
+  ],
+  "features": "mechanical:orchard_date_palm",
+  "step": "underground_decoration"
+}

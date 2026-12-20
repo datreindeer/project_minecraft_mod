@@ -21,7 +21,10 @@
     "minecraft:old_growth_pine_taiga",
     "minecraft:pale_garden",
     "minecraft:plains",
-    "minecraft:sunflower_plains"
+    "minecraft:sunflower_plains",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:yarrow_patch",
   "step": "vegetal_decoration"

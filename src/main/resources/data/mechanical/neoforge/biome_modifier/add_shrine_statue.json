@@ -14,7 +14,9 @@
     "mechanical:hazel_meadow",
     "mechanical:chalk_downs",
     "mechanical:limestone_karst",
-    "mechanical:glacial_moraine"
+    "mechanical:glacial_moraine",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:shrine_statue",
   "step": "surface_structures"

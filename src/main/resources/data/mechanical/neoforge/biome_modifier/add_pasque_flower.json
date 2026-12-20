@@ -6,7 +6,9 @@
     "mechanical:mammoth_steppe",
     "mechanical:pine_heath",
     "minecraft:plains",
-    "minecraft:sunflower_plains"
+    "minecraft:sunflower_plains",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:pasque_flower",
   "step": "vegetal_decoration"

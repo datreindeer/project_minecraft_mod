@@ -98,7 +98,7 @@ förväg på en egen tråd när en spelare närmar sig (som `RoadPrewarm`), elle
 - **Fukt:** avtar med avståndet till havet, ökar längs floder och sjöar och sjunker kraftigt bakom bergskedjor
   (regnskugga, med vinden från ett håll per region). Öknar, Gypsum Flats och Mammoth Steppe hamnar i inlandet bakom
   bergen. Willow Fen, Reed Delta och Peat Bog hamnar vid mynningar och i sänkor.
-- **Storlek: 4× Large Biomes.** Klimatfälten görs så storskaliga att en biom ofta täcker 5–10 km. Biomkartan
+- **Storlek: Ändrat i v0.499.0:** klimatfälten gjordes cirka tre gånger tätare (var 4× Large Biomes, 5–10 km), se `WorldShape.TEMPERATURE_SIZE`. Biomkartan
   (`BiomeMap`) ska visa det: medelstorlek per biom och avståndet till närmaste av varje biom från 0,0.
 - **Biomplatserna** i `ModBiomes.SURFACE` och `OverworldBiomeBuilderMixin` ändras inte i början. Klimatvärdena kommer
   bara från en ny källa. Smala platser, som Deciduous Forest och Soapstone Valley, kan behöva breddas när fördelningen

@@ -4,7 +4,8 @@
     "minecraft:savanna",
     "minecraft:savanna_plateau",
     "minecraft:windswept_savanna",
-    "minecraft:sunflower_plains"
+    "minecraft:sunflower_plains",
+    "mechanical:marble_gorge"
   ],
   "features": "mechanical:wild_barley_stand",
   "step": "vegetal_decoration"

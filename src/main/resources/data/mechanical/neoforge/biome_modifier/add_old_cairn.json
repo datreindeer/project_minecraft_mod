@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:meadow",
+    "minecraft:snowy_plains",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "mechanical:chalk_downs",
+    "mechanical:slate_highlands",
+    "mechanical:mammoth_steppe",
+    "mechanical:limestone_karst"
+  ],
+  "features": "mechanical:old_cairn",
+  "step": "underground_decoration"
+}

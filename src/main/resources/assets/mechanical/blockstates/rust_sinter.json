@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/rust_sinter"
+      },
+      {
+        "model": "mechanical:block/rust_sinter",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rust_sinter",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rust_sinter",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rust_sinter_2"
+      },
+      {
+        "model": "mechanical:block/rust_sinter_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rust_sinter_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rust_sinter_2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rust_sinter_3"
+      },
+      {
+        "model": "mechanical:block/rust_sinter_3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rust_sinter_3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rust_sinter_3",
+        "y": 270
+      }
+    ]
+  }
+}

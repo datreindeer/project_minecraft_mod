@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "mechanical:limestone_karst",
+    "mechanical:hazel_meadow"
+  ],
+  "features": "mechanical:orchard_cornelian_cherry",
+  "step": "underground_decoration"
+}

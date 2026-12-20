@@ -1706,7 +1706,7 @@ TABS["food"][1].extend([
      has("rosehips", "crowberries", "bearberries", "barberries", "capers", "red_currants", "black_currants")),
     ("tree_fruit", "root", "crab_apple", T, "Fruit of the Trees",
      "Pick ripe fruit from a fruit tree: Rowan, Bird Cherry, Wild Apple, Plum, Olive or Date Palm. They blossom in spring and "
-     "ripen in their season; right-click the ripe leaves", has("rowan_berries", "bird_cherries", "crab_apple", "wild_plums", "olives", "dates")),
+     "ripen in their season; right-click the ripe leaves. Small wild orchards hold many trees of one kind", has("rowan_berries", "bird_cherries", "crab_apple", "wild_plums", "olives", "dates")),
     ("fruit_orchard", "tree_fruit", "date_palm_sapling", G, "A Taste of Every Tree",
      "Gather fruit from all six fruit trees, from the rowans of the north to the date palms of the desert oases",
      has_all("rowan_berries", "bird_cherries", "crab_apple", "wild_plums", "olives", "dates")),
@@ -2327,6 +2327,26 @@ TABS["wilderness"][1].extend([
      by_code()),
     ("rift_throne", "rift_keep", "mechanical:eye_core", C, "Before the Throne",
      "Climb through the Black Keep to the Throne of the Eye, with nothing between you and what watches", by_code()),
+])
+TABS["wilderness"][1].extend([
+    ("troll_wood", "chalk_downs", "minecraft:mossy_cobblestone", T, "Troll Wood",
+     "Find the Troll Wood: crooked trees in a green gloom, stones that look like trolls, and hoards hidden under the boulders. Chop with care", in_biome("troll_wood")),
+    ("geyser_basin", "chalk_downs", "minecraft:white_terracotta", T, "The Geyser Basin",
+     "Find the Geyser Basin in the cool, dry plains: white crust, coloured hot pools and geysers that throw you into the air", in_biome("geyser_basin")),
+    ("elder_grove", "chalk_downs", "elder_bark", T, "The Elder Grove",
+     "Find the Elder Grove and climb its ancient giants: a stair of bark winds up each trunk, and the birds hoard treasure in the highest nests", in_biome("elder_grove")),
+    ("sunken_forest", "chalk_downs", "minecraft:lily_pad", T, "The Drowned Wood",
+     "Find the Sunken Forest in warm lowland swamps and go by boat: old ruins rest under the clear water", in_biome("sunken_forest")),
+    ("giants_field", "chalk_downs", "giant_bone", T, "Where Giants Fell",
+     "Find Giants' Field: windswept grass, ribs you can walk under, a skull you can walk into, raised stones and rusted weapons", in_biome("giants_field")),
+    ("glowing_marsh", "chalk_downs", "marsh_glowcap", T, "Lights on the Water",
+     "Find the Glowing Marsh among the warm swamps: black pools, tall Lantern Mushrooms, and at night lights that drift over the deep water", in_biome("glowing_marsh")),
+    ("geyser_ride", "geyser_basin", "geyser_vent", T, "Going Up",
+     "Stand on a Geyser Vent when it blows", {"done": {"trigger": "minecraft:impossible"}}),
+    ("geyser_bath", "geyser_basin", "sinter", T, "Hot Bath",
+     "Bathe in a hot pool: it warms you and slowly heals", {"done": {"trigger": "minecraft:impossible"}}),
+    ("marsh_lanterns", "glowing_marsh", "lantern_gills", T, "Marsh Lanterns",
+     "Gather Lantern Gills from under a Lantern Mushroom's cap, or a Marsh Glowcap from the marsh floor", has("lantern_gills", "marsh_glowcap")),
 ])
 # The Warded Wood and The Old Ward (people/PlaceTitles.java, worldgen/OldWard.java, docs/warded-wood-plan.md)
 TABS["stone_age"][1].extend([

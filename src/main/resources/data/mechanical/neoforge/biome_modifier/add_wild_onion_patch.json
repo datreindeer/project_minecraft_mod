@@ -8,7 +8,9 @@
     "minecraft:dappled_forest",
     "minecraft:old_growth_birch_forest",
     "minecraft:plains",
-    "minecraft:sunflower_plains"
+    "minecraft:sunflower_plains",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:wild_onion_patch",
   "step": "vegetal_decoration"

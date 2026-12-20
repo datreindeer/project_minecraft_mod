@@ -18,7 +18,9 @@
     "mechanical:limestone_karst",
     "mechanical:basalt_coast",
     "mechanical:glacial_moraine",
-    "mechanical:mammoth_steppe"
+    "mechanical:mammoth_steppe",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:cairn",
   "step": "surface_structures"

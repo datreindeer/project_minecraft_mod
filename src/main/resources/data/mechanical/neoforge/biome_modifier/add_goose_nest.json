@@ -5,7 +5,8 @@
     "minecraft:swamp",
     "minecraft:frozen_river",
     "mechanical:peat_bog",
-    "mechanical:reed_delta"
+    "mechanical:reed_delta",
+    "mechanical:glowing_marsh"
   ],
   "features": "mechanical:goose_nest",
   "step": "vegetal_decoration"

@@ -1,0 +1,6 @@
+{
+  "type": "mechanical:elder_tree",
+  "biomes": "#mechanical:has_structure/elder_tree",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

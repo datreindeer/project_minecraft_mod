@@ -5,7 +5,8 @@
     "mechanical:willow_fen",
     "mechanical:reed_delta",
     "minecraft:river",
-    "mechanical:peat_bog"
+    "mechanical:peat_bog",
+    "mechanical:glowing_marsh"
   ],
   "spawners": [
     {

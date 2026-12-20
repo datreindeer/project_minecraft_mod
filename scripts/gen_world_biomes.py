@@ -459,6 +459,10 @@ def cave_rule(m):
                m.get("wall") and block(m["wall"]))
 
 
+# the fun biomes (docs/fun-biomes-plan.md): one file each, adding its BIOMES, MATERIALS and EXTRA rows with the helpers above
+for plugin in sorted((BASE / "scripts/fun").glob("*.py")):
+    exec(compile(plugin.read_text(encoding="utf-8"), str(plugin), "exec"), globals())
+
 biome_is = lambda name: {"type": "minecraft:biome", "biome_is": f"mechanical:{name}"}
 surface = [when(biome_is(n), surface_rule(m)) for n, m in MATERIALS.items() if {"top", "wet", "under", "stone", "slope", "all"} & m.keys()]
 caves = [when(biome_is(n), cave_rule(m)) for n, m in MATERIALS.items() if {"floor", "ceiling", "wall"} & m.keys()]
@@ -511,7 +515,7 @@ for name, (base, title, drop, fields) in BIOMES.items():
     join, skip = set(x.get("join", [])), set(x.get("skip", []))
     for p in sorted((D / "mechanical/neoforge/biome_modifier").glob("*.json")):
         m, stem = read(p, {}), p.stem.removeprefix("add_")
-        if stem in HOMES:  # fruit and berries keep to their home biomes (fruit_homes.py)
+        if stem in HOMES or stem.startswith("orchard_"):  # fruit, berries and orchards keep to their home biomes
             continue
         if not isinstance(m.get("biomes"), list):
             assert stem not in join, f"{p.name}: biomes is a tag, join it through the tag"

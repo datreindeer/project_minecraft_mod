@@ -8,7 +8,9 @@
     "minecraft:birch_forest",
     "minecraft:old_growth_birch_forest",
     "mechanical:deciduous_forest",
-    "mechanical:chalk_downs"
+    "mechanical:chalk_downs",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:fox_den",
   "step": "vegetal_decoration"

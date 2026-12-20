@@ -12,7 +12,10 @@
     "mechanical:pine_heath",
     "mechanical:chalk_downs",
     "mechanical:limestone_karst",
-    "mechanical:glacial_moraine"
+    "mechanical:glacial_moraine",
+    "mechanical:elder_grove",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "spawners": [
     {

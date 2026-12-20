@@ -4,7 +4,8 @@
     "minecraft:old_growth_spruce_taiga",
     "minecraft:old_growth_pine_taiga",
     "minecraft:windswept_forest",
-    "mechanical:soapstone_valley"
+    "mechanical:soapstone_valley",
+    "mechanical:elder_grove"
   ],
   "features": "mechanical:yew_old_growth",
   "step": "vegetal_decoration"

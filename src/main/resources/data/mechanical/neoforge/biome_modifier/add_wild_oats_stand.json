@@ -4,7 +4,10 @@
     "minecraft:meadow",
     "minecraft:plains",
     "mechanical:hazel_meadow",
-    "mechanical:chalk_downs"
+    "mechanical:chalk_downs",
+    "mechanical:limestone_karst",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:wild_oats_stand",
   "step": "vegetal_decoration"

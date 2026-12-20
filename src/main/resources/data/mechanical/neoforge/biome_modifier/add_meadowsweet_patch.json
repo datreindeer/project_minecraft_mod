@@ -4,7 +4,10 @@
     "mechanical:willow_fen",
     "mechanical:reed_delta",
     "minecraft:meadow",
-    "minecraft:swamp"
+    "minecraft:swamp",
+    "mechanical:peat_bog",
+    "mechanical:limestone_karst",
+    "mechanical:glowing_marsh"
   ],
   "features": "mechanical:meadowsweet_patch",
   "step": "vegetal_decoration"

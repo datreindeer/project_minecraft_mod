@@ -14,7 +14,8 @@
     "minecraft:meadow",
     "minecraft:taiga",
     "minecraft:windswept_forest",
-    "minecraft:windswept_hills"
+    "minecraft:windswept_hills",
+    "mechanical:glacial_moraine"
   ],
   "features": "mechanical:hillside_spring",
   "step": "vegetal_decoration"

@@ -8,7 +8,8 @@
     "minecraft:taiga",
     "minecraft:old_growth_spruce_taiga",
     "mechanical:glacial_moraine",
-    "mechanical:mammoth_steppe"
+    "mechanical:mammoth_steppe",
+    "mechanical:elder_grove"
   ],
   "spawners": [
     {

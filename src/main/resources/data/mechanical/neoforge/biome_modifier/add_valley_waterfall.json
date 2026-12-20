@@ -26,7 +26,13 @@
     "minecraft:windswept_forest",
     "minecraft:windswept_gravelly_hills",
     "minecraft:windswept_hills",
-    "minecraft:windswept_savanna"
+    "minecraft:windswept_savanna",
+    "mechanical:chalk_downs",
+    "mechanical:glacial_moraine",
+    "mechanical:mammoth_steppe",
+    "mechanical:elder_grove",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:valley_waterfall",
   "step": "vegetal_decoration"

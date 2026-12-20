@@ -4,7 +4,11 @@
     "mechanical:hazel_meadow",
     "minecraft:meadow",
     "minecraft:plains",
-    "minecraft:sunflower_plains"
+    "minecraft:sunflower_plains",
+    "mechanical:chalk_downs",
+    "mechanical:limestone_karst",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:wild_leek_patch",
   "step": "vegetal_decoration"

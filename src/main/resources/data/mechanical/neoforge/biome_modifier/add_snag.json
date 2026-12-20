@@ -17,7 +17,9 @@
     "minecraft:sparse_jungle",
     "minecraft:swamp",
     "minecraft:taiga",
-    "minecraft:windswept_forest"
+    "minecraft:windswept_forest",
+    "mechanical:reed_delta",
+    "mechanical:glowing_marsh"
   ],
   "features": "mechanical:snag",
   "step": "vegetal_decoration"

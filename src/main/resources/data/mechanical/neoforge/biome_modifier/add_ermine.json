@@ -10,7 +10,8 @@
     "minecraft:old_growth_pine_taiga",
     "mechanical:pine_heath",
     "mechanical:glacial_moraine",
-    "mechanical:mammoth_steppe"
+    "mechanical:mammoth_steppe",
+    "mechanical:elder_grove"
   ],
   "spawners": [
     {

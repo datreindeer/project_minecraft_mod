@@ -24,7 +24,11 @@
     "minecraft:sparse_jungle",
     "minecraft:swamp",
     "minecraft:taiga",
-    "minecraft:windswept_forest"
+    "minecraft:windswept_forest",
+    "mechanical:reed_delta",
+    "mechanical:elder_grove",
+    "mechanical:glowing_marsh",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:mossy_stones",
   "step": "vegetal_decoration"

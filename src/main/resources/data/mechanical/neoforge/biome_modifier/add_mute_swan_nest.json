@@ -5,7 +5,8 @@
     "minecraft:swamp",
     "mechanical:willow_fen",
     "mechanical:peat_bog",
-    "mechanical:reed_delta"
+    "mechanical:reed_delta",
+    "mechanical:glowing_marsh"
   ],
   "features": "mechanical:mute_swan_nest",
   "step": "vegetal_decoration"

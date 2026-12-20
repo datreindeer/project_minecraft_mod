@@ -5,7 +5,8 @@
     "mechanical:glacial_moraine",
     "minecraft:windswept_hills",
     "minecraft:windswept_gravelly_hills",
-    "minecraft:stony_shore"
+    "minecraft:stony_shore",
+    "mechanical:basalt_coast"
   ],
   "features": "mechanical:purple_saxifrage",
   "step": "vegetal_decoration"

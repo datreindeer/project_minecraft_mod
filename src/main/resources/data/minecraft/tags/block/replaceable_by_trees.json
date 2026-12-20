@@ -91,6 +91,8 @@
     "mechanical:lime_leaf_litter",
     "mechanical:carob_leaf_litter",
     "mechanical:cornelian_cherry_leaf_litter",
-    "mechanical:pawpaw_leaf_litter"
+    "mechanical:pawpaw_leaf_litter",
+    "mechanical:glow_sedge",
+    "mechanical:marsh_glowcap"
   ]
 }

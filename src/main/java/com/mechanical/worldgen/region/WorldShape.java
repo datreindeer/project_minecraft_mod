@@ -11,6 +11,9 @@ final class WorldShape {
     /** Highest ground: the final_density top slide runs from 272 to 296 (gen_terrain.py), peaks are softly squeezed below it. */
     static final double SOFT_TOP = 250, TOP_ROOM = 40;
 
+    /** Wavelengths of the climate noise in blocks: they alone set how big biomes are (mountains and rivers do not read them). */
+    static final double TEMPERATURE_SIZE = 9000, HUMIDITY_SIZE = 4500, VARIANT_SIZE = 2500;
+
     /** Land where the continent noise is above this: about 65 % land (plan decision 7), measured with RegionPreview. */
     static double landBias = -0.08;
 
@@ -83,7 +86,7 @@ final class WorldShape {
     }
 
     double humidityAt(double x, double z) {
-        return 1.6 * humidity.fbm(x + 777, z, 1 / 14000.0, 4);
+        return 1.6 * humidity.fbm(x + 777, z, 1 / HUMIDITY_SIZE, 4);
     }
 
     void sample(double x, double z, Sample s, boolean coarse) {
@@ -132,8 +135,8 @@ final class WorldShape {
         s.height = height;
         if (coarse) return;
 
-        s.temperature = 0.08 + 1.9 * temperature.fbm(x, z, 1 / 26000.0, 4) + 0.12 * variation.fbm(x, z, 1 / 600.0, 3);
-        s.humidity = 1.6 * humidity.fbm(x + 777, z, 1 / 14000.0, 4) + 0.12 * variation.fbm(x - 5000, z, 1 / 500.0, 3);
+        s.temperature = 0.08 + 1.9 * temperature.fbm(x, z, 1 / TEMPERATURE_SIZE, 4) + 0.12 * variation.fbm(x, z, 1 / 600.0, 3);
+        s.humidity = 1.6 * humidity.fbm(x + 777, z, 1 / HUMIDITY_SIZE, 4) + 0.12 * variation.fbm(x - 5000, z, 1 / 500.0, 3);
     }
 
     /**
@@ -157,7 +160,7 @@ final class WorldShape {
 
     /** The sign of vanilla's weirdness (it picks the variant biomes) in patches of a few kilometres. */
     double weirdSign(double x, double z) {
-        return variation.fbm(x + 91300, z, 1 / 7000.0, 3) >= 0 ? 1 : -1;
+        return variation.fbm(x + 91300, z, 1 / VARIANT_SIZE, 3) >= 0 ? 1 : -1;
     }
 
     /** Noise about -1..1 over a kilometre or so, for wandering edges. */

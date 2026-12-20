@@ -184,6 +184,7 @@ public final class SeasonalFoliage {
         event.register(List.of(tint(GrassColor.getDefaultColor(), GRASS, true)), Blocks.GRASS_BLOCK,
                 TrampledPaths.WORN_GRASS.get(), TrampledPaths.TRODDEN_PATH.get(),
                 EarthBlocks.TURF.get(), EarthBlocks.TURF_SLAB.get(), EarthBlocks.TURF_STAIRS.get(), EarthBlocks.TURF_ROOF.get(), EarthBlocks.GRASS_SLAB.get(), EarthBlocks.GRASS_STAIRS.get());
+        event.register(List.of(grass), com.mechanical.worldgen.fun.GiantsField.MOSSY_GIANT_BONE.get(), com.mechanical.worldgen.fun.GiantsField.OVERGROWN_RUSTED_IRON.get());
         event.register(List.of(tint(SeasonLook.REED_SUMMER, REED, false)), EarthBlocks.REED.get());
         event.register(List.of(tint(-1, HEATHER, false)), ForestUndergrowth.HEATHER.get());
         event.register(List.of(tint(-1, FROST, false)), WINTER_PLANTS.stream()

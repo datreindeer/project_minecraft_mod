@@ -7,7 +7,9 @@
     "mechanical:pine_heath",
     "minecraft:snowy_taiga",
     "minecraft:dark_forest",
-    "mechanical:glacial_moraine"
+    "mechanical:glacial_moraine",
+    "mechanical:elder_grove",
+    "mechanical:troll_wood"
   ],
   "spawners": [
     {

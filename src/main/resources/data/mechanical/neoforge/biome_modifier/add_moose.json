@@ -8,7 +8,9 @@
     "mechanical:willow_fen",
     "mechanical:peat_bog",
     "mechanical:reed_delta",
-    "mechanical:glacial_moraine"
+    "mechanical:glacial_moraine",
+    "mechanical:elder_grove",
+    "mechanical:glowing_marsh"
   ],
   "spawners": [
     {

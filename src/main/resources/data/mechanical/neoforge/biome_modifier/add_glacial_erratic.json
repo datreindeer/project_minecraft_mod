@@ -17,7 +17,9 @@
     "mechanical:limestone_karst",
     "mechanical:marble_gorge",
     "mechanical:basalt_coast",
-    "mechanical:mammoth_steppe"
+    "mechanical:mammoth_steppe",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:glacial_erratic",
   "step": "surface_structures"

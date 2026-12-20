@@ -5,7 +5,9 @@
     "minecraft:sunflower_plains",
     "minecraft:savanna",
     "mechanical:hazel_meadow",
-    "mechanical:chalk_downs"
+    "mechanical:chalk_downs",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "spawners": [
     {

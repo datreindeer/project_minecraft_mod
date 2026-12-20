@@ -16,7 +16,9 @@
     "mechanical:chalk_downs",
     "mechanical:limestone_karst",
     "mechanical:glacial_moraine",
-    "mechanical:mammoth_steppe"
+    "mechanical:mammoth_steppe",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:animal_carving",
   "step": "surface_structures"

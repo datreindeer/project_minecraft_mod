@@ -6,7 +6,8 @@
     "minecraft:old_growth_spruce_taiga",
     "minecraft:snowy_taiga",
     "mechanical:pine_heath",
-    "mechanical:glacial_moraine"
+    "mechanical:glacial_moraine",
+    "mechanical:elder_grove"
   ],
   "features": "mechanical:capercaillie_nest",
   "step": "vegetal_decoration"

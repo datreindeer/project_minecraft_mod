@@ -3,7 +3,8 @@
   "biomes": [
     "minecraft:taiga",
     "minecraft:dark_forest",
-    "mechanical:glacial_moraine"
+    "mechanical:glacial_moraine",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:yew_forest",
   "step": "vegetal_decoration"

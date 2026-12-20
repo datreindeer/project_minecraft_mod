@@ -2,9 +2,8 @@
   "type": "minecraft:sequence",
   "sequence": [
     "minecraft:bedrock_floor",
-    "mechanical:deep/edge",
-    "mechanical:ore_veins",
-    "mechanical:deep/deep_rock",
+    "minecraft:overworld/copper_ore_vein",
+    "minecraft:overworld/iron_ore_vein",
     "mechanical:overworld",
     {
       "type": "minecraft:condition",

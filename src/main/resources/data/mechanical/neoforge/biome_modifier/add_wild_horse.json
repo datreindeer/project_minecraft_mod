@@ -4,7 +4,9 @@
     "minecraft:plains",
     "minecraft:savanna",
     "mechanical:hazel_meadow",
-    "mechanical:mammoth_steppe"
+    "mechanical:mammoth_steppe",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "spawners": [
     {

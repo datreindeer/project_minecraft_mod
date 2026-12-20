@@ -933,6 +933,17 @@
     "mechanical:ritual_dais_corner",
     "mechanical:ritual_ruin",
     "mechanical:ritual_relic",
-    "mechanical:ritual_floor"
+    "mechanical:ritual_floor",
+    "mechanical:sinter",
+    "mechanical:yellow_sinter",
+    "mechanical:orange_sinter",
+    "mechanical:rust_sinter",
+    "mechanical:green_sinter",
+    "mechanical:blue_sinter",
+    "mechanical:geyser_vent",
+    "mechanical:giant_bone",
+    "mechanical:mossy_giant_bone",
+    "mechanical:rusted_iron",
+    "mechanical:overgrown_rusted_iron"
   ]
 }

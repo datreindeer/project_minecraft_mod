@@ -7,7 +7,10 @@
     "mechanical:slate_highlands",
     "minecraft:meadow",
     "minecraft:plains",
-    "minecraft:windswept_hills"
+    "minecraft:windswept_hills",
+    "mechanical:limestone_karst",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:mossy_stones_heath",
   "step": "vegetal_decoration"

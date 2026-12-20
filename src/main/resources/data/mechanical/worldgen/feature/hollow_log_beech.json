@@ -1,0 +1,6 @@
+{
+  "type": "mechanical:pocket",
+  "kind": "hollow_log",
+  "log": "mechanical:beech_log",
+  "leaves": "mechanical:beech_leaves"
+}

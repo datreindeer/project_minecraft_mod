@@ -11,7 +11,9 @@
     "minecraft:stony_shore",
     "minecraft:windswept_forest",
     "minecraft:windswept_gravelly_hills",
-    "minecraft:windswept_hills"
+    "minecraft:windswept_hills",
+    "mechanical:soapstone_valley",
+    "mechanical:mammoth_steppe"
   ],
   "features": "mechanical:mountain_avens",
   "step": "vegetal_decoration"

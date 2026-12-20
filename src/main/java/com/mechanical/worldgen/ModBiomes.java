@@ -102,6 +102,17 @@ public final class ModBiomes {
             // back every part with anything but living forest within 24 blocks. ~0.2 % of samples beyond 2600 stay barrens,
             // Mushroom Fields ~0.05 % (ElkwightWorldTest logs both). Only beyond 2500 blocks
             new SurfaceShare(SCORCHED_BARRENS_SOURCE, SCORCHED_BARRENS, span(-0.21F, -0.15F), span(-0.035F, 0.035F), null, null, null),
+            // the fun biomes (docs/fun-biomes-plan.md)
+            new SurfaceShare(Biomes.DARK_FOREST, key("troll_wood"), null, null, null, null, span(0.0F, 1.0F)),
+            // Pine Heath is all of cool dry Plains (the mixin), so the Basin takes its inland part
+            new SurfaceShare(PINE_HEATH, key("geyser_basin"), null, null, span(0.03F, 1.0F), null, null),
+            new SurfaceShare(Biomes.OLD_GROWTH_SPRUCE_TAIGA, key("elder_grove"), null, null, null, null, null),
+            new SurfaceShare(Biomes.MANGROVE_SWAMP, key("sunken_forest"), null, null, null, null, span(-1.0F, 0.0F)),
+            // temperate and dry is Flower Forest and Sunflower Plains, not Plains
+            new SurfaceShare(Biomes.FLOWER_FOREST, key("giants_field"), T2, null, span(0.03F, 1.0F), null, null),
+            new SurfaceShare(Biomes.SUNFLOWER_PLAINS, key("giants_field"), null, null, span(0.03F, 1.0F), null, null),
+            // the dry Swamp left after Willow Fen hardly occurs (wet land is what lies flat): half of the temperate Fen instead
+            new SurfaceShare(WILLOW_FEN, key("glowing_marsh"), T2, null, null, null, span(0.0F, 1.0F)),
             // no snow next to warm land: vanilla gives temperate mountains snowy slopes and peaks right up to the warm band,
             // where savanna and jungle begin. In the warm part of the temperate band they are snowless instead
             new SurfaceShare(Biomes.SNOWY_SLOPES, Biomes.MEADOW, WARM_EDGE, null, null, null, null),

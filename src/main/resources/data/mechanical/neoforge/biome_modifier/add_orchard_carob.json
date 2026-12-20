@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "mechanical:marble_gorge",
+    "minecraft:windswept_savanna"
+  ],
+  "features": "mechanical:orchard_carob",
+  "step": "underground_decoration"
+}

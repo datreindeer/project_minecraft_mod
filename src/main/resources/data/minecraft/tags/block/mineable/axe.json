@@ -1937,6 +1937,10 @@
     "mechanical:castle_square_shade_ochre",
     "mechanical:castle_square_shade_corner_ochre",
     "mechanical:castle_square_shade_moss",
-    "mechanical:castle_square_shade_corner_moss"
+    "mechanical:castle_square_shade_corner_moss",
+    "mechanical:elder_bark",
+    "mechanical:mossy_elder_bark",
+    "mechanical:lantern_mushroom_stem",
+    "mechanical:lantern_mushroom_cap"
   ]
 }

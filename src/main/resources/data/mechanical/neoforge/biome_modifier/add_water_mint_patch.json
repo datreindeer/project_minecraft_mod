@@ -4,7 +4,8 @@
     "mechanical:willow_fen",
     "mechanical:reed_delta",
     "minecraft:swamp",
-    "mechanical:peat_bog"
+    "mechanical:peat_bog",
+    "mechanical:glowing_marsh"
   ],
   "features": "mechanical:water_mint_patch",
   "step": "vegetal_decoration"

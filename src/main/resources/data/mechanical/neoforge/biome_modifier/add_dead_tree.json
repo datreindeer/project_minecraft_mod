@@ -9,7 +9,8 @@
     "minecraft:savanna",
     "minecraft:savanna_plateau",
     "minecraft:windswept_savanna",
-    "minecraft:wooded_badlands"
+    "minecraft:wooded_badlands",
+    "mechanical:marble_gorge"
   ],
   "features": "mechanical:dead_tree",
   "step": "vegetal_decoration"

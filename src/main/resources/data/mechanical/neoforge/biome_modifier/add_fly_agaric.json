@@ -7,7 +7,8 @@
     "minecraft:dark_forest",
     "minecraft:old_growth_birch_forest",
     "mechanical:pine_heath",
-    "mechanical:glacial_moraine"
+    "mechanical:glacial_moraine",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:fly_agaric",
   "step": "vegetal_decoration"

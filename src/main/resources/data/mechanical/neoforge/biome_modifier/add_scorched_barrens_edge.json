@@ -10,7 +10,10 @@
     "minecraft:dappled_forest",
     "minecraft:taiga",
     "minecraft:old_growth_pine_taiga",
-    "minecraft:old_growth_spruce_taiga"
+    "minecraft:old_growth_spruce_taiga",
+    "mechanical:glacial_moraine",
+    "mechanical:elder_grove",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:scorched_barrens_edge",
   "step": "top_layer_modification"

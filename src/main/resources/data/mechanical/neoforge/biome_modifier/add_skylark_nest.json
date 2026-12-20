@@ -4,7 +4,9 @@
     "minecraft:plains",
     "minecraft:sunflower_plains",
     "mechanical:hazel_meadow",
-    "mechanical:chalk_downs"
+    "mechanical:chalk_downs",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:skylark_nest",
   "step": "vegetal_decoration"

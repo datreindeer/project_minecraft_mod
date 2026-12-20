@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/overgrown_rusted_iron"
+      },
+      {
+        "model": "mechanical:block/overgrown_rusted_iron",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/overgrown_rusted_iron",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/overgrown_rusted_iron",
+        "y": 270
+      }
+    ]
+  }
+}

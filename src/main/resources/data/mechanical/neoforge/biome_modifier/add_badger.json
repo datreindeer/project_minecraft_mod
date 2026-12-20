@@ -11,7 +11,9 @@
     "mechanical:deciduous_forest",
     "mechanical:pine_heath",
     "mechanical:soapstone_valley",
-    "mechanical:glacial_moraine"
+    "mechanical:glacial_moraine",
+    "mechanical:elder_grove",
+    "mechanical:troll_wood"
   ],
   "spawners": [
     {

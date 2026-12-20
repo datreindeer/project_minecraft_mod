@@ -7,7 +7,9 @@
     "minecraft:old_growth_spruce_taiga",
     "mechanical:deciduous_forest",
     "mechanical:pine_heath",
-    "mechanical:glacial_moraine"
+    "mechanical:glacial_moraine",
+    "mechanical:elder_grove",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:porcini",
   "step": "vegetal_decoration"

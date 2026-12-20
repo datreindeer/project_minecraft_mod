@@ -25,7 +25,13 @@
     "minecraft:sparse_jungle",
     "minecraft:sunflower_plains",
     "minecraft:taiga",
-    "minecraft:windswept_forest"
+    "minecraft:windswept_forest",
+    "mechanical:chalk_downs",
+    "mechanical:limestone_karst",
+    "mechanical:elder_grove",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:reed_belt",
   "step": "vegetal_decoration"

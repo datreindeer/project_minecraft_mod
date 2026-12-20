@@ -767,3 +767,25 @@ handelsväg), `blend_overview_after.png`, `blend_road_eye_after.png` och `blend_
 
 **Limestone Caverns** (tempererat, mitt inne i landet, mellandjup): golv, tak och väggar av Limestone. Fler grottbiomer
 kommer i fas 5 och 8.
+
+## Orchards (gen_orchards.py, worldgen/OrchardFeature)
+
+Små vilda fruktlundar, en sort per lund, för alla 31 fruktträden och bara i fruktens egna biomer
+(`scripts/fruit_homes.py`): upp till 16 träd i glesa rader på plan mark med blommor emellan. Ungefär en på 300 chunks per
+sort. Placera för hand i en gammal värld: `/place feature mechanical:orchard_<träd>`.
+
+## Roligare biomer (v0.499.0, docs/fun-biomes-plan.md)
+
+En fil per biom i `worldgen/fun/`, data i `scripts/fun/<namn>.py` och `scripts/gen_fun_<namn>.py`.
+
+| Biom | Var (klimatplats) | Vad man hittar |
+|---|---|---|
+| **Troll Wood** | halva Dark Forest | Krokiga träd, mossiga stenblock och stenfigurer som ser ut som troll, gömda hålor med en tunna loot |
+| **Geyser Basin** | inre delen av Pine Heath | Sinter i flera färger, varma källor (bad värmer och läker), terrasser, gejsrar som kastar upp en, svavel |
+| **Elder Grove** | Old Growth Spruce Taiga | Jätteträd med 9–12 block breda stammar, spiraltrappa av bark, grenar att gå på, fågelbon, kistor högt upp |
+| **Sunken Forest** | halva Mangrove Swamp | Träd i klart grunt vatten, sandbotten, småöar, ruiner med kista under ytan |
+| **Giants' Field** | inlandsdelen av Flower Forest och Sunflower Plains | Revben, en skalle att gå in i, resta stenar, rostiga jättevapen, böcker med lore |
+| **Glowing Marsh** | halva den tempererade Willow Fen | Svarta pölar, höga lyktsvampar, lysande växter, irrbloss över djupt vatten på natten |
+
+**Småfickor** (`worldgen/fun/Pockets`, i befintliga biomer): blomsterglänta, stilla tjärn med döda träd, gammalt
+stenröse med en nergrävd tunna, lund med jätteträd, häxring, ihålig jättestock. `/place feature mechanical:<namn>`.

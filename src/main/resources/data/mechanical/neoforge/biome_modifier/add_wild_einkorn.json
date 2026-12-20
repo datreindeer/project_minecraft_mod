@@ -5,7 +5,11 @@
     "minecraft:sunflower_plains",
     "minecraft:meadow",
     "minecraft:savanna",
-    "mechanical:hazel_meadow"
+    "mechanical:hazel_meadow",
+    "mechanical:chalk_downs",
+    "mechanical:limestone_karst",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:wild_einkorn",
   "step": "vegetal_decoration"

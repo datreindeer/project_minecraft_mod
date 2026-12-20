@@ -10,7 +10,9 @@
     "minecraft:flower_forest",
     "minecraft:forest",
     "minecraft:meadow",
-    "minecraft:old_growth_birch_forest"
+    "minecraft:old_growth_birch_forest",
+    "mechanical:limestone_karst",
+    "mechanical:troll_wood"
   ],
   "features": "mechanical:foxglove",
   "step": "vegetal_decoration"

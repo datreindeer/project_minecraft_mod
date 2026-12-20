@@ -10,7 +10,9 @@
     "mechanical:pine_heath",
     "mechanical:chalk_downs",
     "mechanical:limestone_karst",
-    "mechanical:glacial_moraine"
+    "mechanical:glacial_moraine",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:burial_mound",
   "step": "surface_structures"

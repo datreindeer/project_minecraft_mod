@@ -4,7 +4,10 @@
     "minecraft:plains",
     "minecraft:sunflower_plains",
     "minecraft:savanna",
-    "mechanical:hazel_meadow"
+    "mechanical:hazel_meadow",
+    "mechanical:chalk_downs",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:wild_emmer_stand",
   "step": "vegetal_decoration"

@@ -10,7 +10,11 @@
     "minecraft:plains",
     "minecraft:sunflower_plains",
     "minecraft:taiga",
-    "minecraft:windswept_hills"
+    "minecraft:windswept_hills",
+    "mechanical:chalk_downs",
+    "mechanical:limestone_karst",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:rock_outcrop",
   "step": "vegetal_decoration"

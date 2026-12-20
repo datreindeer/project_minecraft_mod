@@ -10,7 +10,9 @@
     "mechanical:pine_heath",
     "mechanical:chalk_downs",
     "mechanical:limestone_karst",
-    "mechanical:marble_gorge"
+    "mechanical:marble_gorge",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:standing_stones",
   "step": "surface_structures"

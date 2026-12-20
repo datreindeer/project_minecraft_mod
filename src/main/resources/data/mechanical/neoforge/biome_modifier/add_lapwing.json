@@ -7,7 +7,10 @@
     "minecraft:swamp",
     "mechanical:reed_delta",
     "mechanical:chalk_downs",
-    "mechanical:peat_bog"
+    "mechanical:peat_bog",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field",
+    "mechanical:glowing_marsh"
   ],
   "spawners": [
     {

@@ -1,0 +1,6 @@
+{
+  "type": "mechanical:pocket",
+  "kind": "giant_grove",
+  "log": "minecraft:spruce_log",
+  "leaves": "minecraft:spruce_leaves"
+}

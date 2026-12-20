@@ -6,7 +6,8 @@
     "mechanical:marble_gorge",
     "mechanical:pine_heath",
     "minecraft:meadow",
-    "minecraft:windswept_hills"
+    "minecraft:windswept_hills",
+    "mechanical:slate_highlands"
   ],
   "features": "mechanical:wild_thyme_patch",
   "step": "vegetal_decoration"

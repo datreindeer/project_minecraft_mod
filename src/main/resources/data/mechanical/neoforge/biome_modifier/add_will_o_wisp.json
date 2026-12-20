@@ -5,7 +5,9 @@
     "minecraft:dark_forest",
     "mechanical:peat_bog",
     "mechanical:willow_fen",
-    "mechanical:reed_delta"
+    "mechanical:reed_delta",
+    "mechanical:glowing_marsh",
+    "mechanical:troll_wood"
   ],
   "spawners": [
     {

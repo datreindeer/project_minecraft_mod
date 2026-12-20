@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:lantern_mushroom_cap"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mechanical:blocks/lantern_mushroom_cap"
+}

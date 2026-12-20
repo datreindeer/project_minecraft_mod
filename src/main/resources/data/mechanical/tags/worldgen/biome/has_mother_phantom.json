@@ -14,6 +14,9 @@
     "mechanical:glacial_moraine",
     "mechanical:chalk_downs",
     "mechanical:gypsum_flats",
-    "mechanical:limestone_karst"
+    "mechanical:limestone_karst",
+    "mechanical:marble_gorge",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ]
 }

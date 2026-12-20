@@ -6,7 +6,9 @@
     "minecraft:meadow",
     "mechanical:chalk_downs",
     "mechanical:hazel_meadow",
-    "mechanical:limestone_karst"
+    "mechanical:limestone_karst",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "features": "mechanical:wild_einkorn_stand",
   "step": "vegetal_decoration"

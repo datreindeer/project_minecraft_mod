@@ -3,7 +3,8 @@
   "biomes": [
     "minecraft:river",
     "mechanical:willow_fen",
-    "mechanical:reed_delta"
+    "mechanical:reed_delta",
+    "mechanical:sunken_forest"
   ],
   "spawners": [
     {

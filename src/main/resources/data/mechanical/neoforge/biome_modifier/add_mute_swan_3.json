@@ -2,7 +2,9 @@
   "type": "neoforge:add_spawns",
   "biomes": [
     "minecraft:plains",
-    "mechanical:chalk_downs"
+    "mechanical:chalk_downs",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field"
   ],
   "spawners": [
     {

@@ -3,7 +3,8 @@
   "biomes": [
     "mechanical:pine_heath",
     "mechanical:slate_highlands",
-    "minecraft:meadow"
+    "minecraft:meadow",
+    "mechanical:limestone_karst"
   ],
   "features": "mechanical:cats_foot",
   "step": "vegetal_decoration"

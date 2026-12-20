@@ -13,7 +13,10 @@
     "mechanical:hazel_meadow",
     "mechanical:chalk_downs",
     "mechanical:soapstone_valley",
-    "mechanical:wardens_clearing"
+    "mechanical:wardens_clearing",
+    "mechanical:geyser_basin",
+    "mechanical:giants_field",
+    "mechanical:troll_wood"
   ],
   "spawners": [
     {

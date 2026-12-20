@@ -50,6 +50,7 @@ public final class Structures {
         // wild grain stands and scattered plants (scripts/gen_wildgrain.py)
         for (WildGrainFeature f : WildGrainFeature.ALL) FEATURE_TYPES.register(f.id(), f::codec);
         FEATURE_TYPES.register("mossy_boulder", Boulder.MOSSY::codec);
+        FEATURE_TYPES.register("orchard", () -> OrchardFeature.CODEC); // scripts/gen_orchards.py
         FEATURE_TYPES.register("sandstone_boulder", Boulder.SANDSTONE::codec);
         FEATURE_TYPES.register("glacial_boulder", Boulder.GLACIAL::codec); // scripts/gen_world_biomes.py
         FEATURE_TYPES.register("cairn", () -> Cairn.CODEC);
