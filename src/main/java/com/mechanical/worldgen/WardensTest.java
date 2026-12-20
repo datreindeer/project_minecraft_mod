@@ -68,7 +68,7 @@ public final class WardensTest {
     /** Width 80-130 everywhere; the real resolver puts the biome in the ring (rivers and seas kept) and nowhere far in or out. */
     private static void ring(GameTestHelper h) {
         for (long seed : SEEDS) {
-            RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), seed);
+            RoadNetwork net = RoadNetwork.forTest(h.getLevel().getServer(), seed);
             WardLine line = WardLine.of(net);
             h.assertTrue(line != null, "seed " + seed + " has a wall");
             for (double s = 0; s < line.length(); s += 7) {
@@ -132,7 +132,7 @@ public final class WardensTest {
     /** Cairns every 150-250 blocks, 4-8 posts, one barrow, all inside the ring. */
     private static void spots(GameTestHelper h) {
         for (long seed : SEEDS) {
-            RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), seed);
+            RoadNetwork net = RoadNetwork.forTest(h.getLevel().getServer(), seed);
             WardLine line = WardLine.of(net);
             List<WardensClearing.Spot> cairns = WardensClearing.cairns(line), posts = WardensClearing.posts(line);
             h.assertTrue(cairns.size() >= line.length() / 250 - 1, "cairns round the ring: " + cairns.size());
@@ -189,7 +189,7 @@ public final class WardensTest {
 
     /** Walking out along a ray: leave the wood once, enter the clearing once, leave it once; walking along its edge never flickers. */
     private static void titles(GameTestHelper h) {
-        WardLine line = WardLine.of(RoadNetwork.forSeed(h.getLevel().getServer(), 12345));
+        WardLine line = WardLine.of(RoadNetwork.forTest(h.getLevel().getServer(), 12345));
         int m = PlaceTitles.MARGIN;
         for (int i = 0; i < 16; i++) {
             double a = i * Math.PI / 8 + 0.1, c = Math.cos(a), s = Math.sin(a), r0 = line.radiusAt(c, s);

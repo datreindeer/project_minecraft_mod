@@ -169,7 +169,7 @@ public final class WardRuinsTest {
     }
 
     private static void plan(GameTestHelper h) {
-        RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), 12345);
+        RoadNetwork net = RoadNetwork.forTest(h.getLevel().getServer(), 12345);
         WardLine line = WardLine.of(net);
         WardAnchors.Anchors an = net.anchors().orElseThrow();
         List<WardRuins.Site> sites = WardRuins.plan(net);
@@ -217,7 +217,7 @@ public final class WardRuinsTest {
     /** The three planners (land, Wardens', roadside) never put two sites of any kind within both reaches + 40. */
     private static void apart(GameTestHelper h) {
         for (long seed : new long[] {12345L, 777L, -4242L}) {
-            RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), seed);
+            RoadNetwork net = RoadNetwork.forTest(h.getLevel().getServer(), seed);
             List<int[]> all = new java.util.ArrayList<>(WardRuins.footprints(net));
             for (WardRoadside.Site s : WardRoadside.sites(net))
                 all.add(new int[] {s.x(), s.z(), s.kind() == WardRoadside.Kind.SHRINE ? WardRoadside.SHRINE_R : WardRoadside.WAYSTATION_R});

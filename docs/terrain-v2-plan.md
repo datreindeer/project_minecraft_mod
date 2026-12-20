@@ -256,3 +256,68 @@ samma bredder som vägen ritas med), ställs nu där varje sak bestäms (`RoadKe
 - `Trails.clearOver` finns kvar för kronor och stammar som växer in från grannchunkar.
 - Inte täckt: Waystones och Corrupt Waystones (par- och platsval ur fröet, utan vägnät), Wardens' Clearing och
   Old Ward har egna vägregler.
+
+## Vägnätet polerat (v0.500.0, 2026-12-20)
+
+Mätt med `RoadMap` (12 000 x 12 000 block, frö 12345) och `RoadCheck` (går varje byggd väg block för block).
+
+| Mått | Före | Efter |
+|---|---|---|
+| Sträcka där två vägar går bredvid varandra (4–40 block isär) | 17,7 km | 1,8 km |
+| – varav huvudväg bredvid huvudväg | 13,5 km | 0,3 km |
+| Städer och byar med väg till nätet | 25 av 27 | 27 av 27 |
+| Stigar till strukturer | 246 av 278 | 269 av 278 |
+| Fel på byggda vägar runt spawn (hål, flyger, smal, steg, blockerad) | 89 av 9 790 prov | 3 av 9 315 prov |
+| Planering för första chunken (16 trådar) | 14,2 s | 15,4 s |
+
+**Vägar går inte bredvid varandra.** En väg som ska åt samma håll som en annan går i dess spår och inte ett tiotal
+block bredvid:
+
+- Sökningen (`RoadPlanner.shared`) ger ett redan gånget ben priset 0,3 (`FOLLOW`) och benen i filerna upp till 24 block
+  på var sida, åt samma håll, priset 1,7 (`BESIDE`). En väg går alltså i spåret, korsar det eller håller sig väl undan.
+  Sökningens riktvärde (heuristik) sänktes när det finns spår att följa, annars hittades aldrig det billiga spåret.
+- Vem följer vem (alltid nedåt, så inget väntar på sig självt): sydvägar följer östvägar, diagonaler följer öst- och
+  sydvägarna vid sina två knutar. (Att låta varannan öst- och sydväg följa sina grannar prövades: det gav inget
+  mätbart och fick planeringen av en chunk att nå en ruta längre ut.)
+- I en delad fil räknas ingen schakt, fyllning eller vadställe för den följande vägen (`Road.lane`, `refine`): bädden
+  finns redan. Förut gav `refine` tull på just de cellerna och knuffade ut följaren, som då gick 25–30 block bredvid.
+- En sidoväg går ut genom den ingång som ligger närmast en väg att ansluta till (inte den som vetter mot knuten), och
+  prövar nästa ingång om ingen väg går att lägga därifrån.
+- Sidovägar (`planSpur`) ansluter till närmaste väg av alla slag inom räckhåll: alla huvudvägar, städernas egna vägar,
+  och för stigar även stigar som lagts före (lägre id före högre, så inga två väntar på varandra). Två läger
+  bredvid varandra delar en stig ut i stället för att trampa var sin. Det är de "mindre vägarna mellan ställena".
+
+**Vägen bryts aldrig.** `Trails.bed` lägger alltid bädden längs den planerade linjen:
+
+- Genom vatten som grovkartan inte såg: stenbank (causeway). `refine` räknar ett sådant prov som 8 block schakt
+  (`FORD`) och märker cellen som vatten, så nästa försök tar en riktig bro eller går runt.
+- Hittar `refine` vatten eller ett hål djupare än 7 block under vägen mäts den riktiga marken i 9 x 9 rutpunkter runt
+  det (`probe`). Förut rättades kartan bara längs själva linjen, så nästa försök tog ett steg åt sidan ut på samma
+  osedda hål. Nu ser sökningen hela hålet och tar en viadukt över det eller går runt.
+- Mark under havsnivån räknas inte längre som vatten utan att fråga efter vattenytan (`measure`): i en torr sänka
+  följer vägen marken i stället för att stå 13 block upp på en stenbank.
+- Över ett fall på mer än 9 block (`SPAN_DROP`) utan planerad bro: ett stenvalv på pelare var nionde block, med låg
+  mur på kanterna (`Trails.span`). Grundare hål fylls som förut.
+- Raviner och grottor skärs inte längre ut under eller intill en väg: `CarversRoadMixin` ger carvern ett filter
+  (`RoadKeep.carving`) som håller vägens kolumner och 6 block på var sida hela ned till 12 block under vägen och marken.
+  Carvers syns inte i höjdkartan som vägarna planeras efter, och det var de som gav hål, pelare och enfiliga vägar.
+- Sjöar (vatten och lava) läggs inte inom 12 block från en väg.
+- En båge över vägen (Old Wards porthus) hindrar inte längre bädden: vägen läggs under den som i en stadsport.
+
+**Jämn att gå.** Höjdprofilen räknas per kolumn i stället för per prov (på sneda linjer delar två prov ibland kolumn,
+och då blev ett halvblockssteg ett helt block längre fram), och ett halvblockssteg är alltid två prov långt.
+
+### Så ansluter man något nytt till vägnätet
+
+1. **En struktur:** lägg den i taggen `mechanical:trail_connected` (structure-tagg). Den får en stig från en av sina
+   sidor till närmaste väg, vägar och strukturer hålls undan från varandra, och inget annat behövs. En
+   `MedievalTownStructure` som inte är by blir knut med huvudvägar.
+2. **Något som inte är en struktur** (en feature, en plats ur regionmotorn): registrera en `RoadNetwork.Source` i
+   `RoadNetwork.SOURCES` vid mod-start. Den svarar, bara ur fröet och utan chunkar, vilka platser som ligger i en ruta;
+   `net.spot(id, namn, x, z, radie)` gör en rund plats med en ingång på varje sida. Platsen får en stig precis som ett
+   läger (gametest `road_source_joins`).
+3. **Fråga var vägarna går:** `Trails.onRoad(net, x, z, marginal)` för en kolumn, `net.near(box).roads()` för vägarna
+   i en ruta. `RoadKeep` håller redan features och strukturer borta.
+
+Regler som måste hållas: en plats beräknas bara ur fröet (aldrig ur laddade chunkar), dess id är detsamma varje gång,
+och beroenden går bara nedåt (sidoväg -> huvudväg -> knut -> plats).

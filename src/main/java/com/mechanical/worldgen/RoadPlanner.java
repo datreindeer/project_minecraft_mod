@@ -97,9 +97,10 @@ final class RoadPlanner {
         Arrays.fill(cost, Float.MAX_VALUE);
         int[] from = new int[w * d];
         boolean[] jumped = new boolean[w * d], done = new boolean[w * d];
-        // a little greedy (a plain block of road costs at least 1, shared legs half): far fewer points looked at, ways a few
-        // per cent from the cheapest
-        double floor = goals != null ? 0 : 1.15;
+        // a little greedy (a plain block of road costs at least 1): far fewer points looked at, ways a few per cent from the
+        // cheapest. Not where it may walk another road's legs at a fraction of the price: a greedy search never looks aside
+        // far enough to find them, and the two roads then run side by side to the same place
+        double floor = goals != null ? 0 : reuse.isEmpty() ? 1.15 : FOLLOW * 1.15;
         PriorityQueue<long[]> queue = new PriorityQueue<>((a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0]) : Long.compare(a[1], b[1]));
         int start = sgx + sgz * w;
         cost[start] = 0;
@@ -142,7 +143,7 @@ final class RoadPlanner {
                         double price = len * (1 + 3 * grade + 200 * Math.max(0, grade - AIM) + 4 * Math.max(0, cross - 0.15)
                                 + 0.012 * Math.max(0, nh - 100) + BRUSH * brush((nx + gx0) * STEP, (nz + gz0) * STEP)
                                 + toll.at(key(nx + gx0, nz + gz0)));
-                        price *= shared(reuse, cx + gx0, cz + gz0, nx + gx0, nz + gz0, 0.3);
+                        price *= shared(reuse, cx + gx0, cz + gz0, nx + gx0, nz + gz0, FOLLOW);
                         relax(queue, cost, from, jumped, done, at, nx + nz * w, price, false, floor, nx - tgx, nz - tgz);
                     }
                 }
@@ -212,11 +213,6 @@ final class RoadPlanner {
         return h;
     }
 
-    /** The key of the leg between two grid points, the same both ways. */
-    /**
-     * Price factor for a leg: {@code exact} on a leg another road walked, a little less of a discount on the lanes
-     * right beside it, so a road drawn to an old one joins its lane instead of running next to it.
-     */
     /** Extra price per block in the worst brush: on open flat land roads bend round thickets and soft ground instead of
      *  running ruler-straight between towns. */
     static final double BRUSH = 0.6;
@@ -241,16 +237,33 @@ final class RoadPlanner {
         return (Trails.mix(key(x, z) * 0x9E3779B97F4A7C15L + salt) >>> 11) / (double) (1L << 53);
     }
 
+    /** The price of a leg another road walked already, and of one in the lanes right beside such a leg, as factors. */
+    static final double FOLLOW = 0.3, BESIDE = 1.7;
+
+    /**
+     * Price factor for a leg: {@code exact} on a leg another road walked, so roads going the same way share it; dearer
+     * than open land in the lanes within 24 blocks on either side of such a leg, going the same way. A road joins the one it follows,
+     * crosses it or keeps well away: it never shadows it a few blocks off.
+     */
     private static double shared(Set<Long> reuse, int ax, int az, int bx, int bz, double exact) {
         if (reuse.isEmpty()) return 1;
         if (reuse.contains(leg(ax, az, bx, bz))) return exact;
-        int px = -Integer.signum(bz - az), pz = Integer.signum(bx - ax);
-        for (int m = 1; m <= 2; m++) // the lane beside and the one past it: two roads side by side read as one broad mistake
-            for (int s = -m; s <= m; s += 2 * m)
-                if (reuse.contains(leg(ax + s * px, az + s * pz, bx + s * px, bz + s * pz))) return m == 1 ? 0.6 : 0.8;
+        int dx = bx - ax, dz = bz - az;
+        if (Math.abs(dx) > 1 || Math.abs(dz) > 1) return 1; // a bridge move
+        if (dx != 0 && dz != 0) { // a diagonal's neighbours lie half a step off: the lanes up to 23 blocks to either side
+            for (int s = -1; s <= 1; s += 2)
+                for (int m = 1; m <= 2; m++)
+                    if (reuse.contains(leg(ax + s * m * dx, az - s * (m - 1) * dz, bx + s * m * dx, bz - s * (m - 1) * dz))
+                            || reuse.contains(leg(ax + s * (m - 1) * dx, az - s * m * dz, bx + s * (m - 1) * dx, bz - s * m * dz))
+                            || reuse.contains(leg(ax + s * m * dx, az - s * m * dz, bx + s * m * dx, bz - s * m * dz)))
+                        return BESIDE;
+        } else { // the lanes up to 24 blocks to either side
+            for (int m = -3; m <= 3; m++) if (m != 0 && reuse.contains(leg(ax - m * dz, az + m * dx, bx - m * dz, bz + m * dx))) return BESIDE;
+        }
         return 1;
     }
 
+    /** The key of the leg between two grid points, the same both ways. */
     static long leg(int ax, int az, int bx, int bz) {
         long a = key(ax, az), b = key(bx, bz);
         return Trails.mix(Math.min(a, b)) * 31 + Math.max(a, b);

@@ -263,7 +263,8 @@ public final class WardLine {
             if (o.distance(hx, hz) > past) return new double[] {hx, hz, yaw(dx, dz)};
         }
         // a gate road leaving at a slant that never clears the ring: straight out from 0,0 instead
-        double l = Math.hypot(x, z), r = radiusAt(x, z) + WardensClearing.WIDEST + past + 4;
+        double l = Math.hypot(x, z), r = radiusAt(x, z);
+        for (double end = r + WardensClearing.WIDEST * 3; r < end && o.distance(x / l * r, z / l * r) <= past; ) r += 2;
         return new double[] {x / l * r, z / l * r, yaw(x / l, z / l)};
     }
 

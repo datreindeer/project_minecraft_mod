@@ -54,7 +54,7 @@ public final class WardTest {
 
     private static void line(GameTestHelper h) {
         for (long seed : new long[] {12345, 777}) {
-            RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), seed);
+            RoadNetwork net = RoadNetwork.forTest(h.getLevel().getServer(), seed);
             WardLine line = WardLine.compute(net);
             h.assertTrue(line != null, "seed " + seed + " has a wall");
             var source = (MultiNoiseBiomeSource) net.world.gen().getBiomeSource();
@@ -100,7 +100,7 @@ public final class WardTest {
     }
 
     private static void calm(GameTestHelper h) {
-        WardLine line = WardLine.compute(RoadNetwork.forSeed(h.getLevel().getServer(), 12345));
+        WardLine line = WardLine.compute(RoadNetwork.forTest(h.getLevel().getServer(), 12345));
         RandomSource random = RandomSource.create(42);
         int sea = 63, n = 1000;
         double[] wall = line.point(line.length() / 3);
@@ -121,7 +121,7 @@ public final class WardTest {
 
     /** Wandering Wizards never spawn inside the wall: refused inside, allowed just outside, refused near 0,0 while the line is pending. */
     private static void wizards(GameTestHelper h) {
-        WardLine line = WardLine.compute(RoadNetwork.forSeed(h.getLevel().getServer(), 12345));
+        WardLine line = WardLine.compute(RoadNetwork.forTest(h.getLevel().getServer(), 12345));
         var known = java.util.concurrent.CompletableFuture.completedFuture(new WardLine.Optional(line));
         double r = line.radiusAt(1, 0);
         h.assertTrue(WardLine.mayBeInside(known, 0, 0) && WardLine.mayBeInside(known, r - 20, 0), "refused inside the wall");
@@ -134,7 +134,7 @@ public final class WardTest {
 
     /** Where the Ward's Curse wakes a player: inside the wall, near where they were taken, facing in (people.WardCurse). */
     private static void home(GameTestHelper h) {
-        RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), 12345);
+        RoadNetwork net = RoadNetwork.forTest(h.getLevel().getServer(), 12345);
         WardLine line = WardLine.compute(net);
         int gates = WardGates.all(net, line).size();
         h.assertTrue(gates > 0, "the ring has gates");
@@ -178,7 +178,7 @@ public final class WardTest {
     private static void villages(GameTestHelper h) {
         int gone = 0, kept = 0;
         for (long seed : new long[] {12345, 777, 4242}) {
-            RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), seed); // binds the line to the seed's sites
+            RoadNetwork net = RoadNetwork.forTest(h.getLevel().getServer(), seed); // binds the line to the seed's sites
             WardLine line = WardLine.of(net);
             h.assertTrue(line != null, "seed " + seed + " has a wall");
             var sites = net.rivers.towns();
@@ -213,7 +213,7 @@ public final class WardTest {
      * arch and keep off the tower and its rubble.
      */
     private static void roads(GameTestHelper h) {
-        RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), 12345);
+        RoadNetwork net = RoadNetwork.forTest(h.getLevel().getServer(), 12345);
         WardLine line = net.ward();
         RoadNetwork.Inner in = net.inner().orElseThrow();
         var an = in.anchors();

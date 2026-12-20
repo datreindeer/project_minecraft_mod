@@ -39,6 +39,7 @@
     "PeopleDoNotClimbMixin",
     "StructureDepthMixin",
     "StructureCapitalMixin",
+    "CarversRoadMixin",
     "DecorationCapitalMixin",
     "FeaturePlacerRetrogenMixin",
     "DeepFluidPickerMixin",

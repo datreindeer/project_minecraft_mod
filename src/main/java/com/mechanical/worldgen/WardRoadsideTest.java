@@ -218,7 +218,7 @@ public final class WardRoadsideTest {
     }
 
     private static void sites(GameTestHelper h) {
-        RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), 12345);
+        RoadNetwork net = RoadNetwork.forTest(h.getLevel().getServer(), 12345);
         WardLine line = net.ward();
         var in = net.inner().orElseThrow();
         var an = in.anchors();

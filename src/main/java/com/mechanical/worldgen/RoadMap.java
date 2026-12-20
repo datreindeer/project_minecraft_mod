@@ -36,7 +36,8 @@ final class RoadMap {
         long t = System.nanoTime();
         RoadNetwork cold = RoadNetwork.forSeed(server, seed);
         cold.near(new BoundingBox(0, -64, 0, 15, 320, 15));
-        lines.add(String.format("first chunk at 0,0, nothing cached: %d ms", (System.nanoTime() - t) / 1_000_000));
+        lines.add(String.format("first chunk at 0,0, nothing cached: %d ms, %d main links and %d side roads planned for it", (System.nanoTime() - t) / 1_000_000,
+                cold.planned()[0], cold.planned()[1]));
         t = System.nanoTime();
         int chunks = 0;
         for (int cx = 0; cx < 24; cx++)
@@ -66,6 +67,7 @@ final class RoadMap {
         Map<Long, Long> parent = new HashMap<>();
         List<RoadNetwork.Road> mains = new ArrayList<>(), spurs = new ArrayList<>();
         Map<RoadNetwork.Road, Long> ownerOf = new IdentityHashMap<>(); // a hub each main road is tied to
+        Map<RoadNetwork.Road, String> edgeOf = new IdentityHashMap<>(); // which link of which square a main road is
         int whole = 0, broken = 0, missing = 0;
         for (int[] l : links) {
             RoadNetwork.Link link = net.edge(l[0], l[1], l[2]);
@@ -73,6 +75,7 @@ final class RoadMap {
             var b = net.hub(l[0] + RoadNetwork.WAYS[l[2]][0], l[1] + RoadNetwork.WAYS[l[2]][1]);
             if (a.isEmpty() || b.isEmpty()) continue;
             mains.addAll(link.roads());
+            for (var r : link.roads()) edgeOf.put(r, new String[] {"E", "S", "SE", "SW"}[l[2]] + " " + l[0] + "," + l[1]);
             if (link.connected()) {
                 whole++;
                 union(parent, a.get().id(), b.get().id());
@@ -240,6 +243,29 @@ final class RoadMap {
                 edgeMs, towns.size() + camps.size(), spurMs));
 
         lines.add(String.format("  cut or fill over 4: %.2f %%, over 5: %.2f %%", 100.0 * over4 / Math.max(1, samples), 100.0 * over5 / Math.max(1, samples)));
+        long fords = 0, spans = 0;
+        String ford = "", span = "";
+        for (var r : all)
+            for (int k = 0; k < r.size(); k++) {
+                if (r.wet()[k] && fords++ % 400 == 0 && ford.length() < 120) ford += String.format(" [%d %d]", (int) r.x()[k], (int) r.z()[k]);
+                if (r.spans(k) && spans++ % 100 == 0 && span.length() < 120) span += String.format(" [%d %d]", (int) r.x()[k], (int) r.z()[k]);
+            }
+        lines.add(String.format("through water with no bridge: %d samples%s; over a drop of more than %d with no bridge (a span): %d samples%s", fords, ford,
+                Trails.SPAN_DROP, spans, span));
+        List<int[]> beside = beside(all);
+        StringBuilder twins = new StringBuilder(String.format("roads running beside another (%d to %d blocks off, the same way, %d samples or more): %d stretches, %.1f km;",
+                TWIN_NEAR, TWIN_FAR, TWIN_RUN, beside.size(), beside.stream().mapToInt(s -> s[2] - s[1] + 1).sum() / 1000.0));
+        Map<String, Integer> pairs = new java.util.TreeMap<>();
+        for (int[] s : beside) pairs.merge(kind(all.get(s[0]), mains, fixed) + " beside " + kind(all.get(s[3]), mains, fixed), s[2] - s[1] + 1, Integer::sum);
+        twins.append(' ').append(pairs);
+        lines.add(twins.toString());
+        beside.stream().sorted((p, q) -> (q[2] - q[1]) - (p[2] - p[1])).limit(25).forEach(s -> {
+            var r = all.get(s[0]);
+            var o = all.get(s[3]);
+            lines.add(String.format("  twin: %s %d (samples %d-%d of %d) %d %d -> %d %d beside %s %d (near its sample %d of %d), %.1f blocks off on average", kind(r, mains, fixed) + " " + edgeOf.getOrDefault(r, ""),
+                    Math.floorMod(r.id(), 1000L), s[1], s[2], r.size(), (int) r.x()[s[1]], (int) r.z()[s[1]], (int) r.x()[s[2]], (int) r.z()[s[2]], kind(o, mains, fixed) + " " + edgeOf.getOrDefault(o, ""),
+                    Math.floorMod(o.id(), 1000L), s[4], o.size(), s[5] / 10.0));
+        });
         // ---- spots to photograph ----
         RoadNetwork.Road high = null;
         int highAt = 0;
@@ -353,6 +379,11 @@ final class RoadMap {
                 g.drawString(names[i], x + r + 3, z + 5);
             }
         }
+        g.setColor(new Color(0xffff00)); // two roads side by side
+        for (int[] s : beside) {
+            var r = all.get(s[0]);
+            for (int k = s[1]; k <= s[2]; k += 2) g.fillRect((int) (r.x()[k] - min) / PX - 1, (int) (r.z()[k] - min) / PX - 1, 3, 3);
+        }
         g.setColor(Color.WHITE);
         for (var r : all) for (int k = 0; k < r.size(); k++) if (r.onBridge()[k]) g.fillRect((int) (r.x()[k] - min) / PX - 1, (int) (r.z()[k] - min) / PX - 1, 3, 3);
         g.setColor(Color.CYAN);
@@ -425,6 +456,72 @@ final class RoadMap {
         lines.add(String.format("travel %d blocks at 20 b/s, %s: very first chunk %d ms, rest of the arrival (16 s) worst %d ms; travelling on worst %d ms, p99 %d ms, over 250 ms: %d of %d, over 1 s: %d",
                 steps * 16, warm ? "with prewarm" : "no prewarm", first, arrival.getLast(), waits.getLast(), waits.get(waits.size() * 99 / 100),
                 waits.stream().filter(w -> w > 250).count(), waits.size(), waits.stream().filter(w -> w > 1000).count()));
+    }
+
+    /** A road counts as running beside another where the other's nearest sample is this far off, for this many samples on end. */
+    static final int TWIN_NEAR = 4, TWIN_FAR = 40, TWIN_RUN = 40;
+
+    /**
+     * The stretches {road index, from, to} where a road runs beside another one going the same way without sharing its
+     * lane: two roads to one place. What the network should not have (a trail may cross or meet a road, not shadow it).
+     */
+    static List<int[]> beside(List<RoadNetwork.Road> all) {
+        Map<Long, List<int[]>> cells = new HashMap<>();
+        for (int r = 0; r < all.size(); r++) {
+            var road = all.get(r);
+            for (int k = 0; k < road.size(); k += 2)
+                cells.computeIfAbsent(net.minecraft.world.level.ChunkPos.pack((int) Math.floor(road.x()[k]) >> 4, (int) Math.floor(road.z()[k]) >> 4), c -> new ArrayList<>())
+                        .add(new int[] {r, k});
+        }
+        int reach = (TWIN_FAR + 15) / 16;
+        List<int[]> out = new ArrayList<>();
+        for (int r = 0; r < all.size(); r++) {
+            var road = all.get(r);
+            int run = -1, partner = -1, partnerAt = 0;
+            double sum = 0;
+            for (int k = 0; k <= road.size(); k++) {
+                boolean twin = false;
+                int with = -1, withAt = 0;
+                double off = 0;
+                if (k < road.size() && !road.onBridge()[k]) {
+                    int a = Math.max(0, k - 4), b = Math.min(road.size() - 1, k + 4);
+                    double tx = road.x()[b] - road.x()[a], tz = road.z()[b] - road.z()[a], tl = Math.max(1e-6, Math.hypot(tx, tz)), best = 1e9;
+                    int cx = (int) Math.floor(road.x()[k]) >> 4, cz = (int) Math.floor(road.z()[k]) >> 4;
+                    for (int dx = -reach; dx <= reach; dx++)
+                        for (int dz = -reach; dz <= reach; dz++)
+                            for (int[] o : cells.getOrDefault(net.minecraft.world.level.ChunkPos.pack(cx + dx, cz + dz), List.of())) {
+                                var other = all.get(o[0]);
+                                if (o[0] == r || other.id() == road.id()) continue;
+                                double d = Math.hypot(other.x()[o[1]] - road.x()[k], other.z()[o[1]] - road.z()[k]);
+                                if (d >= best) continue;
+                                int oa = Math.max(0, o[1] - 4), ob = Math.min(other.size() - 1, o[1] + 4);
+                                double ox = other.x()[ob] - other.x()[oa], oz = other.z()[ob] - other.z()[oa], ol = Math.max(1e-6, Math.hypot(ox, oz));
+                                best = d;
+                                twin = d >= TWIN_NEAR && d <= TWIN_FAR && Math.abs(tx * ox + tz * oz) / (tl * ol) > 0.75;
+                                with = o[0];
+                                withAt = o[1];
+                                off = d;
+                            }
+                }
+                if (twin) {
+                    if (run < 0) {
+                        run = k;
+                        sum = 0;
+                    }
+                    partner = with;
+                    partnerAt = withAt;
+                    sum += off;
+                } else {
+                    if (run >= 0 && k - run >= TWIN_RUN) out.add(new int[] {r, run, k - 1, partner, partnerAt, (int) (10 * sum / (k - run))});
+                    run = -1;
+                }
+            }
+        }
+        return out;
+    }
+
+    private static String kind(RoadNetwork.Road r, List<RoadNetwork.Road> mains, List<RoadNetwork.Road> fixed) {
+        return fixed.contains(r) ? "ward" : mains.contains(r) ? "main" : r.main() ? "townroad" : "trail";
     }
 
     private static void line(Graphics2D g, RoadNetwork.Road r, int min, Color colour, int width) {

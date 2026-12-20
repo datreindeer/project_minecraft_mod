@@ -89,7 +89,7 @@ public final class LindholtTest {
     private static void sites(GameTestHelper h) {
         int found = 0;
         for (long seed : new long[] {12345, 777, 4242}) {
-            WardLine line = WardLine.compute(RoadNetwork.forSeed(h.getLevel().getServer(), seed));
+            WardLine line = WardLine.compute(RoadNetwork.forTest(h.getLevel().getServer(), seed));
             h.assertTrue(line != null, "seed " + seed + " has a wall");
             RegionEngine engine = RegionEngine.of(RegionCheck.engineSeed(seed));
             BlockPos eldrin = new BlockPos(150, 0, 90);

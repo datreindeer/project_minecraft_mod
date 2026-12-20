@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -62,6 +63,7 @@ public final class RoadCheck {
         int checked = 0;
         for (RoadNetwork.Road r : roads) {
             double before = Double.NaN;
+            int bx = 0, bz = 0;
             for (int k = 0; k < r.size(); k++) {
                 int x = (int) Math.floor(r.x()[k]), z = (int) Math.floor(r.z()[k]);
                 if (x < box.minX() || x > box.maxX() || z < box.minZ() || z > box.maxZ()) {
@@ -80,8 +82,24 @@ public final class RoadCheck {
                 if (mid.water) fail(counts, examples, kind + "water in the way", level, roads, x, z, r, k);
                 if (!mid.headroom) fail(counts, examples, kind + "blocked overhead", level, roads, x, z, r, k);
                 if (mid.y > planned + 0.6) fail(counts, examples, kind + "standing block above the plan", level, roads, x, z, r, k);
-                if (!Double.isNaN(before) && Math.abs(mid.y - before) > 0.6) fail(counts, examples, kind + "step over half a block", level, roads, x, z, r, k);
+                // a step between two columns that meet at a corner is walked through one of the two beside them
+                if (!Double.isNaN(before) && Math.abs(mid.y - before) > 0.6 && !(x != bx && z != bz && (via(level, bx, z, before, mid.y) || via(level, x, bz, before, mid.y))))
+                    fail(counts, examples, kind + "step over half a block", level, roads, x, z, r, k);
                 before = mid.y;
+                bx = x;
+                bz = z;
+                // a causeway: the land lies far under the road on both sides (it should have been a bridge, or lower)
+                if (!r.onBridge()[k]) {
+                    int a0 = Math.max(0, k - 3), b0 = Math.min(r.size() - 1, k + 3);
+                    double ux = r.x()[b0] - r.x()[a0], uz = r.z()[b0] - r.z()[a0], ul = Math.max(1e-6, Math.hypot(ux, uz)), off = Trails.halfWidth(r, k) + 3;
+                    int low = 0;
+                    for (int sign : new int[] {-1, 1}) {
+                        int ox = (int) Math.floor(r.x()[k] - uz / ul * off * sign), oz = (int) Math.floor(r.z()[k] + ux / ul * off * sign);
+                        level.getChunk(ox >> 4, oz >> 4);
+                        if (level.getHeight(Heightmap.Types.OCEAN_FLOOR, ox, oz) < mid.y - FLYING) low++;
+                    }
+                    if (low == 2) fail(counts, examples, kind + "flying: the land is over " + FLYING + " below it on both sides", level, roads, x, z, r, k);
+                }
                 // across: how many columns next to each other, the middle among them, lie within half a block of it
                 int a = Math.max(0, k - 3), b = Math.min(r.size() - 1, k + 3);
                 double tx = r.x()[b] - r.x()[a], tz = r.z()[b] - r.z()[a], len = Math.max(1e-6, Math.hypot(tx, tz));
@@ -103,6 +121,15 @@ public final class RoadCheck {
             report.add("  " + name + ": " + n);
             examples.get(name).forEach(e -> report.add("    " + e));
         });
+    }
+
+    /** A road standing this far over the land on both sides is reported as flying. */
+    static final int FLYING = 5;
+
+    /** Whether column x,z is a step between the heights a and b: within half a block of each. */
+    private static boolean via(ServerLevel level, int x, int z, double a, double b) {
+        Stand s = stand(level, x, z, Math.max(a, b));
+        return s != null && !s.water && s.headroom && Math.abs(s.y - a) <= 0.6 && Math.abs(s.y - b) <= 0.6;
     }
 
     private record Stand(double y, boolean water, boolean headroom) {}
@@ -170,7 +197,7 @@ public final class RoadCheck {
         StringBuilder deep = new StringBuilder();
         String last = "";
         int from = top;
-        for (int y = top + 6; y >= top - 40; y--) {
+        for (int y = top + 10; y >= Math.max(level.getMinY(), top - 90); y--) {
             String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(new BlockPos(x, y, z)).getBlock()).getPath();
             if (!id.equals(last)) {
                 if (!last.isEmpty()) deep.append(' ').append(from).append("..").append(y + 1).append('=').append(last);
@@ -178,7 +205,7 @@ public final class RoadCheck {
                 from = y;
             }
         }
-        deep.append(' ').append(from).append("..").append(top - 40).append('=').append(last);
+        deep.append(' ').append(from).append("..").append(Math.max(level.getMinY(), top - 90)).append('=').append(last);
         list.add(String.format("at %d %d (road %d sample %d/%d, planned y %.1f) roads near:%s | blocks:%s | whole column:%s", x, z, Math.floorMod(r.id(), 1000L), k,
                 r.size(), r.h()[k] / 2.0, claims, column, deep));
     }

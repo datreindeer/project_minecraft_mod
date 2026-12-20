@@ -5,10 +5,13 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -29,6 +32,9 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 public final class RoadKeep {
     /** How far from a road's edge a plant or tree may not be rooted, a structure's piece may not stand, and a built feature's middle may not be. */
     static final double PLANT = 1.5, STRUCTURE = 4, BUILT = 10;
+    /** A lake (of water or lava) keeps its middle this far off a road's edge, unless it lies deeper than LAKE_DEPTH under the surface. */
+    static final double LAKE = 12;
+    static final int LAKE_DEPTH = 16;
 
     /**
      * Features that do not ask by position: they lay the road itself or work on the whole chunk (the position is its corner or
@@ -65,8 +71,24 @@ public final class RoadKeep {
         double margin = margin(feature);
         if (Double.isNaN(margin)) return false;
         RoadNetwork net = Trails.network(level, generator);
+        // a lake hollows out 16 x 16 from its corner and up to the surface from well under it: asked by its middle, deep or not
+        if (net != null && feature instanceof net.minecraft.world.level.levelgen.feature.LakeFeature)
+            return pos.getY() > level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, pos.getX() + 8, pos.getZ() + 8) - LAKE_DEPTH
+                    && Trails.onRoad(net, pos.getX() + 8, pos.getZ() + 8, LAKE);
         if (net == null || pos.getY() < level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, pos.getX(), pos.getZ()) - 4) return false;
         return Trails.onRoad(net, pos.getX(), pos.getZ(), margin);
+    }
+
+    /**
+     * The carving filter of a chunk (CarversRoadMixin): {@code filter} (the game's own, or null) and, where a road of this
+     * world comes near the chunk, no carving in a road's columns or its verge down to {@link Trails#CARVE_KEEP} under it.
+     * x and z are the column within the chunk, y the block's height.
+     */
+    public static CarvingMask.Filter carving(ChunkPos chunk, RandomState rs, CarvingMask.Filter filter) {
+        RoadNetwork net = Trails.knownBy(rs);
+        int[] below = net == null || BareWorld.beyondRoads(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ()) ? null : Trails.carveBelow(net, chunk);
+        if (below == null) return filter;
+        return (x, y, z) -> y < below[x * 16 + z] && (filter == null || filter.test(x, y, z));
     }
 
     /** Whether a feature that picks its own site (a chunk's middle, say) would stand on a road there: it gives that site up. */

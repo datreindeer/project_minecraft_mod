@@ -115,7 +115,7 @@ public final class AshfordTest {
     }
 
     private static void townPlan(GameTestHelper h) {
-        RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), 12345);
+        RoadNetwork net = RoadNetwork.forTest(h.getLevel().getServer(), 12345);
         var in = net.inner().orElseThrow();
         AshfordTown.Layout town = AshfordTown.plan(net).orElseThrow();
         h.assertTrue(town.gates().size() == 2, "road 3 comes in and goes out by two gaps: " + town.gates().size());

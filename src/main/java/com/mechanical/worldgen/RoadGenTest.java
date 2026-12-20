@@ -35,7 +35,7 @@ public final class RoadGenTest {
     private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of("road_planner_ground", RoadGenTest::planner, "road_profile_grade",
             RoadGenTest::profileGrade, "road_network_seed", RoadGenTest::network, "road_bed_obstacles", RoadGenTest::bedObstacles,
             "road_lanes_into", RoadGenTest::lanesInto, "tribe_village_crowns", RoadGenTest::villageCrowns, "road_spawn_wardless", RoadGenTest::spawnWardless, "road_keep_clear",
-            RoadGenTest::roadKeep);
+            RoadGenTest::roadKeep, "road_source_joins", RoadGenTest::source);
 
     /**
      * Without The Old Ward (classic.mainquest=false) the World Spawn is planned from the seed into the network: a road leaves
@@ -120,16 +120,18 @@ public final class RoadGenTest {
      * a whole chunk are not, and a structure whose piece stands on a road is turned down.
      */
     private static void roadKeep(GameTestHelper h) {
-        RoadNetwork rn = RoadNetwork.forSeed(h.getLevel().getServer(), 2);
+        RoadNetwork rn = RoadNetwork.forTest(h.getLevel().getServer(), 2);
         var hub = java.util.stream.Stream.of(new int[] {0, 0}, new int[] {2, 0}, new int[] {0, 2}, new int[] {-2, 0}, new int[] {0, -2}, new int[] {3, 3})
                 .map(s -> rn.hub(s[0], s[1])).flatMap(java.util.Optional::stream).findFirst().orElseThrow();
         int cx = hub.x() + 320 >> 4 << 4, cz = hub.z() >> 4 << 4;
-        List<RoadNetwork.Road> roads = rn.near(new BoundingBox(cx - 96, -64, cz - 96, cx + 96, 320, cz + 96)).roads();
-        h.assertTrue(!roads.isEmpty(), "there are roads near " + cx + " " + cz);
-        RoadNetwork.Road r = roads.getFirst();
+        List<RoadNetwork.Road> found = rn.near(new BoundingBox(cx - 96, -64, cz - 96, cx + 96, 320, cz + 96)).roads();
+        h.assertTrue(!found.isEmpty(), "there are roads near " + cx + " " + cz);
+        RoadNetwork.Road r = found.getFirst();
         int k = r.size() / 2;
         while (k < r.size() - 2 && r.onBridge()[k]) k++;
         int x0 = (int) Math.floor(r.x()[k]), z0 = (int) Math.floor(r.z()[k]);
+        // every road round that spot (the road's middle may lie far from where it was found: other roads join it there)
+        List<RoadNetwork.Road> roads = rn.near(new BoundingBox(x0 - 48, -64, z0 - 48, x0 + 48, 320, z0 + 48)).roads();
         h.assertTrue(Trails.onRoad(rn, x0, z0, RoadKeep.PLANT), "a road's own column is on the road: " + x0 + " " + z0);
         int on = 0, off = 0;
         for (double margin : new double[] {RoadKeep.PLANT, RoadKeep.BUILT})
@@ -147,6 +149,10 @@ public final class RoadGenTest {
                     else off++;
                 }
         h.assertTrue(on > 0 && off > 0, "the square holds road (" + on + ") and open ground (" + off + ")");
+        // no cave or ravine is carved in the road's columns: only far under it (CarversRoadMixin)
+        int[] below = Trails.carveBelow(rn, new net.minecraft.world.level.ChunkPos(x0 >> 4, z0 >> 4));
+        h.assertTrue(below != null && below[(x0 & 15) * 16 + (z0 & 15)] <= Math.floorDiv(r.h()[k], 2) - 1 - Trails.CARVE_KEEP,
+                "carving is kept from under the road at " + x0 + " " + z0);
         // which features are asked, and how far
         h.assertTrue(RoadKeep.margin(h.getLevel().registryAccess().lookupOrThrow(Registries.FEATURE).getValueOrThrow(net.minecraft.data.worldgen.features.TreeFeatures.OAK)) == RoadKeep.PLANT, "a vanilla tree keeps the plant berth");
         h.assertTrue(RoadKeep.margin(new BearDen()) == RoadKeep.BUILT, "a den keeps the wide berth");
@@ -157,6 +163,44 @@ public final class RoadGenTest {
         int fx = x0, fz = z0;
         while (Trails.onRoad(rn, fx, fz, RoadKeep.STRUCTURE + 6)) fx += 24;
         h.assertTrue(!RoadKeep.anyOnRoad(rn, List.of(new BoundingBox(fx, 60, fz, fx + 2, 70, fz + 2))), "a piece in the open at " + fx + " " + fz);
+        h.succeed();
+    }
+
+    /** A place that is no structure joins the network through RoadNetwork.SOURCES: a trail from a way in of it onto a road. */
+    private static void source(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        RoadNetwork probe = RoadNetwork.forTest(server, 2);
+        var hub = java.util.stream.Stream.of(new int[] {0, 0}, new int[] {2, 0}, new int[] {0, 2}, new int[] {-2, 0}, new int[] {0, -2}, new int[] {3, 3})
+                .map(s -> probe.hub(s[0], s[1])).flatMap(java.util.Optional::stream).findFirst().orElseThrow();
+        int cx = hub.x() + 320, cz = hub.z();
+        RoadNetwork.Road main = probe.near(new BoundingBox(cx - 96, -64, cz - 96, cx + 96, 320, cz + 96)).roads().getFirst();
+        int mx = (int) main.x()[main.size() / 2], mz = (int) main.z()[main.size() / 2];
+        RoadNetwork.Source spots = (net, x0, z0, x1, z1) -> {
+            List<RoadNetwork.Place> out = new ArrayList<>();
+            for (int[] o : new int[][] {{150, 0}, {-150, 0}, {0, 150}, {0, -150}}) {
+                int x = mx + o[0], z = mz + o[1];
+                if (x >= x0 && x <= x1 && z >= z0 && z <= z1) out.add(net.spot(Trails.mix(x * 31L + z), "test_spot", x, z, 6));
+            }
+            return out;
+        };
+        RoadNetwork.SOURCES.add(spots);
+        try {
+            RoadNetwork rn = RoadNetwork.forSeed(server, 2);
+            int joined = 0;
+            for (RoadNetwork.Place p : rn.places(mx - 200, mz - 200, mx + 200, mz + 200, false)) {
+                RoadNetwork.Link link = rn.spur(p);
+                if (!p.name().equals("test_spot") || !link.connected()) continue;
+                RoadNetwork.Road r = link.roads().getFirst();
+                double ex = r.x()[r.size() - 1], ez = r.z()[r.size() - 1];
+                h.assertTrue(rn.near(new BoundingBox((int) ex - 8, -64, (int) ez - 8, (int) ex + 8, 320, (int) ez + 8)).roads().stream().anyMatch(o -> o.id() != r.id()
+                        && java.util.stream.IntStream.range(0, o.size()).anyMatch(k -> Math.hypot(o.x()[k] - ex, o.z()[k] - ez) < 3)),
+                        "the trail from the spot at " + p.x() + " " + p.z() + " ends on another road, at " + (int) ex + " " + (int) ez);
+                joined++;
+            }
+            h.assertTrue(joined > 0, "a place from a source gets a trail to the network");
+        } finally {
+            RoadNetwork.SOURCES.remove(spots);
+        }
         h.succeed();
     }
 
@@ -187,6 +231,10 @@ public final class RoadGenTest {
         return worst;
     }
 
+    private static long leg(RoadPlanner.Way w, int i) {
+        return RoadPlanner.leg(Math.floorDiv(w.x()[i], 8), Math.floorDiv(w.z()[i], 8), Math.floorDiv(w.x()[i + 1], 8), Math.floorDiv(w.z()[i + 1], 8));
+    }
+
     private static RoadPlanner.Way search(RoadPlanner.Ground g, boolean main) {
         return RoadPlanner.search(g, k -> false, new RoadPlanner.Area(-400, -400, 400, 400), -240, 0, 240, 0, null, main, Set.of());
     }
@@ -214,6 +262,15 @@ public final class RoadGenTest {
             h.assertTrue(Math.abs(over.x()[i]) >= 28 && Math.abs(over.x()[i + 1]) >= 28, "8 blocks of straight road at both ends");
         }
         h.assertTrue(over.reached() && bridges == 1, "the river is bridged once, got " + bridges);
+        // a road going where another went walks in its lane, not beside it
+        RoadPlanner.Ground flat = (x, z) -> 70;
+        RoadPlanner.Way first = search(flat, true);
+        Set<Long> lane = new java.util.HashSet<>();
+        for (int i = 0; i + 1 < first.size(); i++) lane.add(leg(first, i));
+        RoadPlanner.Way second = RoadPlanner.search(flat, k -> false, new RoadPlanner.Area(-400, -400, 400, 400), -240, 24, 240, 24, null, true, lane);
+        int inLane = 0;
+        for (int i = 0; i + 1 < second.size(); i++) if (lane.contains(leg(second, i))) inLane++;
+        h.assertTrue(second.reached() && inLane * 10 >= second.size() * 7, "the second road shares the first one's lane: " + inLane + " of " + second.size() + " legs");
         // the sea: no way over, the search stops at the coast
         RoadPlanner.Way sea = search((x, z) -> x > 0 ? 40 : 66, true);
         h.assertTrue(!sea.reached() && sea.x()[sea.size() - 1] <= 0 && sea.x()[sea.size() - 1] >= -32, "stops at the coast");
@@ -369,7 +426,7 @@ public final class RoadGenTest {
             }
         for (RoadNetwork.Road r : seen.values()) {
             for (int k = 0; k < r.size(); k++)
-                h.assertTrue(r.h()[k] >= 2 * h.getLevel().getSeaLevel(), "road " + r.id() + " under water at " + (int) r.x()[k] + " " + (int) r.z()[k]
+                h.assertTrue(r.h()[k] >= 2 * h.getLevel().getSeaLevel() || !r.wet()[k], "road " + r.id() + " under water at " + (int) r.x()[k] + " " + (int) r.z()[k]
                         + ": y " + r.h()[k] / 2.0);
         }
         // off its bridges no road lies below a river's water: it would cut a dry trench through it
@@ -432,7 +489,7 @@ public final class RoadGenTest {
      */
     private static void lanesInto(GameTestHelper h) {
         var server = h.getLevel().getServer();
-        RoadNetwork ward = RoadNetwork.forSeed(server, 12345);
+        RoadNetwork ward = RoadNetwork.forTest(server, 12345);
         var in = ward.inner().orElseThrow();
         var lh = in.anchors().lindholt();
         h.assertTrue(lh != null, "seed 12345 has Lindholt");

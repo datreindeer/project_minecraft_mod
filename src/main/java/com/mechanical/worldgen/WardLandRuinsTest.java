@@ -64,7 +64,7 @@ public final class WardLandRuinsTest {
     private static void plan(GameTestHelper h) {
         StringBuilder log = new StringBuilder();
         for (long seed : new long[] {12345L, 777L, -4242L}) {
-            RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), seed);
+            RoadNetwork net = RoadNetwork.forTest(h.getLevel().getServer(), seed);
             WardLine line = WardLine.of(net);
             var an = net.anchors().orElse(null);
             if (line == null || an == null) continue;

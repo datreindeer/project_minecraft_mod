@@ -81,6 +81,17 @@ public final class Trails extends StoneAgeFeature {
     /** Beside the edge, earth is banked up at most this high over the land; a higher fill stands behind the stone wall. */
     static final int LOW_FILL = 3;
 
+    /**
+     * Where the land lies more than this under the road and no planned bridge carries it (a gap the planner's coarse map
+     * did not show), the road is a span: a stone deck on piers with a low wall on either side, not a wall of stone down
+     * to the bottom and never a hole.
+     */
+    static final int SPAN_DROP = 9;
+    /** A span's piers stand this many samples apart, two samples thick. */
+    static final int PIER_EVERY = 9;
+    /** No cave or ravine is carved in a road's column or this many beside it, down to CARVE_KEEP under the road. */
+    static final int CARVE_BERTH = SOLID + 1, CARVE_KEEP = SOLID_DEPTH;
+
     /** On sand a bank runs out this far past the shoulder, in half steps (sandBank). */
     static final int SAND_BANK = 8;
 
@@ -101,6 +112,41 @@ public final class Trails extends StoneAgeFeature {
     static RoadNetwork known(long seed) {
         RoadNetwork net = cached;
         return net != null && net.world.state().getLevelSeed() == seed ? net : null;
+    }
+
+    /** The road network planned for this noise state (the overworld's of the running world) if it is made yet, else null. */
+    static RoadNetwork knownBy(net.minecraft.world.level.levelgen.RandomState rs) {
+        RoadNetwork net = cached;
+        return net != null && net.world.rs() == rs ? net : null;
+    }
+
+    /**
+     * For each of a chunk's 256 columns (x * 16 + z) the height under which the ground may be hollowed out: far under a
+     * road's bed and its verge ({@link #CARVE_BERTH}, {@link #CARVE_KEEP}), anywhere (MAX_VALUE) off the roads. Null where
+     * no road comes near the chunk. Bridges are left out: what they stand over may be as hollow as it likes.
+     */
+    static int[] carveBelow(RoadNetwork net, ChunkPos chunk) {
+        int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), pad = (int) Math.ceil(MAX_HALF) + CARVE_BERTH + 1;
+        int[] below = null;
+        for (RoadNetwork.Road r : net.near(new BoundingBox(x0 - pad, -64, z0 - pad, x0 + 15 + pad, 320, z0 + 15 + pad)).roads())
+            for (int i = 0; i < r.size(); i++) {
+                double px = r.x()[i], pz = r.z()[i];
+                if (r.onBridge()[i] || px < x0 - pad || px > x0 + 16 + pad || pz < z0 - pad || pz > z0 + 16 + pad) continue;
+                double reach = halfWidth(r, i) + CARVE_BERTH;
+                // under the land as well as under the bed: a road on a bank must not stand over a ravine cut in below it
+                int keep = Math.min(Math.floorDiv(r.h()[i], 2) - 1, (int) Math.floor(r.ground()[i])) - CARVE_KEEP;
+                for (int x = Math.max(x0, (int) Math.floor(px - reach)); x <= Math.min(x0 + 15, (int) Math.floor(px + reach)); x++)
+                    for (int z = Math.max(z0, (int) Math.floor(pz - reach)); z <= Math.min(z0 + 15, (int) Math.floor(pz + reach)); z++) {
+                        if (Math.hypot(x + 0.5 - px, z + 0.5 - pz) > reach) continue;
+                        if (below == null) {
+                            below = new int[256];
+                            Arrays.fill(below, Integer.MAX_VALUE);
+                        }
+                        int k = (x - x0) * 16 + (z - z0);
+                        below[k] = Math.min(below[k], keep);
+                    }
+            }
+        return below;
     }
 
     /** The overworld's road network, or null where there is none (another dimension, a flat world). */
@@ -465,16 +511,21 @@ public final class Trails extends StoneAgeFeature {
         BlockPos g = ground(level, x, z);
         BlockState gs = level.getBlockState(g);
         boolean water = wet(level, g);
-        // bridge columns never get here (draw skips them): deep open water with no bridge is left as sea, but a shoal the coarse
-        // map took for land between two bridges is carried over, or the bridges end in the sea
-        if (water && g.getY() < deck - 4) return;
+        // bridge columns never get here (draw skips them). Whatever lies under the planned line, the road is laid: a road is
+        // never broken off at water or a drop the coarse map did not show (causeway or span, below)
         // somebody's floor or wall: the road gives way. Nothing at all (a cave mouth, a ravine the coarse map cannot see) is
         // not that: the road is carried over it
-        if (!water && !gs.isAir() && !earthen(gs) && g.getY() >= deck - 2) return; // a block far below is no floor of anyone's
+        if (!water && !gs.isAir() && !earthen(gs) && g.getY() >= deck - 2) { // a block far below is no floor of anyone's
+            if (g.getY() > deck + 3) sill(level, x, z, r, i); // it hangs over the road (a gatehouse's arch): the road runs on under it
+            return;
+        }
         double w = halfWidth(r, i);
         // only the outermost columns fray into worn grass: the bed itself is never broken
         boolean edge = away > 0.9 && away > w - 0.45;
-        Paving paving = paving(r, i, x, z, water || gs.isAir() ? Blocks.DIRT.defaultBlockState() : gs, edge && fromTown(r, i) >= PAVED_END, away);
+        // over a gap the land does not carry the road: a span of stone, if this column is over the drop itself
+        boolean span = r.spans(i) && hollow(level, x, z, deck) > LOW_FILL;
+        Paving paving = span ? cobbles(null, x, z)
+                : paving(r, i, x, z, water || gs.isAir() ? Blocks.DIRT.defaultBlockState() : gs, edge && fromTown(r, i) >= PAVED_END, away);
 
         boolean under = tunnel(r, i) && g.getY() - deck > 6;
         if (under) {
@@ -487,12 +538,44 @@ public final class Trails extends StoneAgeFeature {
             }
             fell(level, new BlockPos(x, Math.max(g.getY(), deck) + 4, z));
         }
-        footing(level, x, z, deck);
-        fillUnder(level, x, z, deck);
+        if (span) span(level, x, z, i, deck, away);
+        else {
+            footing(level, x, z, deck);
+            fillUnder(level, x, z, deck);
+        }
         BlockPos at = new BlockPos(x, deck, z);
         set(level, at, paving.block);
         if (paving.block.getBlock() instanceof TrampledPathBlock) soil.add(at);
         if (half) set(level, at.above(), paving.slab.setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+    }
+
+    /** How far down from just under a bed at {@code deck} there is nothing to stand on (air, water, plants), up to 64. */
+    private static int hollow(WorldGenLevel level, int x, int z, int deck) {
+        int depth = 0;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, deck - 1, z);
+        for (; depth < 64 && p.getY() > level.getMinY(); depth++, p.move(Direction.DOWN)) {
+            BlockState s = level.getBlockState(p);
+            if (!(s.isAir() || !s.getFluidState().isEmpty() || growth(level, p, s))) break;
+        }
+        return depth;
+    }
+
+    /**
+     * One column of a span's underside: a pier down to the ground every {@link #PIER_EVERY} samples under the road's
+     * middle, and between the piers a vault that is thickest beside them and one course in the middle. By the sample
+     * alone, so it is whole across chunk borders.
+     */
+    private static void span(WorldGenLevel level, int x, int z, int i, int deck, double away) {
+        int at = Math.floorMod(i, PIER_EVERY), from = at < 2 ? 0 : Math.min(at - 1, PIER_EVERY - at); // samples from the pier's two
+        boolean pier = at < 2 && away < 1.6;
+        int courses = pier ? 96 : Math.max(1, 4 - from);
+        for (int k = 1; k <= courses; k++) {
+            BlockPos p = new BlockPos(x, deck - k, z);
+            BlockState s = level.getBlockState(p);
+            if (!(s.isAir() || !s.getFluidState().isEmpty() || growth(level, p, s))) break;
+            if (p.getY() <= level.getMinY()) break;
+            set(level, p, stone(x, deck - k, z));
+        }
     }
 
     /**
@@ -571,6 +654,15 @@ public final class Trails extends StoneAgeFeature {
         int deck = Math.floorDiv(r.h()[i], 2) - 1;
         BlockPos g = ground(level, x, z);
         BlockState gs = level.getBlockState(g);
+        if (r.spans(i)) { // beside a span: its low wall over the drop, nothing built below it
+            if (out == 1 && hollow(level, x, z, deck) > LOW_FILL && (gs.isAir() || wet(level, g) || earthen(gs))) {
+                set(level, new BlockPos(x, deck, z), stone(x, deck, z));
+                set(level, new BlockPos(x, deck + 1, z), (hash(x, z, 6) < 0.4 ? Blocks.MOSSY_COBBLESTONE_WALL : Blocks.COBBLESTONE_WALL).defaultBlockState());
+                for (int y = deck + 2; y <= deck + 4; y++) clear(level, new BlockPos(x, y, z));
+                return;
+            }
+            if (hollow(level, x, z, deck) > LOW_FILL) return;
+        }
         if (sandBank(level, x, z, r, i, out)) return; // on sand and red sand: a drift of the land's own sand, no stone edge or turf
         // an open hollow beside the road (a cave mouth, or a cave floor far under it, whatever it is made of): filled to the edge
         if (out <= SOLID && !tunnel(r, i) && !wet(level, g) && (gs.isAir() || g.getY() < deck - out - 1 && (!earthen(gs) || out > 4))) {
