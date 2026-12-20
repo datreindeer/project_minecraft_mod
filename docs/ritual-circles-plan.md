@@ -57,6 +57,16 @@ leaf/knot/tree-rune glyphs; swamp waving cracks and broken ripple rings, carved 
 glyphs, black water and algae in the joints; mountain hard angular faults with spurs, chisel tooling, claw/hammer/chisel
 glyphs; plains burial-spiral and barrow-mound glyphs, chalk spirals in the outer course, chalk-white joints.
 
+**Model prototype (2026-12-20, NOT in the game, waiting for the user's verdict):** scripts/gen_ritual_model.py draws the
+whole circle built from box models instead of blocks (`--shots <dir>`, no client; writes nothing to the mod). One shape
+throughout, the talon: obelisks as fangs hooked in over the circle, claws cupping the blood bowl, braziers on talon legs,
+outer stones leaning in like teeth with a gate of the two tallest, four chains from the obelisks binding a 3D Eye (stepped
+almond lids that part like jaws, a crown of spines). Floor: four rings of flags each turned to its place on the ring
+(some heaved or gone) plus a kerb of bloodstone teeth, carved from one polar picture (cracks, four channels to the
+obelisks, a glyph on every flag of the second ring), over a ground picture that burns in the joints and frays to ash.
+The glow ramp is a parameter (base ember, Plains green shown). Building it in means block entity models over invisible
+collision blocks; not started.
+
 ## Materials per level (agreed 2026-12-19; amounts are starting guesses, tune in play)
 Per surviving player. Rift materials and Umbrite are NOT used here.
 
