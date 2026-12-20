@@ -32,17 +32,22 @@ public class StuckArrowLayer extends RenderLayer<WildAnimalRenderState, EntityMo
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, WildAnimalRenderState state, float yRot, float xRot) {
         if (state.arrowCount <= 0) return;
-        int[] cubes = {0};
-        getParentModel().root().visit(new PoseStack(), (pose, path, index, cube) -> cubes[0]++);
+        int[] cubes = {0}, thick = {0};
+        getParentModel().root().visit(new PoseStack(), (pose, path, index, cube) -> {
+            cubes[0]++;
+            if (thick(cube)) thick[0]++;
+        });
         if (cubes[0] == 0) return;
+        // in the body, not in an ear, a tine or hanging hair (unless the model has nothing thicker)
+        boolean bodyOnly = thick[0] > 0;
         RandomSource random = RandomSource.createThreadLocalInstance(state.entityId);
         for (int i = 0; i < state.arrowCount; i++) {
-            int pick = random.nextInt(cubes[0]);
+            int pick = random.nextInt(bodyOnly ? thick[0] : cubes[0]);
             float mx = random.nextFloat(), my = random.nextFloat(), mz = random.nextFloat();
             String[] look = state.arrows.isEmpty() ? null : com.mechanical.ArrowParts.look(state.arrows.get(i % state.arrows.size()));
             int[] n = {0};
             getParentModel().root().visit(poseStack, (pose, path, index, cube) -> {
-                if (n[0]++ != pick) return;
+                if (bodyOnly && !thick(cube) || n[0]++ != pick) return;
                 PoseStack at = new PoseStack();
                 at.last().set(pose);
                 at.translate(Mth.lerp(mx, cube.minX, cube.maxX) / 16.0F, Mth.lerp(my, cube.minY, cube.maxY) / 16.0F,
@@ -56,5 +61,10 @@ public class StuckArrowLayer extends RenderLayer<WildAnimalRenderState, EntityMo
                         OverlayTexture.NO_OVERLAY, state.outlineColor);
             });
         }
+    }
+
+    /** A cube an arrow can sit in: at least two pixels through, every way. */
+    private static boolean thick(net.minecraft.client.model.geom.ModelPart.Cube cube) {
+        return Math.min(cube.maxX - cube.minX, Math.min(cube.maxY - cube.minY, cube.maxZ - cube.minZ)) >= 2.0F;
     }
 }

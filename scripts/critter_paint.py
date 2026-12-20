@@ -1,4 +1,4 @@
-"""Shared helpers for gen_forest_critter_textures.py and gen_giant_deer_texture.py.
+"""Shared helpers for gen_forest_critter_textures.py, and the part tree of box_paint.py's models.
 
 A model is a list of parts mirroring the Java createBodyLayer(): part(name, parent, pivot, rot, cubes). Each cube has a
 UV key; cubes sharing a key share texels (left/right limbs, the left one mirrored). UVs are packed deterministically

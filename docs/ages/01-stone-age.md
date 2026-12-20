@@ -1429,7 +1429,14 @@ du ner** kommer den tillbaka och anfaller.
 (utom sikt), och flyr igen om du kommer nära eller ser den på nära håll. Den sköts nu av egen logik, inte den vanliga
 rädslan.
 
-**Magisk:** runor i hornen och tagg-spetsarna lyser svagt grönt-guld (syns i mörker), den sprider ett svagt ljus omkring
+**Utseende:** djup bringa under en mörk puckel, mörk rand bakom bogen och mörk strupman (som i grottmålningarna),
+ljus buk och akterspegel, mörka ben med kluvna klövar, gamla klomärken på vänster sida. Hornen går ut i en stång och
+öppnar sig i en kupad skovel av tre plattor med taggar runt kanten och en kluven ögontagg fram; de två hornen är inte
+lika (det högra har en avbruten tagg). Mossa vid hornroten och skägglav som hänger och svajar från skovlarna. Käken
+öppnas när den vrålar. Modell, skinn och glödlager görs av `scripts/gen_giant_deer.py` (`--shots <mapp>` ritar bilder
+som i spelet utan klient, via `scripts/model_scene.py`).
+
+**Magisk:** stora runor är inristade över skovlarna; de och tagg-spetsarna lyser svagt grönt (syns i mörker), den sprider ett svagt ljus omkring
 sig, sporer och glimtar driver runt hornen (en virvel när den laddar), blommor och ormbunkar spirar ibland där den går,
 och den blåser ett djupt hornrop när den går till anfall. När den dör: ett grönt-gyllene utbrott och en klingande ton.
 

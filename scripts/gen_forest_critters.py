@@ -1,6 +1,6 @@
 """Data and item textures for the small forest animals (squirrel, hedgehog, badger) and the giant deer: item models,
 spawn biome modifiers, the squirrel pelt recipe, lang, and the 16x16 item textures (spawn eggs, squirrel pelt, giant
-antler). Entity textures: gen_forest_critter_textures.py and gen_giant_deer_texture.py.
+antler). Entity textures: gen_forest_critter_textures.py and gen_giant_deer.py.
 
 Usage: python scripts/gen_forest_critters.py
 """
