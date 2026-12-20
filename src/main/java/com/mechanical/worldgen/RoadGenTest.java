@@ -428,6 +428,10 @@ public final class RoadGenTest {
             for (int k = 0; k < r.size(); k++)
                 h.assertTrue(r.h()[k] >= 2 * h.getLevel().getSeaLevel() || !r.wet()[k], "road " + r.id() + " under water at " + (int) r.x()[k] + " " + (int) r.z()[k]
                         + ": y " + r.h()[k] / 2.0);
+            // one height a column: two samples in one column at two heights laid whole-block steps on the walked line
+            for (int k = 1; k < r.size(); k++)
+                if (!r.onBridge()[k] && !r.onBridge()[k - 1] && Math.floor(r.x()[k]) == Math.floor(r.x()[k - 1]) && Math.floor(r.z()[k]) == Math.floor(r.z()[k - 1]))
+                    h.assertTrue(r.h()[k] == r.h()[k - 1], "road " + r.id() + " has two heights in the column at " + (int) r.x()[k] + " " + (int) r.z()[k]);
         }
         // off its bridges no road lies below a river's water: it would cut a dry trench through it
         var rivers = com.mechanical.worldgen.region.RegionEngine.of(com.mechanical.worldgen.region.RegionCheck.engineSeed(2));

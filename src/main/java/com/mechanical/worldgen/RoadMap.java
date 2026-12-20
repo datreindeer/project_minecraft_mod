@@ -114,6 +114,7 @@ final class RoadMap {
             if (onto != null) union(parent, town.id(), onto);
         }
         Map<String, int[]> byName = new java.util.TreeMap<>(); // {reached, all} per structure
+        List<RoadNetwork.Place> unreached = new ArrayList<>();
         for (var camp : camps) {
             RoadNetwork.Link s = net.spur(camp);
             String name = camp.name().startsWith("abandoned_camp") ? "abandoned_camp_*" : camp.name();
@@ -123,7 +124,17 @@ final class RoadMap {
                 count[0]++;
                 trails++;
                 spurs.addAll(s.roads());
-            }
+            } else unreached.add(camp);
+        }
+        // why: nothing in reach to join, or something in reach that no way could be found to
+        for (var camp : unreached) {
+            double best = 1e18;
+            for (List<RoadNetwork.Road> rs : List.of(mains, spurs))
+                for (var r : rs)
+                    for (int k = 0; k < r.size(); k += 4) best = Math.min(best, Math.hypot(r.x()[k] - camp.x(), r.z()[k] - camp.z()));
+            lines.add(String.format("  no trail: %s at %d %d, nearest road %.0f blocks off (a trail looks %d), ground %.1f%s; by way out:%s", camp.name(), camp.x(),
+                    camp.z(), best, RoadNetwork.TRAIL_SPUR, net.coarse(camp.x(), camp.z()), net.coarse(camp.x(), camp.z()) < RoadPlanner.WET ? " (water)" : "",
+                    RoadNetwork.UNJOINED.getOrDefault(camp.id(), " nothing in reach to join")));
         }
 
         // ---- land masses at 16 blocks ----

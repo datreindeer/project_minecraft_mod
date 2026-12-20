@@ -307,6 +307,20 @@ block bredvid:
 **Jämn att gå.** Höjdprofilen räknas per kolumn i stället för per prov (på sneda linjer delar två prov ibland kolumn,
 och då blev ett halvblockssteg ett helt block längre fram), och ett halvblockssteg är alltid två prov långt.
 
+**Inga hela steg (v0.500.1).** I åtta mätrutor fanns sju steg på ett helt block kvar på den gångna linjen. Nu noll:
+
+- Även halvblocksstegen (`singleSlabs`) läggs per kolumn. Två prov i samma kolumn kunde få var sin höjd.
+- En kolumn som linjen går igenom tar höjden från sitt eget prov (`Trails.Reach.own`), inte från det närmaste. Det
+  närmaste kunde ligga i grannkolumnen och hoppa över halvblocket mellan två nivåer.
+- De sista fyra proven (`END_LEVEL`) före en brygga, en korsning eller en gemensam ändpunkt ligger plant på dess höjd.
+  De ligger på bryggans plankor eller i den andra vägens bädd, som behåller sin egen höjd.
+- `RoadMap` skriver nu varför en plats inte fick någon stig (`RoadNetwork.UNJOINED`). Av de nio på testkartan har
+  tre bara andra platsers stigar inom räckhåll, tre skulle kräva skärningar på 11–27 block, och tre hittar ingen väg
+  från sin utgång: en igloo på en bergstopp, en Ancient Oak i The Old Ward, och en Tribe Village med porten rakt ut
+  mot en sjö (portens riktning slumpas av byns frö).
+- Prövat och struket: att låta en stig starta 12 block ut i stället för 38 när ingen utgång fungerar. Det gav en
+  stig till och tog bort en annan.
+
 ### Så ansluter man något nytt till vägnätet
 
 1. **En struktur:** lägg den i taggen `mechanical:trail_connected` (structure-tagg). Den får en stig från en av sina

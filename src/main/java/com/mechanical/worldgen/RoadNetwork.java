@@ -740,6 +740,7 @@ final class RoadNetwork {
             off.put(q, goals.stream().mapToDouble(g -> Math.hypot((int) (g >> 32) * 8 - o[0], (int) (long) g * 8 - o[1])).min().orElse(0));
         }
         ways.sort(Comparator.comparingDouble(off::get));
+        StringBuilder why = new StringBuilder();
         for (Port port : ways) {
             int[] s = out(port, APPROACH);
             boolean gentle = town; // how the way that was found searched
@@ -748,19 +749,32 @@ final class RoadNetwork {
                 way = RoadPlanner.search(grid, blocked, area, s[0], s[1], s[0], s[1], goals, true, Set.of());
                 gentle = true;
             }
-            if (way == null || way.size() < 2) continue;
+            if (way == null || way.size() < 2) {
+                why.append(String.format(" no way from %d %d (ground %.1f%s);", s[0], s[1], coarse(s[0], s[1]), blocked.test(RoadPlanner.cell(s[0], s[1])) ? ", kept off" : ""));
+                continue;
+            }
             if (!town) { // a trail is not worth a long way round
                 int ex = way.x()[way.size() - 1], ez = way.z()[way.size() - 1];
-                if (way.length() > TRAIL_DETOUR * Math.max(64, Math.min(off.get(port), Math.hypot(ex - s[0], ez - s[1])))) continue;
+                if (way.length() > TRAIL_DETOUR * Math.max(64, Math.min(off.get(port), Math.hypot(ex - s[0], ez - s[1])))) {
+                    why.append(String.format(" a way round of %.0f for %.0f;", way.length(), Math.min(off.get(port), Math.hypot(ex - s[0], ez - s[1]))));
+                    continue;
+                }
             }
             boolean rules = gentle;
             Road road = refine(way, (ground, toll) -> RoadPlanner.search(ground, blocked, area, s[0], s[1], s[0], s[1], goals, rules, Set.of(), toll),
                     w -> road(Trails.mix(p.id + 5), town, w, p, port, null, null, null, mains, mains));
-            if (!town && worst(road) > TRAIL_WORKS) continue;
+            if (!town && worst(road) > TRAIL_WORKS) {
+                why.append(String.format(" a cut or fill of %.0f;", worst(road)));
+                continue;
+            }
             return new Link(List.of(road), true, port, null);
         }
+        UNJOINED.put(p.id, why.toString());
         return Link.NONE;
     }
+
+    /** Why a place in reach of a road got none, a reason per way out of it (for RoadMap's report). */
+    static final Map<Long, String> UNJOINED = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** The cells of a main road a side road from p may join it in; with {@code line}, only well inside the wall. */
     private static void goalsOf(Road r, Place p, int reach, Set<Long> goals, WardLine line) {
@@ -1180,6 +1194,8 @@ final class RoadNetwork {
             pins.add(new float[] {s[1], plan.h()[s[3] == 1 ? 0 : m - 1] / 2F});
         }
         pins.add(new float[] {0, pa.y});
+        // roads that meet in one point lie in each other's beds there: level over the bed's width, so none steps up into another
+        if (a == null || a.kind != Kind.TOWN) for (int k = 1; k < Math.min(END_LEVEL, n - 1); k++) pins.add(new float[] {k, pa.y});
         // the straight way out of a town gate lies at the gate's own levels, so every road leaving by it shares one surface
         if (a != null && a.kind == Kind.TOWN) {
             int[] out = gateProfile(a, pa);
@@ -1190,8 +1206,12 @@ final class RoadNetwork {
             for (int k = 1; k <= Math.min(GATE_STRAIGHT, n - 1); k++) pins.add(new float[] {n - 1 - k, in[k] / 2F});
         }
         if (pb != null) pins.add(new float[] {n - 1, pb.y});
-        if (jetty != null) pins.add(new float[] {n - 1, jetty.water + 2});
-        if (junctionPin != Integer.MIN_VALUE) pins.add(new float[] {n - 1, junctionPin / 2F});
+        if (pb != null && (b == null || b.kind != Kind.TOWN)) for (int k = 1; k < Math.min(END_LEVEL, n - 1); k++) pins.add(new float[] {n - 1 - k, pb.y});
+        // the last blocks too: they lie on the jetty's planks or in the joined road's bed, which keep their own height
+        for (int k = n - 1; k >= Math.max(1, n - END_LEVEL); k--) {
+            if (jetty != null) pins.add(new float[] {k, jetty.water + 2});
+            if (junctionPin != Integer.MIN_VALUE) pins.add(new float[] {k, junctionPin / 2F});
+        }
         boolean[] lane = new boolean[n];
         if (!shared.isEmpty())
             for (int k = 2; k < n - 2; k++) {
@@ -1226,17 +1246,16 @@ final class RoadNetwork {
         int[] colAt = new int[at.length];
         for (int k = 0; k < at.length; k++) colAt[k] = col[Math.clamp(at[k], 0, n - 1)];
         int[] byColumn = RoadPlanner.profile(perColumn, colAt, y);
+        boolean[] onBridge = new boolean[n], bridged = new boolean[byColumn.length];
+        for (int[] s : spans)
+            for (int k = s[0]; k <= s[1]; k++) onBridge[k] = bridged[col[k]] = true;
+        singleSlabs(byColumn, bridged, colAt);
         int[] h = new int[n];
         for (int k = 0; k < n; k++) h[k] = byColumn[col[k]];
-        boolean[] onBridge = new boolean[n];
         for (int[] s : spans) {
             StoneBridge.Plan plan = bridges.get(s[2]);
-            for (int k = s[0]; k <= s[1]; k++) {
-                onBridge[k] = true;
-                h[k] = plan.h()[s[3] == 1 ? s[1] - k : k - s[0]];
-            }
+            for (int k = s[0]; k <= s[1]; k++) h[k] = plan.h()[s[3] == 1 ? s[1] - k : k - s[0]];
         }
-        singleSlabs(h, onBridge, at);
         boolean[] wet = new boolean[n];
         for (int k = 0; k < n; k++) wet[k] = !onBridge[k] && water[k] != StoneBridge.DRY && !(jetty != null && k >= n - 8);
 
@@ -1326,12 +1345,15 @@ final class RoadNetwork {
             }
     }
 
+    /** A road is level with the jetty or the road it ends at over this many of its last samples (the widest half bed, rounded up). */
+    private static final int END_LEVEL = 4;
+
     /**
-     * Heights are in half blocks, odd = a slab. A slope would lay a run of several slab rows per block climbed: here a run of
-     * odd samples keeps only its middle two, so a block of rise is one step of slabs between two full-block rows (a flat odd
-     * bump becomes plain blocks). Two, not one: a column takes the height of the sample nearest it, and on a line that is not
-     * along x or z a single sample's columns touch only at their corners, which left whole-block steps on the walked line.
-     * Runs touching a bridge, an end or a pin (gates, shared lanes) are left alone.
+     * Heights are in half blocks, odd = a slab, one per column the line passes through. A slope would lay a run of several
+     * slab rows per block climbed: here a run of odd columns keeps only its middle two, so a block of rise is one step of
+     * slabs between two full-block rows (a flat odd bump becomes plain blocks). By column, not by sample: two samples in one
+     * column with two heights left whole-block steps on the walked line. Runs touching a bridge, an end or a pin (gates,
+     * shared lanes) are left alone.
      */
     private static void singleSlabs(int[] h, boolean[] onBridge, int[] pins) {
         int n = h.length;

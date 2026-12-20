@@ -220,10 +220,15 @@ public final class Trails extends StoneAgeFeature {
 
     // ---- which columns a chunk's roads cover ----
 
-    /** For each of the chunk's 256 columns, the nearest sample of one road and how far it is. */
+    /**
+     * For each of the chunk's 256 columns, the nearest sample of one road and how far it is. A column the line itself passes
+     * through takes a sample of its own, however near the next one lies: the walked line then climbs as planned, half a block
+     * a column, where the nearest sample could skip the slab between two levels.
+     */
     private static final class Reach {
         final float[] away = new float[256];
         final int[] sample = new int[256];
+        final boolean[] own = new boolean[256];
 
         static Reach of(RoadNetwork.Road r, BoundingBox box, double radius) {
             Reach out = null;
@@ -240,9 +245,11 @@ public final class Trails extends StoneAgeFeature {
                             Arrays.fill(out.away, Float.MAX_VALUE);
                         }
                         int k = (x - x0) * 16 + (z - z0);
-                        if (d < out.away[k]) {
+                        boolean own = x == (int) Math.floor(px) && z == (int) Math.floor(pz);
+                        if (own == out.own[k] ? d < out.away[k] : own) {
                             out.away[k] = d;
                             out.sample[k] = i;
+                            out.own[k] = own;
                         }
                     }
             }
