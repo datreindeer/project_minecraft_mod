@@ -29,10 +29,11 @@ ELDRIN = (DANIEL, {"stability": 0.45, "similarity_boost": 0.75, "style": 0.25, "
 # The way to Eldrin differs per world, so that sentence is shown but not spoken. The world is always Ealdmark (place.mechanical.ealdmark).
 LINES = {
     "talk.mechanical.spawn_spirit.welcome": LANG["talk.mechanical.spawn_spirit.welcome"],
+    "talk.mechanical.spawn_spirit.welcome_plain": LANG["talk.mechanical.spawn_spirit.welcome_plain"],
     "talk.mechanical.spawn_spirit.eldrin": LANG["talk.mechanical.spawn_spirit.eldrin"].split(" His house")[0],
-    "gui.mechanical.spawn_intro.body_1": "\n\n".join([
-        LANG["gui.mechanical.spawn_intro.body_1"].replace("%s", LANG["place.mechanical.ealdmark"]),
-        LANG["gui.mechanical.spawn_intro.body_2"], LANG["gui.mechanical.spawn_intro.body_3"]]),
+    # one clip per welcome, under its first line's key (SpawnIntroScreen)
+    "gui.mechanical.spawn_intro.body_1": "\n\n".join(LANG[f"gui.mechanical.spawn_intro.body_{i}"] for i in (1, 2, 3)),
+    "gui.mechanical.spawn_intro.plain_1": "\n\n".join(LANG[f"gui.mechanical.spawn_intro.plain_{i}"] for i in (1, 2)),
     # the Warden's Lantern (WardensLantern): lit, still burning, and not yet (how far you have come is shown, not spoken)
     "talk.mechanical.spawn_spirit.lantern": LANG["talk.mechanical.spawn_spirit.lantern"],
     "talk.mechanical.spawn_spirit.lantern_lit": LANG["talk.mechanical.spawn_spirit.lantern_lit"],

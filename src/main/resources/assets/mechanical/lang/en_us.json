@@ -5258,9 +5258,9 @@
   "gui.mechanical.spawn_intro.title": "Welcome",
   "gui.mechanical.spawn_intro.speaks": "Keeper of the first light",
   "gui.mechanical.spawn_intro.road": "The road is long.",
-  "gui.mechanical.spawn_intro.welcome": "Welcome to %s",
-  "gui.mechanical.spawn_intro.body_1": "You wake where the world began. I called, and you came. This land is called %s. Within the Old Ward the Warded Wood still sleeps. Beyond it, the land is wide and not kind.",
-  "gui.mechanical.spawn_intro.body_2": "Something old is stirring, and I am too weak to name it. Find Eldrin, an old man who lives not far from this light. He can tell you more.",
+  "gui.mechanical.spawn_intro.welcome": "Welcome, traveler, to %s",
+  "gui.mechanical.spawn_intro.body_1": "I called into the dark, and you answered. An old prophecy speaks of one who comes when the light grows thin.",
+  "gui.mechanical.spawn_intro.body_2": "Something beneath the world is waking. I am too weak to name it, but Eldrin may know its name. He lives not far from this light. Find him.",
   "gui.mechanical.spawn_intro.continue": "Continue",
   "gui.mechanical.spawn_intro.choose": "Choose where your strength begins",
   "gui.mechanical.spawn_intro.left": "%s points left",
@@ -6155,7 +6155,7 @@
   "talk.mechanical.eldrin.tale.6": "I do not. There is a prophecy, and it says the World Eater is about to wake.",
   "talk.mechanical.eldrin.tale.7": "Find the King. Tell him what I have told you. Go, and do not take too long.",
   "talk.mechanical.eldrin.again": "The World Eater will not wait for you. Find the King in Kingsreach. The Watchers, the Order, the folk of the Oak and the mayors can help you get there.",
-  "gui.mechanical.spawn_intro.body_3": "The road is long. Choose where your strength begins.",
+  "gui.mechanical.spawn_intro.body_3": "Your road begins here. Choose where your strength lies.",
   "talk.mechanical.spawn_spirit.eldrin": "Find Eldrin. He can tell you more. His house lies %s.",
   "message.mechanical.way": "%s blocks %s",
   "gui.mechanical.tribe_dialog.capital": "Kingsreach",
@@ -11193,5 +11193,8 @@
   "block.mechanical.ritual_relic": "Ritual Relic",
   "block.mechanical.ritual_floor": "Ritual Floor",
   "gui.mechanical.map.place.ritual_circle": "Ritual Circle",
-  "gui.mechanical.map.places.ritual_circle": "Ritual Circles"
+  "gui.mechanical.map.places.ritual_circle": "Ritual Circles",
+  "gui.mechanical.spawn_intro.plain_1": "I called, and you came. This land is wide, and yours to shape.",
+  "gui.mechanical.spawn_intro.plain_2": "Choose where your strength begins.",
+  "talk.mechanical.spawn_spirit.welcome_plain": "Welcome to Ealdmark. You wake where your road begins. When the dark finds you, the light here will call you home."
 }

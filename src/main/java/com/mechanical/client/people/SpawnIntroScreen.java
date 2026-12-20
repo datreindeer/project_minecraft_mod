@@ -21,16 +21,19 @@ public class SpawnIntroScreen extends SkillPointsScreen {
     private static final int GLOW = 0xFF9FE8FF, MID = 0xFF4E9CC4, DEEP = 0xFF2A5C80, PALE = 0xFFE8FBFF, TEXT = 0xFFD2EAF6, DIM = 0xFF7FA6BC;
     static final Palette SPIRIT = new Palette(0xF00E1624, 0xFF132033, 0xFF070B12, GLOW, MID, DEEP, PALE, TEXT, DIM, 0xFFFFD27A,
             0xFF1A3550, 0xFF182A40, 0xFF1C2C40, 0xFF204A6C, 0xFF2E6C94, 0xFF16202E, 0xFF22324A, 0xFF506A80);
-    private static final String[] BODY = {"gui.mechanical.spawn_intro.body_1", "gui.mechanical.spawn_intro.body_2", "gui.mechanical.spawn_intro.body_3"};
+    private static final String[] QUEST = {"gui.mechanical.spawn_intro.body_1", "gui.mechanical.spawn_intro.body_2", "gui.mechanical.spawn_intro.body_3"};
+    private static final String[] PLAIN = {"gui.mechanical.spawn_intro.plain_1", "gui.mechanical.spawn_intro.plain_2"};
 
     private final String world;
+    private final String[] body;
     private int page;
     private Voices voice;
     private boolean spoke;
 
-    public SpawnIntroScreen(String world, int budget) {
+    public SpawnIntroScreen(String world, int budget, boolean quest) {
         super(Component.translatable("gui.mechanical.spawn_intro.title"), SPIRIT, "gui.mechanical.spawn_intro", budget);
         this.world = world;
+        this.body = quest ? QUEST : PLAIN;
     }
 
     @Override
@@ -47,13 +50,13 @@ public class SpawnIntroScreen extends SkillPointsScreen {
 
     @Override
     protected void init() {
-        if (!spoke) voice = Voices.play(Component.translatable(BODY[0]));
+        if (!spoke) voice = Voices.play(Component.translatable(body[0]));
         spoke = true;
         if (page == 0) {
             w = Math.min(320, width - 16);
-            int body = 0;
-            for (String key : BODY) body += font.split(Component.translatable(key, Component.literal(world)), w - 32).size() * 10 + 4;
-            h = 78 + body + 8 + 20 + 12;
+            int text = head().size() * 20;
+            for (String key : body) text += font.split(Component.translatable(key), w - 32).size() * 10 + 4;
+            h = 58 + text + 8 + 20 + 12;
             button = new int[] {0, 0, 90, 20};
         } else layoutPoints();
         place();
@@ -67,6 +70,11 @@ public class SpawnIntroScreen extends SkillPointsScreen {
     @Override
     public boolean shouldCloseOnEsc() {
         return false;
+    }
+
+    /** The headline, drawn at twice the size, so wrapped at half the width. */
+    private java.util.List<FormattedCharSequence> head() {
+        return font.split(Component.translatable("gui.mechanical.spawn_intro.welcome", Component.literal(world)), (w - 32) / 2);
     }
 
     // ------------------------------------------------------------------ input
@@ -109,16 +117,16 @@ public class SpawnIntroScreen extends SkillPointsScreen {
 
     @Override
     protected void page(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        Component head = Component.translatable("gui.mechanical.spawn_intro.welcome", Component.literal(world));
         var pose = g.pose();
         pose.pushMatrix();
         pose.translate(left + w / 2.0F, top + 54);
         pose.scale(2, 2);
-        g.text(font, head, -font.width(head) / 2, 0, PALE, true);
+        int row = 0;
+        for (FormattedCharSequence line : head()) g.text(font, line, -font.width(line) / 2, 10 * row++, PALE, true);
         pose.popMatrix();
-        int y = top + 78;
-        for (String key : BODY) {
-            for (FormattedCharSequence line : font.split(Component.translatable(key, Component.literal(world).withColor(GLOW & 0xFFFFFF)), w - 32)) {
+        int y = top + 58 + row * 20;
+        for (String key : body) {
+            for (FormattedCharSequence line : font.split(Component.translatable(key), w - 32)) {
                 g.text(font, line, left + 16, y, TEXT, false);
                 y += 10;
             }

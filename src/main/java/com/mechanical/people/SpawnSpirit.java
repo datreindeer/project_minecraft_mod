@@ -243,7 +243,8 @@ public class SpawnSpirit extends PathfinderMob {
             TribeDialog.open(sp, this, Component.translatable("talk.mechanical.spawn_spirit.lantern"), 0);
             return InteractionResult.SUCCESS;
         }
-        Component words = Component.translatable(WardensLantern.carriesLight(sp) ? "talk.mechanical.spawn_spirit.lantern_lit" : "talk.mechanical.spawn_spirit.welcome");
+        Component words = Component.translatable(WardensLantern.carriesLight(sp) ? "talk.mechanical.spawn_spirit.lantern_lit"
+                : com.mechanical.worldgen.MainQuestSetting.enabled ? "talk.mechanical.spawn_spirit.welcome" : "talk.mechanical.spawn_spirit.welcome_plain");
         BlockPos eldrin = com.mechanical.worldgen.EldrinHouse.centre((ServerLevel) level());
         if (eldrin != null) words = NpcTalk.join(words, Component.translatable("talk.mechanical.spawn_spirit.eldrin",
                 com.mechanical.worldgen.EldrinHouse.way(player.blockPosition(), eldrin)));

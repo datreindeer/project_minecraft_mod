@@ -210,6 +210,14 @@
       }
     ]
   },
+  "voice.talk.mechanical.spawn_spirit.welcome_plain": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.spawn_spirit.welcome_plain",
+        "stream": true
+      }
+    ]
+  },
   "voice.talk.mechanical.spawn_spirit.eldrin": {
     "sounds": [
       {
@@ -222,6 +230,14 @@
     "sounds": [
       {
         "name": "mechanical:voice/gui.mechanical.spawn_intro.body_1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.gui.mechanical.spawn_intro.plain_1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/gui.mechanical.spawn_intro.plain_1",
         "stream": true
       }
     ]

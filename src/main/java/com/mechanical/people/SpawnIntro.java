@@ -63,11 +63,11 @@ public final class SpawnIntro {
     public static final Supplier<AttachmentType<Integer>> STATE = Mechanical.ATTACHMENTS.register("spawn_intro", () -> AttachmentType
             .<Integer>builder(() -> NEVER).serialize(Codec.INT.fieldOf("state")).copyOnDeath().build());
 
-    /** Server to client: show the intro (the world's name, points to give); 0 points closes it. */
-    public record Open(String world, int points) implements CustomPacketPayload {
+    /** Server to client: show the intro (the world's name, points to give, whether it has the main quest); 0 points closes it. */
+    public record Open(String world, int points, boolean quest) implements CustomPacketPayload {
         public static final Type<Open> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "spawn_intro"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.composite(
-                ByteBufCodecs.STRING_UTF8, Open::world, ByteBufCodecs.VAR_INT, Open::points, Open::new);
+                ByteBufCodecs.STRING_UTF8, Open::world, ByteBufCodecs.VAR_INT, Open::points, ByteBufCodecs.BOOL, Open::quest, Open::new);
 
         @Override
         public Type<Open> type() {
@@ -163,7 +163,7 @@ public final class SpawnIntro {
 
     private static void send(ServerPlayer player, int points) {
         if (player instanceof FakePlayer) return;
-        PacketDistributor.sendToPlayer(player, new Open(SpawnMonument.worldName(), points));
+        PacketDistributor.sendToPlayer(player, new Open(SpawnMonument.worldName(), points, com.mechanical.worldgen.MainQuestSetting.enabled));
     }
 
     // ------------------------------------------------------------------ while it lasts

@@ -31,11 +31,15 @@ KEYS = {
     "place.mechanical.old_ward": "The Old Ward",
     "talk.mechanical.eldrin.again": "The World Eater will not wait for you. Find the King in Kingsreach. "
                                     "The Watchers, the Order, the folk of the Oak and the mayors can help you get there.",
-    "gui.mechanical.spawn_intro.body_1": "You wake where the world began. I called, and you came. This land is called %s. "
-                                         "Within the Old Ward the Warded Wood still sleeps. Beyond it, the land is wide and not kind.",
-    "gui.mechanical.spawn_intro.body_2": "Something old is stirring, and I am too weak to name it. Find Eldrin, an old man who lives not far from this light. He can tell you more.",
-    "gui.mechanical.spawn_intro.body_3": "The road is long. Choose where your strength begins.",
+    # the first welcome: body_* with the main quest, plain_* without it (classic.mainquest=false: no Eldrin, no Old Ward)
+    "gui.mechanical.spawn_intro.welcome": "Welcome, traveler, to %s",
+    "gui.mechanical.spawn_intro.body_1": "I called into the dark, and you answered. An old prophecy speaks of one who comes when the light grows thin.",
+    "gui.mechanical.spawn_intro.body_2": "Something beneath the world is waking. I am too weak to name it, but Eldrin may know its name. He lives not far from this light. Find him.",
+    "gui.mechanical.spawn_intro.body_3": "Your road begins here. Choose where your strength lies.",
+    "gui.mechanical.spawn_intro.plain_1": "I called, and you came. This land is wide, and yours to shape.",
+    "gui.mechanical.spawn_intro.plain_2": "Choose where your strength begins.",
     "talk.mechanical.spawn_spirit.welcome": "Welcome to Ealdmark. You wake where the world began, in the Warded Wood. When the dark finds you, the light here will call you home.",
+    "talk.mechanical.spawn_spirit.welcome_plain": "Welcome to Ealdmark. You wake where your road begins. When the dark finds you, the light here will call you home.",
     "talk.mechanical.spawn_spirit.eldrin": "Find Eldrin. He can tell you more. His house lies %s.",
     "message.mechanical.way": "%s blocks %s",
     "gui.mechanical.tribe_dialog.capital": "Kingsreach",

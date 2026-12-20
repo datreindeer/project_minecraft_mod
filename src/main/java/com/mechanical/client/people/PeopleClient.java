@@ -63,7 +63,7 @@ public final class PeopleClient {
             var gui = Minecraft.getInstance().gui;
             if (payload.points() <= 0) {
                 if (gui.screen() instanceof SpawnIntroScreen) gui.setScreen(null);
-            } else if (!(gui.screen() instanceof SpawnIntroScreen)) gui.setScreen(new SpawnIntroScreen(payload.world(), payload.points()));
+            } else if (!(gui.screen() instanceof SpawnIntroScreen)) gui.setScreen(new SpawnIntroScreen(payload.world(), payload.points(), payload.quest()));
         });
         event.register(com.mechanical.people.ExperienceScrolls.Open.TYPE,
                 (payload, context) -> Minecraft.getInstance().gui.setScreen(new ExperienceScrollScreen(payload.points())));
